@@ -88,7 +88,7 @@ Under the preview is a strip with every screen in the song, in order: the title 
 
 **Whole song**
 
-- **Text and colors:** font, outline and size (long lines shrink to fit). Pick a **Color preset** to start from, then adjust any color below it. **Black & white TV** reads well on black-and-white karaoke monitors.
+- **Text and colors:** font, outline and size (long lines shrink to fit). Pick a **Color preset** to start from (the menu shows each preset's five colors as dots), then adjust any color below it. **Black & white TV** reads well on black-and-white karaoke monitors.
 - **Background image:** the picture behind every screen that has none of its own. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. The **color budget** shows how the 16 colors a CD+G screen can use are shared, and a bar under it shows how much of the image each color covers. Push **Image colors** past 11 (up to 16) and the image also shares the text colors, which shift slightly toward the image but stay readable. Click an image color in the budget to change, lock or remove it, or use **Pick from image** to lock a color you click on. **Border** fills the CD+G border (the strip around the picture area) to match the image's edges, so the picture seems to reach the edge of the TV; choose **Pick a color** to use your own color instead (the closest of the screen's colors).
 - **Second singer:** sung colors for singer 2 and for lines both singers share.
 - **Lyrics area and screen timing:** keep the lyrics inside a box you drag on the preview (for images with a blank area meant for text), and how early each screen appears before its first line.

@@ -277,6 +277,12 @@ label.f input[type=text],label.f select{min-height:44px;border:1px solid var(--f
 .cols.list{grid-template-columns:minmax(0,1fr);gap:0;background:var(--bg);border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin:0 0 10px}
 .cols.list .sw{flex-direction:row-reverse;justify-content:space-between;min-height:48px;padding:6px 12px;font-size:15px;border:0;border-top:1px solid var(--ln);border-radius:0}.cols.list .sw:first-child{border-top:0}
 .grid2.two{grid-template-columns:repeat(2,minmax(0,1fr))}.rl{display:flex;justify-content:space-between;gap:12px}.rl #sizev{color:var(--ink);font-variant-numeric:tabular-nums}
+.psel{display:grid;gap:4px;font-size:14px;color:var(--mut)}.pdd{position:relative}
+#presets{width:100%;justify-content:flex-start;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--fld);border-radius:10px;background:var(--bg);font-size:16px;font-weight:400;color:var(--ink)}#presets[aria-expanded=true]{border-color:var(--ink)}#presets[aria-expanded=true] .chev{transform:rotate(180deg)}
+#presets .pn,#preslist .pn{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdots{display:inline-flex;gap:4px;flex:none}.pdots i{width:16px;height:16px;border-radius:50%;border:1px solid var(--fld)}
+#preslist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;display:grid;gap:2px;padding:6px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;box-shadow:0 18px 40px -18px #0008}
+#preslist button{justify-content:flex-start;gap:10px;border:0;background:none;color:var(--ink);min-height:44px;padding:0 10px;font-size:16px;font-weight:400}#preslist button:hover,#preslist button:focus{background:var(--pan)}#preslist button[aria-selected=true]{font-weight:700}
 .prow{align-items:flex-end;gap:12px;margin:0 0 14px}.prow .psel{flex:1 1 200px;margin:0;max-width:none}
 .chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
@@ -407,7 +413,7 @@ textarea.bcpaste{min-height:64px}
       <label class="f fr"><span class="rl"><span>Largest text size</span><span id="sizev"></span></span><input class="r" type="range" id="size" min="12" max="22" step="1"></label>
       <p class="help">Long lines shrink to fit the screen.</p>
       <h3>Colors</h3>
-      <div class="row prow"><label class="f psel">Color preset<select id="presets"></select></label><button type="button" id="artcol">Colors from image</button></div>
+      <div class="row prow"><div class="f psel"><span id="pslab">Color preset</span><div class="pdd"><button type="button" id="presets" aria-haspopup="listbox" aria-expanded="false" aria-controls="preslist" aria-labelledby="pslab presets"><span class="pn"></span><span class="pdots" aria-hidden="true"></span><svg class="ic chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div id="preslist" role="listbox" aria-labelledby="pslab" hidden></div></div></div><button type="button" id="artcol">Colors from image</button></div>
       <div class="cols list">
         <label class="sw"><input type="color" id="c-bg"> Background</label>
         <label class="sw"><input type="color" id="c-text"> Lyrics</label>
@@ -2385,7 +2391,7 @@ function paintBorderUI(){const k=S.look,pick=k.borderMode==='pick';if(!$('#bmode
   const imgs=imgURLs().length,c=IMG.border!=null&&imgs?toHex(palette(null)[IMG.border]):null,sw=c?`<i style="background:${c}"></i>`:'';
   $('#bdhelp').innerHTML=!imgs?'The border matters once you add an image.':pick?`Uses the closest of the screen's colors:${sw}.`:`Matches your image's edges${sw}, so the picture seems to reach the edge of the TV.`}
 function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
-  const pn=presetName();$('#presets').value=pn||'';
+  const pn=presetName();$('#presets .pn').textContent=pn||'Custom colors';$('#presets .pdots').innerHTML=pdots(k);$('#presets').dataset.v=pn||'';
   $('#gs-text').textContent=`${k.font}, ${pn||'custom colors'}`;
   $('#gs-img').textContent=S.img.bg?'On':'None';
   $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Hidden';
@@ -2946,8 +2952,21 @@ $('#bmode').addEventListener('change',e=>{S.look.borderMode=e.target.value;image
 $('#bcolor').addEventListener('change',e=>{S.look.borderColor=e.target.value;if(S.look.borderMode==='pick')imagesChanged()});
 $('#idet').addEventListener('change',e=>{S.look.imgDetail=+e.target.value;e.target.blur();imagesChanged()});
 $('#idith').addEventListener('change',e=>{S.look.imgDither=e.target.checked;imagesChanged()});
-$('#presets').innerHTML=Object.keys(PRESETS).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="" disabled>Custom colors</option>';
-$('#presets').addEventListener('change',e=>{const n=e.target.value;if(!PRESETS[n])return;Object.assign(S.look,PRESETS[n]);lookChanged()});
+// The preset menu is built by hand (not a <select>) so each choice can show its colors.
+function pdots(c){return ['bg','text','sung','out','title'].map(k=>`<i style="background:${esc(c[k])}"></i>`).join('')}
+function presetMenu(on,focus=true){const m=$('#preslist'),b=$('#presets');m.hidden=!on;b.setAttribute('aria-expanded',on);if(!on)return;
+  m.innerHTML=Object.keys(PRESETS).map(n=>`<button type="button" role="option" tabindex="-1" data-p="${esc(n)}" aria-selected="${n===b.dataset.v}"><span class="pn">${esc(n)}</span><span class="pdots" aria-hidden="true">${pdots(PRESETS[n])}</span></button>`).join('');
+  if(focus)(m.querySelector('[aria-selected=true]')||m.firstChild).focus()}
+function presetPick(n){presetMenu(false);$('#presets').focus();if(!PRESETS[n])return;Object.assign(S.look,PRESETS[n]);lookChanged()}
+$('#presets').addEventListener('click',()=>presetMenu($('#preslist').hidden));
+$('#presets').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();presetMenu(true)}});
+$('#preslist').addEventListener('click',e=>{const o=e.target.closest('[data-p]');if(o)presetPick(o.dataset.p)});
+$('#preslist').addEventListener('keydown',e=>{const o=[...$$('#preslist [data-p]')],i=o.indexOf(document.activeElement);let n=-1;
+  if(e.key==='ArrowDown')n=Math.min(o.length-1,i+1);else if(e.key==='ArrowUp')n=Math.max(0,i-1);else if(e.key==='Home')n=0;else if(e.key==='End')n=o.length-1;
+  else if(e.key==='Escape'){presetMenu(false);$('#presets').focus()}else if(e.key==='Tab'){presetMenu(false);return}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(i>=0)presetPick(o[i].dataset.p);return}else return;
+  e.preventDefault();e.stopPropagation();if(n>=0)o[n].focus()});
+document.addEventListener('click',e=>{if(!$('#preslist').hidden&&!e.target.closest('.pdd'))presetMenu(false)});
 $('#artcol').addEventListener('click',async()=>{const u=S.img.title||S.img.bg;if(!u){flash('Add a background or title image first.');return}
   const k=await artColors(u);if(k){Object.assign(S.look,k);lookChanged();flash('Colors picked from your '+(S.img.title?'title':'background')+' image.')}});
 async function outFiles(){const E=getENC(),files=[{name:baseName()+'.cdg',data:E.bytes}];
