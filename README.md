@@ -37,7 +37,8 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
 - Click any word to select it and jump there. **← / →** nudge it (hold Shift for bigger steps), **R** replays from just before it, and **Backspace** or **Undo** undoes.
 - Each line has a **1 / 2 / 1+2** button for duets: each singer's words light up in their own color.
-- Each screen has **Clear** (retime that screen), **Colors** (its own colors) and **Add image** (its own background picture).
+- Each screen's **More** button opens **Clear timing** (retime that screen), **Colors** (its own colors) and **Add image** (its own background image). A small swatch or thumbnail next to the screen shows when it has its own colors or image.
+- **Clear all timing** sits under the list, next to the count of timed lines. **Undo** brings the timing back.
 - **Timeline editor** opens a timeline with the song's waveform. Drag screens, lines and words to move them, or drag their edges to change where they start and end. Dashed words aren't timed yet. Double-click a word to clear it, or a screen to unmark it.
 
 ![The timeline editor: waveform, screens, lines and words as draggable boxes](docs/screenshots/timeline.png)
@@ -55,14 +56,14 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 ### 3. Look
 Settings are in six groups. The first two are open; click any group's title to open or close it. Each title shows a one-line summary of its settings, so you can see them without opening it.
 
-- **Text and colors:** font, outline and size (long lines shrink to fit), plus your own colors or a preset. **Black & white TV** reads well on black-and-white karaoke monitors.
+- **Text and colors:** font, outline and size (long lines shrink to fit). Pick a **Color preset** to start from, then adjust any color below it. **Black & white TV** reads well on black-and-white karaoke monitors.
 - **Title and end screens:** song title and artist, whether to show a title screen and its words (turn the words off if your title image has its own), and an end-screen message.
 - **Images:** a background, a title-screen image and an end-screen image. The title and end screens can use an animated GIF. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. The **color budget** shows how the 16 colors a CD+G screen can use are shared.
 - **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message.
 - **Second singer:** sung colors for singer 2 and for lines both singers share.
 - **Lyrics area and screen timing:** keep the lyrics inside a box you drag on the preview (for images with a blank area meant for text), and how early each screen appears before its first line.
 
-Settings that depend on a switch, such as the instrumental-break style, only appear once the switch is on.
+On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on.
 
 ![The Look tab with a background picture, the color budget and the image settings](docs/screenshots/look.png)
 
@@ -71,9 +72,12 @@ Under the preview, **Black & white** shows the screen as a mono monitor would, a
 Each tab keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 
 ### 4. Export
-- **Checks** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
-- **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
-- **Lyrics file:** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
+Export is three numbered steps, then an optional lyrics file.
+
+- **1. Check** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
+- **2. Download:** **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
+- **3. Burn to CD:** see the next section.
+- **Lyrics file (optional):** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
 - **Save project** / **Open project** (top right) save and reopen your work as a `.json` file.
 
 ## Burning a CD+G disc (Mac)
