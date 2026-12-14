@@ -54,14 +54,16 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 | Esc | Close the timeline editor |
 
 ### 3. Look
-- **Title screen:** title, artist, and whether to show them (turn that off if your title picture has its own words).
-- **Text:** font, outline and size. Long lines shrink to fit.
-- **Colors:** pick your own or use a preset. **Black & white TV** reads well on black-and-white karaoke monitors.
-- **Second singer:** sung colors for singer 2 and for lines both singers share.
+Settings are in six groups. The first two are open; click any group's title to open or close it. Each title shows a one-line summary of its settings, so you can see them without opening it.
+
+- **Text and colors:** font, outline and size (long lines shrink to fit), plus your own colors or a preset. **Black & white TV** reads well on black-and-white karaoke monitors.
+- **Title and end screens:** song title and artist, whether to show a title screen and its words (turn the words off if your title image has its own), and an end-screen message.
+- **Images:** a background, a title-screen image and an end-screen image. The title and end screens can use an animated GIF. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. The **color budget** shows how the 16 colors a CD+G screen can use are shared.
 - **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message.
-- **Images:** a background, a title-screen picture and an end-screen picture. The title and end screens can use an animated GIF. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole picture. A 3:2 picture, such as 1200 × 800, fits exactly.
-- **Lyrics area:** keep the lyrics inside a box you drag on the preview, for pictures with a blank area meant for text.
-- The **color budget** shows how the 16 colors a CD+G screen can use are shared.
+- **Second singer:** sung colors for singer 2 and for lines both singers share.
+- **Lyrics area and screen timing:** keep the lyrics inside a box you drag on the preview (for images with a blank area meant for text), and how early each screen appears before its first line.
+
+Settings that depend on a switch, such as the instrumental-break style, only appear once the switch is on.
 
 ![The Look tab with a background picture, the color budget and the image settings](docs/screenshots/look.png)
 

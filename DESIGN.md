@@ -212,7 +212,7 @@ Karaoke lyrics inside the preview use their own fonts (chosen in Look), drawn as
 
 Two columns on screens wider than 900px: the TV preview and playback controls on the left (about 53%), and the tabbed bench on the right. The left column stays put while the right one scrolls. The page is capped at 1400px wide, with outer padding of max(16px, 3vw) and a 24px gap between columns. Below 900px, the columns stack with the preview first.
 
-Inside the bench, the four numbered tabs follow the order of the work. Sections inside a tab use a Title heading, then a grid of fields (two or three across at 170px minimum, or 120px for color swatches), then short help text. Spacing builds from 4px: 8–10px inside rows of controls, 12px between fields, 14–16px between sections. The timeline editor opens as a drawer fixed to the bottom of the window.
+Inside the bench, the four numbered tabs follow the order of the work. Sections inside a tab use a Title heading, then a grid of fields (two or three across at 170px minimum, or 120px for color swatches), then short help text. Spacing builds from 4px: 8–10px inside rows of controls, 12px between fields, 14–16px between sections. Section headings get about 28px above and 8px below, so they belong to what follows, not to the block above. The timeline editor opens as a drawer fixed to the bottom of the window.
 
 ## Elevation & Depth
 
@@ -252,6 +252,9 @@ Text fields and selects are 44px with 10px corners, a Paper fill, a Field Border
 ### Cards and lists
 Flat Paper cards with a 1px Rule Line and 12px corners: the burn steps, the color budget and the checks. A check needing attention gets a Spotlight Pink border. The timing list is one bordered Paper list split by screen, each with a small header row.
 
+### Setting groups
+Long tabs are split into folding groups separated by 1px Rule Lines, with no cards around them. Each group's summary row is at least 56px tall: the group title as an 18px bold heading on the left, a 14px Quiet Text status on the right that sums up the current settings (such as "Countdown dots" or "Not used"), and a small chevron drawn with two borders that points down when closed and up when open. Only the settings most people need start open. Settings that depend on a switch stay hidden until the switch is on.
+
 ### Help text and "More about" disclosures
 Help is one line of 14px Quiet Text under the setting it explains. Anything longer goes in a disclosure, closed by default: a "More about [topic]" summary (44px tall, Ink, weight 500, with a Spotlight Pink triangle marker) that opens to short 14px Quiet Text paragraphs up to 68 characters wide.
 
@@ -271,6 +274,7 @@ Shortcuts are shown as small keycaps: Bench Gray, 6px corners and a 2px bottom b
 - **Do** give each area one primary button (pink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.
 - **Do** keep controls 44px tall with 10px corners, and small in-list buttons at 30px.
 - **Do** show CD+G limits on the bench, where they matter, with a short plain-language line and a fix.
+- **Do** fold long tabs into groups with a status line, leaving only the essentials open.
 - **Do** keep help text to one short line in 14px Quiet Text. Put longer explanations in a closed "More about [topic]" disclosure.
 - **Do** keep the bench flat: tone and 1px Rule Lines, with shadows only on the TV and drawers.
 - **Do** use the system font, and nothing loaded from the internet.

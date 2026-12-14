@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T04:05:40+00:00",
+  "generatedAt": "2026-12-14T04:12:14+00:00",
   "title": "Design System: CD+G Studio",
   "extensions": {
     "colorMeta": {
@@ -483,6 +483,14 @@
       "css": ".ds-line{font:400 16px/2 system-ui,sans-serif;color:#17171f;border-left:4px solid #d4004f;background:#fff4f8;padding:4px 12px;margin:0}.ds-tk{background:#ffe27a;color:#17171f;padding:2px;border-radius:4px;margin-right:1px}.ds-cur{outline:2px solid #d4004f;outline-offset:1px}.ds-un{color:#62626e}.ds-tk:hover{filter:brightness(.95)}"
     },
     {
+      "name": "Setting Group",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "A folding group of settings with a status summary.",
+      "html": "<details class=\"ds-grp\" open><summary><h2>Instrumental breaks</h2><span>Countdown dots</span></summary><p>Settings go here.</p></details>",
+      "css": ".ds-grp{border-top:1px solid #dcdcd8;font:400 16px/1.5 system-ui,sans-serif;color:#17171f}.ds-grp>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;cursor:pointer}.ds-grp>summary::-webkit-details-marker{display:none}.ds-grp h2{font-size:18px;margin:0}.ds-grp summary span{margin-left:auto;font-size:14px;color:#62626e}.ds-grp>summary::after{content:\"\";width:9px;height:9px;border-right:2px solid #62626e;border-bottom:2px solid #62626e;transform:translateY(-3px) rotate(45deg);margin:0 6px 0 2px}.ds-grp[open]>summary::after{transform:translateY(2px) rotate(-135deg)}.ds-grp>summary:hover::after{border-color:#17171f}.ds-grp>summary:focus-visible{outline:3px solid #d4004f;outline-offset:2px}"
+    },
+    {
       "name": "More About Disclosure",
       "kind": "custom",
       "refersTo": "",
@@ -532,6 +540,7 @@
       "**Do** give each area one primary button (pink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.",
       "**Do** keep controls 44px tall with 10px corners, and small in-list buttons at 30px.",
       "**Do** show CD+G limits on the bench, where they matter, with a short plain-language line and a fix.",
+      "**Do** fold long tabs into groups with a status line, leaving only the essentials open.",
       "**Do** keep help text to one short line in 14px Quiet Text. Put longer explanations in a closed \"More about [topic]\" disclosure.",
       "**Do** keep the bench flat: tone and 1px Rule Lines, with shadows only on the TV and drawers.",
       "**Do** use the system font, and nothing loaded from the internet."
