@@ -1,0 +1,214 @@
+"""Browser tests for index.html: open a project, export it, and check what comes out.
+
+The .cdg is checked with tests/cdg.py, a decoder written separately from the editor's own.
+"""
+import io
+import json
+import os
+import xml.etree.ElementTree as ET
+import zipfile
+
+import pytest
+
+from cdg import KNOWN, hex_to_cdg, is_graphics, packets, screen_at
+from conftest import FIXTURES, ROOT
+
+PROJECT = os.path.join(FIXTURES, "two-screens.json")
+BG, OUTLINE, TEXT, SUNG = 0, 1, 2, 3   # the editor's color slots
+LYRICS = (TEXT, SUNG)
+
+
+def download(page, click):
+    with page.expect_download() as d:
+        click()
+    dl = d.value
+    with open(dl.path(), "rb") as f:
+        return dl.suggested_filename, f.read()
+
+
+def open_project(page, path=PROJECT):
+    page.set_input_files("#proj", path)
+    page.wait_for_function("document.querySelector('#title').value !== 'Twinkle Twinkle'")
+
+
+def tab(page, name):
+    page.click(f'[role=tab][data-tab="{name}"]')
+
+
+def lyrics_file(page, fmt, detail):
+    tab(page, "export")
+    page.select_option("#lyrfmt", fmt)
+    if fmt != "srt":
+        page.select_option("#lrcmode", detail)
+    name, data = download(page, lambda: page.click("#dllrc"))
+    return name, data.decode("utf-8")
+
+
+def test_page_loads_with_the_sample_song(editor):
+    assert editor.title() == "CD+G Studio"
+    assert "Twin" in editor.input_value("#lyr")
+
+
+@pytest.fixture
+def cdg(editor):
+    open_project(editor)
+    tab(editor, "export")
+    name, data = download(editor, lambda: editor.click("#dlzip"))
+    assert name == "Test Artist - Test Song.zip"
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        assert z.testzip() is None                      # the editor's own zip writer, CRCs included
+        assert z.namelist() == ["Test Artist - Test Song.cdg"]   # no MP3 loaded
+        return z.read("Test Artist - Test Song.cdg")
+
+
+def test_cdg_is_whole_packets_for_the_length_of_the_song(cdg):
+    assert len(cdg) % 24 == 0
+    seconds = len(cdg) / 24 / 300
+    # Last line ends at about 23.3 s; the end screen follows.
+    assert 24 < seconds < 28
+
+
+def test_cdg_packets_are_all_known_graphics_instructions(cdg):
+    used = set()
+    for p in packets(cdg):
+        if any(p):
+            assert is_graphics(p), p
+            assert p[1] & 63 in KNOWN, p
+            used.add(p[1] & 63)
+    assert {1, 2, 6, 30, 31, 38} <= used
+
+
+def test_cdg_colors_come_from_the_project(cdg):
+    look = json.load(open(PROJECT))["look"]
+    s = screen_at(cdg, 1)
+    assert s.palette[BG] == hex_to_cdg(look["bg"])
+    assert s.palette[TEXT] == hex_to_cdg(look["text"])
+    assert s.palette[SUNG] == hex_to_cdg(look["sung"])
+    assert s.palette[OUTLINE] == hex_to_cdg(look["out"])
+
+
+def test_cdg_lines_are_drawn_before_they_are_sung_and_wiped_in_time(cdg):
+    # Screen 1 (lines 1 and 2) is fully drawn before the first line starts at 5.0 s.
+    before = screen_at(cdg, 4.95)
+    bands = before.bands(LYRICS)
+    assert len(bands) == 2, bands
+    (a0, a1), (b0, b1) = bands
+    assert a1 <= b0
+    line1 = before.count(LYRICS, a0, a1)
+    assert line1 > 100 and before.count([SUNG]) == 0
+
+    # Mid-line: some of line 1 is sung, none of line 2.
+    mid = screen_at(cdg, 5.6)
+    assert 0 < mid.count([SUNG], a0, a1) < line1
+    assert mid.count([SUNG], b0, b1) == 0
+
+    # Line 1 ends at about 6.8 s; all of it is sung and nothing was lost in the wipe.
+    after = screen_at(cdg, 7.5)
+    assert after.count([SUNG], a0, a1) == line1 and after.count([TEXT], a0, a1) == 0
+    assert after.count([SUNG], b0, b1) == 0
+    assert screen_at(cdg, 10.4).count([TEXT], b0, b1) == 0
+
+
+def test_cdg_second_screen_after_the_instrumental_break(cdg):
+    # Screen 2 is a single line sung at 22.0 s.
+    s = screen_at(cdg, 21.95)
+    bands = s.bands(LYRICS)
+    assert len(bands) == 1, bands
+    assert s.count([SUNG]) == 0
+    done = screen_at(cdg, 23.8)
+    assert done.count([TEXT], *bands[0]) == 0 and done.count([SUNG], *bands[0]) > 0
+
+
+def test_exact_preview_plays_without_errors(editor):
+    """'Exact CD+G output' decodes the real track in the page; script errors fail the test."""
+    open_project(editor)
+    editor.check("#exact")
+    editor.click("#play")
+    editor.wait_for_timeout(500)
+    editor.click("#play")
+
+
+def test_lrc_line_timing(editor):
+    open_project(editor)
+    name, text = lyrics_file(editor, "lrc", "line")
+    assert name == "Test Artist - Test Song.lrc"
+    assert text == ("[ti:Test Song]\n[ar:Test Artist]\n[by:CD+G Studio]\n\n"
+                    "[00:05.00]Hello there world\n"
+                    "[00:08.00]Second line here\n"
+                    "[00:10.43]\n"
+                    "[00:22.00]Third line\n"
+                    "[00:23.63]\n")
+
+
+def test_lrc_word_timing(editor):
+    open_project(editor)
+    _, text = lyrics_file(editor, "lrc", "word")
+    lines = text.splitlines()
+    assert "[00:05.00]<00:05.00>Hel<00:05.40>lo <00:05.80>there <00:06.20>world<00:06.80>" in lines
+    assert "[00:22.00]<00:22.00>Third <00:22.80>line<00:23.33>" in lines
+
+
+def test_srt(editor):
+    open_project(editor)
+    name, text = lyrics_file(editor, "srt", None)
+    assert name.endswith(".srt")
+    cues = [c.splitlines() for c in text.strip().split("\n\n")]
+    assert [c[0] for c in cues] == ["1", "2", "3"]
+    assert [c[1].split(" --> ")[0] for c in cues] == ["00:00:05,000", "00:00:08,000", "00:00:22,000"]
+    assert [c[2] for c in cues] == ["Hello there world", "Second line here", "Third line"]
+    # A caption ends before the next one starts.
+    assert cues[0][1].split(" --> ")[1] <= "00:00:07,950"
+
+
+def test_ttml_word_timing(editor):
+    open_project(editor)
+    _, text = lyrics_file(editor, "ttml", "word")
+    ns = {"tt": "http://www.w3.org/ns/ttml"}
+    root = ET.fromstring(text)
+    divs = root.findall(".//tt:div", ns)
+    assert len(divs) == 2                                      # one per screen
+    ps = root.findall(".//tt:p", ns)
+    assert [p.get("begin") for p in ps] == ["00:00:05.000", "00:00:08.000", "00:00:22.000"]
+    spans = ps[0].findall("tt:span", ns)
+    assert [s.text for s in spans] == ["Hel", "lo", "there", "world"]
+    assert [s.get("begin") for s in spans] == ["00:00:05.000", "00:00:05.400", "00:00:05.800", "00:00:06.200"]
+
+
+def test_lrc_import_keeps_word_timing_and_applies_offset(editor):
+    editor.set_input_files("#lrcin", os.path.join(FIXTURES, "words.lrc"))
+    editor.wait_for_function("document.querySelector('#lyr').value.startsWith('One')")
+    assert editor.input_value("#lyr") == "One two three\nFour five"
+    assert editor.input_value("#title") == "Imported Song"
+    _, text = lyrics_file(editor, "lrc", "word")
+    lines = text.splitlines()
+    # [offset:+500] moves everything 0.5 s earlier.
+    assert lines[0] == "[ti:Imported Song]"
+    assert "[00:03.00]<00:03.00>One <00:03.50>two <00:04.00>three<00:04.60>" in lines
+    assert any(l.startswith("[00:06.50]<00:06.50>Four <00:07.10>five") for l in lines)
+
+
+def test_save_and_reopen_project(editor):
+    open_project(editor)
+    name, data = download(editor, lambda: editor.click("#saveproj"))
+    assert name == "Test Artist - Test Song (CD+G project).json"
+    saved, original = json.loads(data), json.load(open(PROJECT))
+    assert saved["lyrics"] == original["lyrics"]
+    assert saved["times"] == original["times"]
+    assert saved["look"]["bg"] == original["look"]["bg"]
+    assert [saved[k] for k in ("title", "artist", "mode")] == ["Test Song", "Test Artist", "word"]
+
+
+def test_downloaded_burn_helper_matches_the_repository(editor):
+    tab(editor, "export")
+    name, data = download(editor, lambda: editor.click("#bhelp"))
+    assert name == "Burn CD+G.zip"
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        assert z.testzip() is None
+        files = {i.filename: i for i in z.infolist()}
+        assert "Burn CD+G/Songs to burn/" in files
+        with open(os.path.join(ROOT, "Burn CD+G", "Burn CD+G.command"), "rb") as f:
+            assert z.read("Burn CD+G/Burn CD+G.command") == f.read()
+        assert files["Burn CD+G/Burn CD+G.command"].external_attr >> 16 & 0o111   # executable
+        with open(os.path.join(ROOT, "Burn CD+G", "READ ME.txt"), "rb") as f:
+            readme = f.read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")   # Windows line endings
+        assert z.read("Burn CD+G/READ ME.txt") == readme

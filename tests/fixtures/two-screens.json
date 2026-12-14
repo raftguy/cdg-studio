@@ -1,0 +1,11 @@
+{
+ "v": 1,
+ "lyrics": "Hel/lo there world\nSec/ond line here\n\nThird line",
+ "times": [[5.0, 5.4, 5.8, 6.2], [8.0, 8.5, 9.0, 9.6], [22.0, 22.8]],
+ "shows": [null, null, null],
+ "title": "Test Song",
+ "artist": "Test Artist",
+ "mode": "word",
+ "offset": 0.08,
+ "look": {"bg": "#0000aa", "text": "#ffffff", "sung": "#ffdd00", "out": "#000000", "title": "#66ddff"}
+}

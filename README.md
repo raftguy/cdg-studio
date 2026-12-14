@@ -11,7 +11,8 @@ Simple vibe-coded project to create cd-g files for old karaoke machines.
 | --- | --- |
 | `index.html` | The editor. One self-contained page; open it in a browser. |
 | `Burn CD+G/` | A double-click helper that burns MP3+G songs to a CD-R (Mac only). |
-| `mp3g2toc.py` | A command-line script that turns MP3+G pairs into a disc image for `cdrdao`. The helper does the same thing for you. |
+| `mp3g2toc.py` | A command-line script that turns MP3+G pairs into a disc image for `cdrdao`. The helper uses a copy of it to do the same thing for you. |
+| `tests/`, `tools/` | Automated tests, and the script that keeps the helper's copies up to date. See [Development](#development). |
 | `LICENSE` | MIT license. |
 
 ## Getting started
@@ -89,7 +90,7 @@ Tips:
 `mp3g2toc.py` needs Python 3, `ffmpeg` and `cdrdao`:
 
 ```bash
-python3 mp3g2toc.py disc "01 Song.mp3" "02 Song.mp3"   # each .mp3 needs a matching .cdg
+python3 mp3g2toc.py disc "01 Song.mp3" "02 Song.zip"   # each .mp3 needs a matching .cdg; .zip files and folders work too
 cdrdao scanbus                                          # find your burner's device name
 cd disc && cdrdao write --device "<device>" --speed 8 --eject disc.toc
 ```
@@ -116,6 +117,31 @@ cd disc && cdrdao write --device "<device>" --speed 8 --eject disc.toc
 - **One disc holds about 80 minutes** (roughly 15 to 20 songs).
 - **Burning has been tested on one Mac with one drive** (a slim USB DVD writer). Some drives, especially slim USB ones, don't write the lyric data reliably; full-size external burners are the safest choice.
 - Old TVs crop a little off every edge of the picture, so keep important parts of pictures away from the edges.
+
+## Development
+
+The editor and the burn helper don't need building: edit the files and open `index.html`.
+
+**One source for the burn helper.** The helper has to work on its own, so some files are copied into others:
+
+- `mp3g2toc.py` is the disc builder inside `Burn CD+G/Burn CD+G.command`.
+- `Burn CD+G.command` and `READ ME.txt` are copied into `index.html`, which offers them as the **Burn CD+G** download.
+
+Edit the originals, then run `python3 tools/sync_burn.py` to update the copies. The tests fail if a copy is out of date.
+
+**Tests.** They need Python 3, and `ffmpeg` for the tests that decode a real MP3:
+
+```bash
+pip install -r requirements-dev.txt
+python3 -m playwright install chromium     # or set CHROME_PATH to an installed Chrome
+python3 -m pytest
+```
+
+- `tests/test_disc_image.py`: the disc image (sector layout, padding, track order, .zip files, the 80-minute limit).
+- `tests/test_burn_helper.py`: the helper copies are in sync, and the whole helper runs with a stand-in for `cdrdao`.
+- `tests/test_editor.py`: opens `index.html` in a browser, loads a test project and checks the exports. The `.cdg` is checked with a separate decoder (`tests/cdg.py`): its colors, that each screen is drawn before its lyrics start, and that the color wipe happens on time. LRC, SRT, TTML, LRC import, saved projects and the helper download are checked too.
+
+GitHub Actions runs the tests on every pull request.
 
 ## License
 
