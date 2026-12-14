@@ -1,59 +1,82 @@
-# PRODUCT.md
+# Product
+
+<!-- impeccable:product-schema 1 -->
 
 ## Register
 
 product
 
-CD+G Studio is a working tool, not a marketing site. The interface exists to make one thing (a karaoke disc) and should get out of the way of the karaoke preview.
+## Platform
+
+web
 
 ## Users
 
-- **Owners of old CD+G karaoke machines**: thrift-store and hand-me-down units, often with a small black-and-white or low-resolution monitor, who want new songs on discs those machines can play.
-- **Home party hosts and families**: making a handful of songs for a birthday, holiday or a kid's favorite tracks. They are comfortable with a browser but not with Terminal, device names or audio jargon.
-- **Hobbyists and tinkerers**: people who enjoy getting old hardware working, and who will read the README and use the command-line tools.
+**Primary: karaoke hobbyists with older CD+G machines.** They want new songs on discs their machine can play. Their skill with old technology varies a lot: some know CD+G well, many have never heard of subcode, tile limits or a CD+G border. The editor has to stay approachable for the second group and explain each CD+G limitation in plain words where it matters, so nobody is surprised by what the disc looks like on their machine.
 
-They arrive with an MP3 and the words to a song, and leave with a disc that shows the lyrics, in time, on their machine. Most use a Mac. Sessions are short and occasional: someone may make three songs this month and none for half a year, so nothing can depend on remembering how it worked last time.
+**Secondary: smaller artists making karaoke versions of their own songs** to distribute beyond personal use. They care about a polished, correct result and about exports that work outside a disc (LRC, SRT, TTML).
 
 ## Product Purpose
 
 Make CD+G karaoke tracks from an MP3 and its lyrics, and burn them to a CD-R, without paid Windows-only software and without typing timestamps or terminal commands.
 
 Success means:
-- A first-time user times a song by tapping along, in roughly the length of the song plus a quick fix-up pass.
+- Someone new to CD+G can time a song by tapping along, then fix it up, without learning a timing syntax.
 - The disc works on the first burn: lyrics show, in time, readable on the machine's own screen.
-- What the preview shows is what the TV shows, so there are no surprises after burning.
+- What the preview shows is what the karaoke screen shows, so there are no surprises after burning.
 
-## Platform
+## Positioning
 
-- A single self-contained HTML page that runs in a desktop browser (Chrome, Safari, Firefox, Edge), online or opened as a local file. No install, no account, no server.
-- Desktop-first: timing uses the keyboard (Space to tap) and a pointer (dragging in the timeline). Layout must still hold at about 700 px wide, beside another window.
-- Burning happens outside the page: a double-click Mac helper script, or the installed desktop app version. Windows users burn with third-party CD+G software.
-- The output target is CD+G: a 300 × 216 screen with a 288 × 192 picture area, 16 colors, and slow drawing. Every visual feature is designed around those limits.
+A free, private, browser-based CD+G editor that runs from a single HTML file with no install, account or server. Timing is done by tapping along to the song, not by typing timestamps. The preview models real CD+G limits (the 288 × 192 picture area and border, 16 colors, slow screen drawing, black-and-white monitors) and explains them instead of hiding them. On a Mac, the same project goes to a burned disc with a double-click helper that finds the drive itself.
 
-## Brand Personality
+## Operating Context
 
-Warm, practical and a little playful, like a well-loved karaoke machine. Plain-spoken: it says what will happen in everyday words ("the screen takes about 2 seconds to draw") rather than format jargon ("R-W subcode packets"). Confident about defaults and honest about limits. The nostalgia lives in the karaoke preview, not in the chrome around it.
+- Discs are played on older home karaoke machines, for example Memorex units with a small black-and-white CRT, which can also be plugged into a TV.
+- Burning is done on a Mac with a USB CD/DVD burner and blank CD-R discs, using the "Burn CD+G" helper or the installed desktop app version.
+- Input is an MP3 plus lyrics typed or pasted in, or an imported LRC file; optional pictures and GIFs for backgrounds, title and end screens.
+- Work is saved as project files on the user's own computer; the page also keeps a local autosave in the browser.
+
+## Capabilities and Constraints
+
+**What it does:** lyrics entry with automatic screens; tap-to-time by line or word; a timeline editor for dragging timings; title, end and instrumental screens (countdown dots or progress bar); a second singer and duet colors; per-screen colors; background, title and per-screen pictures; animated GIFs on title and end screens only; a lyrics area box; a color budget display; a black-and-white preview; exports to CD+G (with MP3), LRC, SRT and TTML; LRC import; burning (Mac).
+
+**CD+G limits the design must respect:** a 300 × 216 screen of 6 × 12-pixel tiles, with a 288 × 192 picture area inside a one-color border; 16 colors on screen at once, from 4-bit RGB; drawing is slow (a full screen takes about 2 seconds), so animation is limited to non-singing screens.
+
+**Technical constraints:** one self-contained HTML file with no outside connections (system fonts only, no CDNs, no analytics). Burning uses cdrdao in raw mode; it is confirmed on a Mac only. Windows and Linux users can use the editor but burn with other CD+G software. The burn flow does not use a test run (simulate), because on some drives it leaves the disc marked as written.
+
+**Terminology:** screen, title screen, end screen, instrumental break, lyrics area, singer 1 / singer 2 / both, color budget, border, Burn CD+G helper.
+
+## Brand Commitments
+
+- Name: CD+G Studio.
+- Voice: warm and plain-spoken, a little playful. Everyday words that say what will happen ("the screen takes about 2 seconds to draw"), not format jargon. Honest about limits.
+- The repository and the standalone HTML carry no references to the AI tools used to build it, and no personal information.
 
 ## Anti-references
 
-- **Pro lyric editors like karlyriceditor**: typed timestamps, timing markup syntax, settings for fonts and colors that are hard to find or understand, many menus.
-- **DAW and video-editor density**: walls of tiny controls, panels within panels, jargon labels.
-- **Faux-retro kitsch**: CRT scanline filters over the whole app, pixel fonts for body text, neon and chrome. Retro belongs only inside the preview, where it is real.
-- **Generic AI and SaaS styling**: purple gradients, glassmorphism, glowing accents, hero banners, feature-card grids.
-- **Hidden failure**: anything that lets someone burn a disc that will look wrong, without warning them first.
+- **Pro lyric editors like karlyriceditor:** typed timestamps, timing markup syntax, and font and color settings that are hard to find or understand.
+- **Hidden failure:** anything that lets someone burn a disc that will look wrong without warning them first.
+- **Hard-to-read karaoke text:** heavy display fonts (such as Impact) that blur together at CD+G resolution.
 
-## Design Principles
+## Evidence on Hand
 
-1. **The preview is the truth.** It shows exactly what the karaoke screen will show, including the border, the 16-color limit, black-and-white monitors and drawing delays. If the output can't do something, the preview doesn't pretend it can.
-2. **Tap, don't type.** Timing comes from listening and pressing a key, and fixing comes from dragging. People never type a timestamp.
-3. **Explain limits where they bite.** CD+G constraints (colors, drawing speed, picture area) are shown at the moment they matter, in plain words with a fix, such as the color budget, drawing-time estimates and pre-export checks.
-4. **Private and local by default.** Songs, lyrics and pictures never leave the computer. No accounts, tracking or outside connections. Saving is explicit and understandable.
-5. **One screen, one job at a time.** The four tabs follow the real order of the work (Lyrics, Timing, Look, Export), and advanced tools (the timeline, the lyrics area, duets) stay out of the way until someone reaches for them.
+- Screenshots of the editor: `docs/screenshots/editor.png`, `docs/screenshots/timeline.png`, `docs/screenshots/look.png`.
+- Discs made with CD+G Studio have been burned on a Mac and played on a Memorex karaoke machine with a black-and-white CRT.
+- The README (`README.md`) documents use, burning, saving and privacy.
+- There are no testimonials, user counts, reviews or press. Do not invent any.
+
+## Product Principles
+
+1. **Transparent about CD+G.** Explain each limitation where it bites, in plain words, with what to do about it. Users of every skill level should understand why the disc will look the way it does.
+2. **The preview is the truth.** It shows what the karaoke screen will show, including the border, color limits, black-and-white monitors and drawing delays.
+3. **Tap, don't type.** Timing comes from listening and pressing a key; fixing comes from dragging. Nobody types a timestamp.
+4. **Private and local.** Songs, lyrics and pictures stay on the user's computer, with no accounts or outside connections.
+5. **Simple first, power when reached for.** The four tabs follow the order of the work (Lyrics, Timing, Look, Export). Advanced tools such as the timeline, lyrics area and duets stay out of the way until needed.
 
 ## Accessibility & Inclusion
 
-- Meet WCAG 2.1 AA for the interface in both light and dark themes: text contrast, visible focus, and 44 px targets for buttons and controls.
-- Everything in timing works from the keyboard, with shortcuts shown on screen. Dragging in the timeline always has a keyboard or button alternative (select a word, then nudge it with the arrow keys, undo).
-- Respect reduced-motion settings. The only motion is the karaoke wipe and playback.
-- Plain-language copy throughout: say what will happen and what to do next, with no format jargon, and the same word for the same thing everywhere.
-- Karaoke output must be readable for singers: large text, outlines by default, and checks that sung and unsung colors stay distinguishable on black-and-white screens and for people with color-vision differences.
+- Meet WCAG 2.1 AA for the interface: text contrast, visible focus, keyboard access and target sizes, in both light and dark themes.
+- Timing works fully from the keyboard, with shortcuts shown on screen. Dragging in the timeline has a keyboard or button alternative.
+- Respect reduced-motion settings; the only motion is the karaoke wipe and playback.
+- Plain-language copy for people unfamiliar with CD+G and old technology.
+- Karaoke output stays readable for singers: large text, outlines, and sung and unsung colors that stay distinguishable on black-and-white screens and for people with color-vision differences.
