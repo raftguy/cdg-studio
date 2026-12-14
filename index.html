@@ -276,6 +276,7 @@ label.f input[type=text],label.f select{min-height:44px;border:1px solid var(--f
 .sw input{width:40px;height:32px;border:0;padding:0;background:none;cursor:pointer}
 .cols.list{grid-template-columns:minmax(0,1fr);gap:0;max-width:420px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin:0 0 10px}
 .cols.list .sw{flex-direction:row-reverse;justify-content:space-between;min-height:48px;padding:6px 12px;font-size:15px;border:0;border-top:1px solid var(--ln);border-radius:0}.cols.list .sw:first-child{border-top:0}
+.grid2.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}.fr{max-width:420px}.rl{display:flex;justify-content:space-between;gap:12px}.rl #sizev{color:var(--ink);font-variant-numeric:tabular-nums}
 .prow{align-items:flex-end;gap:12px;margin:0 0 14px}.prow .psel{flex:1 1 200px;margin:0}
 .chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
@@ -398,13 +399,13 @@ textarea.bcpaste{min-height:64px}
     <div class="seg lkseg" role="group" aria-label="What to change"><button type="button" data-lk="song" aria-pressed="true">Whole song</button><button type="button" data-lk="scr" aria-pressed="false">This screen</button></div>
     <div id="lk-song">
     <details class="grp" id="g-text" open><summary><h2 class="gt">Text and colors</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
-      <div class="grid2">
+      <div class="grid2 two">
         <label class="f">Font<select id="font"></select></label>
         <label class="f">Outline<select id="outline"><option value="0">None</option><option value="1">Thin</option><option value="2">Thick</option></select></label>
-        <label class="f">Largest text size: <span id="sizev"></span><input class="r" type="range" id="size" min="12" max="22" step="1"></label>
-        <label class="chk"><input type="checkbox" class="tg" role="switch" id="bold"> Bold</label>
       </div>
-      <p class="help">Long lines shrink automatically to fit the screen.</p>
+      <label class="chk"><input type="checkbox" class="tg" role="switch" id="bold"> Bold</label>
+      <label class="f fr"><span class="rl"><span>Largest text size</span><span id="sizev"></span></span><input class="r" type="range" id="size" min="12" max="22" step="1"></label>
+      <p class="help">Long lines shrink to fit the screen.</p>
       <h3>Colors</h3>
       <div class="row prow"><label class="f psel">Color preset<select id="presets"></select></label><button type="button" id="artcol">Colors from image</button></div>
       <div class="cols list">
