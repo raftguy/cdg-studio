@@ -4,6 +4,8 @@ description: A friendly, private workbench for making karaoke CD+G discs.
 colors:
   spotlight-pink: "#d4004f"
   spotlight-pink-dark: "#ff4d8a"
+  button-pink-dark: "#ff8fb4"
+  plum-ink-dark: "#2a0612"
   ink: "#17171f"
   ink-dark: "#ececf1"
   paper: "#ffffff"
@@ -75,8 +77,15 @@ components:
     padding: "0 16px"
     height: "44px"
   button-primary:
-    backgroundColor: "{colors.ink}"
+    backgroundColor: "{colors.spotlight-pink}"
     textColor: "{colors.paper}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0 16px"
+    height: "44px"
+  button-primary-dark:
+    backgroundColor: "{colors.button-pink-dark}"
+    textColor: "{colors.plum-ink-dark}"
     typography: "{typography.control}"
     rounded: "{rounded.control}"
     padding: "0 16px"
@@ -154,7 +163,8 @@ The bench rejects the look of pro lyric editors (typed timestamps, menus of hard
 A neutral bench with one confident pink, a warm timing yellow and a dark TV. Every color has a light and a dark value; the app switches with the computer's theme.
 
 ### Primary
-- **Spotlight Pink** (#d4004f light, #ff4d8a dark): the selected tab's underline, the playhead, the live lyric line, focus rings, sliders, checkboxes, progress bars and status messages. It points at what is happening now.
+- **Spotlight Pink** (#d4004f light, #ff4d8a dark): primary buttons, the selected tab's underline, the playhead, the live lyric line, focus rings, sliders, checkboxes and progress bars. It points at what is happening now and what to press next.
+- **Button Pink, dark theme** (#ff8fb4 with Plum Ink #2a0612 text): primary buttons in dark mode only. It's lighter than the dark-theme Spotlight Pink so the button reads softly with dark text (8.7:1); thin pink marks such as underlines and focus rings keep #ff4d8a.
 
 ### Secondary
 - **Tapped-Word Yellow** (#ffe27a light, #5c4800 dark, with #17171f / #fff3c4 text): the background of every tapped word and the "Next tap" label. Yellow means timed.
@@ -165,7 +175,7 @@ A neutral bench with one confident pink, a warm timing yellow and a dark TV. Eve
 - **Over-Limit Red** (#c92a2a): a disc-length bar that runs past what fits on a CD.
 
 ### Neutral
-- **Ink** (#17171f light, #ececf1 dark): text and the primary button's fill.
+- **Ink** (#17171f light, #ececf1 dark): text, and the fill of selected segmented-control choices.
 - **Paper** (#ffffff light, #121216 dark): the page, inputs, cards and buttons.
 - **Bench Gray** (#f2f2f0 light, #1c1c22 dark): the work panel behind the tabs, the timeline drawer and code blocks.
 - **Rule Line** (#dcdcd8 light, #2e2e37 dark): borders, dividers and unselected button outlines.
@@ -173,7 +183,7 @@ A neutral bench with one confident pink, a warm timing yellow and a dark TV. Eve
 - **TV Bezel** (#1b1b22): the frame around the karaoke preview in both themes.
 
 ### Named Rules
-**The One Spotlight Rule.** Spotlight Pink marks the one thing that is selected, live or moving. It is never a background fill for large areas.
+**The One Spotlight Rule.** Spotlight Pink marks the one thing that is selected, live or moving, and the one button to press next. It is never a background fill for large areas.
 
 **The Yellow Means Timed Rule.** Tapped-Word Yellow appears only on words and lines that have a timing, so a glance shows what's left to tap.
 
@@ -218,7 +228,7 @@ Gently rounded everywhere, getting rounder as things get bigger: 4px for tapped-
 ### Buttons
 Friendly and roomy: 44px tall, 16px side padding, 10px corners and weight 500.
 - **Default:** Paper fill, Rule Line border, Ink text. On hover, the border darkens to Ink. Focus shows a 3px Spotlight Pink ring, offset 2px.
-- **Primary:** Ink fill with Paper text, which inverts in dark mode. It's used for the main action in an area: Load MP3, Play, Download MP3+G.
+- **Primary:** Spotlight Pink fill (#d4004f) with white text in light mode; Button Pink (#ff8fb4) with Plum Ink text (#2a0612) in dark mode. One per area, for the main action: Load MP3, Play, Download MP3+G. (Decided December 2026; the editor switches from Ink-filled primaries as part of the button hierarchy fixes.)
 - **Small:** 30px tall and 13px text, used inside screen headers and lists (Clear, Colors, Add image, Remove).
 - File pickers are labels styled as buttons, so they behave the same way.
 
@@ -250,7 +260,7 @@ Shortcuts are shown as small keycaps: Bench Gray, 6px corners and a 2px bottom b
 
 ### Do:
 - **Do** keep Spotlight Pink (#d4004f, #ff4d8a dark) as the single accent, for selection, focus, live state and progress.
-- **Do** give each area one primary button (Ink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.
+- **Do** give each area one primary button (pink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.
 - **Do** keep controls 44px tall with 10px corners, and small in-list buttons at 30px.
 - **Do** show CD+G limits on the bench, where they matter, with a short plain-language line and a fix.
 - **Do** keep help text to one or two short lines in 14px Quiet Text. Put longer explanations behind a "More about this" toggle.
@@ -259,6 +269,7 @@ Shortcuts are shown as small keycaps: Bench Gray, 6px corners and a 2px bottom b
 
 ### Don't:
 - **Don't** fill large areas with Spotlight Pink or use it as decoration.
+- **Don't** put black text on the #ff4d8a pink; dark-mode buttons use #ff8fb4 with #2a0612 text.
 - **Don't** put more than one primary button in the same area, or line up many equal buttons in one row.
 - **Don't** add shadows to cards, buttons or panels.
 - **Don't** style the bench with the karaoke palette; the user's colors stay inside the TV.
