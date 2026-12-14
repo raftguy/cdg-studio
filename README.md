@@ -10,7 +10,6 @@ Simple vibe-coded project to create cd-g files for old karaoke machines.
 | File | What it is |
 | --- | --- |
 | `index.html` | The editor. One self-contained page; open it in a browser. |
-| `vendor/lame.min.js` | The MP3 encoder used only to convert non-MP3 songs ([lamejs](https://github.com/zhuker/lamejs), a JavaScript port of [LAME](https://lame.sourceforge.io/), LGPL). |
 | `Burn CD+G/` | A double-click helper that burns MP3+G songs to a CD-R (Mac only). |
 | `mp3g2toc.py` | A command-line script that turns MP3+G pairs into a disc image for `cdrdao`. The helper does the same thing for you. |
 | `LICENSE` | MIT license. |
@@ -18,7 +17,7 @@ Simple vibe-coded project to create cd-g files for old karaoke machines.
 ## Getting started
 
 Either:
-- **Open it from your computer:** download `index.html` and double-click it. It works offline. To convert FLAC, WAV and other non-MP3 songs offline, keep the `vendor` folder next to it; without it, the converter is fetched from the web the first time it's needed.
+- **Open it from your computer:** download `index.html` and double-click it. It works offline.
 - **Use it as a web page:** in this repository's **Settings → Pages**, set the source to **Deploy from a branch**, branch `main`, folder `/ (root)`. It's then available at `https://raftguy.github.io/cdg-studio/`.
 
 It was built and tested in Chrome, and should work in current versions of Safari, Firefox and Edge.
@@ -28,22 +27,17 @@ It was built and tested in Chrome, and should work in current versions of Safari
 The editor has four tabs, used roughly in order. The preview on the left shows the karaoke screen as it will look on a TV. Each tab gets a pink tick when that step is done: your own lyrics are in, every line is timed, you've looked at Look, and you've downloaded or burned the latest version.
 
 ### Songs (whole albums)
-- One project can hold a whole album. **Add album folder** takes a folder of songs (subfolders too), **Add songs** takes several files at once, and you can drop folders, files or a Bandcamp `.zip` anywhere on the page. Click a song to edit it; ↑ / ↓ set the disc order.
-- Other files in the folder are used too: the cover picture (`cover`, `folder`, `front`… or the biggest picture) becomes the background and title screen, a picture named `back` becomes the end screen, and `.lrc` or `.txt` lyrics named like a song (`01 Song.lrc` or `Song.txt`) are added to it, with the timing from `.lrc` files.
-- Titles, artists, track numbers and any lyrics stored in the MP3 tags are filled in for you. The album art (`cover.jpg` in the zip, or the picture inside the MP3) becomes the background and title-screen picture, and the lyric, wipe and title colors are picked to match it. **Colors from picture** in the Look tab does the same for any picture you add.
-- The disc total shows against 80:00. You're warned when the songs won't fit on an 80-minute CD-R, need an 80-minute disc rather than a 74-minute one, or go over 99 tracks. What counts is playing time: a CD stores plain CD audio, so MP3 bitrate doesn't change how much fits.
-- **Download all songs (.zip)** gives you every song as numbered `.mp3` + `.cdg` pairs, ready for the Burn CD+G helper.
+- One project can hold a whole album. Use **Add album folder**, **Add songs**, or drop folders, files or a Bandcamp `.zip` on the page. Click a song to edit it; ↑ / ↓ set the disc order.
+- Tags fill in titles, artists and lyrics. A folder's cover image becomes the background and title screen and sets the colors; an image named `back` becomes the end screen. `.lrc` or `.txt` lyrics named like a song are added to it, with the `.lrc` timing.
+- MP3s are used as they are. FLAC, WAV, AIFF, AAC and Ogg are converted to MP3 320 (Apple Lossless only in Safari). The converter, [lamejs](https://github.com/zhuker/lamejs) (LGPL), is built into the page.
+- The disc total shows against 80:00, with a warning before it won't fit on a CD-R.
+- **Download all songs (.zip)** gives you every song's files, numbered for the Burn CD+G helper.
 
 #### From Bandcamp
-Bandcamp has no sign-in for apps (its API is only for labels and merch partners), so you download as usual and drop the files in:
-1. In your Bandcamp collection, click **download** on the album or song, choose **MP3 320**, and add the `.zip` with **Add songs**.
-2. Drag the **CD+G lyrics** button (Songs tab) to your bookmarks bar. On the album's Bandcamp page, click it: it copies the lyrics for every song on the page. Paste them into the box in the Songs tab. Or save the album page (Ctrl+S / Cmd+S) and add the `.html` file instead.
-
-Lyrics you've already timed are never replaced.
+Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and add the `.zip`. For lyrics, drag the **CD+G lyrics** button to your bookmarks bar, click it on the album's Bandcamp page, and paste into the Songs tab. Lyrics you've already timed are never replaced.
 
 ### 1. Lyrics
 - **Load song** (top right) loads the song. If the file is named `Artist - Title.mp3`, the title and artist are filled in for you.
-- MP3s are used exactly as they are. FLAC, WAV, AIFF, AAC (.m4a) and Ogg files are converted to MP3 320 when you add them, because MP3+G needs an MP3. Apple Lossless (ALAC) only converts in browsers that can play it, such as Safari.
 - Paste the lyrics. Each line becomes one line on screen, and a **blank line starts a new screen**. A screen holds up to 5 lines; longer verses are split for you.
 - To time syllables separately, split a word with `/`, as in `beau/ti/ful`. The slash doesn't show on screen.
 - **Import .lrc** loads lyrics with timing from an LRC file.
