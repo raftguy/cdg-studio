@@ -238,7 +238,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .gb>label.f,.gb>div>label.f{margin-top:12px}
 .gb{padding:0 0 20px}
 .gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}
-.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
+.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .th{max-width:260px;margin-bottom:8px}.bgimg .row{margin:0 0 4px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:14px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
 
 textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
@@ -421,7 +421,7 @@ textarea.bcpaste{min-height:64px}
     <div class="seg lkseg" role="group" aria-label="What to change"><button type="button" data-lk="song" aria-pressed="true">Whole song</button><button type="button" data-lk="scr" aria-pressed="false">This screen</button></div>
     <div id="lk-song">
     </div>
-    <details class="grp" id="g-text" open><summary><h2 class="gt">Text and colors</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
+    <details class="grp" id="g-text" open><summary><h2 class="gt">Font and size</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
       <div class="grid2 two">
         <label class="f">Font<select id="font"></select></label>
         <label class="f">Outline<select id="outline"><option value="0">None</option><option value="1">Thin</option><option value="2">Thick</option></select></label>
@@ -429,10 +429,16 @@ textarea.bcpaste{min-height:64px}
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="bold"> Bold</label>
       <label class="f fr"><span class="rl"><span>Largest text size</span><span id="sizev"></span></span><input class="r" type="range" id="size" min="12" max="22" step="1"></label>
       <p class="help">Long lines shrink to fit the screen.</p>
-      <h3>Colors</h3>
+    </div></details>
+    <details class="grp" id="g-img" open><summary><h2 class="gt">Colors and background</h2><span class="gs" id="gs-img"></span></summary><div class="gb">
       <div class="row prow"><div class="f psel"><span id="pslab">Color preset</span><div class="pdd"><button type="button" id="presets" aria-haspopup="listbox" aria-expanded="false" aria-controls="preslist" aria-labelledby="pslab presets"><span class="pn"></span><span class="pdots" aria-hidden="true"></span><svg class="ic chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div id="preslist" role="listbox" aria-labelledby="pslab" hidden></div></div></div><button type="button" id="artcol">Colors from image</button></div>
+      <h3>Background</h3>
+      <div class="cols list" id="bgcolrow"><label class="sw"><input type="color" id="c-bg"> Background color</label></div>
+      <div class="bgimg"><div class="th" id="th-bg" hidden>No background image</div>
+        <div class="row"><label class="btn" for="f-bg" id="bgpick">Use an image instead</label><input id="f-bg" type="file" accept="image/*"><button type="button" id="x-bg" hidden>Use a color instead</button></div></div>
+      <p class="help" id="bghelp"></p>
+      <h3>Text</h3>
       <div class="cols list">
-        <label class="sw"><input type="color" id="c-bg"> Background</label>
         <label class="sw"><input type="color" id="c-text"> Lyrics</label>
         <label class="sw"><input type="color" id="c-sung"> Sung</label>
         <label class="sw"><input type="color" id="c-out"> Outline</label>
@@ -440,17 +446,9 @@ textarea.bcpaste{min-height:64px}
       </div>
       <p class="help">The preview shows each color as the disc will.</p>
       <p class="help" id="sharenote" hidden></p>
-      <details class="more"><summary>More about colors</summary>
-        <p>CD+G has 4,096 colors, so your picks are rounded to the nearest one.</p>
-        <p>To change colors for one screen, pick it under the TV and choose <b>This screen</b>.</p>
-      </details>
-    </div></details>
-    <details class="grp" id="g-img"><summary><h2 class="gt">Background image</h2><span class="gs" id="gs-img"></span></summary><div class="gb">
       <div id="budget"></div>
-      <div class="imgs one">
-        <div><div class="th" id="th-bg">No background image</div>
-          <div class="row"><label class="btn" for="f-bg">Background image</label><input id="f-bg" type="file" accept="image/*"><button type="button" id="x-bg" hidden>Remove</button></div></div>
-      </div>
+      <div id="imgset" hidden>
+      <h3>Image settings</h3>
       <div class="grid2">
         <label class="f">Image colors: <span id="icv"></span><input class="r" type="range" id="icol" min="2" max="16" step="1" list="icol-free"><datalist id="icol-free"><option value="11"></option></datalist></label>
         <label class="f">Darken image: <span id="idv"></span><input class="r" type="range" id="idark" min="0" max="80" step="5"></label>
@@ -467,11 +465,14 @@ textarea.bcpaste{min-height:64px}
       <p class="help" id="bdhelp"></p>
       <p class="help" id="imgcost"></p>
       <p class="help">Images are simplified to a few flat colors. A 3:2 image (like 1200 × 800) fits with no cropping.</p>
-      <details class="more"><summary>More about images</summary>
+      </div>
+      <details class="more"><summary>More about colors and images</summary>
+        <p>CD+G has 4,096 colors, so your picks are rounded to the nearest one.</p>
         <p>A CD+G screen has 16 colors in total. The lyrics use 5, leaving up to 11 for images.</p>
+        <p>With a background image, the background color isn't used: the image covers the whole screen.</p>
         <p><b>Fill the screen</b> crops images that aren't 3:2 (the screen's shape). <b>Show the whole image</b> shrinks them to fit and fills the edges with the image's own edge color.</p>
         <p>Fewer colors and less detail make each screen change draw faster. Darkening keeps the lyrics readable.</p>
-        <p>The title screen, the end screen and each lyrics screen can have their own image: pick the screen under the TV and choose <b>This screen</b>.</p>
+        <p>To change colors for one screen, or give the title screen, the end screen or a lyrics screen its own image, pick it under the TV and choose <b>This screen</b>.</p>
       </details>
     </div></details>
     <details class="grp" id="g-duet"><summary><h2 class="gt">Second singer</h2><span class="gs" id="gs-duet"></span></summary><div class="gb">
@@ -2457,8 +2458,11 @@ function paintBorderUI(){const k=S.look,pick=k.borderMode==='pick';if(!$('#bmode
   $('#bdhelp').innerHTML=!imgs?'The border matters once you add an image.':pick?`Uses the closest of the screen's colors:${sw}.`:`Matches your image's edges${sw}, so the picture seems to reach the edge of the TV.`}
 function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
   const pn=presetName();$('#presets .pn').textContent=pn||'Custom colors';$('#presets .pdots').innerHTML=pdots(k);$('#presets').dataset.v=pn||'';
-  $('#gs-text').textContent=`${k.font}, ${pn||'custom colors'}`;
-  $('#gs-img').textContent=S.img.bg?'On':'None';
+  $('#gs-text').textContent=`${k.font}, ${k.size} px`;
+  $('#gs-img').textContent=`${pn||'Custom colors'}, ${S.img.bg?'image':'plain'} background`;
+  {const bg=!!S.img.bg,any=bg||!!S.img.title||!!S.img.end||S.lines.some(l=>l.img);
+    $('#bgcolrow').hidden=bg;$('#th-bg').hidden=!bg;$('#bgpick').textContent=bg?'Change image':'Use an image instead';
+    $('#bghelp').textContent=bg?'The image covers the whole screen, so the background color is not used.':'';$('#bghelp').hidden=!bg;$('#imgset').hidden=!any}
   $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Hidden';
   const d=S.lines.filter(l=>(l.singer||1)>1).length;$('#gs-duet').textContent=d?`Used on ${d} line${d>1?'s':''}`:'Not used';
   $('#gs-adv').textContent=`${k.boxOn?'Custom area':'Whole screen'}, ${k.lead} s lead${k.scroll?', smooth scroll':(k.roll?', replace sung lines':'')+(k.instant?', instant screens':'')}`;
