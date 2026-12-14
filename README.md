@@ -88,6 +88,7 @@ Under the preview is a strip with every screen in the song, in order: the title 
 
 **Whole song**
 
+- **Copy look from another song** (shown when the disc has more than one song) copies the parts you tick from another song onto this one. **Undo copy** puts things back.
 - **Text and colors:** font, outline and size (long lines shrink to fit). Pick a **Color preset** to start from (the menu shows each preset's five colors as dots), then adjust any color below it. **Black & white TV** reads well on black-and-white karaoke monitors.
 - **Background image:** the picture behind every screen that has none of its own. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. The **color budget** shows how the 16 colors a CD+G screen can use are shared, and a bar under it shows how much of the image each color covers. Push **Image colors** past 11 (up to 16) and the image also shares the text colors, which shift slightly toward the image but stay readable. Click an image color in the budget to change, lock or remove it, or use **Pick from image** to lock a color you click on. **Border** fills the CD+G border (the strip around the picture area) to match the image's edges, so the picture seems to reach the edge of the TV; choose **Pick a color** to use your own color instead (the closest of the screen's colors).
 - **Second singer:** sung colors for singer 2 and for lines both singers share.
@@ -98,7 +99,7 @@ Under the preview is a strip with every screen in the song, in order: the title 
 
 **This screen** (the one picked in the strip)
 
-- **A lyrics screen** can have its own colors and its own image.
+- **A lyrics screen** can have its own colors and its own image. **Copy this style to other screens** gives its colors, its image or both to the screens you tick; **Every other screen** ticks alternate screens, for a two-color pattern. **Undo copy** puts things back.
 - **Title screen:** song title and artist, whether its words show (turn them off if your title image has its own), and its image, which can be an animated GIF.
 - **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message. The settings cover every break in the song. If the song has no long break yet, **Instrumental breaks** at the bottom of Whole song opens them.
 - **End screen:** a message after the last line, and its image (also an animated GIF if you like).

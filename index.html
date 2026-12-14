@@ -65,7 +65,7 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .spside{display:grid;gap:16px}
 .card{background:var(--pan);border-radius:14px;padding:18px;display:grid;gap:10px}.card h3{margin:0;font-size:18px}
 .card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}.card li.bad::before{content:"! ";color:var(--warn);font-weight:700}.card li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
-.card>button,.card>.btn{justify-content:center}.apf{border:0;margin:14px 0 0;padding:0;min-width:0}.apn{font-size:14px;font-weight:700;color:var(--ink);padding:0;margin-bottom:2px}#g-apply .chk{min-height:36px;margin:0;font-size:15px}#g-apply .lnk{min-height:36px;padding:0;font-size:14px}#g-apply .row{margin-top:12px}#g-apply #apgo{flex:1;justify-content:center}.card p:empty{display:none}
+.card>button,.card>.btn{justify-content:center}.apf{border:0;margin:14px 0 0;padding:0;min-width:0}.subp{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px 14px 12px;margin:8px 0 12px}.subp .chk{min-height:36px;margin:0;font-size:15px}.subp .row{margin-top:12px;gap:14px}.subp .lnk{min-height:36px;padding:0;font-size:14px}#cslist{max-height:240px;overflow:auto}#cslist .mut{margin-left:6px;font-size:13px}#cfwrap{margin:0 0 6px}#cswrap{margin-top:14px}#cfbtn[aria-expanded=true],#csbtn[aria-expanded=true]{border-color:var(--ink)}.apn{font-size:14px;font-weight:700;color:var(--ink);padding:0;margin-bottom:2px}#g-apply .chk{min-height:36px;margin:0;font-size:15px}#g-apply .lnk{min-height:36px;padding:0;font-size:14px}#g-apply .row{margin-top:12px}#g-apply #apgo{flex:1;justify-content:center}.card p:empty{display:none}
 details.card.grp{border:0;padding:4px 18px}details.card .gt{font-size:16px}
 .grip{color:var(--mut);cursor:grab;border:0;background:none;padding:0;min-height:44px;min-width:28px;justify-content:center}.grip:hover{color:var(--ink);background:none}.grip:active{cursor:grabbing}
 #songs li{cursor:pointer;transition:background .12s,border-color .12s}#songs li:hover{background:var(--pan);border-color:var(--fld)}#songs li.on:hover{border-color:var(--acc)}#songs li:hover .pill{background:var(--bg)}#songs li:hover .sname b{text-decoration:underline}
@@ -405,6 +405,15 @@ textarea.bcpaste{min-height:64px}
   <div class="tab" id="t-look">
     <div class="seg lkseg" role="group" aria-label="What to change"><button type="button" data-lk="song" aria-pressed="true">Whole song</button><button type="button" data-lk="scr" aria-pressed="false">This screen</button></div>
     <div id="lk-song">
+    <div id="cfwrap" hidden>
+      <button type="button" id="cfbtn" aria-expanded="false" aria-controls="cfpanel">Copy look from another song</button>
+      <div id="cfpanel" class="subp" hidden>
+        <label class="f"><span class="apn">Copy the look of</span><select id="cfsrc"></select></label>
+        <fieldset class="apf"><legend class="apn">What to copy</legend><div id="cfwhat" class="aplist"></div></fieldset>
+        <div class="row"><button type="button" class="pri" id="cfgo">Copy onto this song</button><button type="button" class="lnk" data-lookundo hidden>Undo copy</button></div>
+        <p class="help">This replaces those settings on this song. Lyrics, timing and single-screen colors or images stay as they are.</p>
+      </div>
+    </div>
     <details class="grp" id="g-text" open><summary><h2 class="gt">Text and colors</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
       <div class="grid2 two">
         <label class="f">Font<select id="font"></select></label>
@@ -496,7 +505,17 @@ textarea.bcpaste{min-height:64px}
     </div>
     <div id="lk-scr" hidden>
       <div class="scrhead"><h2 id="ps-name"></h2><span class="mut" id="ps-sub"></span></div>
-      <div id="ps-page"><div id="scr-edit"></div></div>
+      <div id="ps-page"><div id="scr-edit"></div>
+        <div id="cswrap" hidden>
+          <button type="button" id="csbtn" aria-expanded="false" aria-controls="cspanel">Copy this style to other screens</button>
+          <div id="cspanel" class="subp" hidden>
+            <fieldset class="apf"><legend class="apn">Onto these screens</legend>
+              <div class="row cspk"><button type="button" class="lnk" data-cspick="alt">Every other screen</button><button type="button" class="lnk" data-cspick="all">All</button><button type="button" class="lnk" data-cspick="none">None</button></div>
+              <div id="cslist" class="aplist"></div></fieldset>
+            <fieldset class="apf"><legend class="apn">What to copy</legend><div class="aplist"><label class="chk"><input type="checkbox" id="cs-col" checked> Colors</label><label class="chk"><input type="checkbox" id="cs-img" checked> Image</label></div></fieldset>
+            <div class="row"><button type="button" class="pri" id="csgo" disabled>Copy</button><button type="button" class="lnk" data-lookundo hidden>Undo copy</button></div>
+          </div>
+        </div></div>
       <div id="ps-title" hidden>
         <label class="chk"><input type="checkbox" class="tg" role="switch" id="card"> Show the title screen</label>
         <p class="help" id="ps-title-why" hidden></p>
@@ -2371,7 +2390,7 @@ function renderScrPanel(){const it=STRIP.find(i=>i.key===SEL),kind=it?it.kind:SE
   $('#ps-name').textContent=!kind?'Pick a screen under the TV':kind==='page'?it.label:{title:'Title screen',inst:'Instrumental breaks',end:'End screen'}[kind];
   let sub='';if(kind==='page'){const t=S.lines[S.pages[it.pi][0]].text;sub='“'+(t.length>32?t.slice(0,31)+'…':t)+'”'}
   $('#ps-sub').textContent=sub;
-  if(kind==='page')renderScrEdit(it.pi);
+  if(kind==='page')renderScrEdit(it.pi);csRender();
   if(kind==='title'){const first=T.shown[0],has=S.img.title||((S.title||S.artist)&&S.look.titleText!==false);
     const why=!S.look.card||T.title?'':!first?'It appears once the lyrics are timed.':first.show<2?`No room for it yet: the first lyrics appear at ${fmt(first.show)}, and the title screen needs 2 seconds before them.`:!has?'Nothing to show yet: add a title, an artist or an image.':'';
     $('#ps-title-why').textContent=why;$('#ps-title-why').hidden=!why}
@@ -2405,7 +2424,7 @@ const KEY='cdg-studio-v1';let st=0;
 const proj=()=>({v:1,lyrics:S.lyrics,times:times(),shows:shows(),title:S.title,artist:S.artist,mode:S.mode,offset:S.offset,look:S.look,songName:S.songName,img:S.img,pimgs:S.lines.map(l=>l.img||null),ends:ends(),singers:S.lines.map(l=>l.singer||1),pcolors:S.lines.map(l=>l.colors||null),conf:S.lines.map(l=>l.toks.map(k=>{const v=confOf(k);return v==null?null:Math.round(v*100)/100}))});
 let warnedSave=false;
 function saveSoon(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(proj()))}catch(e){if(!warnedSave&&!DISC.cur){warnedSave=true;flash('Too big to keep automatically. Use Save project to keep your work.')}}discSoon()},500)}
-function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');SEL=null;PEEK=null;
+function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');SEL=null;PEEK=null;lookBack=null;$$('[data-lookundo]').forEach(b=>b.hidden=true);csFor='';
   S.title=String(o.title??'');S.artist=String(o.artist??'');S.mode=o.mode==='word'?'word':'line';
   S.offset=Number.isFinite(+o.offset)?+o.offset:0.08;S.look={...S.look,...(o.look||{})};
   if(!FONTS.includes(S.look.font))S.look.font='Arial';
@@ -4024,7 +4043,7 @@ function renderSongs(){const box=$('#songs');if(!box)return;syncCur();const t=di
 function paintSw(){const n=DISC.songs.length,i=DISC.songs.findIndex(s=>s.id===DISC.cur),multi=n>1&&i>=0;
   $('#swnum').hidden=!multi;$('#swnum').textContent=i+1;$('#swtitle').textContent=S.title||'Untitled song';$('#swartist').textContent=S.artist;
   $('#swof').textContent=multi?`track ${i+1} of ${n}`:'';$('#songsw').setAttribute('aria-label',`Song: ${S.title||'Untitled song'}${multi?`, track ${i+1} of ${n}`:''}. Switch song`);
-  $('.swrap').hidden=VIEW==='songs';$('#multinote').hidden=n<2}
+  $('.swrap').hidden=VIEW==='songs';$('#cfwrap').hidden=!multi;if(!multi)cfOpen(false);$('#multinote').hidden=n<2}
 function songMenu(on){const m=$('#songmenu');m.hidden=!on;$('#songsw').setAttribute('aria-expanded',on);if(!on)return;const n=DISC.songs.length;
   m.innerHTML=(n?`<p class="smh"><span>${n>1?'On this disc':'Your song'}</span><span>${n>1?mmss(discSecs())+' of 80:00':''}</span></p><ol>${DISC.songs.map((s,i)=>{const f=!!s.lines&&s.timed>=s.lines,ok=f&&s.mp3,st=!s.mp3?'No audio yet':!s.lyr?'No lyrics yet':!s.timed?'Not timed':f?'':`Timing ${s.timed} of ${s.lines}`;
       return `<li><button type="button" data-mopen="${s.id}"${s.id===DISC.cur?' aria-current="true"':''}><span class="trk">${i+1}</span><span class="smt"><b>${esc(s.title||'Untitled')}</b><span>${esc([s.artist,s.mp3?mmss(s.dur):'',st].filter(Boolean).join(' · '))}</span></span><i class="dot ${ok?'ok':s.timed?'part':''}" title="${ok?'Ready':st}"></i></button></li>`}).join('')}</ol>`
@@ -4085,6 +4104,36 @@ const APG=[['text','Text style (font, size, outline)',['font','size','bold','out
   ['end','End screen',['endOn','endText'],'end'],
   ['layout','Lyrics area and screen timing',['lead','boxOn','box','instant','scroll','roll','scrollSize'],null]];
 $('#apwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-apg="${g[0]}" checked> ${g[1]}</label>`).join('');
+function applyParts(from,parts,look,img){for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}}
+// One step of undo for a copied look, on the open song.
+let lookBack=null;
+function lookSnap(){lookBack={id:DISC.cur,look:JSON.stringify(S.look),img:{...S.img},lines:S.lines.map(l=>({colors:l.colors?{...l.colors}:null,img:l.img||null}))};$$('[data-lookundo]').forEach(b=>b.hidden=false)}
+function lookRefresh(){processImages();rcache.clear();syncLook();changed()}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-lookundo]')||!lookBack)return;const b=lookBack;lookBack=null;$$('[data-lookundo]').forEach(x=>x.hidden=true);
+  if(b.id!==DISC.cur||b.lines.length!==S.lines.length){flash("Can't undo: the song has changed since.");return}
+  S.look=JSON.parse(b.look);S.img=b.img;S.lines.forEach((l,i)=>{l.colors=b.lines[i].colors;l.img=b.lines[i].img});lookRefresh();flash('Copy undone.')});
+/* Look step, Whole song: pull a look from another song on the disc onto this one. */
+$('#cfwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-cfg="${g[0]}" checked> ${g[1]}</label>`).join('');
+function cfOpen(on){$('#cfpanel').hidden=!on;$('#cfbtn').setAttribute('aria-expanded',on);if(!on)return;const sel=$('#cfsrc'),prev=sel.value;
+  sel.innerHTML=DISC.songs.map((s,i)=>s.id===DISC.cur?'':`<option value="${s.id}">${i+1}. ${esc(s.title||'Untitled')}</option>`).join('');if([...sel.options].some(o=>o.value===prev))sel.value=prev}
+$('#cfbtn').addEventListener('click',()=>cfOpen($('#cfpanel').hidden));
+$('#cfwhat').addEventListener('change',()=>{$('#cfgo').disabled=!$$('#cfwhat input:checked').length});
+$('#cfgo').addEventListener('click',async()=>{const src=$('#cfsrc').value,parts=APG.filter(g=>$(`[data-cfg=${g[0]}]`).checked),from=src&&await dbGet('proj',src);
+  if(!from||!from.look){flash("That song has no look saved yet. Open it once, then try again.");return}
+  lookSnap();applyParts(from,parts,S.look,S.img);lookRefresh();flash(`Copied the look of ${DISC.songs.find(s=>s.id===src)?.title||'that song'}.`)});
+/* Look step, This screen: give other lyrics screens this screen's colors and image. */
+let csFor='';
+function csRender(force){const it=STRIP.find(i=>i.key===SEL),ok=!!it&&it.kind==='page'&&S.pages.length>1;$('#cswrap').hidden=!ok;if(!ok||$('#cspanel').hidden)return;
+  const key=it.pi+'/'+S.pages.length;if(key===csFor&&!force)return;csFor=key;
+  $('#cslist').innerHTML=S.pages.map((pg,pi)=>{if(pi===it.pi)return '';const t=S.lines[pg[0]].text;return `<label class="chk"><input type="checkbox" value="${pi}"> Screen ${pi+1}<span class="mut">${esc(t.length>26?t.slice(0,25)+'…':t)}</span></label>`}).join('');csSync()}
+function csSync(){const n=$$('#cslist input:checked').length;$('#csgo').disabled=!n||!($('#cs-col').checked||$('#cs-img').checked);$('#csgo').textContent=n?`Copy to ${n} screen${n>1?'s':''}`:'Copy'}
+$('#csbtn').addEventListener('click',()=>{const on=$('#cspanel').hidden;$('#cspanel').hidden=!on;$('#csbtn').setAttribute('aria-expanded',on);if(on)csRender(true)});
+$('#cspanel').addEventListener('change',csSync);
+$('#cspanel').addEventListener('click',e=>{const b=e.target.closest('[data-cspick]');if(!b)return;const it=STRIP.find(i=>i.key===SEL);if(!it)return;
+  $$('#cslist input').forEach(i=>i.checked=b.dataset.cspick==='all'||(b.dataset.cspick==='alt'&&(+i.value-it.pi)%2===0));csSync()});
+$('#csgo').addEventListener('click',()=>{const it=STRIP.find(i=>i.key===SEL);if(!it||it.kind!=='page')return;const src=S.lines[S.pages[it.pi][0]],ids=$$('#cslist input:checked').map(i=>+i.value),col=$('#cs-col').checked,im=$('#cs-img').checked;
+  lookSnap();for(const pi of ids){const l=S.lines[S.pages[pi]?.[0]];if(!l)continue;if(col)l.colors=src.colors?{...src.colors}:null;if(im)l.img=src.img||null}
+  lookRefresh();$$('#cslist input').forEach(i=>i.checked=false);csSync();flash(`Copied to ${ids.length} screen${ids.length>1?'s':''}.`)});
 function renderApply(){const g=$('#g-apply');if(!g)return;g.hidden=DISC.songs.length<2;if(g.hidden)return;
   const sel=$('#apsrc'),prev=sel.value,nm=(s,i)=>`${i+1}. ${esc(s.title||'Untitled')}`;
   sel.innerHTML=DISC.songs.map((s,i)=>`<option value="${s.id}">${nm(s,i)}</option>`).join('');
@@ -4099,7 +4148,7 @@ $('#apall').addEventListener('click',()=>{const all=$$('#aplist input'),on=!all.
 $('#apgo').addEventListener('click',async()=>{const src=$('#apsrc').value,ids=$$('#aplist input:checked').map(i=>i.value),parts=APG.filter(g=>$(`[data-apg=${g[0]}]`).checked);
   const from=src===DISC.cur?{look:S.look,img:S.img}:await dbGet('proj',src);
   if(!from||!from.look){flash("That song has no look saved yet. Open it once, then try again.");return}
-  const put=(look,img)=>{for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}};
+  const put=(look,img)=>applyParts(from,parts,look,img);
   for(const id of ids){const s=DISC.songs.find(x=>x.id===id);if(!s)continue;
     if(id===DISC.cur){put(S.look,S.img);processImages();rcache.clear();syncLook();changed();continue}
     const p=(await dbGet('proj',id))||freshProj(s);p.look=p.look||{};p.img=p.img||{};put(p.look,p.img);await dbPut('proj',id,p)}
