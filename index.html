@@ -248,8 +248,7 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
     </div>
     <div class="row"><button type="button" id="autot">Auto-time words</button>
       <select id="autometh" class="sel" aria-label="Auto-time method"><option value="quick">Quick</option><option value="ai">Accurate (46 MB download)</option><option value="iso">Most accurate (86 MB download)</option></select>
-      <label class="chk"><input type="checkbox" id="autoredo"> Redo words already timed</label><span class="mut" id="autost" aria-live="polite"></span></div>
-    <div class="help"><p>Auto-time places each word for you, as a draft to fix in the Timeline editor.</p><details class="more"><summary>More about auto-time</summary><p><b>Quick</b> works instantly but needs the line starts tapped or imported first.</p><p><b>Accurate</b> uses a speech model that recognizes the sung words, so it can time the lines too. <b>Most accurate</b> also separates the voice from the band first, which takes about a minute.</p><p>The models download once and stay on this computer. Your song never leaves it.</p></details></div>
+      <label class="chk"><input type="checkbox" id="autoredo"> Redo timed words</label><span class="mut" id="autost" aria-live="polite"></span></div>
     <p class="help" id="autonote"></p>
     <div class="help" id="modehelp"></div>
     <div id="next"></div>
@@ -1451,7 +1450,7 @@ function analyzeSong(){const f=S.song;if(!f)return Promise.resolve(null);
   paintAuto();return AUTO.busy}
 function paintAuto(){const b=$('#autot'),st=$('#autost');if(!b)return;
   st.textContent=!S.song?'Load the song to use this.':AUTO.file===S.song&&AUTO.busy?`Listening to the song… ${Math.round(AUTO.pct*100)}%`:AUTO.err&&AUTO.file===S.song?"Couldn't read this song.":'';
-  const g=AUTO.guessed.filter(i=>i<S.lines.length);$('#autonote').textContent=g.length?`Line${g.length>1?'s':''} ${g.map(i=>i+1).join(', ')} had no timing, so ${g.length>1?'their':'its'} place is a rough guess. Check ${g.length>1?'them':'it'} first.`:''}
+  const g=AUTO.guessed.filter(i=>i<S.lines.length);$('#autonote').textContent=g.length?`Check line${g.length>1?'s':''} ${g.map(i=>i+1).join(', ')} first: ${g.length>1?'they are':'it is'} a rough guess.`:''}
 /* ---------- AI timing: vocal isolation + speech-model alignment ---------- */
 // Needs ONNX Runtime (ort) and two models:
 //  - Spleeter 2-stems (vocals + accompaniment, fp16 ONNX): separates the singing from the band.
@@ -1634,20 +1633,20 @@ async function aiTime(redo,iso){
 async function autoTime(redo,fromImport){
   const meth=$('#autometh').value,ai=meth!=='quick';
   if(!S.song){if(!fromImport)flash('Load the song first: auto-timing listens to it.');return}
-  if(!ai&&!S.lines.some(l=>l.toks[0].t!=null)){flash('Tap the lines first (Tap lines, one pass through the song), or import an .lrc. Or choose an Accurate method, which can time the lines too.');return}
-  if(!redo&&S.lines.every(l=>l.toks.every(k=>k.t!=null))){if(!fromImport)flash('Every word is already timed. Tick "Redo words already timed" to redo them.');return}
+  if(!ai&&!S.lines.some(l=>l.toks[0].t!=null)){flash('Quick needs the lines timed first. Tap lines, import an .lrc, or choose Accurate.');return}
+  if(!redo&&S.lines.every(l=>l.toks.every(k=>k.t!=null))){if(!fromImport)flash('Every word is timed. Tick "Redo timed words" to redo them.');return}
   if(AUTO.running)return;AUTO.running=true;$('#autot').disabled=true;
   try{
     if(ai){const n=await aiTime(redo,meth==='iso');AUTO.guessed=[];changed();
-      if(!n){flash("The speech model couldn't place any words. Check that the lyrics match the song.");return}}
+      if(!n){flash("Couldn't find the words. Check that the lyrics match the song.");return}}
     else{const F=await analyzeSong();if(!F){flash("Couldn't read this song, so it can't be auto-timed.");return}
       snap();
       const D=AT.draft(F,S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,t:k.t})),end:l.end})),!redo);
       S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{const t=D.times[i][j];if(t!=null)k.t=Math.round(Math.max(0,t)*1000)/1000}));
       AUTO.guessed=D.guessed}
     S.mode='word';S.cur=null;changed();
-    flash(`Words timed from the song${fromImport?' after the import':''}: a draft to check in the Timeline editor. Undo removes it.`)}
-  catch(e){flash('Auto-timing stopped: '+String(e.message||e).replace(/([^.])$/,'$1.')+(ai?' The Accurate methods need an internet connection the first time, to download the models.':''))}
+    flash('Words timed. Check them in the Timeline editor.')}
+  catch(e){flash('Auto-time stopped: '+String(e.message||e).replace(/([^.])$/,'$1.')+(ai?' Accurate needs internet the first time.':''))}
   finally{AUTO.running=false;$('#autot').disabled=false;paintAuto()}}
 $('#autot').addEventListener('click',e=>{e.currentTarget.blur();autoTime($('#autoredo').checked)});
 try{const m=localStorage.getItem('cdg-autotime-method');if(m&&$(`#autometh option[value="${m}"]`))$('#autometh').value=m}catch(e){}

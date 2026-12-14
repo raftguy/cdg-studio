@@ -34,12 +34,7 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 
 ### 2. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
-- **Auto-time words** listens to the song and places every word for you. Pick how:
-  - **Quick** works instantly, inside the page, but needs the line starts tapped or imported first.
-  - **Accurate** uses a speech model that recognizes the sung words, so it can time the lines too. It downloads 46 MB the first time.
-  - **Most accurate** also separates the voice from the band before listening. It downloads 86 MB the first time and takes about a minute per song.
-
-  The models stay in your browser after the first download, and your song never leaves your computer. Importing an `.lrc` that only has line times auto-times the words as soon as the MP3 is loaded. Treat the result as a draft: play it back and fix the words that are off in the timeline editor. Words you've tapped yourself stay put unless you tick **Redo words already timed**.
+- **Auto-time words** times the words for you, as a draft to check in the timeline editor. **Quick** needs the lines timed first. **Accurate** (46 MB download, once) and **Most accurate** (86 MB, about a minute per song) use a speech model and can time the lines too. Your song stays on your computer.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
 - Click any word to select it and jump there. **← / →** nudge it (hold Shift for bigger steps), **R** replays from just before it, and **Backspace** or **Undo** undoes.
 - Each line has a **1 / 2 / 1+2** button for duets: each singer's words light up in their own color.
