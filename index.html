@@ -266,7 +266,7 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
     <h2>Checks</h2>
     <ul id="checks"></ul>
     <h2>Download</h2>
-    <p class="help">You get a .zip holding <b id="fname">Artist - Title</b>.cdg and a matching .mp3. Double-click it on your Mac to unzip, then burn the pair with mp3g2toc.py.</p>
+    <p class="help">You get a .zip holding <b id="fname">Artist - Title</b>.cdg and a matching .mp3. To put it on a disc, drop the .zip into the Burn CD+G helper's <b>Songs to burn</b> folder (see <b>Burn to CD</b> below).</p>
     <div class="row"><button class="pri" id="dlzip" type="button">Download MP3+G (.zip)</button><button id="dlsep" type="button" hidden>Download .cdg and .mp3 separately</button></div>
     <p class="mut" id="outinfo"></p>
     <h2>Lyrics file</h2>
@@ -539,6 +539,302 @@ while :; do
   if [ -z "$SUDO" ]; then ask "Use your Mac password this time? [y/N]"; case "$REPLY" in y|Y) SUDO=sudo;; esac; fi
   ask "Put a blank CD-R in the drive, then press Return."
 done
+</script>
+<script type="text/plain" id="burnps1">
+# Burn CD+G for Windows: burns karaoke songs (MP3 + CDG pairs) to a CD-R that plays
+# lyrics on CD+G machines. Start it by double-clicking "Burn CD+G (Windows).bat".
+#
+# 1. Put your songs in the "Songs to burn" folder next to the .bat file. Use the .zip files
+#    CD+G Studio downloads, or .mp3 + .cdg pairs with matching names.
+#    Songs go on the disc in name order; put 01, 02... in front of the names to choose.
+# 2. Double-click "Burn CD+G (Windows).bat". Windows asks to let it make changes: it needs
+#    administrator rights to talk to the CD burner directly.
+#
+# It uses cdrdao.exe from this folder (or downloads it from the CD+G Studio GitHub page if
+# it's missing), installs ffmpeg the first time if you agree (with winget), finds your CD
+# burner by itself, then burns. The disc image is built in a temporary folder and deleted
+# afterwards.
+
+# -PrepareOnly builds the disc image, checks it with cdrdao and lists drives without burning
+# or asking anything (used by the automated Windows test).
+param([string]$Root = "", [switch]$PrepareOnly)
+
+$ErrorActionPreference = 'Stop'
+$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not $Root) { $Root = Split-Path -Parent $Here }
+$Songs = Join-Path $Root 'Songs to burn'
+$Work = $null
+
+$CdrdaoUrl = 'https://raw.githubusercontent.com/raftguy/cdg-studio/main/Burn%20CD%2BG/windows/cdrdao.exe'
+$CdrdaoSha256 = '62aa5b939a0649fe8660b246a6be66559247ac63028b54071220eeae359662fb'
+
+function Say([string]$t) { Write-Host $t }
+function Head1([string]$t) { Write-Host ''; Write-Host $t -ForegroundColor White }
+function Ask([string]$t) { return (Read-Host $t) }
+function Bye([int]$code = 0) {
+  if ($Work -and (Test-Path -LiteralPath $Work)) { Remove-Item -LiteralPath $Work -Recurse -Force -ErrorAction SilentlyContinue }
+  if (-not $PrepareOnly) { Write-Host ''; [void](Read-Host 'Press Enter to close this window') }
+  exit $code
+}
+function Yes([string]$r) { return $r -match '^(y|yes)$' }
+
+# ---- administrator rights -------------------------------------------------------
+# cdrdao sends commands straight to the drive, which Windows only allows for administrators.
+$admin = $PrepareOnly -or ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+         ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $admin) {
+  Say 'Burn CD+G needs administrator rights to talk to your CD burner.'
+  Say 'Windows will ask whether to allow it. Click Yes.'
+  try {
+    Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList @(
+      '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$($MyInvocation.MyCommand.Path)`"", '-Root', "`"$Root`"")
+    exit 0
+  } catch {
+    Say "It wasn't allowed, so nothing was burned."
+    Bye 1
+  }
+}
+
+$Host.UI.RawUI.WindowTitle = 'Burn CD+G'
+if (-not $PrepareOnly) { Clear-Host }
+Head1 'Burn CD+G'
+
+# ---- songs folder -----------------------------------------------------------------
+if (-not (Test-Path -LiteralPath $Songs)) { New-Item -ItemType Directory -Path $Songs | Out-Null }
+$any = Get-ChildItem -LiteralPath $Songs -Recurse -Depth 1 -File -ErrorAction SilentlyContinue |
+       Where-Object { $_.Extension -in '.zip', '.mp3' } | Select-Object -First 1
+if (-not $any) {
+  Say 'Put your songs in the "Songs to burn" folder (it''s opening now), then double-click'
+  Say 'Burn CD+G again. Use the .zip files from CD+G Studio, or .mp3 + .cdg pairs.'
+  if (-not $PrepareOnly) { Start-Process explorer.exe -ArgumentList "`"$Songs`"" }
+  Bye 0
+}
+
+# ---- tools ------------------------------------------------------------------------
+function Update-PathFromRegistry {
+  if ($env:OS -ne 'Windows_NT') { return }
+  $m = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+  $u = [Environment]::GetEnvironmentVariable('Path', 'User')
+  $env:Path = "$env:Path;$m;$u;$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+}
+
+$Cdrdao = Join-Path $Here 'cdrdao.exe'
+if (-not (Test-Path -LiteralPath $Cdrdao)) {
+  Head1 'First-time setup'
+  Say 'Burning needs a free tool called cdrdao (about 1.5 MB). Downloading it from the'
+  Say 'CD+G Studio page on GitHub...'
+  try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $tmp = "$Cdrdao.download"
+    Invoke-WebRequest -UseBasicParsing -Uri $CdrdaoUrl -OutFile $tmp
+    $sum = (Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLower()
+    if ($sum -ne $CdrdaoSha256) { Remove-Item -LiteralPath $tmp -Force; throw "the download didn't match the expected file" }
+    Move-Item -LiteralPath $tmp -Destination $Cdrdao -Force
+  } catch {
+    Say "cdrdao didn't download ($($_.Exception.Message))."
+    Say 'Download cdrdao.exe from the "Burn CD+G\windows" folder on https://github.com/raftguy/cdg-studio'
+    Say "and put it here: $Here"
+    Bye 1
+  }
+}
+try { Unblock-File -LiteralPath $Cdrdao -ErrorAction SilentlyContinue } catch { }
+
+Update-PathFromRegistry
+$Ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+if (-not $Ffmpeg) {
+  Head1 'First-time setup'
+  Say 'Reading the MP3 files needs a free tool called ffmpeg.'
+  if ($PrepareOnly) { Say 'ffmpeg is missing.'; Bye 1 }
+  if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
+    Say 'Install it from https://www.gyan.dev/ffmpeg/builds/ (or with winget), make sure'
+    Say 'ffmpeg.exe is on your PATH, then double-click Burn CD+G again.'
+    Bye 1
+  }
+  $r = Ask 'Install ffmpeg now with winget? It can take a few minutes. [y/N]'
+  if (-not (Yes $r)) { Say 'Okay, nothing was installed.'; Bye 1 }
+  & winget.exe install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements
+  Update-PathFromRegistry
+  $Ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+  if (-not $Ffmpeg) {
+    $Ffmpeg = Get-ChildItem -Path "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue |
+              Select-Object -First 1 -ExpandProperty FullName
+  }
+  if (-not $Ffmpeg) { Say "ffmpeg didn't install. Try running:  winget install Gyan.FFmpeg"; Bye 1 }
+}
+
+# ---- build the disc image -----------------------------------------------------------
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+Add-Type -Language CSharp -TypeDefinition @'
+using System;
+using System.IO;
+public static class CdgDisc {
+  // One cdrdao track file: per sector, 2352 bytes of 16-bit big-endian stereo audio,
+  // then 96 bytes of CD+G lyric data. At least 4 seconds (300 sectors) long.
+  public static long WriteTrack(string pcmPath, string cdgPath, string outPath) {
+    byte[] g = File.ReadAllBytes(cdgPath);
+    long pcmLen = new FileInfo(pcmPath).Length;
+    long sectors = Math.Max(Math.Max((pcmLen + 2351) / 2352, (g.LongLength + 95) / 96), 300);
+    byte[] a = new byte[2352], s = new byte[96];
+    using (FileStream pcm = File.OpenRead(pcmPath))
+    using (FileStream o = new FileStream(outPath, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20)) {
+      for (long i = 0; i < sectors; i++) {
+        Array.Clear(a, 0, a.Length);
+        int n = 0;
+        while (n < a.Length) { int r = pcm.Read(a, n, a.Length - n); if (r <= 0) break; n += r; }
+        o.Write(a, 0, a.Length);
+        Array.Clear(s, 0, s.Length);
+        long off = i * 96;
+        if (off < g.LongLength) Array.Copy(g, off, s, 0, (int)Math.Min(96, g.LongLength - off));
+        o.Write(s, 0, s.Length);
+      }
+    }
+    return sectors;
+  }
+}
+'@
+
+function NaturalKey([string]$s) { return [regex]::Replace($s.ToLowerInvariant(), '\d+', { param($m) $m.Value.PadLeft(12, '0') }) }
+function Sorted($items) { return @($items | Sort-Object { NaturalKey $_.Name }) }
+
+Head1 'Getting the songs ready'
+$Work = Join-Path ([IO.Path]::GetTempPath()) ('burncdg.' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+$Src = Join-Path $Work 'src'
+New-Item -ItemType Directory -Path $Src -Force | Out-Null
+
+# Unzip CD+G Studio downloads; take loose pairs as they are.
+$items = New-Object System.Collections.Generic.List[string]
+foreach ($e in (Sorted (Get-ChildItem -LiteralPath $Songs))) {
+  if (-not $e.PSIsContainer -and $e.Extension -eq '.zip') {
+    $d = Join-Path $Src $e.BaseName
+    $z = [IO.Compression.ZipFile]::OpenRead($e.FullName)
+    try {
+      foreach ($m in $z.Entries) {
+        $base = $m.Name
+        if ($base -and -not $base.StartsWith('.') -and ([IO.Path]::GetExtension($base).ToLower() -in '.mp3', '.cdg')) {
+          New-Item -ItemType Directory -Path $d -Force | Out-Null
+          [IO.Compression.ZipFileExtensions]::ExtractToFile($m, (Join-Path $d $base), $true)
+        }
+      }
+    } finally { $z.Dispose() }
+    if (Test-Path -LiteralPath $d) { foreach ($f in (Sorted (Get-ChildItem -LiteralPath $d -File))) { $items.Add($f.FullName) } }
+  } elseif (-not $e.PSIsContainer) {
+    $items.Add($e.FullName)
+  } else {
+    foreach ($f in (Sorted (Get-ChildItem -LiteralPath $e.FullName -File))) { $items.Add($f.FullName) }
+  }
+}
+
+$noExt = { param($p) ([IO.Path]::Combine([IO.Path]::GetDirectoryName($p), [IO.Path]::GetFileNameWithoutExtension($p))).ToLower() }
+$cdgs = @{}
+foreach ($i in $items) { if ($i.ToLower().EndsWith('.cdg')) { $cdgs[(& $noExt $i)] = $i } }
+$pairs = @()
+foreach ($i in $items) {
+  if ($i.ToLower().EndsWith('.mp3')) {
+    $c = $cdgs[(& $noExt $i)]
+    if ($c) { $pairs += ,@($i, $c) } else { Say "  Skipping $([IO.Path]::GetFileName($i)): no matching .cdg file" }
+  }
+}
+if ($pairs.Count -eq 0) { Say 'No MP3 + CDG pairs found.'; Bye 1 }
+
+$toc = @('CD_DA', '')
+$total = 0
+$n = 0
+foreach ($p in $pairs) {
+  $n++
+  $mp3, $cdg = $p
+  $pcm = Join-Path $Work 'decode.pcm'
+  # Raw 16-bit big-endian 44.1 kHz stereo, the layout cdrdao expects.
+  & $Ffmpeg -nostdin -v error -y -i $mp3 -f s16be -ar 44100 -ac 2 $pcm
+  if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $pcm)) { Say "Couldn't read $([IO.Path]::GetFileName($mp3))."; Bye 1 }
+  $name = 'track{0:D2}.bin' -f $n
+  $sectors = [CdgDisc]::WriteTrack($pcm, $cdg, (Join-Path $Work $name))
+  Remove-Item -LiteralPath $pcm -Force
+  $total += $sectors
+  $secs = [int][Math]::Floor($sectors / 75)
+  Say ('  {0,2}. {1}  ({2}:{3:D2})' -f $n, [IO.Path]::GetFileNameWithoutExtension($mp3), [int][Math]::Floor($secs / 60), ($secs % 60))
+  $toc += @('TRACK AUDIO RW', 'NO COPY', "DATAFILE `"$name`"", '')
+}
+[IO.File]::WriteAllText((Join-Path $Work 'disc.toc'), ($toc -join "`n"), (New-Object Text.ASCIIEncoding))
+$mins = ($total + 150) / 75 / 60
+Say ''
+Say ('  Total: {0}:{1:D2} of 80:00' -f [int][Math]::Floor($mins), [int][Math]::Floor(($mins % 1) * 60))
+if ($mins -gt 79.5) {
+  Say '  That''s too long for one CD-R. Move some songs out of the folder and try again.'
+  Bye 1
+}
+
+if ($PrepareOnly) {
+  Push-Location -LiteralPath $Work
+  & $Cdrdao show-toc disc.toc
+  $ok = $LASTEXITCODE
+  & cmd.exe /d /c "`"$Cdrdao`" scanbus 2>&1"
+  Pop-Location
+  if ($ok -ne 0) { Say 'cdrdao could not read the disc layout.'; Bye 1 }
+  Say 'Disc image OK.'
+  Bye 0
+}
+
+# ---- find the burner -----------------------------------------------------------------
+# cdrdao reads its settings from HOME; point it somewhere harmless so it doesn't warn.
+$env:HOME = $Work
+function Find-Drives {
+  $out = & cmd.exe /d /c "`"$Cdrdao`" scanbus 2>&1"
+  $drives = @()
+  foreach ($l in $out) {
+    if ($l -match '^(.*\S) +: +([^,]+, *[^,]+),') { $drives += [pscustomobject]@{ Dev = $Matches[1]; Name = ($Matches[2] -replace '\s+', ' ') } }
+  }
+  return ,$drives
+}
+Head1 'Finding your CD burner'
+while ($true) {
+  $drives = Find-Drives
+  if ($drives.Count -gt 0) { break }
+  Say 'No CD burner found. Plug it in (straight into the computer if you can, not through a hub).'
+  $r = Ask 'Press Enter to look again, or type Q to quit'
+  if ($r -match '^q$') { Bye 1 }
+}
+if ($drives.Count -eq 1) {
+  $Dev = $drives[0].Dev; Say "Found: $($drives[0].Name) ($Dev)"
+} else {
+  for ($i = 0; $i -lt $drives.Count; $i++) { Say ('  {0}. {1} ({2})' -f ($i + 1), $drives[$i].Name, $drives[$i].Dev) }
+  $r = Ask "Which one? [1-$($drives.Count)]"
+  $k = 0
+  if (-not [int]::TryParse($r, [ref]$k) -or $k -lt 1 -or $k -gt $drives.Count) { Say 'That''s not one of the choices.'; Bye 1 }
+  $Dev = $drives[$k - 1].Dev; Say "Using: $($drives[$k - 1].Name)"
+}
+
+# ---- burn -----------------------------------------------------------------------------
+Set-Location -LiteralPath $Work
+Head1 'Insert a blank CD-R'
+Say 'Use a CD-R, not a CD-RW. If Windows asks what to do with the blank disc, close that message.'
+[void](Ask 'Press Enter when it''s in')
+
+Head1 'Ready to burn'
+Say 'Press Enter to burn the disc.'
+Say 'Type R first if an earlier disc from this drive played music with no lyrics (raw mode).'
+$r = Ask 'Enter to burn, R for raw mode, Q to quit'
+if ($r -match '^q$') { Bye 0 }
+$extra = @()
+if ($r -match '^r$') { $extra = @('--driver', 'generic-mmc-raw') }
+# No test run: some drives treat cdrdao's --simulate as a real write and the disc ends up used.
+while ($true) {
+  & $Cdrdao write --device $Dev --speed 8 @extra --eject disc.toc
+  if ($LASTEXITCODE -eq 0) {
+    Head1 'Done!'
+    Say 'Try the disc in your karaoke machine. If you hear music but the screen stays blank,'
+    Say 'burn another disc and type R at the last step.'
+    Set-Location -LiteralPath $env:TEMP
+    Bye 0
+  }
+  Say ''
+  Say 'The burn didn''t finish. If it stopped before writing (for example "Cannot setup device"),'
+  Say 'the disc is still blank. Wait a few seconds after inserting it, close any message Windows'
+  Say 'shows about the disc, or plug the drive straight into the computer. If it stopped partway,'
+  Say 'use a new CD-R.'
+  $r = Ask 'Try again? [y/N]'
+  if (-not (Yes $r)) { Set-Location -LiteralPath $env:TEMP; Bye 1 }
+  [void](Ask 'Put a blank CD-R in the drive, then press Enter')
+}
 </script>
 <script>
 {
@@ -1447,14 +1743,18 @@ $('#tlplay').addEventListener('click',e=>{clk.playing?clk.pause():clk.play();e.c
 // full access): it keeps a disc list in ~/Music/CD+G Studio/Disc, converts the songs itself
 // and runs cdrdao. Everywhere else the page offers the stand-alone Burn CD+G helper.
 let DESK=null;
+const IS_WIN=/^win/i.test(navigator.userAgentData?.platform||navigator.platform||'');
 const BURN={dir:'~/Music/CD+G Studio/Disc',tool:null,brew:null,drives:null,dev:null,songs:[],proc:null,busy:false,log:'',pct:null,phase:'',
   raw:false,checked:false};
 const natural=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
 const shx=cmd=>DESK.childProcess.exec(`export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"; ${cmd}`);
+const crlf=t=>t.replace(/\r?\n/g,'\r\n');
 async function helperZip(){const te=new TextEncoder(),sh=$('#burnsh').textContent.replace(/^\n/,'');
-  const readme='BURN CD+G\r\n=========\r\n\r\n1. Put your songs in the "Songs to burn" folder: the .zip files CD+G Studio downloads,\r\n   or .mp3 + .cdg pairs with matching names. Songs go on the disc in name order.\r\n2. Double-click "Burn CD+G.command". The first time, macOS may say it can\'t check it:\r\n   right-click it, choose Open, then Open again.\r\n\r\nIt installs the free cdrdao tool the first time (with Homebrew), finds your CD burner,\r\nand burns the disc. Use blank CD-R discs, not CD-RW.\r\n';
+  const ps1=crlf($('#burnps1').textContent.replace(/^\n/,'')),bat="@echo off\r\nrem Burn CD+G for Windows: double-click this file to burn the songs in \"Songs to burn\" to a CD-R.\r\nrem The work is done by windows\\burn.ps1; see READ ME.txt.\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0windows\\burn.ps1\" -Root \"%~dp0.\"\r\nif errorlevel 1 pause\r\n",
+    readme="BURN CD+G\r\n=========\r\n\r\n1. Put your songs in the \"Songs to burn\" folder: the .zip files CD+G Studio downloads,\r\n   or .mp3 + .cdg pairs with matching names. Songs go on the disc in name order.\r\n2. On a Mac, double-click \"Burn CD+G.command\". The first time, macOS may say it can\'t\r\n   check it: right-click it, choose Open, then Open again.\r\n   On Windows, double-click \"Burn CD+G (Windows).bat\". If Windows says it protected your\r\n   PC, click More info, then Run anyway. Click Yes when it asks to make changes: talking\r\n   to the burner needs administrator rights.\r\n\r\nOn a Mac it installs the free cdrdao tool the first time (with Homebrew). On Windows it\r\nuses the cdrdao.exe in the \"windows\" folder, and installs ffmpeg the first time if you\r\nagree (with winget). Then it finds your CD burner and burns the disc. Use blank CD-R\r\ndiscs, not CD-RW.\r\n";
   return zip([{name:'Burn CD+G/',dir:true},{name:'Burn CD+G/Songs to burn/',dir:true},
-    {name:'Burn CD+G/Burn CD+G.command',data:te.encode(sh),mode:0o100755},{name:'Burn CD+G/READ ME.txt',data:te.encode(readme)}])}
+    {name:'Burn CD+G/Burn CD+G.command',data:te.encode(sh),mode:0o100755},{name:'Burn CD+G/READ ME.txt',data:te.encode(readme)},
+    {name:'Burn CD+G/Burn CD+G (Windows).bat',data:te.encode(bat)},{name:'Burn CD+G/windows/',dir:true},{name:'Burn CD+G/windows/burn.ps1',data:te.encode(ps1)}])}
 async function burnRefresh(){if(!DESK?.childProcess)return;
   try{const r=await shx('command -v cdrdao; echo ---; command -v brew');const[a,b]=r.stdout.split('---');BURN.tool=a.trim()||null;BURN.brew=b.trim()||null}catch(e){BURN.tool=null}
   try{await DESK.fs.mkdir(BURN.dir,{recursive:true});const es=await DESK.fs.readdir(BURN.dir),songs=[];
@@ -1500,12 +1800,12 @@ function paintBurnLog(){const lg=$('#blog');if(!lg)return;
   lg.textContent=BURN.log.split(/[\r\n]+/).filter(l=>l.trim()).slice(-6).join('\n');
   const pb=$('#bpct');if(pb){pb.hidden=BURN.pct==null;if(BURN.pct!=null)pb.value=BURN.pct}}
 async function renderBurn(){const box=$('#burnbox');if(!box)return;
-  if(!DESK?.childProcess){let inst='unavailable';try{inst=await DESK?.install?.state()||'unavailable'}catch(e){}
+  if(!DESK?.childProcess||IS_WIN){let inst='unavailable';try{inst=IS_WIN?'unavailable':await DESK?.install?.state()||'unavailable'}catch(e){}
     box.innerHTML=`<p class="help">A web page can't reach your CD burner${inst==='available'||inst==='installed'?', so there are two ways to burn':''}.</p>
       ${inst==='available'||inst==='installed'?`<div class="row"><button class="pri" type="button" id="binst">${inst==='installed'?'Open the CD+G Studio app':'Install CD+G Studio as a Mac app'}</button></div>
       <p class="help">The installed app gets a <b>Burn disc</b> button here: it keeps a list of songs for the disc, finds your burner and burns it for you.</p>`:''}
       <div class="row"><button type="button" id="bhelp"${inst==='available'||inst==='installed'?'':' class="pri"'}>Download the Burn CD+G helper</button></div>
-      <p class="help">The helper works on any Mac. Unzip it, put your song .zip files in its <b>Songs to burn</b> folder, and double-click <b>Burn CD+G.command</b> (the first time, right-click it and choose Open). It installs what it needs, finds your burner and burns the disc.</p>`;
+      <p class="help">${IS_WIN?'The helper works on Windows 10 and 11. Unzip it (right-click, Extract All), put your song .zip files in its <b>Songs to burn</b> folder, and double-click <b>Burn CD+G (Windows).bat</b>. Click Yes when Windows asks to let it make changes. It installs what it needs, finds your burner and burns the disc.':'The helper works on any Mac. Unzip it, put your song .zip files in its <b>Songs to burn</b> folder, and double-click <b>Burn CD+G.command</b> (the first time, right-click it and choose Open). It installs what it needs, finds your burner and burns the disc.'}</p>`;
     $('#binst')?.addEventListener('click',async()=>{try{const r=inst==='installed'&&DESK.install.open?await DESK.install.open():await DESK.install.request();if(r==='failed'||r==='unavailable')flash('The app could not be installed here.')}catch(e){flash('Could not install: '+e.message)}renderBurn()});
     $('#bhelp').addEventListener('click',async()=>{const z=await helperZip();if(standalone()){browserSave('Burn CD+G.zip',z);flash('Saved Burn CD+G.zip to your Downloads folder.')}else saveFile('Burn CD+G.zip',z)});
     return}
@@ -1519,7 +1819,7 @@ async function renderBurn(){const box=$('#burnbox');if(!box)return;
     return}
   if(!BURN.checked)await burnRefresh();
   paintBurn()}
-function paintBurn(){const box=$('#burnbox');if(!box||!DESK?.childProcess||!BURN.checked)return;
+function paintBurn(){const box=$('#burnbox');if(!box||!DESK?.childProcess||IS_WIN||!BURN.checked)return;
   const tot=BURN.songs.reduce((a,s)=>a+s.secs,0)+(BURN.songs.length?2:0),over=tot>79.5*60,miss=BURN.songs.filter(s=>!s.mp3).length;
   const ok=BURN.tool&&BURN.dev&&BURN.songs.length&&!over&&!BURN.busy;
   box.innerHTML=`<div class="bstep"><b>1. Burning tool</b> ${BURN.tool?'<span class="okk">cdrdao is installed</span>':

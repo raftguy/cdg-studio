@@ -1,7 +1,7 @@
 # cdg-studio
 Simple vibe-coded project to create cd-g files for old karaoke machines.
 
-**CD+G Studio** is a karaoke editor that runs in your web browser. Load an MP3, paste the lyrics, tap along to time them, and download a CD+G track (an `.mp3` + `.cdg` pair, often called MP3+G) that shows the lyrics with a color wipe on CD+G karaoke machines. A helper script burns those songs to a CD-R on a Mac.
+**CD+G Studio** is a karaoke editor that runs in your web browser. Load an MP3, paste the lyrics, tap along to time them, and download a CD+G track (an `.mp3` + `.cdg` pair, often called MP3+G) that shows the lyrics with a color wipe on CD+G karaoke machines. A helper script burns those songs to a CD-R on a Mac or a Windows PC.
 
 ![CD+G Studio: the karaoke preview with the second line mid color-wipe, next to the timing list](docs/screenshots/editor.png)
 
@@ -10,7 +10,8 @@ Simple vibe-coded project to create cd-g files for old karaoke machines.
 | File | What it is |
 | --- | --- |
 | `index.html` | The editor. One self-contained page; open it in a browser. |
-| `Burn CD+G/` | A double-click helper that burns MP3+G songs to a CD-R (Mac only). |
+| `Burn CD+G/` | A double-click helper that burns MP3+G songs to a CD-R, on a Mac or on Windows. |
+| `tools/windows-cdrdao/` | How the Windows copy of `cdrdao` in `Burn CD+G/windows` is built. |
 | `mp3g2toc.py` | A command-line script that turns MP3+G pairs into a disc image for `cdrdao`. The helper does the same thing for you. |
 | `LICENSE` | MIT license. |
 
@@ -84,6 +85,19 @@ Tips:
 - If a disc plays music but no lyrics, burn another one and type **R** at the last prompt to use raw mode.
 - The helper doesn't do a test run first: some drives treat cdrdao's test mode as a real write and the disc ends up used.
 
+## Burning a CD+G disc (Windows)
+
+1. Copy the whole `Burn CD+G` folder anywhere (keep its `windows` folder with it).
+2. Put your songs in its **Songs to burn** folder, as on a Mac.
+3. Double-click **Burn CD+G (Windows).bat**. If Windows says it protected your PC, click **More info**, then **Run anyway**. Click **Yes** when Windows asks to let it make changes: sending the disc to the burner needs administrator rights.
+4. Follow the prompts. The first time it offers to install `ffmpeg` (to read the MP3s) with `winget`, which comes with Windows 10 and 11. It then finds your burner, asks for a blank CD-R and burns.
+
+Tips:
+- If Windows pops up a message about the blank disc, close it; don't choose to burn files with Windows.
+- Raw mode (type **R**) works the same as on a Mac.
+- It uses `windows\cdrdao.exe`, a Windows build of the same `cdrdao` the Mac helper uses, made from the official source (see `tools/windows-cdrdao`). If that file is missing, the helper downloads it from this repository and checks it before use.
+- The Windows helper has been checked by an automated test that builds a disc image on Windows, but it has **not yet been tested with a real burner**. Try a single cheap CD-R first, and if it fails, the message on screen helps us fix it.
+
 ### Command-line alternative
 
 `mp3g2toc.py` needs Python 3, `ffmpeg` and `cdrdao`:
@@ -97,8 +111,8 @@ cd disc && cdrdao write --device "<device>" --speed 8 --eject disc.toc
 ## Windows and Linux
 
 - **The editor** works in any modern browser on Windows and Linux.
-- **The burn helper is Mac-only.** It relies on macOS tools and Homebrew, and it has only been tested on a Mac.
-- **On Windows**, burn the MP3+G files with CD+G burning software instead, such as PowerCD+G Burner (paid). The command-line route isn't recommended there: `cdrdao` is poorly supported on Windows, and it hasn't been tested.
+- **The burn helper works on a Mac and on Windows** (see above). The Windows version is new and not yet tested with a real burner. Paid CD+G burning software such as PowerCD+G Burner is an alternative.
+- **Inside the installed desktop app**, the **Burn disc** button is Mac-only for now; on Windows the editor offers the helper instead.
 - **On Linux**, `mp3g2toc.py` with `ffmpeg` and `cdrdao` from your package manager should work (the burner is usually `/dev/sr0`), but it hasn't been tested either.
 
 ## How your work is saved, and privacy
@@ -109,6 +123,7 @@ cd disc && cdrdao write --device "<device>" --speed 8 --eject disc.toc
 - **The MP3 isn't autosaved.** When you come back, your lyrics and timing are there, but you need to load the MP3 again.
 - **Save project** downloads a `.json` file with your lyrics, timing, settings and pictures (but not the MP3). Use it to back up a song, move it to another computer, or keep work that's too big to autosave.
 - **The burn helper** downloads and installs Homebrew (only if you agree), `cdrdao`, and `ffmpeg` if your Mac can't read MP3s without it. It builds the disc image in a temporary folder and deletes it afterwards. It only uses your Mac password if you choose to.
+- **On Windows**, the helper installs `ffmpeg` with `winget` only if you agree, and downloads `cdrdao.exe` from this repository only if it's missing from the `windows` folder. It runs as administrator so it can reach the burner.
 
 ## Limitations
 

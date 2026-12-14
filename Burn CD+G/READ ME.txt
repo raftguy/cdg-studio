@@ -3,8 +3,13 @@ BURN CD+G
 
 1. Put your songs in the "Songs to burn" folder: the .zip files CD+G Studio downloads,
    or .mp3 + .cdg pairs with matching names. Songs go on the disc in name order.
-2. Double-click "Burn CD+G.command". The first time, macOS may say it can't check it:
-   right-click it, choose Open, then Open again.
+2. On a Mac, double-click "Burn CD+G.command". The first time, macOS may say it can't
+   check it: right-click it, choose Open, then Open again.
+   On Windows, double-click "Burn CD+G (Windows).bat". If Windows says it protected your
+   PC, click More info, then Run anyway. Click Yes when it asks to make changes: talking
+   to the burner needs administrator rights.
 
-It installs the free cdrdao tool the first time (with Homebrew), finds your CD burner,
-and burns the disc. Use blank CD-R discs, not CD-RW.
+On a Mac it installs the free cdrdao tool the first time (with Homebrew). On Windows it
+uses the cdrdao.exe in the "windows" folder, and installs ffmpeg the first time if you
+agree (with winget). Then it finds your CD burner and burns the disc. Use blank CD-R
+discs, not CD-RW.

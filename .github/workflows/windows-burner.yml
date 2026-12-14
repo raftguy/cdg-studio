@@ -1,0 +1,64 @@
+name: Windows burn helper
+
+on:
+  pull_request:
+    paths: ['Burn CD+G/**', 'tools/windows-cdrdao/**', '.github/workflows/windows-burner.yml']
+  push:
+    branches: [main]
+    paths: ['Burn CD+G/**', 'tools/windows-cdrdao/**', '.github/workflows/windows-burner.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-cdrdao:
+    name: Build cdrdao.exe from source
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
+      - run: tools/windows-cdrdao/build.sh "$RUNNER_TEMP/cdrdao.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cdrdao-exe
+          path: ${{ runner.temp }}/cdrdao.exe
+
+  smoke-test:
+    name: Build a disc image on Windows
+    needs: build-cdrdao
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cdrdao-exe
+          path: ${{ runner.temp }}/fresh
+      - name: Install ffmpeg
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }
+      - name: Make test songs
+        shell: pwsh
+        run: |
+          $songs = 'Burn CD+G/Songs to burn'
+          New-Item -ItemType Directory -Force "$songs/folder", "$env:RUNNER_TEMP/zip" | Out-Null
+          function Song($path) {
+            ffmpeg -nostdin -v error -y -f lavfi -i 'sine=frequency=440:duration=6' -ac 2 -b:a 320k "$path.mp3"
+            $b = New-Object byte[] 43200; (New-Object Random 1).NextBytes($b); [IO.File]::WriteAllBytes($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath("$path.cdg"), $b)
+          }
+          Song "$songs/1 Loose"
+          Song "$songs/folder/10 In a folder"
+          Song "$env:RUNNER_TEMP/zip/02 Zipped"
+          Compress-Archive -Path "$env:RUNNER_TEMP/zip/*" -DestinationPath "$songs/02 Zipped.zip"
+      - name: Helper with the committed cdrdao.exe (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          & 'Burn CD+G/windows/burn.ps1' -PrepareOnly
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Helper with the freshly built cdrdao.exe
+        shell: powershell
+        run: |
+          Copy-Item "$env:RUNNER_TEMP/fresh/cdrdao.exe" 'Burn CD+G/windows/cdrdao.exe' -Force
+          & 'Burn CD+G/windows/burn.ps1' -PrepareOnly
+          if ($LASTEXITCODE -ne 0) { exit 1 }
