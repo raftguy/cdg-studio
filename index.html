@@ -2165,8 +2165,14 @@ const fmt=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- timing panel ---------- */
+// In the Timing step, the strip under the TV marks the screen you're working on in the list.
+function stripFollow(){if(!$('#t-timing').classList.contains('on'))return;const a=S.sel||S.cur;if(!a)return;
+  const pi=S.pages.findIndex(pg=>pg.includes(a.l));if(pi<0||SEL==='p'+pi)return;SEL='p'+pi;
+  $$('#strip .st').forEach(b=>{const on=b.dataset.key===SEL;b.classList.toggle('sel',on);b.setAttribute('aria-selected',on)});
+  const box=$('#strip'),el=$('#strip .sel');if(el){const l=el.offsetLeft-box.offsetLeft;if(l<box.scrollLeft)box.scrollLeft=l-8;else if(l+el.offsetWidth>box.scrollLeft+box.clientWidth)box.scrollLeft=l+el.offsetWidth-box.clientWidth+8}
+  renderScrPanel()}
 function renderTiming(){
-  const T=getTL();let h='';const c=S.cur,sl=S.sel;
+  stripFollow();const T=getTL();let h='';const c=S.cur,sl=S.sel;
   S.pages.forEach((pg,pi)=>{const P=T.P[pi];
     h+=`<div class="pg"><div class="pgh"><b>Screen ${pi+1}</b><span>${P.shown?'appears at '+fmt(P.show)+(P.marked?' (marked)':''):'not timed yet'}</span>${P.shown&&P.early>=0?`<span class="warn">timed before screen ${P.early+1}</span>`:''}${S.lines[pg[0]].colors?`<i class="pcs" title="This screen has its own colors" style="background:${esc(colorsFor(pi).bg)};box-shadow:inset -7px 0 0 ${esc(colorsFor(pi).sung)}"></i>`:''}<span class="sp"></span>${S.lines[pg[0]].img?`<img class="mini" alt="" src="${thumbURL(S.lines[pg[0]].img)}">`:''}<button type="button" class="x" data-pmenu="${pi}" aria-expanded="${openMenu===pi}" aria-label="More for screen ${pi+1}">More<svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
     if(openMenu===pi)h+=`<div class="pma">${P.shown?`<button type="button" class="x" data-clrpg="${pi}">Clear timing</button>`:''}${P.marked?`<button type="button" class="x" data-unmark="${pg[0]}">Unmark screen</button>`:''}<button type="button" class="x" data-pcol="${pi}" aria-expanded="${openCol===pi}">Colors</button>${S.lines[pg[0]].img?`<button type="button" class="x" data-addimg="${pg[0]}">Change image</button><button type="button" class="x" data-rmimg="${pg[0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" class="x" data-addimg="${pg[0]}">Add image</button>`}</div>`;
@@ -2825,7 +2831,7 @@ $('#autometh').addEventListener('change',e=>{try{localStorage.setItem('cdg-autot
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   $$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));
   if(b.dataset.tab==='look'&&!S.look.seen){S.look.seen=true;saveSoon();stepTicks()}
-  placeBox();if(b.dataset.tab==='look')stripSoon();else if(PEEK){PEEK=null;need=true}if(b.dataset.tab==='export'){renderChecks();if(DESK?.childProcess){BURN.checked=false;renderBurn()}}b.blur()}));
+  placeBox();if(b.dataset.tab==='timing')stripFollow();if(b.dataset.tab==='look')stripSoon();else if(PEEK){PEEK=null;need=true}if(b.dataset.tab==='export'){renderChecks();if(DESK?.childProcess){BURN.checked=false;renderBurn()}}b.blur()}));
 let audioFor=null;document.addEventListener('click',e=>{const l=e.target.closest('[data-sfor]');if(l)audioFor=l.dataset.sfor});
 $('#song').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;
   if(audioFor&&audioFor!==DISC.cur)await openSong(audioFor);audioFor=null;

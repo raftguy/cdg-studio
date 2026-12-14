@@ -84,7 +84,7 @@ Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and ad
 All of these except Esc and Cmd/Ctrl+Z can be changed under **Change keys** in the Timing step.
 
 ### 3. Look
-Under the preview is a strip with every screen in the song, in order: the title screen, each lyrics screen, instrumental breaks and the end screen. Click one to jump the preview to it. At the top of the Look step, choose what to change:
+Under the preview is a strip with every screen in the song, in order: the title screen, each lyrics screen, instrumental breaks and the end screen. Click one to jump the preview to it. In the Timing step, the strip marks the screen you're working on in the list. At the top of the Look step, choose what to change:
 
 **Whole song**
 
