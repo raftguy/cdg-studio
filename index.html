@@ -54,7 +54,6 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 <header>
   <h1><svg class="logo" viewBox="0 0 12 12" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--acc)" d="M4 0h4v1h-4zM2 1h8v1h-8zM1 2h2v1h-2zM5 2h6v1h-6zM1 3h1v1h-1zM3 3h8v1h-8zM0 4h2v1h-2zM3 4h9v1h-9zM0 5h5v1h-5zM7 5h5v1h-5zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h12v1h-12zM1 8h10v1h-10zM1 9h10v1h-10zM2 10h8v1h-8zM4 11h4v1h-4z"/><path fill="#ffd23f" d="M3 2h2v1h-2zM2 3h1v1h-1zM2 4h1v1h-1z"/><path fill="var(--bg)" d="M5 5h2v1h-2zM5 6h2v1h-2z"/></svg><span>CD<span class="plus">+</span>G Studio</span></h1>
   <span id="songname">No song loaded</span>
-  <label class="btn pri" for="song">Load song</label><input id="song" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg">
   <button id="saveproj" type="button" aria-label="Save project"><span>Save<span class="wide"> project</span></span></button>
   <label class="btn" for="proj"><span>Open<span class="wide"> project</span></span></label><input id="proj" type="file" accept=".json,application/json">
 </header>
@@ -97,7 +96,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 <section id="left">
   <div class="tv">
     <div class="tvc"><canvas id="cv" width="300" height="216" aria-label="Karaoke screen preview"></canvas>
-      <div id="tvhint"><b>Load an MP3 to start</b><span>Your karaoke screen shows up right here.</span></div>
+      <div id="tvhint"><b>Add a song to start</b><span>Your karaoke screen shows up right here.</span></div>
       <div id="cheer" hidden aria-hidden="true"><b>Ready to sing!</b></div>
       <div id="boxov" hidden title="Lyrics area: drag to move, drag a corner to resize"><span>Lyrics area</span><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
     <div class="tvbar"><span id="screeninfo">Preview</span><span id="mini" class="mini16" title="CD+G colors in use"></span><span class="tvopts"><label><input type="checkbox" class="tg" role="switch" id="bw"> Black &amp; white</label><label title="Plays the real disc data, so slow screen changes show exactly as they will on the machine."><input type="checkbox" class="tg" role="switch" id="exact"> Draw like a real CD+G disc</label></span></div>
@@ -230,19 +229,19 @@ textarea.bcpaste{min-height:64px}
 </style>
 <section id="right">
   <div class="tabs" role="tablist">
-    <button role="tab" data-tab="songs" aria-selected="false" type="button"><span class="tl">Songs</span></button>
-    <button role="tab" data-tab="lyrics" aria-selected="false" type="button"><span class="tl"><span class="num">1 · </span>Lyrics</span><span class="tick" aria-hidden="true"></span></button>
-    <button role="tab" data-tab="timing" aria-selected="true" type="button"><span class="tl"><span class="num">2 · </span>Timing</span><span class="tick" aria-hidden="true"></span></button>
-    <button role="tab" data-tab="look" aria-selected="false" type="button"><span class="tl"><span class="num">3 · </span>Look</span><span class="tick" aria-hidden="true"></span></button>
-    <button role="tab" data-tab="export" aria-selected="false" type="button"><span class="tl"><span class="num">4 · </span>Export</span><span class="tick" aria-hidden="true"></span></button>
+    <button role="tab" data-tab="songs" aria-selected="true" type="button"><span class="tl"><span class="num">1 · </span>Songs</span><span class="tick" aria-hidden="true"></span></button>
+    <button role="tab" data-tab="lyrics" aria-selected="false" type="button"><span class="tl"><span class="num">2 · </span>Lyrics</span><span class="tick" aria-hidden="true"></span></button>
+    <button role="tab" data-tab="timing" aria-selected="false" type="button"><span class="tl"><span class="num">3 · </span>Timing</span><span class="tick" aria-hidden="true"></span></button>
+    <button role="tab" data-tab="look" aria-selected="false" type="button"><span class="tl"><span class="num">4 · </span>Look</span><span class="tick" aria-hidden="true"></span></button>
+    <button role="tab" data-tab="export" aria-selected="false" type="button"><span class="tl"><span class="num">5 · </span>Export</span><span class="tick" aria-hidden="true"></span></button>
   </div>
 
-  <div class="tab" id="t-songs">
-    <h2>Songs on this disc</h2>
+  <div class="tab on" id="t-songs">
+    <h2>Songs</h2>
     <div id="discsum"></div>
-    <p class="help" id="nosongs">Add an album folder, some songs or a Bandcamp .zip, or drop them here. Covers and .lrc lyrics in the folder come along.</p>
+    <p class="help" id="nosongs">Add one song, a few, or a whole album folder. You can also drop them here.</p>
     <ol id="songs"></ol>
-    <div class="row"><label class="btn pri" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><label class="btn" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><button type="button" id="dlall" disabled>Download all songs (.zip)</button></div>
+    <div class="row"><label class="btn pri" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><label class="btn" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><input id="song" type="file" accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg"><button type="button" id="dlall" disabled>Download all songs (.zip)</button></div>
     <div class="row dlwhere" hidden></div>
     <p class="mut" id="dlallinfo"></p>
     <h2>From Bandcamp</h2>
@@ -267,7 +266,7 @@ textarea.bcpaste{min-height:64px}
       <span class="mut">Replaces your lyrics and timing with the file's.</span></div>
   </div>
 
-  <div class="tab on" id="t-timing">
+  <div class="tab" id="t-timing">
     <div class="row">
       <div class="seg" role="group" aria-label="Timing mode">
         <button type="button" data-mode="line" aria-pressed="true">Tap lines</button>
@@ -1249,7 +1248,7 @@ function renderScrEdit(){const sel=$('#scr-pick');if(!sel)return;const n=S.pages
   $('#scr-edit').innerHTML=`<div class="cols">${[['bg','Background'],['text','Lyrics'],['sung','Sung'],['out','Outline']].map(([c,nm])=>`<label class="sw"><input type="color" data-pck="${c}" data-pi="${pi}" value="${esc(k[c])}"> ${nm}</label>`).join('')}</div>
     <div class="row">${l.img?`<img class="scrthumb" alt="" src="${thumbURL(l.img)}"><button type="button" data-addimg="${S.pages[pi][0]}">Change image</button><button type="button" data-rmimg="${S.pages[pi][0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" data-addimg="${S.pages[pi][0]}">Add image for this screen</button>`}
     <button type="button" data-pcreset="${pi}"${l.colors?'':' disabled'}>Use song colors</button></div>`}
-function stepTicks(){const T=getTL(),n=S.lines.length,own=n>0&&S.lyrics!==SAMPLE,done={lyrics:own,timing:own&&T.info.every(Boolean),look:!!S.look.seen,export:exported};
+function stepTicks(){const T=getTL(),n=S.lines.length,own=n>0&&S.lyrics!==SAMPLE,done={songs:!!S.song,lyrics:own,timing:own&&T.info.every(Boolean),look:!!S.look.seen,export:exported};
   $$('[data-tab]').forEach(b=>{const d=!!done[b.dataset.tab];b.classList.toggle('done',d);b.setAttribute('aria-label',b.querySelector('.tl').textContent+(d?', done':''))})}
 const presetName=()=>{const k=S.look;return Object.keys(PRESETS).find(n=>['bg','text','sung','out','title'].every(c=>PRESETS[n][c].toLowerCase()===String(k[c]).toLowerCase()))};
 function lookStatus(){const k=S.look;if(!$('#gs-text'))return;
@@ -1284,7 +1283,7 @@ function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD
   for(const u of new Set([S.img.bg,S.img.title,S.img.end,...S.lines.map(l=>l.img)]))if(u)restoreImg(u,imagesChanged);
   processImages();$('#lyr').value=o.lyrics;$('#sampnote').hidden=true;
   undoStack=[];rcache.clear();syncLook();changed();
-  if(o.songName&&!S.song)flash(`Project opened. Load "${o.songName}" to hear it.`)}
+  if(o.songName&&!S.song)flash(`Project opened. Add "${o.songName}" in Songs to hear it.`)}
 const baseName=()=>((S.artist?S.artist+' - ':'')+(S.title||'Karaoke')).replace(/[\/\\:*?"<>|]+/g,'').trim()||'Karaoke';
 const standalone=()=>true;
 function browserSave(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));
@@ -1298,7 +1297,7 @@ async function saveFile(name,data){
       await w.write(data instanceof Blob?data:new Blob([data]));await w.close();flash(`Saved ${name} to ${DL.dir.name}.`);return true}
     catch(e){flash(`Couldn't save to ${DL.dir.name}, so it went to Downloads.`);browserSave(name,data);return true}}
   browserSave(name,data);flash('Saved '+name+' to your Downloads folder.');return true}
-function renderDL(){for(const el of $$('.dlwhere')){el.hidden=!window.showDirectoryPicker;
+function renderDL(){for(const el of $$('.dlwhere')){el.hidden=!window.showDirectoryPicker||!!(el.closest('#t-songs')&&!DISC.songs.length);
   el.innerHTML=`<span class="mut">Saves to <b>${esc(DL.dir?DL.dir.name:'Downloads')}</b></span><button type="button" data-dlpick>Change</button>${DL.dir?'<button type="button" data-dlreset>Use Downloads</button>':''}`}}
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-dlpick]')){try{const d=await window.showDirectoryPicker({id:'cdg-downloads',mode:'readwrite'});DL.dir=d;dbPut('meta','dlfolder',d);renderDL();flash(`Downloads will go to ${d.name}.`)}catch(err){if(err.name!=='AbortError')flash("Couldn't use that folder.")}}
@@ -1322,12 +1321,14 @@ $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   $$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));
   if(b.dataset.tab==='look'&&!S.look.seen){S.look.seen=true;saveSoon();stepTicks()}
   placeBox();if(b.dataset.tab==='export'){renderChecks();if(DESK?.childProcess){BURN.checked=false;renderBurn()}}b.blur()}));
+let audioFor=null;document.addEventListener('click',e=>{const l=e.target.closest('[data-sfor]');if(l)audioFor=l.dataset.sfor});
 $('#song').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;
+  if(audioFor&&audioFor!==DISC.cur)await openSong(audioFor);audioFor=null;
   // Several songs picked at once go on the song list.
   if(e.target.files.length>1){const fs=[...e.target.files];e.target.value='';$('[data-tab=songs]').click();addFiles(fs);return}
   e.target.value='';
-  if(!isMP3(f)){const lab=$('label[for=song]');lab.classList.add('busy');
-    try{f=await toMP3(f,q=>flash(`Converting ${f.name} to MP3… ${Math.round(q*100)}%`))}catch(err){flash(`Could not load ${f.name}: ${err.message}.`);return}finally{lab.classList.remove('busy')}}
+  if(!isMP3(f)){const lab=$('[data-sfor]');lab?.classList.add('busy');
+    try{f=await toMP3(f,q=>flash(`Converting ${f.name} to MP3… ${Math.round(q*100)}%`))}catch(err){flash(`Could not load ${f.name}: ${err.message}.`);return}finally{lab?.classList.remove('busy')}}
   setSong(f);if(DISC.cur)dbPut('audio',DISC.cur,f);else ensureCur();
   const stem=f.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]+/,'');
   if(S.lyrics===SAMPLE||(!S.title&&!S.artist)){const m=stem.split(' - ');if(m.length>1){S.artist=m[0].trim();S.title=m.slice(1).join(' - ').trim()}else{S.title=stem;S.artist=''}syncLook()}
@@ -1606,7 +1607,7 @@ async function loadWave(){if(!S.song||WAVE.file===S.song||WAVE.busy)return;WAVE.
 function drawWave(){if(!TLs.open)return;const c=$('#tlwave'),sc=$('#tls'),w=sc.clientWidth,h=56,dpr=devicePixelRatio||1;
   if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=h*dpr;c.style.width=w+'px'}
   const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);x.fillStyle=getComputedStyle(c).color;
-  if(!WAVE.peaks||WAVE.file!==S.song){x.font='13px system-ui,sans-serif';x.fillText(!S.song?'Load an MP3 to see its waveform here.':WAVE.busy?'Reading the waveform…':'',10,32);return}
+  if(!WAVE.peaks||WAVE.file!==S.song){x.font='13px system-ui,sans-serif';x.fillText(!S.song?'Add a song to see its waveform here.':WAVE.busy?'Reading the waveform…':'',10,32);return}
   const z=TLs.z,sl=sc.scrollLeft,P=WAVE.peaks,R=WAVE.rate;
   for(let px=0;px<w;px++){const i0=Math.floor((sl+px)/z*R),i1=Math.max(i0+1,Math.ceil((sl+px+1)/z*R));let m=0;
     for(let i=i0;i<i1&&i<P.length;i++)if(P[i]>m)m=P[i];const hh=Math.max(1,m*(h-8));x.fillRect(px,(h-hh)/2,1,hh)}}
@@ -1763,7 +1764,7 @@ function paintBurn(){const box=$('#burnbox');if(!box||!DESK?.childProcess||!BURN
   on('#bcheck',async()=>{await burnRefresh();paintBurn();if(BURN.tool)burnFind()});
   on('#bfind',burnFind);
   on('#bshow',()=>DESK.shell.showItemInFolder(BURN.dir).catch(()=>{}));
-  on('#badd',async()=>{if(!S.song){flash('Load this song\'s MP3 first.');return}
+  on('#badd',async()=>{if(!S.song){flash('Add this song\'s audio first.');return}
     if(getTL().info.every(f=>!f)){flash('Time some lyrics first.');return}
     const name=baseName(),ex=BURN.songs.find(s=>s.title.toLowerCase()===name.toLowerCase()),stem=ex?ex.stem:`${p2(BURN.songs.length+1)} ${name}`;
     try{await DESK.fs.writeFile(`${BURN.dir}/${stem}.cdg`,getENC().bytes);await DESK.fs.writeFile(`${BURN.dir}/${stem}.mp3`,new Uint8Array(await S.song.arrayBuffer()));
@@ -2089,9 +2090,9 @@ function renderSongs(){const box=$('#songs');if(!box)return;syncCur();const t=di
     <div class="bbar"><i style="width:${Math.min(100,t/48)}%" class="${over?'over':''}"></i><s style="left:${CD74/48}%" title="74-minute disc"></s></div>
     ${iss.map(([k,m])=>`<p class="${k==='bad'?'warnp':'mut'}">${esc(m)}</p>`).join('')}`;
   box.innerHTML=DISC.songs.map((s,i)=>`<li class="${s.id===DISC.cur?'on':''}"><button type="button" class="sname" data-sopen="${s.id}"${s.id===DISC.cur?' aria-current="true"':''}><b>${esc(s.title||'Untitled')}</b><span class="mut">${esc([s.artist,s.album].filter(Boolean).join(' · '))}</span></button>
-    <span class="mut">${s.mp3?mmss(s.dur):'<em>no MP3</em>'}</span><span class="sst ${s.lines&&s.timed>=s.lines?'done':''}">${!s.lyr?'No lyrics':s.timed?(s.timed>=s.lines?'Timed':`${s.timed}/${s.lines} lines`):'Not timed'}</span>
+    ${s.mp3?`<span class="mut">${mmss(s.dur)}</span>`:`<label class="btn x" for="song" data-sfor="${s.id}">Add audio</label>`}<span class="sst ${s.lines&&s.timed>=s.lines?'done':''}">${!s.lyr?'No lyrics':s.timed?(s.timed>=s.lines?'Timed':`${s.timed}/${s.lines} lines`):'Not timed'}</span>
     <span class="sbt"><button type="button" class="x" data-smv="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" class="x" data-smv="${i}" data-d="1" aria-label="Move down"${i<DISC.songs.length-1?'':' disabled'}>↓</button><button type="button" class="x" data-srm="${s.id}" aria-label="Remove ${esc(s.title||'song')}">✕</button></span></li>`).join('');
-  $('#nosongs').hidden=!!DISC.songs.length;$('#discsum').hidden=!DISC.songs.length;$('#dlall').disabled=!DISC.songs.length}
+  $('#nosongs').hidden=!!DISC.songs.length;$('#discsum').hidden=!DISC.songs.length;$('#dlall').disabled=!DISC.songs.length;$('#dlall').hidden=!DISC.songs.length;renderDL()}
 // Bookmark that copies the album page's JSON-LD (titles + lyrics) to the clipboard.
 const BCBM=`(()=>{const s=[...document.querySelectorAll('script[type="application/ld+json"]')].find(x=>/"byArtist"/.test(x.textContent));if(!s){alert('Open a Bandcamp album or song page first.');return}const t=s.textContent,n=(t.match(/"lyrics"/g)||[]).length,m='Copied lyrics for '+n+' song'+(n===1?'':'s')+'. Paste them into CD+G Studio.';navigator.clipboard.writeText(t).then(()=>alert(m),()=>prompt('Copy this, then paste it into CD+G Studio:',t))})()`;
 $('#bcbm').href='javascript:'+encodeURIComponent(BCBM);

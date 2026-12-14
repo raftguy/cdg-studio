@@ -24,10 +24,10 @@ It was built and tested in Chrome, and should work in current versions of Safari
 
 ## How to use it
 
-The editor has four tabs, used roughly in order. The preview on the left shows the karaoke screen as it will look on a TV. Each tab gets a pink tick when that step is done: your own lyrics are in, every line is timed, you've looked at Look, and you've downloaded or burned the latest version.
+The editor has five tabs, used roughly in order. The preview on the left shows the karaoke screen as it will look on a TV. Each tab gets a pink tick when that step is done: a song is added, your own lyrics are in, every line is timed, you've looked at Look, and you've downloaded or burned the latest version.
 
-### Songs (whole albums)
-- One project can hold a whole album. Use **Add album folder**, **Add songs**, or drop folders, files or a Bandcamp `.zip` on the page. Click a song to edit it; ↑ / ↓ set the disc order.
+### 1. Songs
+- Start here. **Add songs** takes one song or several, **Add album folder** takes a whole album, or drop folders, files or a Bandcamp `.zip` on the page. Click a song to edit it; ↑ / ↓ set the disc order.
 - Tags fill in titles, artists and lyrics. A folder's cover image becomes the background and title screen and sets the colors; an image named `back` becomes the end screen. `.lrc` or `.txt` lyrics named like a song are added to it, with the `.lrc` timing.
 - MP3s are used as they are. FLAC, WAV, AIFF, AAC and Ogg are converted to MP3 320 (Apple Lossless only in Safari). The converter, [lamejs](https://github.com/zhuker/lamejs) (LGPL), is built into the page.
 - The disc total shows against 80:00, with a warning before it won't fit on a CD-R.
@@ -37,13 +37,12 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 #### From Bandcamp
 Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and add the `.zip`. For lyrics, drag the **CD+G lyrics** button to your bookmarks bar, click it on the album's Bandcamp page, and paste into the Songs tab. Lyrics you've already timed are never replaced.
 
-### 1. Lyrics
-- **Load song** (top right) loads the song. If the file is named `Artist - Title.mp3`, the title and artist are filled in for you.
+### 2. Lyrics
 - Paste the lyrics. Each line becomes one line on screen, and a **blank line starts a new screen**. A screen holds up to 5 lines; longer verses are split for you.
 - To time syllables separately, split a word with `/`, as in `beau/ti/ful`. The slash doesn't show on screen.
 - **Import .lrc** loads lyrics with timing from an LRC file.
 
-### 2. Timing
+### 3. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
 - Click any word to select it and jump there. **← / →** nudge it (hold Shift for bigger steps), **R** replays from just before it, and **Backspace** or **Undo** undoes.
@@ -64,7 +63,7 @@ Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and ad
 | P | Play or pause |
 | Esc | Close the timeline editor |
 
-### 3. Look
+### 4. Look
 Settings are in seven groups. The first two are open; click any group's title to open or close it. Each title shows a one-line summary of its settings, so you can see them without opening it.
 
 - **Text and colors:** font, outline and size (long lines shrink to fit). Pick a **Color preset** to start from, then adjust any color below it. **Black & white TV** reads well on black-and-white karaoke monitors.
@@ -83,7 +82,7 @@ Under the preview, **Black & white** shows the screen as a mono monitor would, a
 
 Each tab keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 
-### 4. Export
+### 5. Export
 Export is three numbered steps, then an optional lyrics file. When a download or burn finishes, the preview says **Ready to sing!** for a moment.
 
 - **1. Check** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
