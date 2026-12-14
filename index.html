@@ -243,6 +243,7 @@ textarea.bcpaste{min-height:64px}
     <p class="help" id="nosongs">Add an album folder, some songs or a Bandcamp .zip, or drop them here. Covers and .lrc lyrics in the folder come along.</p>
     <ol id="songs"></ol>
     <div class="row"><label class="btn pri" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><label class="btn" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><button type="button" id="dlall" disabled>Download all songs (.zip)</button></div>
+    <div class="row dlwhere" hidden></div>
     <p class="mut" id="dlallinfo"></p>
     <h2>From Bandcamp</h2>
     <ol class="help bcsteps">
@@ -392,6 +393,7 @@ textarea.bcpaste{min-height:64px}
     <h2>2. Download</h2>
     <p class="help">A .zip with <b id="fname">Artist - Title</b>.cdg and its .mp3 (the MP3+G pair karaoke software uses). Burn it in step 3.</p>
     <div class="row"><button class="pri" id="dlzip" type="button">Download song files (.zip)</button><button id="dlsep" type="button" hidden>Download .cdg and .mp3 separately</button></div>
+    <div class="row dlwhere" hidden></div>
     <p class="mut" id="outinfo"></p>
     <h2>3. Burn to CD</h2>
     <div id="burnbox"></div>
@@ -1287,7 +1289,20 @@ const baseName=()=>((S.artist?S.artist+' - ':'')+(S.title||'Karaoke')).replace(/
 const standalone=()=>true;
 function browserSave(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));
   a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
-async function saveFile(name,data){browserSave(name,data);flash('Saved '+name+' to your Downloads folder.');return true}
+// Downloads go to the browser's Downloads folder, or to a folder the user picked (Chrome and Edge).
+const DL={dir:null};
+async function dlReady(){const d=DL.dir;if(!d)return false;try{const o={mode:'readwrite'};
+  if(!d.queryPermission||await d.queryPermission(o)==='granted')return true;return await d.requestPermission(o)==='granted'}catch(e){return false}}
+async function saveFile(name,data){
+  if(DL.dir&&await dlReady()){try{const w=await(await DL.dir.getFileHandle(name.replace(/[\/\\:*?"<>|]+/g,''),{create:true})).createWritable();
+      await w.write(data instanceof Blob?data:new Blob([data]));await w.close();flash(`Saved ${name} to ${DL.dir.name}.`);return true}
+    catch(e){flash(`Couldn't save to ${DL.dir.name}, so it went to Downloads.`);browserSave(name,data);return true}}
+  browserSave(name,data);flash('Saved '+name+' to your Downloads folder.');return true}
+function renderDL(){for(const el of $$('.dlwhere')){el.hidden=!window.showDirectoryPicker;
+  el.innerHTML=`<span class="mut">Saves to <b>${esc(DL.dir?DL.dir.name:'Downloads')}</b></span><button type="button" data-dlpick>Change</button>${DL.dir?'<button type="button" data-dlreset>Use Downloads</button>':''}`}}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-dlpick]')){try{const d=await window.showDirectoryPicker({id:'cdg-downloads',mode:'readwrite'});DL.dir=d;dbPut('meta','dlfolder',d);renderDL();flash(`Downloads will go to ${d.name}.`)}catch(err){if(err.name!=='AbortError')flash("Couldn't use that folder.")}}
+  if(e.target.closest('[data-dlreset]')){DL.dir=null;dbPut('meta','dlfolder',null);renderDL()}});
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
 function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
@@ -1411,8 +1426,8 @@ $('#dlzip').addEventListener('click',async e=>{const btn=e.currentTarget;btn.dis
   try{if(await saveFile(baseName()+'.zip',zip(await outFiles()))){exported=true;stepTicks();celebrate()}}catch(err){flash('Could not build the file: '+err.message)}
   btn.disabled=false});
 $('#dlsep').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;
-  try{const fs=await outFiles();fs.forEach((f,i)=>setTimeout(()=>browserSave(f.name,f.data),i*600));
-    flash(`Saved ${fs.map(f=>f.name).join(' and ')} to your Downloads folder.`);exported=true;stepTicks();celebrate()}catch(err){flash('Could not build the files: '+err.message)}
+  try{const fs=await outFiles();if(DL.dir&&await dlReady())for(const f of fs)await saveFile(f.name,f.data);else{fs.forEach((f,i)=>setTimeout(()=>browserSave(f.name,f.data),i*600));
+    flash(`Saved ${fs.map(f=>f.name).join(' and ')} to your Downloads folder.`)}exported=true;stepTicks();celebrate()}catch(err){flash('Could not build the files: '+err.message)}
   btn.disabled=false});
 /* ---------- LRC export ---------- */
 const lrcT=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=(t-m*60).toFixed(2);return String(m).padStart(2,'0')+':'+s.padStart(5,'0')};
@@ -1462,7 +1477,7 @@ $('#lrcmode').addEventListener('change',e=>e.target.blur());
 $('#dllrc').addEventListener('click',async()=>{const L=lyrFile();lrcNote(L.lines);
   if(!L.lines){flash('No lines are timed yet.');return}
   const name=baseName()+'.'+L.ext;
-  if(standalone()){browserSave(name,new Blob([L.text],{type:'text/plain'}));flash('Saved '+name+' to your Downloads folder.')}
+  if(standalone())await saveFile(name,new Blob([L.text],{type:'text/plain'}));
   else await saveFile(baseName()+' (lyrics).zip',zip([{name,data:new TextEncoder().encode(L.text)}]))});
 $('#cplrc').addEventListener('click',async()=>{const L=lyrFile();lrcNote(L.lines);
   try{await navigator.clipboard.writeText(L.text);flash('Lyrics copied.')}catch(e){flash('Copying is blocked here. Use Download instead.')}});
@@ -1851,12 +1866,12 @@ async function toMP3(f,onp){
 /* ---------- songs on the disc (one project can hold a whole album) ---------- */
 // The song being edited lives in S, as before. Every song's MP3 and project are kept in
 // IndexedDB, with a small summary list in localStorage, so a whole album survives a reload.
-const DKEY='cdg-studio-disc',DISC={songs:[],cur:null},MEM={audio:new Map(),proj:new Map()};
+const DKEY='cdg-studio-disc',DISC={songs:[],cur:null},MEM={audio:new Map(),proj:new Map(),meta:new Map()};
 const CDMAX=79.5*60,CD74=74*60;  // an 80-minute CD-R holds 79:57; keep a little room
 let dbp=null,warnedDB=false;
 function warnDB(){if(!warnedDB){warnedDB=true;flash("This browser won't keep the song list after you close the page. Save each song with Save project.")}}
-function db(){return dbp||(dbp=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('none'));const r=indexedDB.open('cdg-studio',1);
-  r.onupgradeneeded=()=>{r.result.createObjectStore('audio');r.result.createObjectStore('proj')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}).catch(()=>{warnDB();return null}))}
+function db(){return dbp||(dbp=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('none'));const r=indexedDB.open('cdg-studio',2);
+  r.onupgradeneeded=()=>{for(const n of['audio','proj','meta'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}).catch(()=>{warnDB();return null}))}
 async function dbPut(store,id,v){MEM[store].set(id,v);const d=await db();if(!d)return;
   await new Promise(res=>{try{const tx=d.transaction(store,'readwrite');tx.objectStore(store).put(v,id);tx.oncomplete=res;tx.onerror=tx.onabort=()=>{warnDB();res()}}catch(e){warnDB();res()}})}
 async function dbGet(store,id){if(MEM[store].has(id))return MEM[store].get(id);const d=await db();if(!d)return null;
@@ -2057,7 +2072,7 @@ async function removeSong(id){const i=DISC.songs.findIndex(s=>s.id===id);if(i<0)
   if(id===DISC.cur){const next=DISC.songs[i+1]||DISC.songs[i-1];if(next)await openSong(next.id);else{DISC.cur=null;setSong(null);changed()}}
   DISC.songs.splice(i,1);await dbDel(id);saveDisc();renderSongs();flash(`Removed ${s.title||'the song'} from this disc.`)}
 // Every song on the disc as numbered MP3+G pairs in one .zip, ready for the Burn CD+G helper.
-async function downloadAll(btn){if(!DISC.songs.length)return;btn.disabled=true;const back=DISC.cur,files=[],skip=[];
+async function downloadAll(btn){if(!DISC.songs.length)return;await dlReady();btn.disabled=true;const back=DISC.cur,files=[],skip=[];
   try{for(const[i,s]of DISC.songs.entries()){$('#dlallinfo').textContent=`Building ${i+1} of ${DISC.songs.length}: ${s.title}…`;
       await openSong(s.id);await metaReady();if(!S.song){skip.push(s.title);continue}
       if(!getTL().info.some(Boolean))skip.push(s.title+' (no timed lyrics)');
@@ -2101,6 +2116,7 @@ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){
 if(saved){try{loadProj(saved);$('#sampnote').hidden=saved.lyrics===SAMPLE?false:true}catch(e){saved=null}}
 if(!saved){setLyrics(SAMPLE,false);seedSample();$('#lyr').value=SAMPLE;S.cur={l:0,k:0};syncLook();changed()}renderBurn();
 try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&Array.isArray(d.songs)){DISC.songs=d.songs.filter(s=>s&&typeof s.id==='string');DISC.cur=DISC.songs.some(s=>s.id===d.cur)?d.cur:null}}catch(e){}
+renderDL();dbGet('meta','dlfolder').then(d=>{if(d){DL.dir=d;renderDL()}});
 renderSongs();if(DISC.cur)dbGet('audio',DISC.cur).then(f=>{if(f&&!S.song){setSong(f);flash('')}renderSongs()});lastML=maxLines();placeBox();
 requestAnimationFrame(frame);
 }

@@ -32,6 +32,7 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 - MP3s are used as they are. FLAC, WAV, AIFF, AAC and Ogg are converted to MP3 320 (Apple Lossless only in Safari). The converter, [lamejs](https://github.com/zhuker/lamejs) (LGPL), is built into the page.
 - The disc total shows against 80:00, with a warning before it won't fit on a CD-R.
 - **Download all songs (.zip)** gives you every song's files, numbered for the Burn CD+G helper.
+- In Chrome and Edge, **Change** next to "Saves to" sends downloads to a folder you pick, such as the helper's **Songs to burn** folder, instead of Downloads.
 
 #### From Bandcamp
 Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and add the `.zip`. For lyrics, drag the **CD+G lyrics** button to your bookmarks bar, click it on the album's Bandcamp page, and paste into the Songs tab. Lyrics you've already timed are never replaced.
