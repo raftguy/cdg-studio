@@ -17,7 +17,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
+      # The runner's extra package sources (e.g. packages.microsoft.com) sometimes fail to
+      # refresh; the Ubuntu sources are all this needs, so don't stop on that.
+      - run: (sudo apt-get update || true) && sudo apt-get install -y g++-mingw-w64-x86-64-posix
       - run: tools/windows-cdrdao/build.sh "$RUNNER_TEMP/cdrdao.exe"
       - uses: actions/upload-artifact@v4
         with:
