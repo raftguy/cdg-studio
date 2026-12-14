@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CD+G Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%23d4004f%22 d=%22M4 0h4v1h-4zM2 1h8v1h-8zM1 2h2v1h-2zM5 2h6v1h-6zM1 3h1v1h-1zM3 3h8v1h-8zM0 4h2v1h-2zM3 4h9v1h-9zM0 5h5v1h-5zM7 5h5v1h-5zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h12v1h-12zM1 8h10v1h-10zM1 9h10v1h-10zM2 10h8v1h-8zM4 11h4v1h-4z%22/%3E%3Cpath fill=%22%23ffd23f%22 d=%22M3 2h2v1h-2zM2 3h1v1h-1zM2 4h1v1h-1z%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M5 5h2v1h-2zM5 6h2v1h-2z%22/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121216);--ink:light-dark(#17171f,#ececf1);--mut:light-dark(#62626e,#a0a0ad);--pan:light-dark(#f2f2f0,#1c1c22);--ln:light-dark(#dcdcd8,#2e2e37);--acc:light-dark(#d4004f,#ff4d8a);--hi:light-dark(#ffe27a,#5c4800);--hit:light-dark(#17171f,#fff3c4);--bez:#1b1b22;--fld:light-dark(#85858f,#6c6c78);--s2:light-dark(#0a6e99,#4fc0ee);--s3:light-dark(#22773a,#5cc977);--ok:light-dark(#22773a,#5cc977);--pbtn:light-dark(#d4004f,#ff8fb4);--pbtx:light-dark(#ffffff,#2a0612);--pbh:light-dark(#b80044,#ffa3c2);--warn:light-dark(#b45309,#f5a524)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -17,6 +18,7 @@ button:hover,.btn:hover{border-color:var(--ink)}
 .pri{background:var(--pbtn);color:var(--pbtx);border-color:var(--pbtn)}
 .pri:hover{background:var(--pbh);border-color:var(--pbh)}
 button:disabled{opacity:.45;cursor:not-allowed}button:disabled:hover{border-color:var(--ln)}.pri:disabled:hover{background:var(--pbtn);border-color:var(--pbtn)}
+.ic{flex:none;display:block}
 .chev{flex:none;transition:transform .15s ease-out}[aria-expanded=true]>.chev{transform:rotate(180deg)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 small,.mut{color:var(--mut);font-size:14px}
@@ -36,18 +38,25 @@ input.tg:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <body>
 <style>
 header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px max(16px,3vw);border-bottom:1px solid var(--ln)}
-header h1{font-size:22px;margin:0 auto 0 0;line-height:1.05}
+header h1{font-size:22px;margin:0 auto 0 0;line-height:1.05;display:flex;align-items:center;gap:10px}
+.logo{flex:none;display:block}.plus{color:var(--acc)}
 #songname{font-size:14px;color:var(--mut);max-width:28ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:20px max(16px,3vw);max-width:1400px;margin:0 auto}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){header{padding:10px 16px;gap:8px 10px}header h1{font-size:18px;flex:1 1 100%;margin:0}.logo{width:24px;height:24px}
+  #songname{order:-1;position:absolute;right:16px;top:14px;max-width:45vw}header{position:relative}
+  header .btn,header button{min-height:40px;padding:0 12px}.wide{display:none}
+  main{padding:12px 12px;gap:14px}.tv{border-radius:16px}
+  .tabs button{padding:0 10px;font-size:15px}.tabs .num{display:none}.tabs .tick{width:16px;height:16px;background-size:12px}
+  #right{padding:4px 12px 16px}}
 </style>
 <header>
-  <h1>CD+G Studio</h1>
+  <h1><svg class="logo" viewBox="0 0 12 12" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--acc)" d="M4 0h4v1h-4zM2 1h8v1h-8zM1 2h2v1h-2zM5 2h6v1h-6zM1 3h1v1h-1zM3 3h8v1h-8zM0 4h2v1h-2zM3 4h9v1h-9zM0 5h5v1h-5zM7 5h5v1h-5zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h12v1h-12zM1 8h10v1h-10zM1 9h10v1h-10zM2 10h8v1h-8zM4 11h4v1h-4z"/><path fill="#ffd23f" d="M3 2h2v1h-2zM2 3h1v1h-1zM2 4h1v1h-1z"/><path fill="var(--bg)" d="M5 5h2v1h-2zM5 6h2v1h-2z"/></svg><span>CD<span class="plus">+</span>G Studio</span></h1>
   <span id="songname">No song loaded</span>
   <label class="btn pri" for="song">Load song</label><input id="song" type="file" accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg">
-  <button id="saveproj" type="button">Save project</button>
-  <label class="btn" for="proj">Open project</label><input id="proj" type="file" accept=".json,application/json">
+  <button id="saveproj" type="button" aria-label="Save project"><span>Save<span class="wide"> project</span></span></button>
+  <label class="btn" for="proj"><span>Open<span class="wide"> project</span></span></label><input id="proj" type="file" accept=".json,application/json">
 </header>
 <main>
 <style>
@@ -56,6 +65,16 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .tv{background:var(--bez);border-radius:22px;padding:clamp(12px,2.4vw,26px);box-shadow:0 2px 0 #000 inset,0 14px 30px -18px #000}
 .tv canvas{display:block;width:100%;aspect-ratio:300/216;image-rendering:pixelated;border-radius:6px;background:#000}
 .tvc{position:relative}
+#tvhint{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;pointer-events:none;padding:12px}
+#tvhint b{font:800 clamp(18px,3.4vw,30px)/1.15 system-ui,sans-serif;color:#ffe27a;text-shadow:0 2px 0 #000,0 0 2px #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
+#tvhint span{font-size:14px;color:#fff;text-shadow:0 1px 2px #000}
+#tvhint[hidden]{display:none}
+#cheer{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden;border-radius:6px;animation:cheerout 2.8s ease-in forwards}
+#cheer b{font:800 clamp(22px,4.4vw,40px)/1.1 system-ui,sans-serif;color:#ffe27a;letter-spacing:.01em;padding:.35em .8em;border-radius:12px;background:#17171fcc;box-shadow:0 0 0 3px #ff4d8a;animation:cheerin .45s cubic-bezier(.2,.8,.3,1.4)}
+#cheer i{position:absolute;width:10px;height:10px;animation:spark 1.2s ease-out both}
+@keyframes cheerin{from{transform:scale(.6);opacity:0}}
+@keyframes cheerout{0%,80%{opacity:1}100%{opacity:0}}
+@keyframes spark{0%{transform:scale(0)}30%{transform:scale(1.3)}100%{transform:translate(var(--dx),var(--dy)) scale(0)}}
 #boxov{position:absolute;border:2px dashed #ff4d8a;background:#ff4d8a1c;cursor:move;touch-action:none}
 #boxov span{position:absolute;left:12px;top:-19px;font-size:11px;color:#fff;background:#ff4d8a;padding:0 5px;border-radius:4px;pointer-events:none}
 #boxov i{position:absolute;width:18px;height:18px;background:#ff4d8a;border:2px solid #fff;border-radius:50%}
@@ -72,30 +91,37 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 #rate{min-height:44px;border-radius:10px;border:1px solid var(--fld);background:var(--bg);padding:0 8px}
 :root:not(:has(#t-timing.on)) .keys{display:none!important}
 .keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut)}
-.keys kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--pan);border:1px solid var(--ln);border-bottom-width:2px;border-radius:6px;padding:1px 7px;margin-right:4px}
+.keys kbd{display:inline-flex;align-items:center;vertical-align:middle;min-height:24px;font:inherit;font-weight:700;color:var(--ink);background:var(--pan);border:1px solid var(--ln);border-bottom-width:2px;border-radius:6px;padding:1px 7px;margin-right:4px}
 #flash{min-height:24px;font-size:14px;color:var(--ink);font-weight:500}#flash:not(:empty)::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
 </style>
 <section id="left">
   <div class="tv">
     <div class="tvc"><canvas id="cv" width="300" height="216" aria-label="Karaoke screen preview"></canvas>
+      <div id="tvhint"><b>Load an MP3 to start</b><span>Your karaoke screen shows up right here.</span></div>
+      <div id="cheer" hidden aria-hidden="true"><b>Ready to sing!</b></div>
       <div id="boxov" hidden title="Lyrics area: drag to move, drag a corner to resize"><span>Lyrics area</span><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
     <div class="tvbar"><span id="screeninfo">Preview</span><span id="mini" class="mini16" title="CD+G colors in use"></span><span class="tvopts"><label><input type="checkbox" class="tg" role="switch" id="bw"> Black &amp; white</label><label title="Plays the real disc data, so slow screen changes show exactly as they will on the machine."><input type="checkbox" class="tg" role="switch" id="exact"> Draw like the real disc</label></span></div>
   </div>
   <div class="trans">
-    <button id="play" class="pri" type="button" aria-label="Play">▶ Play</button>
-    <button id="back" type="button" aria-label="Back 5 seconds">−5 s</button>
+    <button id="play" class="pri" type="button" aria-label="Play"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L8.7 4.5a.8.8 0 0 0-1.2.7z"/></svg>Play</button>
+    <button id="back" type="button" aria-label="Back 5 seconds"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5v5h5M4.3 15a8 8 0 1 0 1.9-8.3L3.5 9.5"/></svg>5 s</button>
     <span id="time">0:00.0 / 0:00.0</span>
     <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Song position">
     <select id="rate" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="0.5">0.5×</option></select>
   </div>
-  <div class="keys"><span><kbd>Space</kbd>tap timing</span><span><kbd>B</kbd>next screen now</span><span><kbd>⌫</kbd>undo</span><span><kbd>←</kbd><kbd>→</kbd>nudge</span><span><kbd>R</kbd>replay from selected</span><span><kbd>P</kbd>pause</span></div>
+  <div class="keys"><span><kbd>Space</kbd>tap timing</span><span><kbd>B</kbd>next screen now</span><span><kbd aria-label="Backspace"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H8.5l-6 7 6 7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM17.5 9.5l-5 5M12.5 9.5l5 5"/></svg></kbd>undo</span><span><kbd aria-label="Left arrow"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></kbd><kbd aria-label="Right arrow"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></kbd>nudge</span><span><kbd>R</kbd>replay from selected</span><span><kbd>P</kbd>pause</span></div>
   <div id="flash" role="status"></div>
 </section>
 <style>
 #right{background:var(--pan);border-radius:16px;padding:6px 16px 18px;display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);overflow-x:auto}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);overflow-x:auto;position:sticky;top:0;z-index:8;background:var(--pan);margin:0 -16px;padding:0 16px}
+@media(max-width:600px){.tabs{margin:0 -12px;padding:0 12px}}
+.tabs button{gap:6px}
 .tabs button{white-space:nowrap;flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 14px;color:var(--mut)}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs .tick{display:none;width:18px;height:18px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.tabs .done .tick{display:inline-block;animation:tickin .3s cubic-bezier(.2,.8,.3,1.4)}
+@keyframes tickin{from{transform:scale(0)}}
 .tab{display:none;padding-top:14px}.tab.on{display:block}
 .tab h2{font-size:18px;margin:28px 0 8px}.tab h2 .opt{font-size:13px;font-weight:500;color:var(--mut);margin-left:6px}.tab h2:first-child{margin-top:6px}
 .grp{border-top:1px solid var(--ln)}.grp:first-child{border-top:0}
@@ -109,7 +135,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .gb>label.f,.gb>div>label.f{margin-top:12px}
 .gb{padding:0 0 20px}
 .gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}
-.psel{max-width:320px;margin-bottom:10px}
+.psel{max-width:320px;margin-bottom:10px}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
 
 textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
@@ -141,6 +167,10 @@ textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:1
 .tx{line-height:2}
 .tk{padding:2px 2px;border-radius:5px;cursor:pointer}
 .tk.on{background:var(--hi);color:var(--hit)}
+.tk.pop,.ln.pop .tk.on{display:inline-block;animation:pop .24s cubic-bezier(.2,.8,.3,1.5)}
+@keyframes pop{40%{transform:scale(1.2)}}
+.ln.pulse{animation:pulse .6s ease-out}
+@keyframes pulse{from{background:light-dark(#ffc2d8,#5a1f38)}}
 .tk.mid{padding-right:1px;border-top-right-radius:0;border-bottom-right-radius:0;border-right:1px dotted var(--mut)}
 .tk.cont{padding-left:1px;border-top-left-radius:0;border-bottom-left-radius:0}
 .tk.cur{outline:2px solid var(--acc);outline-offset:1px}
@@ -195,16 +225,16 @@ textarea.bcpaste{min-height:64px}
 #checks li{display:flex;gap:10px;align-items:flex-start}
 #checks li::before{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px;color:var(--bg)}
 #checks li.bad{border-color:var(--warn)}#checks li.bad::before{content:"!";background:var(--warn)}
-#checks li.ok::before{content:"✓";background:var(--ok)}
+#checks li.ok::before{content:"";background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 #checks li.ok{color:var(--mut)}
 </style>
 <section id="right">
   <div class="tabs" role="tablist">
-    <button role="tab" data-tab="songs" aria-selected="false" type="button">Songs</button>
-    <button role="tab" data-tab="lyrics" aria-selected="false" type="button">1 · Lyrics</button>
-    <button role="tab" data-tab="timing" aria-selected="true" type="button">2 · Timing</button>
-    <button role="tab" data-tab="look" aria-selected="false" type="button">3 · Look</button>
-    <button role="tab" data-tab="export" aria-selected="false" type="button">4 · Export</button>
+    <button role="tab" data-tab="songs" aria-selected="false" type="button"><span class="tl">Songs</span></button>
+    <button role="tab" data-tab="lyrics" aria-selected="false" type="button"><span class="tl"><span class="num">1 · </span>Lyrics</span><span class="tick" aria-hidden="true"></span></button>
+    <button role="tab" data-tab="timing" aria-selected="true" type="button"><span class="tl"><span class="num">2 · </span>Timing</span><span class="tick" aria-hidden="true"></span></button>
+    <button role="tab" data-tab="look" aria-selected="false" type="button"><span class="tl"><span class="num">3 · </span>Look</span><span class="tick" aria-hidden="true"></span></button>
+    <button role="tab" data-tab="export" aria-selected="false" type="button"><span class="tl"><span class="num">4 · </span>Export</span><span class="tick" aria-hidden="true"></span></button>
   </div>
 
   <div class="tab" id="t-songs">
@@ -228,7 +258,7 @@ textarea.bcpaste{min-height:64px}
 
   <div class="tab" id="t-lyrics">
     <p class="mut" id="sampnote">These are sample lyrics. Paste your song's lyrics here.</p>
-    <textarea id="lyr" spellcheck="false" aria-label="Lyrics"></textarea>
+    <textarea id="lyr" spellcheck="false" aria-label="Lyrics" placeholder="Paste the lyrics here, then head to Timing to tap along.&#10;&#10;Each line here is a line on screen.&#10;Leave a blank line to start a new screen."></textarea>
     <p class="help">Each line here is a line on screen. Leave a blank line to start a new screen.</p>
     <details class="more"><summary>More about lyrics</summary>
       <p>Up to 5 lines fit on a screen; longer verses are split for you.</p>
@@ -246,7 +276,7 @@ textarea.bcpaste{min-height:64px}
         <button type="button" data-mode="word" aria-pressed="false">Tap words</button>
       </div>
       <button type="button" id="tlopen" aria-expanded="false">Timeline editor</button>
-      <button type="button" id="undo">Undo</button>
+      <button type="button" id="undo"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
     </div>
     <div class="help" id="modehelp"></div>
     <div id="next"></div>
@@ -278,7 +308,7 @@ textarea.bcpaste{min-height:64px}
       <p class="help">The preview shows each color as the disc will.</p>
       <details class="more"><summary>More about colors</summary>
         <p>CD+G has 4,096 colors, so your picks are rounded to the nearest one.</p>
-        <p>To change colors for one screen, use <b>More › Colors</b> on that screen in the Timing tab.</p>
+        <p>To change colors for one screen, use <b>Screen by screen</b> below, or <b>More › Colors</b> on that screen in the Timing tab.</p>
       </details>
     </div></details>
     <details class="grp" id="g-title" open><summary><h2 class="gt">Title and end screens</h2><span class="gs" id="gs-title"></span></summary><div class="gb">
@@ -318,8 +348,13 @@ textarea.bcpaste{min-height:64px}
         <p><b>Fill the screen</b> crops images that aren't 3:2 (the screen's shape). <b>Show the whole image</b> shrinks them to fit and fills the edges with the image's own edge color.</p>
         <p>Fewer colors and less detail make each screen change draw faster. Darkening keeps the lyrics readable.</p>
         <p>The title and end screens can use an <b>animated GIF</b>. Animation is only allowed there, because a CD+G draws too slowly to animate while lyrics are on screen. Frames are slowed down as needed so each one finishes drawing.</p>
-        <p>To give one screen its own image, use <b>More › Add image</b> on that screen in the Timing tab.</p>
+        <p>To give one screen its own image, use <b>Screen by screen</b> below, or <b>More › Add image</b> on that screen in the Timing tab.</p>
       </details>
+    </div></details>
+    <details class="grp" id="g-scr"><summary><h2 class="gt">Screen by screen</h2><span class="gs" id="gs-scr"></span></summary><div class="gb">
+      <label class="f psel">Screen<select id="scr-pick"></select></label>
+      <div id="scr-edit"></div>
+      <p class="help">Give one screen its own colors or image. The same options are under <b>More</b> on each screen in the Timing tab.</p>
     </div></details>
     <details class="grp" id="g-inst"><summary><h2 class="gt">Instrumental breaks</h2><span class="gs" id="gs-inst"></span></summary><div class="gb">
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="inst-on"> Show a screen during instrumental breaks</label>
@@ -408,10 +443,10 @@ textarea.bcpaste{min-height:64px}
 <section id="tlp" hidden aria-label="Timeline editor">
   <div class="tlh">
     <b>Timeline</b>
-    <button type="button" id="tlplay" class="pri">▶ Play</button>
+    <button type="button" id="tlplay" class="pri"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L8.7 4.5a.8.8 0 0 0-1.2.7z"/></svg>Play</button>
     <label class="tlz">Zoom<input type="range" id="tlzoom" min="15" max="300" step="5" aria-label="Timeline zoom"></label>
     <label class="chk"><input type="checkbox" class="tg" role="switch" id="tlfollow" checked> Follow playback</label>
-    <button type="button" id="tlundo">Undo</button>
+    <button type="button" id="tlundo"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
     <span class="mut" id="tlhint">Drag a box to move it, or its edge to change its start or end. Double-click to clear a word or unmark a screen. Dashed words aren't tapped yet.</span>
     <span class="sp"></span>
     <button type="button" id="tlclose">Close</button>
@@ -659,6 +694,7 @@ const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional
 const IMG={src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],base:5};
 let TL=null,ENC=null,DEC=null,undoStack=[],lastNudge=0,need=true,openCol=null;
 let openMenu=null;
+const ICON={play:'<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L8.7 4.5a.8.8 0 0 0-1.2.7z"/></svg>',pause:'<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>'};
 
 /* ---------- lyrics ---------- */
 function mkLine(raw){
@@ -1090,12 +1126,12 @@ function frame(){
     let label;
     if($('#exact').checked){const E=getENC(),n=Math.floor(t*PPS)+1;if(!DEC||DEC.n>n)DEC=new Dec();DEC.run(E.bytes,n);blit(DEC.scr,DEC.pal);label='Drawn like the real disc'}
     else{label=scene(t,sbuf);blit(sbuf,palette(scenePi))}
-    $('#screeninfo').textContent=label;
+    $('#screeninfo').textContent=label;$('#tvhint').hidden=!!S.song||playing||t>0.05;
     const d=clk.dur||0;$('#time').textContent=fmt(t)+' / '+fmt(d);
     if(document.activeElement!==$('#seek'))$('#seek').value=d?Math.round(t/d*1000):0;
-    $('#play').innerHTML=$('#tlplay').innerHTML=playing?'❚❚ Pause':'▶ Play';movePH();
+    $('#play').innerHTML=$('#tlplay').innerHTML=playing?ICON.pause+'Pause':ICON.play+'Play';$('#play').setAttribute('aria-label',playing?'Pause':'Play');movePH();
     const T=getTL();let live=-1;T.info.forEach((f,i)=>{if(f&&t>=f.s&&t<f.e)live=i});
-    if(live!==lastLive){$$('.ln.live').forEach(e=>e.classList.remove('live'));if(live>=0)$(`.ln[data-l="${live}"]`)?.classList.add('live');lastLive=live}
+    if(live!==lastLive){$$('.ln.live').forEach(e=>e.classList.remove('live','pulse'));if(live>=0){const el=$(`.ln[data-l="${live}"]`);if(el){el.classList.add('live','pulse');el.addEventListener('animationend',()=>el.classList.remove('pulse'),{once:true})}}lastLive=live}
     if(!S.song&&vOn&&t>=clk.dur)clk.pause()}
   requestAnimationFrame(frame)}
 const fmt=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
@@ -1109,14 +1145,14 @@ function renderTiming(){
     if(openMenu===pi)h+=`<div class="pma">${P.shown?`<button type="button" class="x" data-clrpg="${pi}">Clear timing</button>`:''}${P.marked?`<button type="button" class="x" data-unmark="${pg[0]}">Unmark screen</button>`:''}<button type="button" class="x" data-pcol="${pi}" aria-expanded="${openCol===pi}">Colors</button>${S.lines[pg[0]].img?`<button type="button" class="x" data-addimg="${pg[0]}">Change image</button><button type="button" class="x" data-rmimg="${pg[0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" class="x" data-addimg="${pg[0]}">Add image</button>`}</div>`;
     if(openCol===pi){const k=colorsFor(pi);h+=`<div class="pce">${[['bg','Background'],['text','Lyrics'],['sung','Sung'],['out','Outline']].map(([c,n])=>`<label class="sw"><input type="color" data-pck="${c}" data-pi="${pi}" value="${esc(k[c])}"> ${n}</label>`).join('')}<button type="button" class="x" data-pcreset="${pi}"${S.lines[pg[0]].colors?'':' disabled'}>Use song colors</button></div>`}
     for(const i of pg){const l=S.lines[i],inf=T.info[i];
-      h+=`<div class="ln${c&&S.mode==='line'&&c.l===i?' curl':''}${i===lastLive?' live':''}" data-l="${i}"><button type="button" class="sg s${l.singer||1}" data-sing="${i}" aria-label="Singer for this line: ${['','1','2','both'][l.singer||1]}">${['','1','2','1+2'][l.singer||1]}</button><span class="tm">${inf?fmt(inf.s):'–'}</span><span class="tx">`+
-        l.toks.map((k,j)=>`<span class="tk${k.t!=null?' on':''}${!k.sp&&j<l.toks.length-1?' mid':''}${j&&!l.toks[j-1].sp?' cont':''}${c&&S.mode==='word'&&c.l===i&&c.k===j?' cur':''}${sl&&sl.l===i&&sl.k===j?' sel':''}" data-l="${i}" data-k="${j}">${esc(k.s)}</span>${k.sp?' ':''}`).join('')+'</span></div>'}
+      h+=`<div class="ln${c&&S.mode==='line'&&c.l===i?' curl':''}${i===lastLive?' live':''}${popTok&&popTok.l===i&&popTok.k<0?' pop':''}" data-l="${i}"><button type="button" class="sg s${l.singer||1}" data-sing="${i}" aria-label="Singer for this line: ${['','1','2','both'][l.singer||1]}">${['','1','2','1+2'][l.singer||1]}</button><span class="tm">${inf?fmt(inf.s):'–'}</span><span class="tx">`+
+        l.toks.map((k,j)=>`<span class="tk${k.t!=null?' on':''}${!k.sp&&j<l.toks.length-1?' mid':''}${j&&!l.toks[j-1].sp?' cont':''}${c&&S.mode==='word'&&c.l===i&&c.k===j?' cur':''}${sl&&sl.l===i&&sl.k===j?' sel':''}${popTok&&popTok.l===i&&popTok.k===j?' pop':''}" data-l="${i}" data-k="${j}">${esc(k.s)}</span>${k.sp?' ':''}`).join('')+'</span></div>'}
     h+='</div>'});
-  const list=$('#list'),top=list.scrollTop;list.innerHTML=h;list.scrollTop=top;
+  popTok=null;const list=$('#list'),top=list.scrollTop;list.innerHTML=h;list.scrollTop=top;
   const ce=list.querySelector('.cur,.curl');if(ce){const lr=list.getBoundingClientRect(),er=ce.getBoundingClientRect();
     if(er.top<lr.top||er.bottom>lr.bottom)list.scrollTop+=er.top-lr.top-lr.height/3}
   const tgt=c?(S.mode==='line'?S.lines[c.l].text:S.lines[c.l].toks[c.k].s):null;
-  $('#next').innerHTML=tgt?`Next tap: <b>${esc(tgt)}</b>`:'Every line is tapped. Click any word to retime from there.';
+  $('#next').innerHTML=!S.lines.length?'No lyrics yet. Add them in the <b>Lyrics</b> tab, then come back to tap along.':tgt?`Next tap: <b>${esc(tgt)}</b>`:'Every line is tapped. Click any word to retime from there.';
   const timed=T.info.filter(Boolean).length;
   $('#tstat').textContent=`${timed} of ${S.lines.length} lines timed`;
   $('#modehelp').innerHTML=S.mode==='line'
@@ -1154,13 +1190,15 @@ function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.
   $('#budget').innerHTML=`<b>Color budget</b><div class="sw16">${sw.join('')}</div><div class="grp" style="grid-template-columns:${b}fr ${16-b}fr"><span>Text (${b})</span><span>Images (up to ${16-b})</span></div>`+
     `<p>${used} of 16 colors used. ${imgs?`Your ${imgs} image${imgs>1?'s share':' uses'} ${IMG.pal.length} color${IMG.pal.length>1?'s':''}; ${16-used} free.`:`No images yet, so ${16-b} are free for images.`}</p>`;
   $('#mini').innerHTML=sw.join('')}
-function changed(){TL=null;ENC=null;DEC=null;need=true;lookStatus();if(slots().base!==IMG.base){processImages();renderImgUI()}renderTiming();renderChecks();renderBudget();renderTL();saveSoon()}
+function changed(){TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();renderScrEdit();if(slots().base!==IMG.base){processImages();renderImgUI()}renderTiming();renderChecks();renderBudget();renderTL();stepTicks();saveSoon()}
 function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
 function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
 const nextLine=i=>i+1<S.lines.length?{l:i+1,k:0}:null;
 const nextTok=c=>c.k+1<S.lines[c.l].toks.length?{l:c.l,k:c.k+1}:nextLine(c.l);
+let popTok=null;
 function tap(){const c=S.cur;if(!c){flash('All lines are tapped. Click a word to retime from there.');return}
   const t=Math.max(0,clk.t-S.offset*clk.rate);snap();
+  popTok={l:c.l,k:S.mode==='line'?-1:c.k};
   if(S.mode==='line'){S.lines[c.l].toks[0].t=t;S.sel={l:c.l,k:0};S.cur=nextLine(c.l)}
   else{S.lines[c.l].toks[c.k].t=t;S.sel={...c};S.cur=nextTok(c)}
   changed()}
@@ -1190,6 +1228,24 @@ function syncLook(){const k=S.look;
   $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
   renderImgUI();lookStatus()}
 function lookChanged(){rcache.clear();syncLook();changed()}
+let exported=false,cheerT=0;
+function celebrate(){const c=$('#cheer');[...c.querySelectorAll('i')].forEach(i=>i.remove());c.hidden=true;void c.offsetWidth;
+  for(let n=0;n<18;n++){const i=document.createElement('i'),a=Math.random()*Math.PI*2,r=40+Math.random()*120;
+    i.style.cssText=`left:${50+Math.cos(a)*18}%;top:${50+Math.sin(a)*14}%;background:${n%2?'#ff4d8a':'#ffe27a'};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r*.7}px;animation-delay:${Math.random()*.35}s`;c.append(i)}
+  c.hidden=false;clearTimeout(cheerT);cheerT=setTimeout(()=>c.hidden=true,2800)}
+let scrPick=0;
+function renderScrEdit(){const sel=$('#scr-pick');if(!sel)return;const n=S.pages.length;
+  const own=S.pages.filter(pg=>S.lines[pg[0]].colors||S.lines[pg[0]].img).length;
+  $('#gs-scr').textContent=!n?'No screens yet':own?`${own} screen${own>1?'s':''} with ${own>1?'their':'its'} own look`:'All screens match';
+  if(!n){sel.innerHTML='';$('#scr-edit').innerHTML='<p class="help">Add lyrics first.</p>';return}
+  scrPick=Math.min(scrPick,n-1);
+  sel.innerHTML=S.pages.map((pg,pi)=>{const t=S.lines[pg[0]].text,m=S.lines[pg[0]].colors||S.lines[pg[0]].img?' (custom)':'';return `<option value="${pi}"${pi===scrPick?' selected':''}>Screen ${pi+1}: ${esc(t.length>34?t.slice(0,33)+'…':t)}${m}</option>`}).join('');
+  const pi=scrPick,l=S.lines[S.pages[pi][0]],k=colorsFor(pi);
+  $('#scr-edit').innerHTML=`<div class="cols">${[['bg','Background'],['text','Lyrics'],['sung','Sung'],['out','Outline']].map(([c,nm])=>`<label class="sw"><input type="color" data-pck="${c}" data-pi="${pi}" value="${esc(k[c])}"> ${nm}</label>`).join('')}</div>
+    <div class="row">${l.img?`<img class="scrthumb" alt="" src="${thumbURL(l.img)}"><button type="button" data-addimg="${S.pages[pi][0]}">Change image</button><button type="button" data-rmimg="${S.pages[pi][0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" data-addimg="${S.pages[pi][0]}">Add image for this screen</button>`}
+    <button type="button" data-pcreset="${pi}"${l.colors?'':' disabled'}>Use song colors</button></div>`}
+function stepTicks(){const T=getTL(),n=S.lines.length,own=n>0&&S.lyrics!==SAMPLE,done={lyrics:own,timing:own&&T.info.every(Boolean),look:!!S.look.seen,export:exported};
+  $$('[data-tab]').forEach(b=>{const d=!!done[b.dataset.tab];b.classList.toggle('done',d);b.setAttribute('aria-label',b.querySelector('.tl').textContent+(d?', done':''))})}
 const presetName=()=>{const k=S.look;return Object.keys(PRESETS).find(n=>['bg','text','sung','out','title'].every(c=>PRESETS[n][c].toLowerCase()===String(k[c]).toLowerCase()))};
 function lookStatus(){const k=S.look;if(!$('#gs-text'))return;
   const pn=presetName();$('#presets').value=pn||'';
@@ -1246,6 +1302,7 @@ function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
 /* ---------- events ---------- */
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   $$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));
+  if(b.dataset.tab==='look'&&!S.look.seen){S.look.seen=true;saveSoon();stepTicks()}
   placeBox();if(b.dataset.tab==='export'){renderChecks();if(DESK?.childProcess){BURN.checked=false;renderBurn()}}b.blur()}));
 $('#song').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';
   if(!isMP3(f)){const lab=$('label[for=song]');lab.classList.add('busy');
@@ -1300,6 +1357,11 @@ $('#list').addEventListener('click',e=>{const cp=e.target.closest('[data-clrpg]'
 $('#list').addEventListener('input',e=>{const k=e.target.dataset.pck;if(!k)return;const l=S.lines[S.pages[+e.target.dataset.pi][0]];
   l.colors={...(l.colors||{}),[k]:e.target.value};TL=null;ENC=null;DEC=null;need=true;renderBudget();saveSoon()});
 $('#list').addEventListener('change',e=>{if(e.target.dataset.pck)changed()});
+$('#scr-pick').addEventListener('change',e=>{scrPick=+e.target.value;renderScrEdit()});
+$('#scr-edit').addEventListener('input',e=>{const k=e.target.dataset.pck;if(!k)return;const l=S.lines[S.pages[+e.target.dataset.pi][0]];
+  l.colors={...(l.colors||{}),[k]:e.target.value};TL=null;ENC=null;DEC=null;need=true;renderBudget();saveSoon()});
+$('#scr-edit').addEventListener('change',e=>{if(e.target.dataset.pck){renderTiming();changed()}});
+$('#scr-edit').addEventListener('click',e=>{const r=e.target.closest('[data-pcreset]');if(r){S.lines[S.pages[+r.dataset.pcreset][0]].colors=null;changed()}});
 $('#offset').addEventListener('input',e=>{S.offset=+e.target.value;$('#offv').textContent=S.offset.toFixed(2)+' s';saveSoon()});
 $('#title').addEventListener('input',e=>{S.title=e.target.value;changed()});
 $('#artist').addEventListener('input',e=>{S.artist=e.target.value;changed()});
@@ -1340,11 +1402,11 @@ async function outFiles(){const E=getENC(),files=[{name:baseName()+'.cdg',data:E
   if(S.song)files.push({name:baseName()+'.mp3',data:new Uint8Array(await S.song.arrayBuffer())});
   renderChecks();$('#outinfo').textContent=`CD+G track: ${fmt(E.dur)}, ${(E.bytes.length/1048576).toFixed(1)} MB.`;return files}
 $('#dlzip').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;
-  try{await saveFile(baseName()+'.zip',zip(await outFiles()))}catch(err){flash('Could not build the file: '+err.message)}
+  try{if(await saveFile(baseName()+'.zip',zip(await outFiles()))){exported=true;stepTicks();celebrate()}}catch(err){flash('Could not build the file: '+err.message)}
   btn.disabled=false});
 $('#dlsep').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;
   try{const fs=await outFiles();fs.forEach((f,i)=>setTimeout(()=>browserSave(f.name,f.data),i*600));
-    flash(`Saved ${fs.map(f=>f.name).join(' and ')} to your Downloads folder.`)}catch(err){flash('Could not build the files: '+err.message)}
+    flash(`Saved ${fs.map(f=>f.name).join(' and ')} to your Downloads folder.`);exported=true;stepTicks();celebrate()}catch(err){flash('Could not build the files: '+err.message)}
   btn.disabled=false});
 /* ---------- LRC export ---------- */
 const lrcT=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=(t-m*60).toFixed(2);return String(m).padStart(2,'0')+':'+s.padStart(5,'0')};
@@ -1615,7 +1677,7 @@ async function burnDisc(){if(BURN.busy)return;BURN.busy=true;BURN.log='';
     const base=['write','--device',BURN.dev,'--speed','8'];
     // No test run: some drives treat cdrdao's --simulate as a real write and the disc ends up used.
     await burnRun(BURN.tool,[...base,...(BURN.raw?['--driver','generic-mmc-raw']:[]),'--eject','disc.toc'],work,'Burning');
-    BURN.phase='done';flash('Disc burned. Try it in your karaoke machine.')}
+    BURN.phase='done';flash('Disc burned. Try it in your karaoke machine.');exported=true;stepTicks();celebrate()}
   catch(e){BURN.phase='failed';BURN.err=e.message}
   BURN.busy=false;BURN.pct=null;DESK.fs.rm(work,{recursive:true,force:true}).catch(()=>{});paintBurn()}
 function paintBurnLog(){const lg=$('#blog');if(!lg)return;
@@ -1651,7 +1713,7 @@ function paintBurn(){const box=$('#burnbox');if(!box||!DESK?.childProcess||!BURN
     <div class="bstep"><b>2. Songs on this disc</b> <span class="mut">${BURN.songs.length} song${BURN.songs.length===1?'':'s'}, ${fmt(tot).replace(/\.\d$/,'')} of 80:00</span>
       <div class="bbar"><i style="width:${Math.min(100,tot/48)}%" class="${over?'over':''}"></i></div>
       <ol class="blist">${BURN.songs.map((s,i)=>`<li><span>${esc(s.title)}${s.mp3?'':' <em>(MP3 missing)</em>'}</span><span class="mut">${fmt(s.secs).replace(/\.\d$/,'')}</span>
-        <button type="button" class="x" data-bmv="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" class="x" data-bmv="${i}" data-d="1" aria-label="Move down"${i<BURN.songs.length-1?'':' disabled'}>↓</button><button type="button" class="x" data-brm="${i}">Remove</button></li>`).join('')}</ol>
+        <button type="button" class="x" data-bmv="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="x" data-bmv="${i}" data-d="1" aria-label="Move down"${i<BURN.songs.length-1?'':' disabled'}><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M18 13l-6 6-6-6"/></svg></button><button type="button" class="x" data-brm="${i}">Remove</button></li>`).join('')}</ol>
       <div class="row"><button type="button" id="badd">Add this song</button><button type="button" id="bshow">Show folder</button></div>
       ${over?'<p class="warnp">That\'s more than fits on one CD-R. Remove a song.</p>':''}${miss?'<p class="warnp">Songs marked MP3 missing will be skipped.</p>':''}</div>
     <div class="bstep"><b>3. Burner</b> ${BURN.drives==null?(BURN.tool?'<span class="mut">Looking…</span>':''):BURN.drives.length?
