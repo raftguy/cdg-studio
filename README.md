@@ -73,6 +73,7 @@ Each tab keeps its help to a line or two. Click a **More about…** link under a
 - **Checks** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
 - **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
 - **Lyrics file:** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
+- **Publish to LRCLIB** shares the song's timed lyrics on LRCLIB, so **Find lyrics online**, music players and other karaoke makers can find them. It shows what will be sent, checks whether LRCLIB already has the song, and asks you to confirm the artist agreed. Publishing is public, anonymous and can't be deleted, so only publish released songs whose artist said yes.
 - **Save project** / **Open project** (top right) save and reopen your work as a `.json` file.
 
 ## Burning a CD+G disc (Mac)

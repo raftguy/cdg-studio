@@ -34,9 +34,16 @@ For batch imports (an album), call `LYR.find(q, {alternatives: false})`: it stop
 
 The timed lines are also the anchors an auto-timing pass can start from: line starts from LRC, and word starts where LRCLIB has word timing.
 
-## Getting a friend's lyrics into LRCLIB
+## Publishing to LRCLIB
 
-If a song isn't on LRCLIB, time it once in CD+G Studio, export the LRC (Export tab, **Lyrics file**), and publish it to LRCLIB with a tool such as [LRCGET](https://github.com/tranxuanthang/lrcget). After that, Find lyrics online finds it for everyone.
+LRCLIB is filled by its users; nothing comes in from DistroKid or the stores, so a new independent release is usually missing until someone uploads it. **Publish to LRCLIB** (Export tab) does that from CD+G Studio:
+
+1. Checks the song has an MP3 loaded (for its exact length), a title, artist and album, and every line timed.
+2. Looks the song up first. If LRCLIB already has it, it says so and asks again, because publishing adds a newer version over it.
+3. Asks LRCLIB for a challenge (`POST /api/request-challenge`) and solves its proof of work: a nonce where SHA-256(prefix + nonce) is at most the target, the same scheme as LRCGET's `challenge_solver.rs`. This runs in Web Workers on every core but one, and usually takes a few seconds.
+4. Sends `POST /api/publish` with `X-Publish-Token: prefix:nonce` and the title, artist, album, length, plain lyrics, line-timed LRC, and a Lyricsfile with word timing when the song is word-timed.
+
+Uploads are anonymous and public at once. LRCLIB keeps every earlier version, and has no published delete; entries can only be flagged. Only publish released songs whose artist agreed.
 
 ## Sources
 
