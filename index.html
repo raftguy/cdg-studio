@@ -346,9 +346,9 @@ textarea.bcpaste{min-height:64px}
         <label class="f">Image fit<select id="ifit"><option value="fill">Fill the screen (crops edges)</option><option value="fit">Show the whole image</option></select></label>
         <label class="f">Detail<select id="idet"><option value="2">Low (draws fastest)</option><option value="3">Medium</option><option value="5">High (draws slowest)</option></select></label>
       </div>
-      <label class="chk"><input type="checkbox" class="tg" role="switch" id="idith"> Smooth shading (mixes two close colors in a fine pattern)</label>
+      <label class="chk"><input type="checkbox" class="tg" role="switch" id="idith"> Smooth shading</label>
       <p class="help" id="imgcost"></p>
-      <p class="help">Images are simplified to a few flat colors. Past the free colors, the image shares text colors too, and those shift a little toward the image while staying readable. A 3:2 image (like 1200 × 800) fits with no cropping.</p>
+      <p class="help">Images are simplified to a few flat colors. A 3:2 image (like 1200 × 800) fits with no cropping.</p>
       <details class="more"><summary>More about images</summary>
         <p>A CD+G screen has 16 colors in total. The lyrics use 5, leaving up to 11 for images.</p>
         <p><b>Fill the screen</b> crops images that aren't 3:2 (the screen's shape). <b>Show the whole image</b> shrinks them to fit and fills the edges with the image's own edge color.</p>
@@ -1265,24 +1265,20 @@ function renderChecks(){
   $('#fname').textContent=baseName();$('#lrcname').textContent=baseName()+'.'+$('#lyrfmt').value;
 }
 function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.length,sh=new Set(IMG.shared),imgs=imgURLs().length;
-  const css=c=>`rgb(${c[0]*17},${c[1]*17},${c[2]*17})`,nm=i=>{const r=roleOf(i);return r?r[1]:'Image color '+(i-b+1)};
+  const css=c=>`rgb(${c[0]*17},${c[1]*17},${c[2]*17})`,hex=c=>'#'+c.map(v=>v.toString(16)).join('').toUpperCase(),nm=i=>{const r=roleOf(i);return r?r[1]:'Image color '+(i-b+1)};
   const pct=i=>{const v=IMG.cover.get(i);return v?`${v<.01?'under 1':Math.round(v*100)}% of the image`:''};
   const sw=[...Array(16)].map((_,i)=>{if(i>=used)return '<i class="free" title="Free"></i>';
-    const t=[nm(i)+(sh.has(i)?', shared with the image':''),pct(i)].filter(Boolean).join(' · ');
+    const t=[nm(i)+(sh.has(i)?', shared with the image'+(IMG.moved.has(i)?` (you picked ${hex(IMG.moved.get(i))})`:''):''),pct(i)].filter(Boolean).join(' · ');
     return `<i${sh.has(i)?' class="sh"':''} style="background:${css(pal[i])}" title="${esc(t)}"></i>`});
-  const shn=[...sh].map(i=>nm(i)),list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-  let msg;
-  if(!imgs)msg=`No images yet, so ${16-b} are free for images.`+(S.look.imgColors>16-b?` Image colors is set to ${S.look.imgColors}, so an image will also share ${S.look.imgColors-(16-b)} text color${S.look.imgColors-(16-b)>1?'s':''}.`:'');
-  else{const own=IMG.pal.length;msg=`${used} of 16 colors used. Your ${imgs} image${imgs>1?'s share':' uses'} ${own} color${own!==1?'s':''} of ${imgs>1?'their':'its'} own`+
-    (sh.size?` and ${sh.size} text color${sh.size>1?'s':''} (${list(shn)}).`:`; ${16-used} free.`);
-    if(IMG.moved.size)msg+=` ${list([...IMG.moved.keys()].map(nm))} shifted toward the image's colors (your own pick${IMG.moved.size>1?'s':''}: ${[...IMG.moved.keys()].map(i=>'<i class="dot" title="'+esc(nm(i))+'" style="background:'+css(IMG.moved.get(i))+'"></i>').join('')}). Set Image colors to ${16-b} to keep them exact.`}
+  const own=IMG.pal.length,msg=!imgs?`No images yet, so ${16-b} are free for images.`:
+    `${used} of 16 colors used. Your image${imgs>1?'s use':' uses'} ${own} color${own!==1?'s':''}`+(sh.size?`, plus ${sh.size} shared with the text.`:`; ${16-used} free.`);
   const cov=[...IMG.cover.entries()].sort((x,y)=>y[1]-x[1]).map(([i,v])=>`<span style="flex:${v};background:${css(pal[i])}" title="${esc(nm(i)+' · '+pct(i))}"></span>`).join('');
-  $('#budget').innerHTML=`<b>Color budget</b><div class="sw16">${sw.join('')}</div><div class="grp" style="grid-template-columns:${b}fr ${16-b}fr"><span>Text (${b})</span><span>Images (up to ${16-b}, or 16 when sharing)</span></div>`+
-    `<p>${msg}</p>`+(sh.size?'<p class="key"><b></b>Shared: the image uses these text colors too.</p>':'')+
-    (cov?`<div class="cov" role="img" aria-label="How much of the image each color covers">${cov}</div><p class="key">How much of the image each color covers. Hover a color for its share.</p>`:'')+
-    (imgs?`<details class="more"><summary>How are these colors picked?</summary><p>The image is shrunk to the screen, then grouped into ${IMG.pal.length+sh.size} colors so each group is as close as possible to the pixels it stands in for, the way your eye sees color. Colorful areas count a little extra, so a small red logo keeps its own color instead of becoming gray.</p><p>Each color is then rounded to the nearest of CD+G's 4,096. <b>Detail</b> limits how many colors one 6 × 12 block can hold, so tiny specks take the nearest color in their block. <b>Darken image</b> dims every color to help the lyrics stand out.</p>${sh.size?'<p>Shared text colors stay close to the color you picked, and are pulled back if the lyrics would get hard to read against the outline.</p>':''}</details>`:'');
+  $('#budget').innerHTML=`<b>Color budget</b><div class="sw16">${sw.join('')}</div><div class="grp" style="grid-template-columns:${b}fr ${16-b}fr"><span>Text (${b})</span><span>Images (up to ${16-b})</span></div>`+
+    `<p>${msg}</p>`+(sh.size?'<p class="key"><b></b>Shared with the image</p>':'')+
+    (cov?`<div class="cov" role="img" aria-label="How much of the image each color covers">${cov}</div>`:'')+
+    (imgs?`<details class="more"><summary>How are these colors picked?</summary><p>They're the image's main colors as your eye sees them, with colorful areas counting extra so they don't turn gray. The bar shows how much of the image each one covers.</p>${sh.size?'<p>Shared text colors stay close to the ones you picked and readable.</p>':''}</details>`:'');
   $('#mini').innerHTML=sw.join('');
-  const sn=$('#sharenote');if(sn){sn.hidden=!sh.size;if(sh.size)sn.textContent=`${list(shn)} ${sh.size>1?'are':'is'} shared with your image, so ${sh.size>1?'they':'it'} may shift a little toward its colors, and Screen by screen can't change ${sh.size>1?'them':'it'}. Lower Image colors (in Images) to ${16-b} or fewer to keep ${sh.size>1?'them':'it'} exact.`}}
+  const sn=$('#sharenote');if(sn){sn.hidden=!sh.size;if(sh.size)sn.textContent=`Shared with your image, so they may shift slightly: ${[...sh].map(nm).join(', ')}.`}}
 function changed(){TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();renderScrEdit();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}renderTiming();renderChecks();renderBudget();renderTL();stepTicks();saveSoon()}
 function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
 function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
