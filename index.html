@@ -5,17 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CD+G Studio</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121216);--ink:light-dark(#17171f,#ececf1);--mut:light-dark(#62626e,#a0a0ad);--pan:light-dark(#f2f2f0,#1c1c22);--ln:light-dark(#dcdcd8,#2e2e37);--acc:light-dark(#d4004f,#ff4d8a);--hi:light-dark(#ffe27a,#5c4800);--hit:light-dark(#17171f,#fff3c4);--bez:#1b1b22}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121216);--ink:light-dark(#17171f,#ececf1);--mut:light-dark(#62626e,#a0a0ad);--pan:light-dark(#f2f2f0,#1c1c22);--ln:light-dark(#dcdcd8,#2e2e37);--acc:light-dark(#d4004f,#ff4d8a);--hi:light-dark(#ffe27a,#5c4800);--hit:light-dark(#17171f,#fff3c4);--bez:#1b1b22;--fld:light-dark(#85858f,#6c6c78);--s2:light-dark(#0a6e99,#4fc0ee);--s3:light-dark(#22773a,#5cc977);--ok:light-dark(#22773a,#5cc977);--pbtn:light-dark(#d4004f,#ff8fb4);--pbtx:light-dark(#ffffff,#2a0612);--pbh:light-dark(#b80044,#ffa3c2);--warn:light-dark(#b45309,#f5a524)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
 button,.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:500}
 button:hover,.btn:hover{border-color:var(--ink)}
-.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri{background:var(--pbtn);color:var(--pbtx);border-color:var(--pbtn)}
+.pri:hover{background:var(--pbh);border-color:var(--pbh)}
+button:disabled{opacity:.45;cursor:not-allowed}button:disabled:hover{border-color:var(--ln)}.pri:disabled:hover{background:var(--pbtn);border-color:var(--pbtn)}
+.chev{flex:none;transition:transform .15s ease-out}[aria-expanded=true]>.chev{transform:rotate(180deg)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 small,.mut{color:var(--mut);font-size:14px}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%2362626e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 8px!important;padding-right:42px!important;cursor:pointer}
+:root[data-theme=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%23a0a0ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%23a0a0ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}}
+select:disabled{opacity:.45;cursor:not-allowed}
+input.tg{appearance:none;-webkit-appearance:none;width:42px!important;height:26px!important;flex:none;margin:0;border-radius:99px;background:var(--fld);position:relative;cursor:pointer;transition:background-color .15s ease-out}
+input.tg::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0005;transition:transform .15s ease-out}
+input.tg:checked{background:var(--acc)}input.tg:checked::before{transform:translateX(16px)}
+input.tg:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tvbar input.tg{width:34px!important;height:20px!important;background:#74747f}.tvbar input.tg::before{width:14px;height:14px}.tvbar input.tg:checked{background:#ff4d8a}.tvbar input.tg:checked::before{transform:translateX(14px)}
+.tvbar label{gap:8px!important}.chk:has(.tg){gap:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -55,16 +69,17 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .trans{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 #time{font-variant-numeric:tabular-nums;font-size:15px}
 #seek{flex:1 1 200px;accent-color:var(--acc);height:44px}
-#rate{min-height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);padding:0 8px}
+#rate{min-height:44px;border-radius:10px;border:1px solid var(--fld);background:var(--bg);padding:0 8px}
+:root:not(:has(#t-timing.on)) .keys{display:none!important}
 .keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut)}
 .keys kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--pan);border:1px solid var(--ln);border-bottom-width:2px;border-radius:6px;padding:1px 7px;margin-right:4px}
-#flash{min-height:24px;font-size:14px;color:var(--acc);font-weight:500}
+#flash{min-height:24px;font-size:14px;color:var(--ink);font-weight:500}#flash:not(:empty)::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
 </style>
 <section id="left">
   <div class="tv">
     <div class="tvc"><canvas id="cv" width="300" height="216" aria-label="Karaoke screen preview"></canvas>
       <div id="boxov" hidden title="Lyrics area: drag to move, drag a corner to resize"><span>Lyrics area</span><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
-    <div class="tvbar"><span id="screeninfo">Preview</span><span id="mini" class="mini16" title="CD+G colors in use"></span><span class="tvopts"><label><input type="checkbox" id="bw"> Black &amp; white</label><label><input type="checkbox" id="exact"> Exact CD+G output</label></span></div>
+    <div class="tvbar"><span id="screeninfo">Preview</span><span id="mini" class="mini16" title="CD+G colors in use"></span><span class="tvopts"><label><input type="checkbox" class="tg" role="switch" id="bw"> Black &amp; white</label><label title="Plays the real disc data, so slow screen changes show exactly as they will on the machine."><input type="checkbox" class="tg" role="switch" id="exact"> Draw like the real disc</label></span></div>
   </div>
   <div class="trans">
     <button id="play" class="pri" type="button" aria-label="Play">▶ Play</button>
@@ -82,8 +97,21 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .tabs button{white-space:nowrap;flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 14px;color:var(--mut)}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .tab{display:none;padding-top:14px}.tab.on{display:block}
-.tab h2{font-size:18px;margin:4px 0 6px}
-textarea{width:100%;min-height:340px;border:1px solid var(--ln);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
+.tab h2{font-size:18px;margin:28px 0 8px}.tab h2 .opt{font-size:13px;font-weight:500;color:var(--mut);margin-left:6px}.tab h2:first-child{margin-top:6px}
+.grp{border-top:1px solid var(--ln)}.grp:first-child{border-top:0}
+.grp>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;cursor:pointer;border-radius:10px}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-3px) rotate(45deg);margin:0 6px 0 2px;transition:transform .15s ease-out}
+.grp[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.grp>summary:hover::after{border-color:var(--ink)}
+.tab h2.gt,.gt{font-size:18px;font-weight:700;color:var(--ink);margin:0}
+.gs{margin-left:auto;font-size:14px;color:var(--mut);text-align:right;max-width:50%}
+.gb>label.f,.gb>div>label.f{margin-top:12px}
+.gb{padding:0 0 20px}
+.gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}
+.psel{max-width:320px;margin-bottom:10px}
+
+textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
 .seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:var(--bg)}
@@ -94,14 +122,18 @@ textarea{width:100%;min-height:340px;border:1px solid var(--ln);border-radius:10
 .pg{border-bottom:1px solid var(--ln);padding:6px 0}
 .pgh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);padding:2px 12px}
 .pgh b{color:var(--ink)}
-.pgh .warn{color:var(--acc);font-weight:500}
+.pgh .warn{color:var(--warn);font-weight:500}
 .pcs{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:2px}
 .pce{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 10px;align-items:center}
 .pce .sw{padding:4px 8px}.pce .sw input{width:32px;height:26px}
 .sg{flex:none;min-height:28px;min-width:36px;padding:0 8px;font-size:12px;border-radius:99px;color:var(--mut);background:var(--pan);border-color:transparent;justify-content:center}
-.sg.s2{border-color:#0a8fc2;color:#0a8fc2;font-weight:700}.sg.s3{border-color:#2f9e44;color:#2f9e44;font-weight:700}
+.sg.s2{border-color:var(--s2);color:var(--s2);font-weight:700}.sg.s3{border-color:var(--s3);color:var(--s3);font-weight:700}
 .pgh .x{min-height:30px;padding:0 9px;font-size:13px}.pgh .sp{flex:1}.pgh{flex-wrap:wrap}
 .pgh .mini{height:30px;aspect-ratio:300/216;border-radius:4px;object-fit:cover}
+.pgh .x[data-pmenu]{gap:6px}
+.pma{display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 10px}
+.pma .x,.pce .x,.tstat .x{min-height:32px;padding:0 10px;font-size:14px}
+.tstat{justify-content:space-between;margin-top:8px}
 .ln{display:flex;gap:10px;padding:4px 12px;align-items:baseline;border-left:4px solid transparent}
 .ln.live{border-left-color:var(--acc);background:light-dark(#fff4f8,#2a1720)}
 .ln.curl{outline:2px dashed var(--acc);outline-offset:-2px}
@@ -115,8 +147,9 @@ textarea{width:100%;min-height:340px;border:1px solid var(--ln);border-radius:10
 .tk.sel{box-shadow:0 0 0 2px var(--ink)}
 .help{font-size:14px;color:var(--mut);margin:6px 0}
 .help p{margin:4px 0}
+.more{font-size:14px;color:var(--mut);margin:0 0 6px}.more>summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:44px;width:max-content;max-width:100%}.more>summary::marker,.more>summary::-webkit-details-marker{color:var(--acc)}.more>summary{display:list-item;line-height:44px}.more p{margin:2px 0 8px;max-width:68ch}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-label.f input[type=text],label.f select{min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink)}
+label.f input[type=text],label.f select{min-height:44px;border:1px solid var(--fld);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .sw{display:flex;align-items:center;gap:8px;font-size:14px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:6px 8px;cursor:pointer}
@@ -136,14 +169,14 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
 #budget .grp{display:grid;grid-template-columns:5fr 11fr;gap:4px;font-size:13px;color:var(--mut)}
 #budget .grp span+span{border-left:1px solid var(--ln);padding-left:6px}
 #budget p{margin:4px 0 0;font-size:15px}
-.sel{min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink)}
+.sel{min-height:44px;border:1px solid var(--fld);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink)}
 .bstep{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}
-.bstep>b{font-size:15px}.bstep>button{justify-self:start}.bstep>span{min-width:0}.okk{color:#2f9e44;font-weight:500}.okk::before{content:"✓ "}
+.bstep>b{font-size:15px}.bstep>button{justify-self:start}.bstep>span{min-width:0}.okk{color:var(--ok);font-weight:500}.okk::before{content:"✓ "}
 .blist{margin:0;padding-left:22px;display:grid;gap:4px}.blist li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.blist li>span:first-child{flex:1}
 .blist .x{min-height:30px;padding:0 9px;font-size:13px}
 .bbar{height:8px;border-radius:4px;background:var(--pan);overflow:hidden}.bbar i{display:block;height:100%;background:var(--acc)}.bbar i.over{background:#c92a2a}
 .cmd{display:block;font-size:13px;background:var(--pan);padding:8px;border-radius:8px;overflow-x:auto;white-space:pre}
-.warnp{color:var(--acc);margin:0;font-size:14px}
+.warnp{color:var(--warn);margin:0;font-size:14px}
 #discsum{display:grid;gap:6px;margin-bottom:8px}#discsum p{margin:0;font-size:14px}
 #discsum .bbar{position:relative}#discsum .bbar s{position:absolute;top:0;bottom:0;width:2px;background:var(--mut);opacity:.6}
 #songs{margin:0;padding:0;list-style:none;display:grid;gap:4px;max-height:min(46vh,460px);overflow:auto}
@@ -151,15 +184,18 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
 #songs li.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
 #songs .sname{flex:1 1 200px;border:0;background:none;padding:2px 4px;min-height:40px;display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left;line-height:1.3}
 #songs .sname span{font-size:13px}
-#songs .sst{font-size:13px;color:var(--mut);min-width:9ch}#songs .sst.done{color:#2f9e44}
+#songs .sst{font-size:13px;color:var(--mut);min-width:9ch}#songs .sst.done{color:var(--ok)}
 #songs .x{min-height:30px;padding:0 9px;font-size:13px}.sbt{display:flex;gap:4px}
 .bcsteps{padding-left:22px;margin:6px 0}.bcsteps li{margin:4px 0}.bcsteps .btn{min-height:36px;cursor:grab;vertical-align:middle;text-decoration:none;color:inherit}
 textarea.bcpaste{min-height:64px}
-#checks li.warn{border-color:var(--acc)}.bphase{margin:4px 0;font-weight:500}
+#checks li.warn{border-color:var(--warn)}#checks li.warn::before{content:"!";background:var(--warn)}.bphase{margin:4px 0;font-weight:500}
 #bpct{width:100%;height:10px;accent-color:var(--acc)}.blog{font-size:12px;max-height:110px;overflow:auto;background:var(--pan);border-radius:8px;padding:8px;margin:0;white-space:pre-wrap}
 #checks{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
 #checks li{padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--ln);font-size:15px}
-#checks li.bad{border-color:var(--acc)}
+#checks li{display:flex;gap:10px;align-items:flex-start}
+#checks li::before{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px;color:var(--bg)}
+#checks li.bad{border-color:var(--warn)}#checks li.bad::before{content:"!";background:var(--warn)}
+#checks li.ok::before{content:"✓";background:var(--ok)}
 #checks li.ok{color:var(--mut)}
 </style>
 <section id="right">
@@ -191,16 +227,16 @@ textarea.bcpaste{min-height:64px}
   </div>
 
   <div class="tab" id="t-lyrics">
-    <h2>Lyrics</h2>
-    <div class="help">
-      <p>One line here is one line on screen. A blank line starts a new screen. Up to 5 lines fit on a screen; longer verses are split for you.</p>
-      <p>Split a long word with <b>/</b> (like <b>beau/ti/ful</b>) to time each syllable. The slash won't show on screen.</p>
-      <p>Editing a line clears its timing; untouched lines keep theirs.</p>
-    </div>
-    <div class="row"><label class="btn" for="lrcin">Import .lrc</label><input id="lrcin" type="file" accept=".lrc,.txt,text/plain"><button type="button" id="undoimp" hidden>Undo import</button>
-      <span class="mut">Replaces the lyrics and timing with the file's.</span></div>
+    <p class="mut" id="sampnote">These are sample lyrics. Paste your song's lyrics here.</p>
     <textarea id="lyr" spellcheck="false" aria-label="Lyrics"></textarea>
-    <p class="mut" id="sampnote">Sample lyrics and timing to show how it works. Load your MP3 and paste your own lyrics.</p>
+    <p class="help">Each line here is a line on screen. Leave a blank line to start a new screen.</p>
+    <details class="more"><summary>More about lyrics</summary>
+      <p>Up to 5 lines fit on a screen; longer verses are split for you.</p>
+      <p>Split a long word with <b>/</b> (like <b>beau/ti/ful</b>) to time each syllable. The slash won't show on screen.</p>
+      <p>Editing a line clears its timing. Lines you don't touch keep theirs.</p>
+    </details>
+    <div class="row"><label class="btn" for="lrcin">Import .lrc file</label><input id="lrcin" type="file" accept=".lrc,.txt,text/plain"><button type="button" id="undoimp" hidden>Undo import</button>
+      <span class="mut">Replaces your lyrics and timing with the file's.</span></div>
   </div>
 
   <div class="tab on" id="t-timing">
@@ -209,99 +245,125 @@ textarea.bcpaste{min-height:64px}
         <button type="button" data-mode="line" aria-pressed="true">Tap lines</button>
         <button type="button" data-mode="word" aria-pressed="false">Tap words</button>
       </div>
-      <button type="button" id="undo">Undo</button>
-      <button type="button" id="clear">Clear all timing</button>
       <button type="button" id="tlopen" aria-expanded="false">Timeline editor</button>
+      <button type="button" id="undo">Undo</button>
     </div>
     <div class="help" id="modehelp"></div>
     <div id="next"></div>
     <div id="list"></div>
-    <p class="mut" id="tstat"></p>
-    <label class="f">Tap delay compensation: <span id="offv"></span>
-      <input class="r" type="range" id="offset" min="0" max="0.3" step="0.01" aria-label="Tap delay compensation"></label>
-    <p class="help">Most people tap a little after the word starts. This moves every tap earlier by that amount.</p>
+    <div class="row tstat"><span class="mut" id="tstat"></span><button type="button" class="x" id="clear">Clear all timing</button></div>
+    <label class="f">Move every tap earlier by: <span id="offv"></span>
+      <input class="r" type="range" id="offset" min="0" max="0.3" step="0.01" aria-label="Move every tap earlier by"></label>
+    <p class="help">Most people tap a little late. This makes up for it.</p>
   </div>
 
   <div class="tab" id="t-look">
-    <h2>Title screen</h2>
-    <div class="grid2">
-      <label class="f">Song title<input type="text" id="title" autocomplete="off"></label>
-      <label class="f">Artist<input type="text" id="artist" autocomplete="off"></label>
-    </div>
-    <label class="chk"><input type="checkbox" id="card"> Show a title screen before the lyrics start</label>
-    <label class="chk"><input type="checkbox" id="ttext"> Show the song title and artist on it</label>
-    <p class="help">Turn that off when your title screen picture already has its own words. The title and artist still name your files.</p>
-    <h2>Text</h2>
-    <div class="grid2">
-      <label class="f">Font<select id="font"></select></label>
-      <label class="f">Outline<select id="outline"><option value="0">None</option><option value="1">Thin</option><option value="2">Thick</option></select></label>
-      <label class="f">Largest text size: <span id="sizev"></span><input class="r" type="range" id="size" min="12" max="22" step="1"></label>
-      <label class="chk"><input type="checkbox" id="bold"> Bold</label>
-    </div>
-    <p class="help">Long lines shrink automatically to fit the screen.</p>
-    <h2>Colors</h2>
-    <div class="row" id="presets"></div>
-    <div class="cols">
-      <label class="sw"><input type="color" id="c-bg"> Background</label>
-      <label class="sw"><input type="color" id="c-text"> Lyrics</label>
-      <label class="sw"><input type="color" id="c-sung"> Sung</label>
-      <label class="sw"><input type="color" id="c-out"> Outline</label>
-      <label class="sw"><input type="color" id="c-title"> Title</label>
-    </div>
-    <p class="help">CD+G has 4,096 colors, so your picks are rounded to the nearest one. The preview shows the rounded colors. To change colors for one screen, use <b>Colors</b> on that screen in the Timing tab.</p>
-    <h2>Second singer</h2>
-    <div class="cols">
-      <label class="sw"><input type="color" id="c-sung2"> Singer 2 sung</label>
-      <label class="sw"><input type="color" id="c-sungb"> Both singers sung</label>
-    </div>
-    <p class="help">Set who sings each line with the <b>1</b> / <b>2</b> / <b>1+2</b> button beside it in the Timing tab. Each singer's words light up in their own color. These colors take a slot from the color budget only when a line uses them.</p>
-    <h2>Instrumental breaks</h2>
-    <label class="chk"><input type="checkbox" id="inst-on"> Show a screen during instrumental breaks</label>
-    <div class="grid2">
-      <label class="f">Style<select id="inst-style"><option value="dots">Countdown dots</option><option value="bar">Progress bar</option><option value="text">Message only</option></select></label>
-      <label class="f">Message<input type="text" id="inst-text" autocomplete="off"></label>
-      <label class="f">Breaks at least <span id="instv"></span> long<input class="r" type="range" id="inst-min" min="5" max="30" step="1"></label>
-    </div>
-    <p class="help" id="insthelp"></p>
-    <h2>Images</h2>
-    <div id="budget"></div>
-    <div class="imgs">
-      <div><div class="th" id="th-bg">No background image</div>
-        <div class="row"><label class="btn" for="f-bg">Background image</label><input id="f-bg" type="file" accept="image/*"><button type="button" id="x-bg" hidden>Remove</button></div></div>
-      <div><div class="th" id="th-title">No title image (uses the background)</div>
-        <div class="row"><label class="btn" for="f-title">Title screen image</label><input id="f-title" type="file" accept="image/*"><button type="button" id="x-title" hidden>Remove</button></div></div>
-      <div><div class="th" id="th-end">No end image (uses the background)</div>
-        <div class="row"><label class="btn" for="f-end">End screen image</label><input id="f-end" type="file" accept="image/*"><button type="button" id="x-end" hidden>Remove</button></div></div>
-    </div>
-    <label class="f">End screen message (after the last line)<input type="text" id="end-text" autocomplete="off" placeholder="For example: Thanks for singing!"></label>
-    <p class="help">The title and end screens can use an <b>animated GIF</b>. Animation is only allowed there, because a CD+G draws too slowly to animate while lyrics are on screen. Frames are slowed down as needed so each one finishes drawing.</p>
-    <div class="grid2">
-      <label class="f">Image colors: <span id="icv"></span><input class="r" type="range" id="icol" min="2" max="11" step="1"></label>
-      <label class="f">Darken image: <span id="idv"></span><input class="r" type="range" id="idark" min="0" max="80" step="5"></label>
-      <label class="f">Picture fit<select id="ifit"><option value="fill">Fill the screen (crops edges)</option><option value="fit">Show the whole picture</option></select></label>
-      <label class="f">Detail<select id="idet"><option value="2">Low (draws fastest)</option><option value="3">Medium</option><option value="5">High (draws slowest)</option></select></label>
-    </div>
-    <p class="help" id="imgcost"></p>
-    <p class="help">To give one screen its own picture, use <b>Add image</b> on that screen in the Timing tab.</p>
-    <p class="help">A CD+G screen has 16 colors in total. The lyrics use 5, leaving up to 11 for images, so photos are simplified into flat areas of color. <b>Fill the screen</b> crops pictures that aren't 3:2 (the screen's shape); <b>Show the whole picture</b> shrinks them to fit and fills the edges with the picture's own edge color. For a perfect fit with no crop, use a 3:2 picture, such as 1200 × 800. Fewer colors and less detail make each screen change draw faster. Darkening keeps the lyrics readable.</p>
-    <h2>Lyrics area</h2>
-    <label class="chk"><input type="checkbox" id="box-on"> Keep the lyrics inside an area of the screen</label>
-    <p class="help" id="boxhelp"></p>
-    <div class="row"><button type="button" id="box-reset">Use the whole screen</button></div>
-    <h2>Screens</h2>
-    <label class="f">Show each screen this long before its first line: <span id="leadv"></span>
-      <input class="r" type="range" id="lead" min="1" max="6" step="0.5"></label>
-    <p class="help">Used for screens you haven't marked with <b>B</b>.</p>
+    <details class="grp" id="g-text" open><summary><h2 class="gt">Text and colors</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
+      <div class="grid2">
+        <label class="f">Font<select id="font"></select></label>
+        <label class="f">Outline<select id="outline"><option value="0">None</option><option value="1">Thin</option><option value="2">Thick</option></select></label>
+        <label class="f">Largest text size: <span id="sizev"></span><input class="r" type="range" id="size" min="12" max="22" step="1"></label>
+        <label class="chk"><input type="checkbox" class="tg" role="switch" id="bold"> Bold</label>
+      </div>
+      <p class="help">Long lines shrink automatically to fit the screen.</p>
+      <h3>Colors</h3>
+      <label class="f psel">Color preset<select id="presets"></select></label><button type="button" id="artcol">Colors from picture</button>
+      <div class="cols">
+        <label class="sw"><input type="color" id="c-bg"> Background</label>
+        <label class="sw"><input type="color" id="c-text"> Lyrics</label>
+        <label class="sw"><input type="color" id="c-sung"> Sung</label>
+        <label class="sw"><input type="color" id="c-out"> Outline</label>
+        <label class="sw"><input type="color" id="c-title"> Title</label>
+      </div>
+      <p class="help">The preview shows each color as the disc will.</p>
+      <details class="more"><summary>More about colors</summary>
+        <p>CD+G has 4,096 colors, so your picks are rounded to the nearest one.</p>
+        <p>To change colors for one screen, use <b>More › Colors</b> on that screen in the Timing tab.</p>
+      </details>
+    </div></details>
+    <details class="grp" id="g-title" open><summary><h2 class="gt">Title and end screens</h2><span class="gs" id="gs-title"></span></summary><div class="gb">
+      <div class="grid2">
+        <label class="f">Song title<input type="text" id="title" autocomplete="off"></label>
+        <label class="f">Artist<input type="text" id="artist" autocomplete="off"></label>
+      </div>
+      <label class="chk"><input type="checkbox" class="tg" role="switch" id="card"> Show a title screen before the lyrics start</label>
+      <div id="dep-title">
+        <label class="chk"><input type="checkbox" class="tg" role="switch" id="ttext"> Show the song title and artist on it</label>
+        <p class="help">Turn this off if your title image already shows the words. Your files are still named after the song.</p>
+      </div>
+      <label class="f">End screen message (after the last line)<input type="text" id="end-text" autocomplete="off" placeholder="For example: Thanks for singing!"></label>
+    </div></details>
+    <details class="grp" id="g-img"><summary><h2 class="gt">Images</h2><span class="gs" id="gs-img"></span></summary><div class="gb">
+      <div id="budget"></div>
+      <div class="imgs">
+        <div><div class="th" id="th-bg">No background image</div>
+          <div class="row"><label class="btn" for="f-bg">Background image</label><input id="f-bg" type="file" accept="image/*"><button type="button" id="x-bg" hidden>Remove</button></div></div>
+        <div><div class="th" id="th-title">No title image (uses the background)</div>
+          <div class="row"><label class="btn" for="f-title">Title screen image</label><input id="f-title" type="file" accept="image/*"><button type="button" id="x-title" hidden>Remove</button></div></div>
+        <div><div class="th" id="th-end">No end image (uses the background)</div>
+          <div class="row"><label class="btn" for="f-end">End screen image</label><input id="f-end" type="file" accept="image/*"><button type="button" id="x-end" hidden>Remove</button></div></div>
+      </div>
+      <div class="grid2">
+        <label class="f">Image colors: <span id="icv"></span><input class="r" type="range" id="icol" min="2" max="11" step="1"></label>
+        <label class="f">Darken image: <span id="idv"></span><input class="r" type="range" id="idark" min="0" max="80" step="5"></label>
+      </div>
+      <div class="grid2">
+        <label class="f">Image fit<select id="ifit"><option value="fill">Fill the screen (crops edges)</option><option value="fit">Show the whole image</option></select></label>
+        <label class="f">Detail<select id="idet"><option value="2">Low (draws fastest)</option><option value="3">Medium</option><option value="5">High (draws slowest)</option></select></label>
+      </div>
+      <p class="help" id="imgcost"></p>
+      <p class="help">Images are simplified to a few flat colors. A 3:2 image (like 1200 × 800) fits with no cropping.</p>
+      <details class="more"><summary>More about images</summary>
+        <p>A CD+G screen has 16 colors in total. The lyrics use 5, leaving up to 11 for images.</p>
+        <p><b>Fill the screen</b> crops images that aren't 3:2 (the screen's shape). <b>Show the whole image</b> shrinks them to fit and fills the edges with the image's own edge color.</p>
+        <p>Fewer colors and less detail make each screen change draw faster. Darkening keeps the lyrics readable.</p>
+        <p>The title and end screens can use an <b>animated GIF</b>. Animation is only allowed there, because a CD+G draws too slowly to animate while lyrics are on screen. Frames are slowed down as needed so each one finishes drawing.</p>
+        <p>To give one screen its own image, use <b>More › Add image</b> on that screen in the Timing tab.</p>
+      </details>
+    </div></details>
+    <details class="grp" id="g-inst"><summary><h2 class="gt">Instrumental breaks</h2><span class="gs" id="gs-inst"></span></summary><div class="gb">
+      <label class="chk"><input type="checkbox" class="tg" role="switch" id="inst-on"> Show a screen during instrumental breaks</label>
+      <div id="dep-inst">
+      <div class="grid2">
+        <label class="f">Style<select id="inst-style"><option value="dots">Countdown dots</option><option value="bar">Progress bar</option><option value="text">Message only</option></select></label>
+        <label class="f">Message<input type="text" id="inst-text" autocomplete="off"></label>
+        <label class="f">Shortest break: <span id="instv"></span><input class="r" type="range" id="inst-min" min="5" max="30" step="1"></label>
+      </div>
+        <p class="help" id="insthelp"></p>
+      </div>
+    </div></details>
+    <details class="grp" id="g-duet"><summary><h2 class="gt">Second singer</h2><span class="gs" id="gs-duet"></span></summary><div class="gb">
+      <div class="cols">
+        <label class="sw"><input type="color" id="c-sung2"> Singer 2 sung</label>
+        <label class="sw"><input type="color" id="c-sungb"> Both singers sung</label>
+      </div>
+      <p class="help">Choose who sings each line with its <b>1</b> / <b>2</b> / <b>1+2</b> button in the Timing tab.</p>
+      <details class="more"><summary>More about duets</summary>
+        <p>Each singer's words light up in their own color.</p>
+        <p>These colors use a slot in the color budget only when a line uses them.</p>
+      </details>
+    </div></details>
+    <details class="grp" id="g-adv"><summary><h2 class="gt">Lyrics area and screen timing</h2><span class="gs" id="gs-adv"></span></summary><div class="gb">
+      <label class="chk"><input type="checkbox" class="tg" role="switch" id="box-on"> Keep the lyrics inside an area of the screen</label>
+      <div id="dep-box">
+        <p class="help" id="boxhelp"></p>
+        <div class="row"><button type="button" id="box-reset">Use the whole screen</button></div>
+      </div>
+      <label class="f">Show each screen before its first line: <span id="leadv"></span>
+        <input class="r" type="range" id="lead" min="1" max="6" step="0.5"></label>
+      <p class="help">For screens you didn't mark with <b>B</b> while tapping.</p>
+    </div></details>
   </div>
-
   <div class="tab" id="t-export">
-    <h2>Checks</h2>
+    <h2>1. Check</h2>
     <ul id="checks"></ul>
-    <h2>Download</h2>
-    <p class="help">You get a .zip holding <b id="fname">Artist - Title</b>.cdg and a matching .mp3. Double-click it on your Mac to unzip, then burn the pair with mp3g2toc.py.</p>
-    <div class="row"><button class="pri" id="dlzip" type="button">Download MP3+G (.zip)</button><button id="dlsep" type="button" hidden>Download .cdg and .mp3 separately</button></div>
+    <h2>2. Download</h2>
+    <p class="help">A .zip with <b id="fname">Artist - Title</b>.cdg and its .mp3 (the MP3+G pair karaoke software uses). Burn it in step 3.</p>
+    <div class="row"><button class="pri" id="dlzip" type="button">Download song files (.zip)</button><button id="dlsep" type="button" hidden>Download .cdg and .mp3 separately</button></div>
     <p class="mut" id="outinfo"></p>
-    <h2>Lyrics file</h2>
+    <h2>3. Burn to CD</h2>
+    <div id="burnbox"></div>
+    <h2>Lyrics file <span class="opt">optional</span></h2>
     <p class="help" id="fmthelp"></p>
     <p class="help">Saves as <b id="lrcname">Artist - Title.lrc</b>.</p>
     <div class="row">
@@ -310,8 +372,6 @@ textarea.bcpaste{min-height:64px}
       <button id="dllrc" type="button">Download</button><button id="cplrc" type="button">Copy</button>
     </div>
     <p class="mut" id="lrcinfo"></p>
-    <h2>Burn to CD</h2>
-    <div id="burnbox"></div>
   </div>
 </section>
 </main>
@@ -350,9 +410,9 @@ textarea.bcpaste{min-height:64px}
     <b>Timeline</b>
     <button type="button" id="tlplay" class="pri">▶ Play</button>
     <label class="tlz">Zoom<input type="range" id="tlzoom" min="15" max="300" step="5" aria-label="Timeline zoom"></label>
-    <label class="chk"><input type="checkbox" id="tlfollow" checked> Follow playback</label>
+    <label class="chk"><input type="checkbox" class="tg" role="switch" id="tlfollow" checked> Follow playback</label>
     <button type="button" id="tlundo">Undo</button>
-    <span class="mut" id="tlhint">Drag a box to move it, or drag its edge to change where it starts or ends. Dashed words aren't tapped yet. Double-click a word to clear it, or a screen to unmark it.</span>
+    <span class="mut" id="tlhint">Drag a box to move it, or its edge to change its start or end. Double-click to clear a word or unmark a screen. Dashed words aren't tapped yet.</span>
     <span class="sp"></span>
     <button type="button" id="tlclose">Close</button>
   </div>
@@ -598,6 +658,7 @@ const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional
   look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:6,imgDetail:3,imgDark:30,imgFit:'fill',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',img:{bg:null,title:null,end:null}};
 const IMG={src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],base:5};
 let TL=null,ENC=null,DEC=null,undoStack=[],lastNudge=0,need=true,openCol=null;
+let openMenu=null;
 
 /* ---------- lyrics ---------- */
 function mkLine(raw){
@@ -893,7 +954,7 @@ function renderImgUI(){
   if(IMG.q.title)parts.push(`the title image about ${t.toFixed(1)} s`);
   const scr=[...new Set(S.lines.map(l=>l.img).filter(Boolean))].map(u=>drawSecs(IMG.qs.get(u)));
   if(scr.length)parts.push(`screen images up to ${Math.max(...scr).toFixed(1)} s each`);
-  const pj=parts.join(', ');$('#imgcost').textContent=parts.length?pj[0].toUpperCase()+pj.slice(1)+'. The Export tab checks that every screen finishes drawing before its lyrics start.':'';
+  const pj=parts.join(', ');$('#imgcost').textContent=parts.length?pj[0].toUpperCase()+pj.slice(1)+'. The Export tab checks that each screen finishes drawing in time.':'';
   $('#icv').textContent=S.look.imgColors;$('#idv').textContent=S.look.imgDark+'%';if($('#budget'))renderBudget()}
 
 /* ---------- preview from the timeline ---------- */
@@ -907,7 +968,7 @@ const setBase=(buf,q)=>q?buf.set(q):buf.fill(BG);
 // The preview and the encoder both draw from these, so they always agree.
 function segAt(t){const g=getTL().segs;let c=g[0];for(const x of g){if(x.s<=t)c=x;else break}return c}
 const segPi=g=>g&&g.kind==='page'?g.p.pi:null;
-const segLabel=g=>g.kind==='page'?'Screen '+(g.p.pi+1):{title:'Title screen',inst:'Instrumental',end:'End screen',blank:'Blank'}[g.kind];
+const segLabel=g=>g.kind==='page'?'Screen '+(g.p.pi+1):{title:'Title screen',inst:'Instrumental',end:'End screen',blank:'Empty screen'}[g.kind];
 function segBase(g){return g.kind==='title'?(IMG.q.title||IMG.q.bg):g.kind==='end'?(IMG.q.end||IMG.q.bg):g.kind==='page'?pageQ(g.p.pi):IMG.q.bg}
 const BARROW=()=>Math.min(lbox().r1,rowStart(2)+4),BARN=36,barCols=()=>{const b=lbox(),n=Math.min(36,b.c1-b.c0+1-2);return {c0:Math.round((b.c0+b.c1+1)/2-n/2),n}};
 function overlay(g,buf){
@@ -1027,7 +1088,7 @@ function frame(){
   const t=clk.t,playing=clk.playing;
   if(need||playing){need=false;
     let label;
-    if($('#exact').checked){const E=getENC(),n=Math.floor(t*PPS)+1;if(!DEC||DEC.n>n)DEC=new Dec();DEC.run(E.bytes,n);blit(DEC.scr,DEC.pal);label='Exact CD+G output'}
+    if($('#exact').checked){const E=getENC(),n=Math.floor(t*PPS)+1;if(!DEC||DEC.n>n)DEC=new Dec();DEC.run(E.bytes,n);blit(DEC.scr,DEC.pal);label='Drawn like the real disc'}
     else{label=scene(t,sbuf);blit(sbuf,palette(scenePi))}
     $('#screeninfo').textContent=label;
     const d=clk.dur||0;$('#time').textContent=fmt(t)+' / '+fmt(d);
@@ -1044,7 +1105,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function renderTiming(){
   const T=getTL();let h='';const c=S.cur,sl=S.sel;
   S.pages.forEach((pg,pi)=>{const P=T.P[pi];
-    h+=`<div class="pg"><div class="pgh"><b>Screen ${pi+1}</b><span>${P.shown?'appears at '+fmt(P.show)+(P.marked?' (marked)':''):'not timed yet'}</span>${P.shown&&P.early>=0?`<span class="warn">timed before screen ${P.early+1}</span>`:''}${P.shown?`<button type="button" class="x" data-clrpg="${pi}" aria-label="Clear timing for screen ${pi+1}">Clear</button>`:''}${P.marked?`<button type="button" class="x" data-unmark="${pg[0]}" aria-label="Remove screen mark">Unmark</button>`:''}<button type="button" class="x" data-pcol="${pi}" aria-expanded="${openCol===pi}">${S.lines[pg[0]].colors?`<i class="pcs" style="background:${esc(colorsFor(pi).bg)};box-shadow:inset -7px 0 0 ${esc(colorsFor(pi).sung)}"></i>`:''}Colors</button><span class="sp"></span>${S.lines[pg[0]].img?`<img class="mini" alt="" src="${thumbURL(S.lines[pg[0]].img)}"><button type="button" class="x" data-addimg="${pg[0]}">Change image</button><button type="button" class="x" data-rmimg="${pg[0]}" aria-label="Remove image from screen ${pi+1}">Remove</button>`:`<button type="button" class="x" data-addimg="${pg[0]}">Add image</button>`}</div>`;
+    h+=`<div class="pg"><div class="pgh"><b>Screen ${pi+1}</b><span>${P.shown?'appears at '+fmt(P.show)+(P.marked?' (marked)':''):'not timed yet'}</span>${P.shown&&P.early>=0?`<span class="warn">timed before screen ${P.early+1}</span>`:''}${S.lines[pg[0]].colors?`<i class="pcs" title="This screen has its own colors" style="background:${esc(colorsFor(pi).bg)};box-shadow:inset -7px 0 0 ${esc(colorsFor(pi).sung)}"></i>`:''}<span class="sp"></span>${S.lines[pg[0]].img?`<img class="mini" alt="" src="${thumbURL(S.lines[pg[0]].img)}">`:''}<button type="button" class="x" data-pmenu="${pi}" aria-expanded="${openMenu===pi}" aria-label="More for screen ${pi+1}">More<svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+    if(openMenu===pi)h+=`<div class="pma">${P.shown?`<button type="button" class="x" data-clrpg="${pi}">Clear timing</button>`:''}${P.marked?`<button type="button" class="x" data-unmark="${pg[0]}">Unmark screen</button>`:''}<button type="button" class="x" data-pcol="${pi}" aria-expanded="${openCol===pi}">Colors</button>${S.lines[pg[0]].img?`<button type="button" class="x" data-addimg="${pg[0]}">Change image</button><button type="button" class="x" data-rmimg="${pg[0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" class="x" data-addimg="${pg[0]}">Add image</button>`}</div>`;
     if(openCol===pi){const k=colorsFor(pi);h+=`<div class="pce">${[['bg','Background'],['text','Lyrics'],['sung','Sung'],['out','Outline']].map(([c,n])=>`<label class="sw"><input type="color" data-pck="${c}" data-pi="${pi}" value="${esc(k[c])}"> ${n}</label>`).join('')}<button type="button" class="x" data-pcreset="${pi}"${S.lines[pg[0]].colors?'':' disabled'}>Use song colors</button></div>`}
     for(const i of pg){const l=S.lines[i],inf=T.info[i];
       h+=`<div class="ln${c&&S.mode==='line'&&c.l===i?' curl':''}${i===lastLive?' live':''}" data-l="${i}"><button type="button" class="sg s${l.singer||1}" data-sing="${i}" aria-label="Singer for this line: ${['','1','2','both'][l.singer||1]}">${['','1','2','1+2'][l.singer||1]}</button><span class="tm">${inf?fmt(inf.s):'–'}</span><span class="tx">`+
@@ -1058,8 +1120,8 @@ function renderTiming(){
   const timed=T.info.filter(Boolean).length;
   $('#tstat').textContent=`${timed} of ${S.lines.length} lines timed`;
   $('#modehelp').innerHTML=S.mode==='line'
-    ?'<p>Play the song and press <b>Space</b> as each line starts. Press <b>B</b> at the moment the next screen should appear (optional).</p><p>For a closer color wipe, switch to <b>Tap words</b>, click a line\'s first word, and tap through it.</p>'
-    :'<p>Play the song and press <b>Space</b> on every word (or syllable). Tapping a line\'s first word also sets when the line starts.</p><p>Words you skip are spread evenly between the ones you tap.</p>';
+    ?'<p>Play the song and press <b>Space</b> as each line starts.</p><details class="more"><summary>More about tapping</summary><p>Press <b>B</b> at the moment the next screen should appear. It\'s optional; screens appear on their own otherwise.</p><p>For a closer color wipe, switch to <b>Tap words</b>, click a line\'s first word, and tap through it.</p></details>'
+    :'<p>Play the song and press <b>Space</b> on each word or syllable.</p><details class="more"><summary>More about tapping words</summary><p>Tapping a line\'s first word also sets when the line starts.</p><p>Words you skip are spread evenly between the ones you tap.</p></details>';
   $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
 }
 function renderChecks(){
@@ -1067,12 +1129,12 @@ function renderChecks(){
   const un=S.lines.length-T.info.filter(Boolean).length;
   if(!S.song)items.push(['bad','No MP3 loaded. The .zip will only hold the .cdg.']);
   if(un)items.push(['bad',`${un} line${un>1?'s are':' is'} not timed and won't appear.`]);
-  T.shown.filter(p=>p.early>=0).sort((a,b)=>a.pi-b.pi).forEach(p=>items.push(['bad',`Screen ${p.pi+1} is timed at ${fmt(p.show)}, before screen ${p.early+1}. It probably has leftover taps: use Clear on screen ${p.pi+1} in the Timing tab and tap it again.`]));
+  T.shown.filter(p=>p.early>=0).sort((a,b)=>a.pi-b.pi).forEach(p=>items.push(['bad',`Screen ${p.pi+1} is timed at ${fmt(p.show)}, before screen ${p.early+1}. It probably has leftover taps: use More › Clear timing on screen ${p.pi+1} in the Timing tab and tap it again.`]));
   T.shown.filter(p=>p.overlap).forEach(p=>items.push(['bad',`Screen ${p.pi+1} appears before screen ${p.pi} finishes. Mark it later, or unmark it.`]));
   const wide=S.lines.filter(l=>raster(l.text).over).length;
   if(wide)items.push(['bad',`${wide} line${wide>1?'s are':' is'} too long to fit even at the smallest size. Split them in the Lyrics tab.`]);
   if(ENC){ENC.late.forEach(x=>items.push(['bad',`Screen ${x.pi+1} is still drawing ${x.by.toFixed(1)} s after its first line starts. Show it earlier (press B sooner) or use a thinner outline.`]))}
-  else items.push(['ok','Drawing-speed check runs when you download, or turn on Exact CD+G output.']);
+  else items.push(['ok','The drawing-speed check runs when you download, or when Draw like the real disc is on.']);
   {const p=palette(),L=i=>luma(p[i]),pairs=[[TXT,SUNG,'sung and unsung lyrics','the color wipe'],[TXT,BG,'the lyrics and the background','the lyrics'],[SUNG,BG,'sung lyrics and the background','sung lines']];
     const sl=slots();if(sl.S2!=null)pairs.push([TXT,sl.S2,"singer 2's sung and unsung lyrics",'their color wipe'],[SUNG,sl.S2,'singer 1 and singer 2','who is singing']);
     if(sl.SB!=null)pairs.push([TXT,sl.SB,'"both" sung and unsung lyrics','the color wipe on shared lines']);
@@ -1090,9 +1152,9 @@ function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.
     return free?'<i class="free" title="Free"></i>':`<i style="background:${css}" title="${i<b?names[i]:'Image color '+(i-b+1)}"></i>`});
   const imgs=imgURLs().length;
   $('#budget').innerHTML=`<b>Color budget</b><div class="sw16">${sw.join('')}</div><div class="grp" style="grid-template-columns:${b}fr ${16-b}fr"><span>Text (${b})</span><span>Images (up to ${16-b})</span></div>`+
-    `<p>${used} of 16 colors used. ${imgs?`Your ${imgs} image${imgs>1?'s share':' uses'} ${IMG.pal.length} color${IMG.pal.length>1?'s':''}; ${16-used} free.`:`No images yet, so ${16-b} are free for pictures.`}</p>`;
+    `<p>${used} of 16 colors used. ${imgs?`Your ${imgs} image${imgs>1?'s share':' uses'} ${IMG.pal.length} color${IMG.pal.length>1?'s':''}; ${16-used} free.`:`No images yet, so ${16-b} are free for images.`}</p>`;
   $('#mini').innerHTML=sw.join('')}
-function changed(){TL=null;ENC=null;DEC=null;need=true;if(slots().base!==IMG.base){processImages();renderImgUI()}renderTiming();renderChecks();renderBudget();renderTL();saveSoon()}
+function changed(){TL=null;ENC=null;DEC=null;need=true;lookStatus();if(slots().base!==IMG.base){processImages();renderImgUI()}renderTiming();renderChecks();renderBudget();renderTL();saveSoon()}
 function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
 function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
 const nextLine=i=>i+1<S.lines.length?{l:i+1,k:0}:null;
@@ -1125,9 +1187,21 @@ function syncLook(){const k=S.look;
   $('#box-on').checked=k.boxOn;placeBox();$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
   $('#c-sung2').value=k.sung2;$('#c-sungb').value=k.sungb;$('#inst-on').checked=k.instOn;$('#inst-style').value=k.instStyle;
   $('#inst-text').value=k.instText;$('#inst-min').value=k.instMin;$('#instv').textContent=k.instMin+' s';$('#end-text').value=k.endText;
-  $('#insthelp').textContent={dots:'The message shows during the break. Then the next screen appears with three dots above the lyrics that disappear one per second until singing starts.',bar:'The message shows with a bar that fills up across the break, finishing when the lyrics come back.',text:'Just the message, until the next lyrics appear.'}[k.instStyle];
-  renderImgUI()}
+  $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
+  renderImgUI();lookStatus()}
 function lookChanged(){rcache.clear();syncLook();changed()}
+const presetName=()=>{const k=S.look;return Object.keys(PRESETS).find(n=>['bg','text','sung','out','title'].every(c=>PRESETS[n][c].toLowerCase()===String(k[c]).toLowerCase()))};
+function lookStatus(){const k=S.look;if(!$('#gs-text'))return;
+  const pn=presetName();$('#presets').value=pn||'';
+  $('#gs-text').textContent=`${k.font}, ${pn||'custom colors'}`;
+  $('#gs-title').textContent=k.card?(k.titleText!==false?'Title screen on':'Title screen, image only'):'No title screen';
+  const im=[S.img.bg&&'background',S.img.title&&'title',S.img.end&&'end'].filter(Boolean),ns=new Set(S.lines.map(l=>l.img).filter(Boolean)).size;
+  if(ns)im.push(ns+' screen'+(ns>1?'s':''));
+  $('#gs-img').textContent=im.length?im.join(', ').replace(/^./,c=>c.toUpperCase()):'None';
+  $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Off';
+  const d=S.lines.filter(l=>(l.singer||1)>1).length;$('#gs-duet').textContent=d?`Used on ${d} line${d>1?'s':''}`:'Not used';
+  $('#gs-adv').textContent=`${k.boxOn?'Custom area':'Whole screen'}, ${k.lead} s lead`;
+  $('#dep-title').hidden=!k.card;$('#dep-inst').hidden=!k.instOn;$('#dep-box').hidden=!k.boxOn}
 function imagesChanged(){processImages();renderImgUI();changed()}
 
 /* ---------- saving ---------- */
@@ -1205,7 +1279,9 @@ $('#undo').addEventListener('click',e=>{undo();e.currentTarget.blur()});
 $('#clear').addEventListener('click',e=>{snap();S.lines.forEach(l=>{l.toks.forEach(k=>k.t=null);l.show=null});S.cur=S.lines.length?{l:0,k:0}:null;S.sel=null;changed();flash('Timing cleared. Undo brings it back.');e.currentTarget.blur()});
 $('#list').addEventListener('click',e=>{const cp=e.target.closest('[data-clrpg]');
   if(cp){const pi=+cp.dataset.clrpg;snap();for(const i of S.pages[pi]){S.lines[i].toks.forEach(k=>k.t=null);S.lines[i].show=null}
-    S.cur={l:S.pages[pi][0],k:0};S.sel=null;changed();flash(`Screen ${pi+1} cleared. Next tap starts it again; Undo brings the old timing back.`);return}
+    S.cur={l:S.pages[pi][0],k:0};S.sel=null;openMenu=null;changed();flash(`Screen ${pi+1} cleared. Next tap starts it again; Undo brings the old timing back.`);return}
+  const pm=e.target.closest('[data-pmenu]');
+  if(pm){const k=+pm.dataset.pmenu;openMenu=openMenu===k?null:k;if(openMenu!==k&&openCol===k)openCol=null;renderTiming();return}
   const sg=e.target.closest('[data-sing]');
   if(sg){const l=S.lines[+sg.dataset.sing];snap();l.singer=l.singer%3+1;changed();return}
   const pc=e.target.closest('[data-pcol]');
@@ -1213,7 +1289,7 @@ $('#list').addEventListener('click',e=>{const cp=e.target.closest('[data-clrpg]'
   const pr=e.target.closest('[data-pcreset]');
   if(pr){S.lines[S.pages[+pr.dataset.pcreset][0]].colors=null;changed();return}
   const u=e.target.closest('[data-unmark]');
-  if(u){snap();S.lines[+u.dataset.unmark].show=null;changed();return}
+  if(u){snap();S.lines[+u.dataset.unmark].show=null;openMenu=null;changed();return}
   const tk=e.target.closest('.tk');if(!tk)return;const l=+tk.dataset.l,k=+tk.dataset.k;
   S.sel={l,k};S.cur=S.mode==='line'?{l,k:0}:{l,k};
   if(!clk.playing){const ln=S.lines[l],tt=ln.toks[k].t??ln.toks[0].t;if(tt!=null)clk.seek(Math.max(0,tt-.5))}
@@ -1254,11 +1330,10 @@ $('#icol').addEventListener('input',e=>{S.look.imgColors=+e.target.value;$('#icv
 $('#idark').addEventListener('input',e=>{S.look.imgDark=+e.target.value;$('#idv').textContent=S.look.imgDark+'%';imgSoon()});
 $('#ifit').addEventListener('change',e=>{S.look.imgFit=e.target.value;e.target.blur();refitImages()});
 $('#idet').addEventListener('change',e=>{S.look.imgDetail=+e.target.value;e.target.blur();imagesChanged()});
-$('#presets').innerHTML=Object.keys(PRESETS).map(n=>`<button type="button" data-preset="${esc(n)}"><span style="width:18px;height:18px;border-radius:4px;background:${PRESETS[n].bg};box-shadow:inset -9px 0 0 ${PRESETS[n].sung}"></span>${esc(n)}</button>`).join('');
-$('#presets').insertAdjacentHTML('beforeend','<button type="button" id="artcol"><span style="width:18px;height:18px;border-radius:4px;background:conic-gradient(#e33,#fc3,#3c6,#39f,#c3f,#e33)"></span>From picture</button>');
-$('#presets').addEventListener('click',async e=>{if(e.target.closest('#artcol')){const u=S.img.title||S.img.bg;if(!u){flash('Add a background or title picture first (Images, below).');return}
-    const k=await artColors(u);if(k){Object.assign(S.look,k);lookChanged();flash('Colors picked from your '+(S.img.title?'title':'background')+' picture.')}return}
-  const b=e.target.closest('[data-preset]');if(!b)return;Object.assign(S.look,PRESETS[b.dataset.preset]);lookChanged()});
+$('#presets').innerHTML=Object.keys(PRESETS).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="" disabled>Custom colors</option>';
+$('#presets').addEventListener('change',e=>{const n=e.target.value;if(!PRESETS[n])return;Object.assign(S.look,PRESETS[n]);lookChanged()});
+$('#artcol').addEventListener('click',async()=>{const u=S.img.title||S.img.bg;if(!u){flash('Add a background or title picture first (Images, below).');return}
+  const k=await artColors(u);if(k){Object.assign(S.look,k);lookChanged();flash('Colors picked from your '+(S.img.title?'title':'background')+' picture.')}});
 async function outFiles(){const E=getENC(),files=[{name:baseName()+'.cdg',data:E.bytes}];
   if(S.song)files.push({name:baseName()+'.mp3',data:new Uint8Array(await S.song.arrayBuffer())});
   renderChecks();$('#outinfo').textContent=`CD+G track: ${fmt(E.dur)}, ${(E.bytes.length/1048576).toFixed(1)} MB.`;return files}
@@ -1306,9 +1381,9 @@ function makeTTML(words){const T=getTL(),xe=v=>String(v).replace(/[&<>"]/g,c=>({
   const d=S.song&&au.duration?au.duration:T.end;
   const agents=duet?'\n      <ttm:agent type="person" xml:id="v1"/>\n      <ttm:agent type="person" xml:id="v2"/>\n      <ttm:agent type="group" xml:id="v1000"/>':'';
   return {text:`<?xml version="1.0" encoding="UTF-8"?>\n<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xmlns:itunes="http://music.apple.com/lyric-ttml-internal" xml:lang="en" itunes:timing="${words?'Word':'Line'}">\n  <head>\n    <metadata>\n      <ttm:title>${xe(S.title)}</ttm:title>${agents}\n    </metadata>\n  </head>\n  <body dur="${hms(d,'.')}">\n${body}  </body>\n</tt>\n`,lines:n}}
-const FMT={lrc:{make:w=>makeLRC(w),help:'<b>LRC</b>: timed lyrics for music players and lyric sites like LRCLIB. Keep it next to the song with the same name so players find it. Word timing writes enhanced LRC.'},
+const FMT={lrc:{make:w=>makeLRC(w),help:'<b>LRC</b>: timed lyrics for music players and lyric sites like LRCLIB. Keep it next to the song, with the same name. Word timing makes enhanced LRC.'},
   srt:{make:()=>makeSRT(),help:'<b>SRT</b>: subtitles for video editors, YouTube and media players, one line per caption.'},
-  ttml:{make:w=>makeTTML(w),help:'<b>TTML</b>: the timed-lyrics format Apple Music uses. Some distributors accept it for your own releases. Includes screens as stanzas and the second singer if you used one.'}};
+  ttml:{make:w=>makeTTML(w),help:'<b>TTML</b>: the timed-lyrics format Apple Music uses; some distributors accept it for your own releases. Screens become stanzas, and the second singer is included if you used one.'}};
 function lyrFile(){const f=$('#lyrfmt').value;return {...FMT[f].make($('#lrcmode').value==='word'),ext:f}}
 function syncFmt(){const f=$('#lyrfmt').value;$('#fmthelp').innerHTML=FMT[f].help;$('#lrcmode').disabled=f==='srt';$('#lrcname').textContent=baseName()+'.'+f}
 function lrcNote(n){const un=S.lines.length-n;$('#lrcinfo').textContent=`${n} timed line${n===1?'':'s'}${un?`; ${un} untimed line${un===1?' was':'s were'} left out`:''}.`}
@@ -1362,6 +1437,7 @@ $('#undoimp').addEventListener('click',()=>{if(preImport){loadProj(preImport);pr
 setTimeout(()=>{if(standalone()){$('#dlsep').hidden=false;$('#outinfo').textContent='If your browser asks whether to allow multiple downloads, choose Allow.'}},1500);
 const typing=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search',''].includes(el.type))||el.isContentEditable);
 document.addEventListener('keydown',e=>{if(typing(e.target))return;
+  if((e.code==='Space'||e.code==='Enter')&&kbControl(e))return;
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   const timingTab=$('#t-timing').classList.contains('on')||TLs.open;
@@ -1374,11 +1450,12 @@ document.addEventListener('keydown',e=>{if(typing(e.target))return;
     case'ArrowLeft':case'ArrowRight':if(timingTab){e.preventDefault();nudge((e.code==='ArrowLeft'?-1:1)*(e.shiftKey?.25:.05))}break;
     case'KeyR':if(timingTab)replay();break;
     case'Delete':if(timingTab&&S.sel){snap();S.lines[S.sel.l].toks[S.sel.k].t=null;changed()}break}});
-document.addEventListener('keyup',e=>{if(e.code==='Space'&&!typing(e.target))e.preventDefault()});
+const kbControl=e=>e.target.matches?.('button,summary,select,a[href],input[type=checkbox],input[type=range],label.btn')&&e.target.matches(':focus-visible');
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&!typing(e.target)&&!kbControl(e))e.preventDefault()});
 
 /* ---------- lyrics area ---------- */
 function placeBox(){const ov=$('#boxov'),on=S.look.boxOn&&$('#t-look').classList.contains('on');ov.hidden=!on;
-  const n=maxLines();$('#boxhelp').textContent=S.look.boxOn?`Drag the dashed box on the preview to move it, or drag its corners to resize it. This area fits ${n} line${n>1?'s':''} per screen${n<5?', so verses are split across more screens':''}.`:'Lyrics use the whole picture area.';
+  const n=maxLines();$('#boxhelp').textContent=S.look.boxOn?`Drag the dashed box on the preview to move it, or drag its corners to resize it. This area fits ${n} line${n>1?'s':''} per screen${n<5?', so verses are split across more screens':''}.`:'Lyrics can use the whole screen.';
   if(!on)return;const b=lbox();
   Object.assign(ov.style,{left:b.c0*6/W*100+'%',top:b.r0*12/H*100+'%',width:(b.c1-b.c0+1)*6/W*100+'%',height:(b.r1-b.r0+1)*12/H*100+'%'})}
 let lastML=null;
@@ -1547,8 +1624,9 @@ async function renderBurn(){const box=$('#burnbox');if(!box)return;
     box.innerHTML=`<p class="help">A web page can't reach your CD burner${inst==='available'||inst==='installed'?', so there are two ways to burn':''}.</p>
       ${inst==='available'||inst==='installed'?`<div class="row"><button class="pri" type="button" id="binst">${inst==='installed'?'Open the CD+G Studio app':'Install CD+G Studio as a Mac app'}</button></div>
       <p class="help">The installed app gets a <b>Burn disc</b> button here: it keeps a list of songs for the disc, finds your burner and burns it for you.</p>`:''}
-      <div class="row"><button type="button" id="bhelp"${inst==='available'||inst==='installed'?'':' class="pri"'}>Download the Burn CD+G helper</button></div>
-      <p class="help">The helper works on any Mac. Unzip it, put your song .zip files in its <b>Songs to burn</b> folder, and double-click <b>Burn CD+G.command</b> (the first time, right-click it and choose Open). It installs what it needs, finds your burner and burns the disc.</p>`;
+      <div class="row"><button type="button" id="bhelp">Download the Burn CD+G helper</button></div>
+      <p class="help">For any Mac: unzip it, put your song .zip files in <b>Songs to burn</b>, and double-click <b>Burn CD+G.command</b>.</p>
+      <details class="more"><summary>More about the helper</summary><p>The first time, right-click <b>Burn CD+G.command</b> and choose Open, because macOS can't check where it came from.</p><p>It installs the free burning tool it needs, finds your burner and burns the disc.</p></details>`;
     $('#binst')?.addEventListener('click',async()=>{try{const r=inst==='installed'&&DESK.install.open?await DESK.install.open():await DESK.install.request();if(r==='failed'||r==='unavailable')flash('The app could not be installed here.')}catch(e){flash('Could not install: '+e.message)}renderBurn()});
     $('#bhelp').addEventListener('click',async()=>{const z=await helperZip();if(standalone()){browserSave('Burn CD+G.zip',z);flash('Saved Burn CD+G.zip to your Downloads folder.')}else saveFile('Burn CD+G.zip',z)});
     return}

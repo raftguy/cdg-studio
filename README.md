@@ -28,7 +28,7 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 
 ### Songs (whole albums)
 - One project can hold a whole album. **Add songs** takes MP3s, or the `.zip` Bandcamp gives you (no need to unzip). You can also drop files anywhere on the page. Click a song to edit it; ↑ / ↓ set the disc order.
-- Titles, artists, track numbers and any lyrics stored in the MP3 tags are filled in for you. The album art (`cover.jpg` in the zip, or the picture inside the MP3) becomes the background and title-screen picture, and the lyric, wipe and title colors are picked to match it. **From picture** in the Look tab's color presets does the same for any picture you add.
+- Titles, artists, track numbers and any lyrics stored in the MP3 tags are filled in for you. The album art (`cover.jpg` in the zip, or the picture inside the MP3) becomes the background and title-screen picture, and the lyric, wipe and title colors are picked to match it. **Colors from picture** in the Look tab does the same for any picture you add.
 - The disc total shows against 80:00. You're warned when the songs won't fit on an 80-minute CD-R, need an 80-minute disc rather than a 74-minute one, or go over 99 tracks. What counts is playing time: a CD stores plain CD audio, so MP3 bitrate doesn't change how much fits.
 - **Download all songs (.zip)** gives you every song as numbered `.mp3` + `.cdg` pairs, ready for the Burn CD+G helper.
 
@@ -50,7 +50,8 @@ Lyrics you've already timed are never replaced.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
 - Click any word to select it and jump there. **← / →** nudge it (hold Shift for bigger steps), **R** replays from just before it, and **Backspace** or **Undo** undoes.
 - Each line has a **1 / 2 / 1+2** button for duets: each singer's words light up in their own color.
-- Each screen has **Clear** (retime that screen), **Colors** (its own colors) and **Add image** (its own background picture).
+- Each screen's **More** button opens **Clear timing** (retime that screen), **Colors** (its own colors) and **Add image** (its own background image). A small swatch or thumbnail next to the screen shows when it has its own colors or image.
+- **Clear all timing** sits under the list, next to the count of timed lines. **Undo** brings the timing back.
 - **Timeline editor** opens a timeline with the song's waveform. Drag screens, lines and words to move them, or drag their edges to change where they start and end. Dashed words aren't timed yet. Double-click a word to clear it, or a screen to unmark it.
 
 ![The timeline editor: waveform, screens, lines and words as draggable boxes](docs/screenshots/timeline.png)
@@ -66,23 +67,30 @@ Lyrics you've already timed are never replaced.
 | Esc | Close the timeline editor |
 
 ### 3. Look
-- **Title screen:** title, artist, and whether to show them (turn that off if your title picture has its own words).
-- **Text:** font, outline and size. Long lines shrink to fit.
-- **Colors:** pick your own or use a preset. **Black & white TV** reads well on black-and-white karaoke monitors.
-- **Second singer:** sung colors for singer 2 and for lines both singers share.
+Settings are in six groups. The first two are open; click any group's title to open or close it. Each title shows a one-line summary of its settings, so you can see them without opening it.
+
+- **Text and colors:** font, outline and size (long lines shrink to fit). Pick a **Color preset** to start from, then adjust any color below it. **Black & white TV** reads well on black-and-white karaoke monitors.
+- **Title and end screens:** song title and artist, whether to show a title screen and its words (turn the words off if your title image has its own), and an end-screen message.
+- **Images:** a background, a title-screen image and an end-screen image. The title and end screens can use an animated GIF. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. The **color budget** shows how the 16 colors a CD+G screen can use are shared.
 - **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message.
-- **Images:** a background, a title-screen picture and an end-screen picture. The title and end screens can use an animated GIF. **Picture fit** chooses between filling the screen (cropping the edges) and showing the whole picture. A 3:2 picture, such as 1200 × 800, fits exactly.
-- **Lyrics area:** keep the lyrics inside a box you drag on the preview, for pictures with a blank area meant for text.
-- The **color budget** shows how the 16 colors a CD+G screen can use are shared.
+- **Second singer:** sung colors for singer 2 and for lines both singers share.
+- **Lyrics area and screen timing:** keep the lyrics inside a box you drag on the preview (for images with a blank area meant for text), and how early each screen appears before its first line.
+
+On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on.
 
 ![The Look tab with a background picture, the color budget and the image settings](docs/screenshots/look.png)
 
-Under the preview, **Black & white** shows the screen as a mono monitor would, and **Exact CD+G output** plays the real encoded track instead of the fast preview.
+Under the preview, **Black & white** shows the screen as a mono monitor would, and **Draw like the real disc** plays the real encoded track instead of the fast preview, so slow screen changes show exactly as they will on the machine.
+
+Each tab keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 
 ### 4. Export
-- **Checks** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
-- **Download MP3+G (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3`. You can also download the two files separately.
-- **Lyrics file:** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
+Export is three numbered steps, then an optional lyrics file.
+
+- **1. Check** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
+- **2. Download:** **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
+- **3. Burn to CD:** see the next section.
+- **Lyrics file (optional):** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
 - **Save project** / **Open project** (top right) save and reopen your work as a `.json` file.
 
 ## Burning a CD+G disc (Mac)

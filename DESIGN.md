@@ -4,6 +4,10 @@ description: A friendly, private workbench for making karaoke CD+G discs.
 colors:
   spotlight-pink: "#d4004f"
   spotlight-pink-dark: "#ff4d8a"
+  pink-press: "#b80044"
+  button-pink-dark: "#ff8fb4"
+  button-pink-press-dark: "#ffa3c2"
+  plum-ink-dark: "#2a0612"
   ink: "#17171f"
   ink-dark: "#ececf1"
   paper: "#ffffff"
@@ -12,14 +16,21 @@ colors:
   bench-gray-dark: "#1c1c22"
   rule-line: "#dcdcd8"
   rule-line-dark: "#2e2e37"
+  field-border: "#85858f"
+  field-border-dark: "#6c6c78"
   quiet-text: "#62626e"
   quiet-text-dark: "#a0a0ad"
   tapped-yellow: "#ffe27a"
   tapped-yellow-dark: "#5c4800"
   tv-bezel: "#1b1b22"
-  singer-two-blue: "#0a8fc2"
-  all-good-green: "#2f9e44"
+  singer-two-blue: "#0a6e99"
+  singer-two-blue-dark: "#4fc0ee"
+  all-good-green: "#22773a"
+  all-good-green-dark: "#5cc977"
   over-limit-red: "#c92a2a"
+  heads-up-amber: "#b45309"
+  heads-up-amber-dark: "#f5a524"
+  tv-switch-off: "#74747f"
 typography:
   headline:
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
@@ -75,12 +86,21 @@ components:
     padding: "0 16px"
     height: "44px"
   button-primary:
-    backgroundColor: "{colors.ink}"
+    backgroundColor: "{colors.spotlight-pink}"
     textColor: "{colors.paper}"
     typography: "{typography.control}"
     rounded: "{rounded.control}"
     padding: "0 16px"
     height: "44px"
+  button-primary-dark:
+    backgroundColor: "{colors.button-pink-dark}"
+    textColor: "{colors.plum-ink-dark}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0 16px"
+    height: "44px"
+  button-primary-hover:
+    backgroundColor: "{colors.pink-press}"
   button-small:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
@@ -112,6 +132,16 @@ components:
     rounded: "{rounded.control}"
     padding: "0 10px"
     height: "44px"
+  switch-off:
+    backgroundColor: "{colors.field-border}"
+    rounded: "{rounded.pill}"
+    width: "42px"
+    height: "26px"
+  switch-on:
+    backgroundColor: "{colors.spotlight-pink}"
+    rounded: "{rounded.pill}"
+    width: "42px"
+    height: "26px"
   card:
     backgroundColor: "{colors.paper}"
     rounded: "{rounded.card}"
@@ -154,26 +184,29 @@ The bench rejects the look of pro lyric editors (typed timestamps, menus of hard
 A neutral bench with one confident pink, a warm timing yellow and a dark TV. Every color has a light and a dark value; the app switches with the computer's theme.
 
 ### Primary
-- **Spotlight Pink** (#d4004f light, #ff4d8a dark): the selected tab's underline, the playhead, the live lyric line, focus rings, sliders, checkboxes, progress bars and status messages. It points at what is happening now.
+- **Spotlight Pink** (#d4004f light, #ff4d8a dark): primary buttons, the selected tab's underline, the playhead, the live lyric line, focus rings, sliders, checkboxes and progress bars. It points at what is happening now and what to press next.
+- **Button Pink, dark theme** (#ff8fb4 with Plum Ink #2a0612 text): primary buttons in dark mode only. It's lighter than the dark-theme Spotlight Pink so the button reads softly with dark text (8.7:1); thin pink marks such as underlines and focus rings keep #ff4d8a.
 
 ### Secondary
 - **Tapped-Word Yellow** (#ffe27a light, #5c4800 dark, with #17171f / #fff3c4 text): the background of every tapped word and the "Next tap" label. Yellow means timed.
 
 ### Tertiary
-- **Singer Two Blue** (#0a8fc2): the second singer's chip and timeline boxes.
-- **All-Good Green** (#2f9e44): "both singers" chips and passed checks.
+- **Singer Two Blue** (#0a6e99 light, #4fc0ee dark): the second singer's chip.
+- **All-Good Green** (#22773a light, #5cc977 dark): "both singers" chips and passed checks.
 - **Over-Limit Red** (#c92a2a): a disc-length bar that runs past what fits on a CD.
+- **Heads-Up Amber** (#b45309 light, #f5a524 dark): warnings that need a fix before burning, such as a failed check, a screen timed out of order, or a song missing its MP3. Always paired with a "!" badge, never pink.
 
 ### Neutral
-- **Ink** (#17171f light, #ececf1 dark): text and the primary button's fill.
+- **Ink** (#17171f light, #ececf1 dark): text, and the fill of selected segmented-control choices.
 - **Paper** (#ffffff light, #121216 dark): the page, inputs, cards and buttons.
 - **Bench Gray** (#f2f2f0 light, #1c1c22 dark): the work panel behind the tabs, the timeline drawer and code blocks.
 - **Rule Line** (#dcdcd8 light, #2e2e37 dark): borders, dividers and unselected button outlines.
+- **Field Border** (#85858f light, #6c6c78 dark): the outline of text fields, dropdowns and the lyrics box, at least 3:1 against both the field and the bench so fields are easy to find.
 - **Quiet Text** (#62626e light, #a0a0ad dark): help text, labels, timestamps and unselected tabs.
 - **TV Bezel** (#1b1b22): the frame around the karaoke preview in both themes.
 
 ### Named Rules
-**The One Spotlight Rule.** Spotlight Pink marks the one thing that is selected, live or moving. It is never a background fill for large areas.
+**The One Spotlight Rule.** Spotlight Pink marks the one thing that is selected, live or moving, and the one button to press next. It is never a background fill for large areas, and never a warning: warnings are Heads-Up Amber, and plain status text is Ink with a small pink dot.
 
 **The Yellow Means Timed Rule.** Tapped-Word Yellow appears only on words and lines that have a timing, so a glance shows what's left to tap.
 
@@ -197,7 +230,7 @@ Karaoke lyrics inside the preview use their own fonts (chosen in Look), drawn as
 
 Two columns on screens wider than 900px: the TV preview and playback controls on the left (about 53%), and the tabbed bench on the right. The left column stays put while the right one scrolls. The page is capped at 1400px wide, with outer padding of max(16px, 3vw) and a 24px gap between columns. Below 900px, the columns stack with the preview first.
 
-Inside the bench, the four numbered tabs follow the order of the work. Sections inside a tab use a Title heading, then a grid of fields (two or three across at 170px minimum, or 120px for color swatches), then short help text. Spacing builds from 4px: 8–10px inside rows of controls, 12px between fields, 14–16px between sections. The timeline editor opens as a drawer fixed to the bottom of the window.
+Inside the bench, the four numbered tabs follow the order of the work. Sections inside a tab use a Title heading, then a grid of fields (two or three across at 170px minimum, or 120px for color swatches), then short help text. Spacing builds from 4px: 8–10px inside rows of controls, 12px between fields, 14–16px between sections. Section headings get about 28px above and 8px below, so they belong to what follows, not to the block above. The timeline editor opens as a drawer fixed to the bottom of the window.
 
 ## Elevation & Depth
 
@@ -218,12 +251,18 @@ Gently rounded everywhere, getting rounder as things get bigger: 4px for tapped-
 ### Buttons
 Friendly and roomy: 44px tall, 16px side padding, 10px corners and weight 500.
 - **Default:** Paper fill, Rule Line border, Ink text. On hover, the border darkens to Ink. Focus shows a 3px Spotlight Pink ring, offset 2px.
-- **Primary:** Ink fill with Paper text, which inverts in dark mode. It's used for the main action in an area: Load MP3, Play, Download MP3+G.
-- **Small:** 30px tall and 13px text, used inside screen headers and lists (Clear, Colors, Add image, Remove).
+- **Primary:** Spotlight Pink fill (#d4004f) with white text in light mode; Button Pink (#ff8fb4) with Plum Ink text (#2a0612) in dark mode. One per area, for the main action: Load MP3, Play, Download MP3+G. (Decided December 2026; the editor switches from Ink-filled primaries as part of the button hierarchy fixes.)
+- **Primary hover:** a deeper pink (#b80044) in light mode, a lighter pink (#ffa3c2) in dark mode.
+- **Disabled:** 45% opacity with a not-allowed cursor; no hover change.
+- **Small:** 30–32px tall and 13–14px text, used inside screen headers, screen menus and lists (More, Clear timing, Colors, Add image, Remove).
+- **More menus:** a small "More" button with a chevron that flips when open. It reveals that screen's actions in a row beneath it rather than a floating menu, so nothing gets clipped inside the scrolling list.
 - File pickers are labels styled as buttons, so they behave the same way.
 
 ### Tabs
 Text-only tabs with a 3px bottom border. Unselected tabs use Quiet Text; the selected one uses Ink with a Spotlight Pink underline. They're numbered "1 · Lyrics" through "4 · Export" to show the order of the work.
+
+### Numbered steps
+When a tab is a sequence, its headings are numbered ("1. Check", "2. Download", "3. Burn to CD"), with one primary button in the whole sequence. Extras that aren't part of the sequence come after it, marked with a small Quiet Text "optional".
 
 ### Segmented control
 Two buttons joined in one 10px-rounded outline. The chosen one fills with Ink. It's used for Tap lines / Tap words.
@@ -232,10 +271,20 @@ Two buttons joined in one 10px-rounded outline. The chosen one fills with Ink. I
 A 28px pill on Bench Gray reading 1, 2 or 1+2. Singer two uses a blue outline and text, and both singers use green.
 
 ### Inputs
-Text fields and selects are 44px with 10px corners, a Paper fill, a Rule Line border and 16px text. Labels sit above in 14px Quiet Text. Color swatches are small bordered tiles with the color well and its name. Checkboxes and sliders use Spotlight Pink.
+Text fields and selects are 44px with 10px corners, a Paper fill, a Field Border and 16px text. Labels sit above in 14px Quiet Text. Selects draw their own chevron (12 × 8, 2px rounded stroke in Quiet Text) 14px from the right edge, with 42px of right padding so text never runs under it.
+
+**Switches** are for settings that turn something on or off immediately (Show a title screen, Bold, Black & white): a 42 × 26 pill, Field Border when off and Spotlight Pink when on, with a white 20px knob that slides 16px. They carry role="switch". On the TV bar they shrink to 34 × 20 and use TV Switch Off gray (#74747f). Checkboxes stay for options attached to one action, such as Raw mode when burning.
+
+Space and Enter work normally on a control reached with the keyboard; after a mouse click, Space goes back to tapping timing. Color swatches are small bordered tiles with the color well and its name. Checkboxes and sliders use Spotlight Pink.
 
 ### Cards and lists
-Flat Paper cards with a 1px Rule Line and 12px corners: the burn steps, the color budget and the checks. A check needing attention gets a Spotlight Pink border. The timing list is one bordered Paper list split by screen, each with a small header row.
+Flat Paper cards with a 1px Rule Line and 12px corners: the burn steps, the color budget and the checks. Each check has a round 20px badge: a green "✓" when it passes, and a Heads-Up Amber "!" with an amber border when it needs attention. The timing list is one bordered Paper list split by screen, each with a small header row.
+
+### Setting groups
+Long tabs are split into folding groups separated by 1px Rule Lines, with no cards around them. Each group's summary row is at least 56px tall: the group title as an 18px bold heading on the left, a 14px Quiet Text status on the right that sums up the current settings (such as "Countdown dots" or "Not used"), and a small chevron drawn with two borders that points down when closed and up when open. Only the settings most people need start open. Settings that depend on a switch stay hidden until the switch is on.
+
+### Help text and "More about" disclosures
+Help is one line of 14px Quiet Text under the setting it explains. Anything longer goes in a disclosure, closed by default: a "More about [topic]" summary (44px tall, Ink, weight 500, with a Spotlight Pink triangle marker) that opens to short 14px Quiet Text paragraphs up to 68 characters wide.
 
 ### Signature: the karaoke TV
 The real CD+G screen drawn pixel-for-pixel at 300 × 216 inside a 22px-rounded TV Bezel. A thin status bar below the screen shows the current screen, a 16-square color strip and the Black & white and Exact CD+G output toggles. The lyrics area box is a dashed Spotlight Pink overlay with round corner handles.
@@ -250,15 +299,20 @@ Shortcuts are shown as small keycaps: Bench Gray, 6px corners and a 2px bottom b
 
 ### Do:
 - **Do** keep Spotlight Pink (#d4004f, #ff4d8a dark) as the single accent, for selection, focus, live state and progress.
-- **Do** give each area one primary button (Ink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.
+- **Do** give each area one primary button (pink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.
+- **Do** use a switch for settings that turn something on or off, and a dropdown when choosing one of several presets.
 - **Do** keep controls 44px tall with 10px corners, and small in-list buttons at 30px.
 - **Do** show CD+G limits on the bench, where they matter, with a short plain-language line and a fix.
-- **Do** keep help text to one or two short lines in 14px Quiet Text. Put longer explanations behind a "More about this" toggle.
+- **Do** fold long tabs into groups with a status line, leaving only the essentials open.
+- **Do** keep help text to one short line in 14px Quiet Text. Put longer explanations in a closed "More about [topic]" disclosure.
 - **Do** keep the bench flat: tone and 1px Rule Lines, with shadows only on the TV and drawers.
 - **Do** use the system font, and nothing loaded from the internet.
 
 ### Don't:
 - **Don't** fill large areas with Spotlight Pink or use it as decoration.
+- **Don't** use pink for warnings or for plain status text; warnings are Heads-Up Amber with a "!" badge.
+- **Don't** use colored text below 4.5:1 or field outlines below 3:1 in either theme.
+- **Don't** put black text on the #ff4d8a pink; dark-mode buttons use #ff8fb4 with #2a0612 text.
 - **Don't** put more than one primary button in the same area, or line up many equal buttons in one row.
 - **Don't** add shadows to cards, buttons or panels.
 - **Don't** style the bench with the karaoke palette; the user's colors stay inside the TV.
