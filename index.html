@@ -181,6 +181,9 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
       <button type="button" id="clear">Clear all timing</button>
       <button type="button" id="tlopen" aria-expanded="false">Timeline editor</button>
     </div>
+    <div class="row"><button type="button" id="autot">Auto-time words</button><label class="chk"><input type="checkbox" id="autoredo"> Redo words already timed</label><span class="mut" id="autost" aria-live="polite"></span></div>
+    <p class="help">Auto-time listens to the song and places each word between the line starts you've tapped or imported. It's a draft: play it back and fix words in the Timeline editor.</p>
+    <p class="help" id="autonote"></p>
     <div class="help" id="modehelp"></div>
     <div id="next"></div>
     <div id="list"></div>
@@ -1136,6 +1139,195 @@ function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
 
+/* ---------- auto-timing: draft word timing from the song itself ---------- */
+// Everything runs in the page, offline. The song is analysed once per file:
+//  1. A short-time spectrum of the left and right channels. Lead vocals are usually mixed in the
+//     center, so each frequency is weighted by how alike the two channels are there. That keeps the
+//     voice and drops most of the wide-panned instruments.
+//  2. That center spectrum is split into a steady (harmonic) part, where sung vowels live, and a
+//     clicky (percussive) part, where drums and consonants like t, k, p and s live.
+//  3. "Onset strength": how sharply sung sound starts at each moment (a new syllable usually starts
+//     a new note or follows a consonant), plus a little of the consonant bursts. And "voice level":
+//     how much sung sound there is at each moment, used to find phrases and pauses.
+// Then each line's words are placed on the strongest onsets, kept to a sensible rhythm by how long
+// each word is (longer words and more syllables take longer to sing). Words you have tapped stay put
+// and the rest are fitted around them. Lines with no timing are first matched to the song's sung
+// phrases. The result is a draft to check in the timeline editor, not a finished job.
+const AT=(()=>{
+// Tuned on 20 English songs with hand-marked word times (JamendoLyrics): the weight on onsets vs. rhythm,
+// how much longer a line's last word is held, and how early words start compared to their vowel.
+const OA=.5,PS=.7,LB=2,SH=-.06,RQ=.2,RK=1.2;
+const SR=22050,N=1024,HOP=256,FPS=SR/HOP,B0=7,B1=280; // bins 150 Hz .. 6 kHz
+const bin=f=>Math.round(f*N/SR);
+const yieldUI=()=>new Promise(r=>setTimeout(r,0));
+function fft(re,im){const n=re.length;
+  for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),h=len>>1;
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<h;k++){const p=i+k,q=p+h,tr=re[q]*cr-im[q]*ci,ti=re[q]*ci+im[q]*cr;
+      re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function med(buf,n){ // median of the first n values (n small)
+  for(let i=1;i<n;i++){const v=buf[i];let j=i-1;while(j>=0&&buf[j]>v){buf[j+1]=buf[j];j--}buf[j+1]=v}return buf[n>>1]}
+function smooth(a,r){const o=new Float32Array(a.length);let s=0;const n=a.length;
+  for(let i=0;i<n+r;i++){if(i<n)s+=a[i];if(i-2*r-1>=0)s-=a[i-2*r-1];const c=i-r;if(c>=0&&c<n)o[c]=s/(Math.min(n-1,c+r)-Math.max(0,c-r)+1)}return o}
+function pct(a,p){const s=Float32Array.from(a).sort();return s[Math.min(s.length-1,Math.floor(p*s.length))]||0}
+
+// chans: Float32Arrays at 22,050 Hz (one or two). progress(fraction) is called now and then.
+async function analyze(chans,progress=()=>{}){
+  const L=chans[0],R=chans[1]||chans[0],nf=Math.max(1,Math.floor((L.length-N)/HOP)+1),K=B1-B0;
+  const C=new Float32Array(nf*K),re=new Float32Array(N),im=new Float32Array(N),win=new Float32Array(N);
+  for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+  for(let f=0;f<nf;f++){const o=f*HOP;
+    for(let i=0;i<N;i++){re[i]=(L[o+i]||0)*win[i];im[i]=(R[o+i]||0)*win[i]}
+    fft(re,im);
+    for(let b=B0;b<B1;b++){const ar=re[b],ai=im[b],br=re[N-b],bi=im[N-b];
+      // Unpack both channels from the one transform, then compare their sum and difference.
+      const lr=(ar+br)/2,li=(ai-bi)/2,rr=(ai+bi)/2,ri=(br-ar)/2,
+        m=Math.hypot(lr+rr,li+ri),s=Math.hypot(lr-rr,li-ri),w=m>s?(m-s)/(m+s):0;
+      C[f*K+b-B0]=m*w*w}
+    if(f%800===0){progress(.6*f/nf);await yieldUI()}}
+  // Harmonic / percussive split by median filtering across time and across frequency.
+  const HT=8,HF=8,Hh=new Float32Array(nf*K),Pp=new Float32Array(nf*K),tmp=new Float32Array(2*Math.max(HT,HF)+1);
+  for(let b=0;b<K;b++){for(let f=0;f<nf;f++){let n=0;for(let g=Math.max(0,f-HT);g<=Math.min(nf-1,f+HT);g++)tmp[n++]=C[g*K+b];Hh[f*K+b]=med(tmp,n)}
+    if(b%40===0){progress(.6+.2*b/K);await yieldUI()}}
+  for(let f=0;f<nf;f++){const r=f*K;for(let b=0;b<K;b++){let n=0;for(let c=Math.max(0,b-HF);c<=Math.min(K-1,b+HF);c++)tmp[n++]=C[r+c];Pp[r+b]=med(tmp,n)}}
+  progress(.85);await yieldUI();
+  let mean=0;for(let i=0;i<C.length;i++)mean+=C[i];mean=mean/C.length||1e-9;const g=20/mean;
+  const LH=new Float32Array(nf*K),LP=new Float32Array(nf*K);
+  for(let i=0;i<C.length;i++){const h=Hh[i]*Hh[i],p=Pp[i]*Pp[i],t=h+p||1e-12;LH[i]=Math.log1p(g*C[i]*h/t);LP[i]=Math.log1p(g*C[i]*p/t)}
+  const v0=bin(200)-B0,v1=bin(3500)-B0,c0=bin(2500)-B0,c1=K-1;
+  const fh=new Float32Array(nf),fp=new Float32Array(nf),va=new Float32Array(nf);
+  for(let f=0;f<nf;f++){const r=f*K;let e=0;for(let b=v0;b<v1;b++)e+=LH[r+b];va[f]=e/(v1-v0);
+    if(f<2)continue;const q=(f-2)*K,q1=(f-1)*K;let s=0,s2=0;
+    // Rise in steady sound against the nearest bins two frames back, so vibrato doesn't count.
+    for(let b=v0;b<v1;b++){const pv=Math.max(LH[q+b-1]||0,LH[q+b],LH[q+b+1]||0),d=LH[r+b]-pv;if(d>0)s+=d}
+    for(let b=c0;b<c1;b++){const d=LP[r+b]-LP[q1+b];if(d>0)s2+=d}
+    fh[f]=s;fp[f]=s2}
+  const norm=a=>{const m=smooth(a,Math.round(.4*FPS)),o=new Float32Array(a.length);for(let i=0;i<a.length;i++)o[i]=Math.max(0,a[i]-m[i]);
+    const p=pct(o,.98)||1;for(let i=0;i<o.length;i++)o[i]=Math.min(1.5,o[i]/p);return o};
+  const nh=norm(fh),np=norm(fp),on=new Float32Array(nf);for(let f=0;f<nf;f++)on[f]=nh[f]+.35*np[f];
+  const vs=smooth(va,3),lo=pct(vs,.15),hi=pct(vs,.9);
+  for(let f=0;f<nf;f++)vs[f]=Math.max(0,Math.min(1,(vs[f]-lo)/((hi-lo)||1)));
+  progress(1);
+  return {fps:FPS,n:nf,on:smooth(on,1),voice:vs,dur:L.length/SR};
+}
+
+// How long a word or syllable takes to sing, roughly: its vowel groups plus a little per letter.
+function weight(s){const w=s.toLowerCase().replace(/[^a-zà-ÿ']/g,'');const v=(w.match(/[aeiouyà-ÿ]+/g)||[]).length;return Math.max(1,v)+.08*w.length+.3}
+
+// Fit one line. toks: [{s, t}] (t = a time to keep, or null). s0/e0: where the line starts and
+// stops. Returns times for every token. The first token stays at s0 unless free0 is set.
+function fitLine(F,toks,s0,e0,free0){
+  const fps=F.fps,on=F.on,n=toks.length,f0=Math.round(s0*fps),fe=Math.max(f0+n*4,Math.round(e0*fps));
+  const out=toks.map(k=>k.t);if(!free0||out[0]==null)out[0]=s0;
+  if(n<2)return out;
+  const w=toks.map((k,j)=>weight(k.s)*(j===n-1?LB:1)*(/[,;:.!?]$/.test(k.s)?LB:1)),MIN=Math.round(.07*fps);
+  // Split at tokens with fixed times; fit each stretch between two fixed points.
+  const fixed=[0];for(let j=1;j<n;j++)if(toks[j].t!=null)fixed.push(j);
+  for(let q=0;q<fixed.length;q++){const a=fixed[q],b=q+1<fixed.length?fixed[q+1]:n;
+    const fa=Math.round(out[a]*fps),fb=b<n?Math.round(out[b]*fps):fe;if(b-a<2&&b<n)continue;
+    const span=Math.max(fb-fa,(b-a)*MIN+1);let tw=0;for(let j=a;j<b;j++)tw+=w[j];
+    const exp=j=>Math.max(MIN,span*w[j]/tw),m=b-a-1;if(m<=0)continue;
+    // dp over the free tokens a+1..b-1 at frames fa+MIN .. fb-MIN.
+    const lo=fa+MIN,hi=Math.max(lo,fb-MIN),W=hi-lo+1;
+    const cost=new Float64Array(m*W).fill(Infinity),from=new Int32Array(m*W);
+    const pen=(d,e,s)=>{const x=Math.log(d/e);return s*x*x};
+    const ons=f=>OA*(on[Math.min(on.length-1,Math.max(0,f))]||0);
+    for(let i=0;i<W;i++)cost[i]=pen(lo+i-fa,exp(a),PS)-ons(lo+i);
+    for(let j=1;j<m;j++){const e=exp(a+j);
+      for(let i=0;i<W;i++){let best=Infinity,bi=-1;const f=lo+i,gmax=Math.max(0,i-MIN),gmin=Math.max(0,i-Math.round(e*4));
+        for(let p=gmin;p<=gmax;p++){const c=cost[(j-1)*W+p];if(c===Infinity)continue;const v=c+pen(f-(lo+p),e,PS);if(v<best){best=v;bi=p}}
+        if(bi>=0){cost[j*W+i]=best-ons(f);from[j*W+i]=bi}}}
+    let best=Infinity,bi=-1;const el=exp(b-1);
+    for(let i=0;i<W;i++){const c=cost[(m-1)*W+i];if(c===Infinity)continue;const d=fb-(lo+i);if(b<n&&d<MIN)continue;
+      const v=c+pen(Math.max(1,d),el,b<n?PS:PS/3);if(v<best){best=v;bi=i}}
+    if(bi<0){for(let j=1;j<=m;j++)out[a+j]=(fa+(fb-fa)*j/(m+1))/fps;continue}
+    for(let j=m-1;j>=0;j--){out[a+1+j]=(lo+bi)/fps+SH;bi=from[j*W+bi]}}
+  return out}
+
+// Where sung sound stops after t (before limit): the end of the last voiced stretch.
+function voiceEnd(F,s,limit){const fps=F.fps,v=F.voice,a=Math.round(s*fps),b=Math.min(v.length,Math.round(limit*fps));
+  let last=a;for(let f=a;f<b;f++)if(v[f]>.35)last=f;return Math.min(limit,(last+Math.round(.12*fps))/fps)}
+
+// Sung phrases: stretches of voice between pauses of at least 0.25 s.
+function phrases(F,t0,t1){const fps=F.fps,v=F.voice,a=Math.max(0,Math.round(t0*fps)),b=Math.min(v.length,Math.round(t1*fps)),gap=Math.round(.25*fps),out=[];
+  let s=-1,lastOn=-1;for(let f=a;f<b;f++){if(v[f]>.4){if(s<0||f-lastOn>gap){if(s>=0)out.push([s,lastOn]);s=f}lastOn=f}}
+  if(s>=0)out.push([s,lastOn]);return out.filter(([x,y])=>y-x>=Math.round(.15*fps)).map(([x,y])=>({s:x/fps,e:(y+1)/fps}))}
+
+// Place lines with no timing between t0 and t1 on sung phrases. syl: weight of each line.
+// Returns [{s,e}] per line, or null if there aren't enough phrases.
+function fitLines(F,syl,t0,t1){const P=phrases(F,t0,t1),n=syl.length,m=P.length;if(!n)return [];if(m<1)return null;
+  // Seconds per unit of weight, from how much singing there is.
+  let sung=0;for(const p of P)sung+=p.e-p.s;const tot=syl.reduce((a,b)=>a+b,0),rate=sung/tot;
+  const SKIP=.8,MAXSPAN=6,skipC=new Float64Array(m+1);for(let i=0;i<m;i++)skipC[i+1]=skipC[i]+SKIP*(P[i].e-P[i].s);
+  const lc=(i,a,b)=>{const d=P[b].e-P[a].s,x=Math.log(d/(syl[i]*rate));let inner=0;for(let k=a;k<b;k++)inner+=Math.max(0,P[k+1].s-P[k].e-.6);return x*x+.5*inner};
+  const dp=new Float64Array(n*m).fill(Infinity),fr=new Int32Array(n*m*2).fill(-1);
+  for(let i=0;i<n;i++){let run=Infinity,rb=-1;
+    // run = best of dp[i-1][b'] - skipC[b'+1] over b' < a
+    for(let b=0;b<m;b++){
+      for(let a=Math.max(0,b-MAXSPAN+1);a<=b;a++){let prev,pb=-1;
+        if(i===0)prev=skipC[a];else{prev=Infinity;for(let bp=0;bp<a;bp++){const c=dp[(i-1)*m+bp];if(c===Infinity)continue;const v=c+skipC[a]-skipC[bp+1];if(v<prev){prev=v;pb=bp}}}
+        if(prev===Infinity)continue;const v=prev+lc(i,a,b);if(v<dp[i*m+b]){dp[i*m+b]=v;fr[(i*m+b)*2]=a;fr[(i*m+b)*2+1]=pb}}}}
+  let best=Infinity,bb=-1;for(let b=0;b<m;b++){const c=dp[(n-1)*m+b]+skipC[m]-skipC[b+1];if(c<best){best=c;bb=b}}
+  if(bb<0)return null;const out=Array(n);
+  for(let i=n-1;i>=0;i--){const a=fr[(i*m+bb)*2],pb=fr[(i*m+bb)*2+1];out[i]={s:P[a].s,e:P[bb].e};bb=pb}
+  return out}
+
+// Draft every line. lines: [{toks:[{s,t}], end}] (t/end null when untimed). Line starts and ends
+// that are set are kept; words already timed are kept too when keep is set. Returns token times
+// per line, and which lines had no start and were placed by guesswork.
+function draft(F,lines,keep=true){
+  const n=lines.length,st=lines.map(l=>l.toks[0].t),guessed=new Set();
+  // Fill runs of lines with no start, between the timed lines around them.
+  for(let i=0;i<n;){if(st[i]!=null){i++;continue}let j=i;while(j<n&&st[j]==null)j++;
+    let t0=0;for(let k=i-1;k>=0;k--)if(st[k]!=null){const l=lines[k];const tt=l.toks.map(x=>x.t).filter(v=>v!=null);t0=l.end!=null?l.end:Math.max(...tt)+.3;break}
+    const t1=j<n?st[j]-.1:F.dur,syl=lines.slice(i,j).map(l=>l.toks.reduce((a,k)=>a+weight(k.s),0));
+    const fit=fitLines(F,syl,t0,t1);
+    for(let k=i;k<j;k++){const g=fit?fit[k-i]:null;st[k]=g?g.s:t0+(t1-t0)*(k-i)/(j-i);guessed.add(k);lines[k]._e=g?g.e:null}
+    i=j}
+  // Seconds per unit of word weight, from how far apart timed lines start (lines sung back to back).
+  const W=lines.map(l=>l.toks.reduce((a,k)=>a+weight(k.s),0)),rs=[];
+  for(let i=0;i+1<n;i++)if(st[i]!=null&&st[i+1]!=null&&st[i+1]>st[i])rs.push((st[i+1]-st[i])/W[i]);
+  rs.sort((a,b)=>a-b);const rate=rs.length>=3?rs[Math.floor(rs.length*RQ)]:.3;
+  const res=lines.map((l,i)=>{const s=st[i];let nx=F.dur;for(let j=i+1;j<n;j++)if(st[j]!=null&&st[j]>s){nx=st[j];break}
+    const lim=Math.min(nx-.05,s+Math.max(4,l.toks.length*1.2));
+    const e=l.end!=null?l.end:l._e!=null?Math.min(lim,l._e):Math.min(voiceEnd(F,s,lim),s+W[i]*rate*RK);delete l._e;
+    const toks=l.toks.map((k,j)=>({s:k.s,t:j&&keep?k.t:null}));
+    return fitLine(F,toks,s,Math.max(e,s+.2*l.toks.length))});
+  return {times:res,guessed:[...guessed].sort((a,b)=>a-b)}}
+
+return {analyze,draft,SR};
+})();
+
+// Analyse the loaded song once, in the background, so auto-timing is ready when it's wanted.
+const AUTO={file:null,F:null,busy:null,pct:0,err:false,guessed:[]};
+function analyzeSong(){const f=S.song;if(!f)return Promise.resolve(null);
+  if(AUTO.file===f)return AUTO.busy||Promise.resolve(AUTO.F);
+  Object.assign(AUTO,{file:f,F:null,pct:0,err:false,guessed:[]});
+  AUTO.busy=(async()=>{try{const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,
+      ab=await new AC(2,1,AT.SR).decodeAudioData(await f.arrayBuffer()),
+      ch=[...Array(Math.min(2,ab.numberOfChannels))].map((_,c)=>ab.getChannelData(c)),
+      F=await AT.analyze(ch,p=>{if(AUTO.file===f){AUTO.pct=p;paintAuto()}});
+    if(AUTO.file===f)AUTO.F=F;return F}
+    catch(e){if(AUTO.file===f)AUTO.err=true;return null}
+    finally{if(AUTO.file===f){AUTO.busy=null;paintAuto()}}})();
+  paintAuto();return AUTO.busy}
+function paintAuto(){const b=$('#autot'),st=$('#autost');if(!b)return;
+  st.textContent=!S.song?'Load the song to use this.':AUTO.file===S.song&&AUTO.busy?`Listening to the song… ${Math.round(AUTO.pct*100)}%`:AUTO.err&&AUTO.file===S.song?"Couldn't read this song.":'';
+  const g=AUTO.guessed.filter(i=>i<S.lines.length);$('#autonote').textContent=g.length?`Line${g.length>1?'s':''} ${g.map(i=>i+1).join(', ')} had no timing, so ${g.length>1?'their':'its'} place is a rough guess. Check ${g.length>1?'them':'it'} first.`:''}
+// Fill in word timing from the song. Line starts you've tapped (or imported) anchor everything;
+// words you've tapped stay unless redo is set. Undo puts everything back.
+async function autoTime(redo,fromImport){
+  if(!S.song){if(!fromImport)flash('Load the song first: auto-timing listens to it.');return}
+  if(!S.lines.some(l=>l.toks[0].t!=null)){flash('Tap the lines first (Tap lines, one pass through the song), or import an .lrc. Auto-timing then places every word.');return}
+  if(!redo&&S.lines.every(l=>l.toks.every(k=>k.t!=null))){if(!fromImport)flash('Every word is already timed. Tick "Redo words already timed" to redo them.');return}
+  const F=await analyzeSong();if(!F){flash("Couldn't read this song, so it can't be auto-timed.");return}
+  snap();
+  const D=AT.draft(F,S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,t:k.t})),end:l.end})),!redo);
+  S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{const t=D.times[i][j];if(t!=null)k.t=Math.round(Math.max(0,t)*1000)/1000}));
+  AUTO.guessed=D.guessed;S.mode='word';changed();paintAuto();
+  flash(`Words timed from the song${fromImport?' after the import':''}: a draft to check in the Timeline editor. Undo removes it.`)}
+$('#autot').addEventListener('click',e=>{e.currentTarget.blur();autoTime($('#autoredo').checked)});
+
 /* ---------- events ---------- */
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   $$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));
@@ -1145,7 +1337,7 @@ $('#song').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
   $('#songname').textContent=f.name;vOn=false;
   const stem=f.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]+/,'');
   if(S.lyrics===SAMPLE||(!S.title&&!S.artist)){const m=stem.split(' - ');if(m.length>1){S.artist=m[0].trim();S.title=m.slice(1).join(' - ').trim()}else{S.title=stem;S.artist=''}syncLook()}
-  flash('Loaded '+f.name+'. Paste the lyrics in the Lyrics tab.');changed();e.target.value='';if(TLs.open)loadWave()});
+  flash('Loaded '+f.name+'. Paste the lyrics in the Lyrics tab.');changed();e.target.value='';if(TLs.open)loadWave();analyzeSong().then(()=>{if(AUTO.pendingImport&&S.song===f){AUTO.pendingImport=false;autoTime(false,true)}})});
 au.addEventListener('loadedmetadata',()=>{need=true;TL=null;ENC=null});
 au.addEventListener('play',()=>need=true);au.addEventListener('pause',()=>need=true);
 $('#proj').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
@@ -1314,8 +1506,10 @@ $('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
   if(L.lines.some(l=>l.ts.slice(1).some(t=>t!=null)))S.mode='word';
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
   S.cur=null;syncLook();changed();
-  flash(`Imported ${L.lines.length} lines from ${f.name}. Check the screen breaks below, then add blank lines where you want new screens.`)});
-$('#undoimp').addEventListener('click',()=>{if(preImport){loadProj(preImport);preImport=null}$('#undoimp').hidden=true;flash('Import undone.')});
+  flash(`Imported ${L.lines.length} lines from ${f.name}. Check the screen breaks below, then add blank lines where you want new screens.`)
+  AUTO.guessed=[];paintAuto();
+  if(!L.lines.some(l=>l.ts.slice(1).some(t=>t!=null))){if(S.song)autoTime(false,true);else AUTO.pendingImport=true}});
+$('#undoimp').addEventListener('click',()=>{AUTO.pendingImport=false;if(preImport){loadProj(preImport);preImport=null}$('#undoimp').hidden=true;flash('Import undone.')});
 setTimeout(()=>{if(standalone()){$('#dlsep').hidden=false;$('#outinfo').textContent='If your browser asks whether to allow multiple downloads, choose Allow.'}},1500);
 const typing=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search',''].includes(el.type))||el.isContentEditable);
 document.addEventListener('keydown',e=>{if(typing(e.target))return;
@@ -1570,7 +1764,7 @@ function seedSample(){let t=4;S.pages.forEach((pg,pi)=>{if(pi)t+=2.5;
   for(const i of pg){const tk=S.lines[i].toks;tk.forEach((k,j)=>k.t=+(t+j*2.6/tk.length).toFixed(2));t+=3.2}})}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(saved){try{loadProj(saved);$('#sampnote').hidden=saved.lyrics===SAMPLE?false:true}catch(e){saved=null}}
-if(!saved){setLyrics(SAMPLE,false);seedSample();$('#lyr').value=SAMPLE;S.cur={l:0,k:0};syncLook();changed()}renderBurn();lastML=maxLines();placeBox();
+if(!saved){setLyrics(SAMPLE,false);seedSample();$('#lyr').value=SAMPLE;S.cur={l:0,k:0};syncLook();changed()}renderBurn();lastML=maxLines();placeBox();paintAuto();
 requestAnimationFrame(frame);
 }
 </script>

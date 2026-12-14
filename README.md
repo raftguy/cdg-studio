@@ -34,6 +34,7 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 
 ### 2. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
+- **Auto-time words** listens to the song and places every word for you, between the line starts you've tapped or imported. Importing an `.lrc` that only has line times does this automatically once the MP3 is loaded. Treat it as a draft: play it back and fix the words that are off in the timeline editor. Words you've tapped yourself stay put unless you tick **Redo words already timed**.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
 - Click any word to select it and jump there. **← / →** nudge it (hold Shift for bigger steps), **R** replays from just before it, and **Backspace** or **Undo** undoes.
 - Each line has a **1 / 2 / 1+2** button for duets: each singer's words light up in their own color.
