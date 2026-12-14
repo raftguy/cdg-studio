@@ -31,6 +31,7 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 - Paste the lyrics. Each line becomes one line on screen, and a **blank line starts a new screen**. A screen holds up to 5 lines; longer verses are split for you.
 - To time syllables separately, split a word with `/`, as in `beau/ti/ful`. The slash doesn't show on screen.
 - **Import .lrc** loads lyrics with timing from an LRC file.
+- **Find lyrics online** searches [LRCLIB](https://lrclib.net), a free, open lyrics database, by artist, title and (optionally) album. Results with word or line timing come in already timed; text-only results come in untimed. If your MP3 is loaded, its length is used to pick the right version. Only the artist, title, album and song length are sent. See [docs/lyrics-sources.md](docs/lyrics-sources.md) for why LRCLIB and not Spotify or Musixmatch.
 
 ### 2. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.

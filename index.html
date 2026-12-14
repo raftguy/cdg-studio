@@ -8,6 +8,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121216);--ink:light-dark(#17171f,#ececf1);--mut:light-dark(#62626e,#a0a0ad);--pan:light-dark(#f2f2f0,#1c1c22);--ln:light-dark(#dcdcd8,#2e2e37);--acc:light-dark(#d4004f,#ff4d8a);--hi:light-dark(#ffe27a,#5c4800);--hit:light-dark(#17171f,#fff3c4);--bez:#1b1b22}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -141,6 +142,7 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
 .bstep>b{font-size:15px}.bstep>button{justify-self:start}.bstep>span{min-width:0}.okk{color:#2f9e44;font-weight:500}.okk::before{content:"✓ "}
 .blist{margin:0;padding-left:22px;display:grid;gap:4px}.blist li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.blist li>span:first-child{flex:1}
 .blist .x{min-height:30px;padding:0 9px;font-size:13px}
+#fl-res li>span small{display:block}#fl-res .best{color:var(--acc);font-weight:500}
 .bbar{height:8px;border-radius:4px;background:var(--pan);overflow:hidden}.bbar i{display:block;height:100%;background:var(--acc)}.bbar i.over{background:#c92a2a}
 .cmd{display:block;font-size:13px;background:var(--pan);padding:8px;border-radius:8px;overflow-x:auto;white-space:pre}
 .warnp{color:var(--acc);margin:0;font-size:14px}.bphase{margin:4px 0;font-weight:500}
@@ -165,8 +167,15 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
       <p>Split a long word with <b>/</b> (like <b>beau/ti/ful</b>) to time each syllable. The slash won't show on screen.</p>
       <p>Editing a line clears its timing; untouched lines keep theirs.</p>
     </div>
-    <div class="row"><label class="btn" for="lrcin">Import .lrc</label><input id="lrcin" type="file" accept=".lrc,.txt,text/plain"><button type="button" id="undoimp" hidden>Undo import</button>
-      <span class="mut">Replaces the lyrics and timing with the file's.</span></div>
+    <div class="row"><label class="btn" for="lrcin">Import .lrc</label><input id="lrcin" type="file" accept=".lrc,.txt,text/plain"><button type="button" id="findbtn" aria-expanded="false" aria-controls="findpan">Find lyrics online</button><button type="button" id="undoimp" hidden>Undo import</button>
+      <span class="mut">Replaces the lyrics and timing.</span></div>
+    <div class="bstep" id="findpan" hidden>
+      <b>Find lyrics online</b>
+      <span class="mut">Searches <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, a free, open lyrics database. Lyrics with timing come in already timed, so you only fine-tune them. The artist, title, album and song length are sent to LRCLIB; nothing else is.</span>
+      <div class="grid2"><label class="f">Artist<input type="text" id="fl-ar" autocomplete="off"></label><label class="f">Song title<input type="text" id="fl-ti" autocomplete="off"></label><label class="f">Album (optional)<input type="text" id="fl-al" autocomplete="off"></label></div>
+      <div class="row"><button type="button" class="pri" id="fl-go">Search</button><button type="button" id="fl-x">Close</button><span class="mut" id="fl-st" role="status" aria-live="polite"></span></div>
+      <ol class="blist" id="fl-res"></ol>
+    </div>
     <textarea id="lyr" spellcheck="false" aria-label="Lyrics"></textarea>
     <p class="mut" id="sampnote">Sample lyrics and timing to show how it works. Load your MP3 and paste your own lyrics.</p>
   </div>
@@ -1303,9 +1312,9 @@ function importLRC(txt){let off=0;const meta={},rows=[];
     lines.push({raw,ts,brk:brk||r.t-lastT>8});brk=false;lastT=r.t}
   return {meta,lines}}
 let preImport=null;
-$('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let L;try{L=importLRC(await f.text())}catch(err){flash('Could not read that file.');return}
-  if(!L.lines.length){flash('No timed lines found in that file.');return}
+// Replace the lyrics and timing with an LRC file's (plain or enhanced, word-timed). Used by Import .lrc and Find lyrics online.
+function applyLRC(txt,from){const L=importLRC(txt);
+  if(!L.lines.length)return false;
   preImport=proj();
   const text=L.lines.map((l,i)=>(i&&l.brk?'\n':'')+l.raw).join('\n');
   if(L.meta.ti)S.title=L.meta.ti;if(L.meta.ar)S.artist=L.meta.ar;
@@ -1314,8 +1323,128 @@ $('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
   if(L.lines.some(l=>l.ts.slice(1).some(t=>t!=null)))S.mode='word';
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
   S.cur=null;syncLook();changed();
-  flash(`Imported ${L.lines.length} lines from ${f.name}. Check the screen breaks below, then add blank lines where you want new screens.`)});
+  flash(`Imported ${L.lines.length} lines from ${from}. Check the screen breaks below, then add blank lines where you want new screens.`);return true}
+// Replace the lyrics with untimed text (keeps blank lines as screen breaks).
+function applyPlain(txt,from){const text=txt.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();if(!text)return false;
+  preImport=proj();S.lines=[];setLyrics(text,false);
+  $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
+  S.cur=null;syncLook();changed();flash(`Added the lyrics from ${from}. They have no timing yet: time them in the Timing tab.`);return true}
+$('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let ok;try{ok=applyLRC(await f.text(),f.name)}catch(err){flash('Could not read that file.');return}
+  if(!ok)flash('No timed lines found in that file.')});
 $('#undoimp').addEventListener('click',()=>{if(preImport){loadProj(preImport);preImport=null}$('#undoimp').hidden=true;flash('Import undone.')});
+/* ---------- find lyrics online ---------- */
+// Looks up lyrics on LRCLIB (lrclib.net): free, open, no account or key, and it allows requests from web pages.
+// Prefers word timing, then line timing, then plain text. Other importers (such as an album import) can call
+// LYR.find({artist,title,album,duration}) and LYR.use(result); pass {alternatives:false} when looking up many songs.
+const LYR=(()=>{
+  const API='https://lrclib.net/api/',CLIENT='CD+G Studio (open-source karaoke editor)';
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  let last=0,hdr=true;
+  // One request at a time, at least 300 ms apart, honoring 429 Retry-After (LRCLIB's published etiquette).
+  let queue=Promise.resolve();
+  function get(path,params){const run=queue.then(()=>req(path,params));queue=run.catch(()=>{});return run}
+  async function req(path,params){
+    const u=API+path+'?'+new URLSearchParams(Object.entries(params).filter(([,v])=>v!=null&&v!==''));
+    for(let n=0;n<4;n++){
+      const gap=last+300-Date.now();if(gap>0)await wait(gap);last=Date.now();
+      let r;
+      try{r=await fetch(u,hdr?{headers:{'Lrclib-Client':CLIENT}}:{})}
+      catch(e){if(hdr){hdr=false;n--;continue}throw new Error('offline')} // if the custom header is refused, retry without it
+      if(r.status===404)return null;
+      if(r.status===429){await wait((+r.headers.get('Retry-After')||5)*1000*(1+Math.random()*.3));continue}
+      if(!r.ok)throw new Error('LRCLIB answered '+r.status);
+      return r.json()}
+    throw new Error('busy')}
+  // Matching: ignore case, accents, punctuation, "feat." credits and remaster/version tags.
+  const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'')
+    .replace(/[([][^)\]]*\b(feat|ft|featuring|with|prod|remaster(ed)?|explicit|clean|bonus track)\b[^)\]]*[)\]]/g,'')
+    .replace(/\s+-\s+.*\b(remaster(ed)?|single version|album version|radio edit)\b.*$/,'')
+    .replace(/\s+(feat|ft)\.?\s.*$/,'').replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const near=(a,b)=>!a||!b?0:a===b?2:(a.includes(b)||b.includes(a))?1:0;
+  const kindOf=r=>r.instrumental?'none':(r.lyricsfile&&(r.hasWordSync||/\n\s+words:/.test(r.lyricsfile)))?'word':r.syncedLyrics?'line':r.plainLyrics?'text':'none';
+  function score(r,q){const k=kindOf(r);let s=[0,20,40][near(norm(r.trackName),norm(q.title))]+[0,15,30][near(norm(r.artistName),norm(q.artist))];
+    if(q.album&&near(norm(r.albumName),norm(q.album))===2)s+=10;
+    if(q.duration&&r.duration){const d=Math.abs(r.duration-q.duration);s+=d<=2?25:d<=5?10:d>15?-30:0}
+    return s+{word:12,line:8,text:2,none:-50}[k]}
+  function wrap(r,q){const kind=kindOf(r);return {source:'LRCLIB',id:r.id,title:r.trackName,artist:r.artistName,album:r.albumName,duration:r.duration,kind,
+    lengthDiff:q.duration&&r.duration?r.duration-q.duration:null,score:score(r,q),
+    lrc:kind==='word'?(fromLyricsfile(r.lyricsfile)||r.syncedLyrics):kind==='line'?r.syncedLyrics:null,plain:r.plainLyrics||null}}
+  async function find(q,opt={}){q={...q,title:(q.title||'').trim(),artist:(q.artist||'').trim(),album:(q.album||'').trim()};
+    if(!q.title)throw new Error('no title');
+    const seen=new Map(),add=r=>{if(r&&r.id!=null&&!seen.has(r.id))seen.set(r.id,r)},dur=q.duration?Math.round(q.duration):null;
+    const good=()=>[...seen.values()].some(r=>score(r,q)>=95);
+    if(q.artist){add(await get('get',{track_name:q.title,artist_name:q.artist,album_name:q.album,duration:dur}));
+      if(q.album&&!seen.size)add(await get('get',{track_name:q.title,artist_name:q.artist,duration:dur}))}
+    if(opt.alternatives!==false||!good()){
+      (await get('search',{track_name:q.title,artist_name:q.artist})||[]).forEach(add);
+      if(seen.size<3&&q.artist)(await get('search',{q:q.artist+' '+q.title})||[]).forEach(add)}
+    return [...seen.values()].map(r=>wrap(r,q)).filter(x=>x.score>=30).sort((a,b)=>b.score-a.score)}
+  return {find,kindOf,norm}})();
+
+// Lyricsfile (LRCLIB's YAML format with word timing) -> enhanced LRC, which importLRC already understands.
+// Spec: github.com/tranxuanthang/lyricsfile. Only the small YAML subset the format allows is supported.
+function parseYamlLite(src){const L=src.replace(/\r/g,'').split('\n');let i=0;
+  const ind=s=>s.match(/^ */)[0].length,skip=()=>{while(i<L.length&&/^\s*(#.*)?$/.test(L[i]))i++};
+  function scalar(v){v=v.trim();let m;
+    if((m=v.match(/^'((?:[^']|'')*)'/)))return m[1].replace(/''/g,"'");
+    if((m=v.match(/^"((?:[^"\\]|\\.)*)"/))){try{return JSON.parse('"'+m[1]+'"')}catch(e){return m[1]}}
+    v=v.replace(/\s+#.*$/,'');
+    if(v===''||v==='~'||v==='null')return null;if(v==='true')return true;if(v==='false')return false;
+    return /^-?\d+$/.test(v)?+v:v}
+  function block(n){skip();return i<L.length&&/^-(\s|$)/.test(L[i].slice(n))?seq(n):map(n)}
+  function seq(n){const a=[];
+    for(skip();i<L.length&&ind(L[i])===n&&/^-(\s|$)/.test(L[i].slice(n));skip()){const c=L[i].slice(n+1);
+      if(!c.trim()){i++;skip();a.push(i<L.length&&ind(L[i])>n?block(ind(L[i])):null)}
+      else if(/^\s*[^'"\s][^:]*:(\s|$)/.test(c)||/^\s*['"][^'"]*['"]:(\s|$)/.test(c)){L[i]=' '.repeat(n+1)+c;a.push(map(n+1+ind(c)))}
+      else{a.push(scalar(c));i++}}
+    return a}
+  function map(n){const o={};
+    for(skip();i<L.length&&ind(L[i])===n&&!/^-(\s|$)/.test(L[i].slice(n));skip()){
+      const m=L[i].slice(n).match(/^(['"]?)([^'":]+)\1:(?:\s+(.*))?$/);i++;if(!m)continue;const k=m[2].trim(),v=m[3]||'';
+      if(/^[|>][+-]?\d*(\s+#.*)?$/.test(v.trim())){const out=[];let bi=null;
+        while(i<L.length&&(!L[i].trim()||ind(L[i])>n)){if(bi==null&&L[i].trim())bi=ind(L[i]);out.push(L[i].slice(bi??0));i++}
+        while(out.length&&!out[out.length-1].trim())out.pop();o[k]=out.join('\n')+(/^[|>][+\d]*-/.test(v.trim())?'':'\n')}
+      else if(!v.trim()){skip();o[k]=i<L.length&&(ind(L[i])>n||(ind(L[i])===n&&/^-(\s|$)/.test(L[i].slice(n))))?block(ind(L[i])):null}
+      else o[k]=scalar(v)}
+    return o}
+  return block(0)}
+function fromLyricsfile(y){try{const d=parseYamlLite(y||''),ls=(d&&Array.isArray(d.lines))?d.lines.filter(l=>l&&typeof l.start_ms==='number'):[];
+  if(!ls.length)return null;const out=[];
+  ls.forEach((l,k)=>{const ws=Array.isArray(l.words)?l.words.filter(w=>w&&typeof w.start_ms==='number'&&w.text!=null):[];
+    const end=l.end_ms??(ws.length?ws[ws.length-1].end_ms:null);
+    out.push(`[${lrcT(l.start_ms/1000)}]`+(ws.length?ws.map(w=>`<${lrcT(w.start_ms/1000)}>${String(w.text).replace(/[\r\n]/g,' ')}`).join('')+(end!=null?`<${lrcT(end/1000)}>`:''):String(l.text??'')));
+    const nx=ls[k+1];if(end!=null&&nx&&nx.start_ms-end>3000)out.push(`[${lrcT(end/1000+.3)}]`)});
+  return out.join('\n')}catch(e){return null}}
+
+// Find lyrics online: panel in the Lyrics tab.
+let FL=[];
+const flKind={word:'Word timing',line:'Line timing',text:'Text only, no timing',none:'Instrumental'};
+const mmss=t=>Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
+function openFind(on){$('#findpan').hidden=!on;$('#findbtn').setAttribute('aria-expanded',on);
+  if(on){$('#fl-ar').value=S.artist||'';$('#fl-ti').value=S.title||'';$('#fl-al').value=S.album||'';$('#fl-res').innerHTML='';$('#fl-st').textContent='';($('#fl-ti').value?$('#fl-go'):$('#fl-ti')).focus()}}
+async function runFind(){const q={artist:$('#fl-ar').value,title:$('#fl-ti').value,album:$('#fl-al').value,duration:S.song&&isFinite(au.duration)?au.duration:null};
+  if(!q.title.trim()){$('#fl-st').textContent='Type the song title first.';$('#fl-ti').focus();return}
+  $('#fl-go').disabled=true;$('#fl-res').innerHTML='';$('#fl-st').textContent='Searching LRCLIB…';
+  try{FL=(await LYR.find(q)).slice(0,6)}
+  catch(e){FL=[];$('#fl-st').textContent=e.message==='offline'?"Couldn't reach LRCLIB. Check your internet connection and try again.":e.message==='busy'?'LRCLIB is busy right now. Try again in a minute.':"Couldn't search: "+e.message+'.';$('#fl-go').disabled=false;return}
+  $('#fl-go').disabled=false;
+  if(!FL.length){$('#fl-st').textContent='No lyrics found for that song. Check the spelling, try without the album, or paste the lyrics below.';return}
+  $('#fl-st').textContent=`${FL.length} match${FL.length>1?'es':''}. The best is first.`;
+  $('#fl-res').innerHTML=FL.map((r,i)=>{const d=r.lengthDiff,dd=d==null?'':Math.abs(d)<=2?' · same length as your MP3':` · ${Math.round(Math.abs(d))} s ${d>0?'longer':'shorter'} than your MP3`;
+    return `<li><span><b>${esc(r.title)}</b> · ${esc(r.artist)}${r.album?' · '+esc(r.album):''}${r.duration?' · '+mmss(r.duration):''}<small>${i===0?'<span class="best">Best match</span> · ':''}${flKind[r.kind]}${dd}</small></span>${r.kind==='none'?'':`<button type="button" class="x" data-fl="${i}">Use</button>`}</li>`}).join('')}
+function useFound(r){const from=`LRCLIB (${r.title} by ${r.artist})`;
+  if(S.lyrics===SAMPLE||!S.title){S.title=r.title||S.title;S.artist=r.artist||S.artist}
+  const ok=r.lrc?applyLRC(r.lrc,from):r.plain?applyPlain(r.plain,from):false;
+  if(!ok){flash('That match has no lyrics to use.');return false}
+  if(r.lrc&&r.lengthDiff!=null&&Math.abs(r.lengthDiff)>2)flash(`Imported from LRCLIB. That version is ${Math.round(Math.abs(r.lengthDiff))} s ${r.lengthDiff>0?'longer':'shorter'} than your MP3, so check the timing in the Timing tab.`);
+  return true}
+LYR.use=useFound;
+$('#findbtn').addEventListener('click',()=>openFind($('#findpan').hidden));
+$('#fl-x').addEventListener('click',()=>{openFind(false);$('#findbtn').focus()});
+$('#fl-go').addEventListener('click',runFind);
+$$('#fl-ar,#fl-ti,#fl-al').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runFind()}}));
+$('#fl-res').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(b&&useFound(FL[+b.dataset.fl]))openFind(false)});
 setTimeout(()=>{if(standalone()){$('#dlsep').hidden=false;$('#outinfo').textContent='If your browser asks whether to allow multiple downloads, choose Allow.'}},1500);
 const typing=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search',''].includes(el.type))||el.isContentEditable);
 document.addEventListener('keydown',e=>{if(typing(e.target))return;
