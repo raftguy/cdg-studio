@@ -281,7 +281,7 @@ Friendly and roomy: 44px tall, 16px side padding, 10px corners and weight 500.
 A 12 × 12 pixel disc drawn in square "tiles": Spotlight Pink body, four Shine Yellow highlight pixels at the upper left, and a Paper hole in the middle. It sits 28px (24px on phones) to the left of the name, and the "+" in "CD+G" is Spotlight Pink. The same disc, in fixed colors, is the browser tab icon.
 
 ### Icons
-One family: 24px grid, 2px round-capped strokes in currentColor, drawn as inline SVG (play and pause are filled shapes). Used for Play/Pause, back 5 s, Undo, the Backspace and arrow keycaps, and moving songs up and down in the burn list. Text glyphs and emoji are not used as icons.
+One family: 24px grid, 2px round-capped strokes in currentColor, drawn as inline SVG (play and pause are filled shapes). Used for Play/Pause, back and forward 5 s, Undo, the Backspace and arrow keycaps, and moving songs up and down in the burn list. Text glyphs and emoji are not used as icons.
 
 ### Tabs
 Text-only tabs with a 3px bottom border. A finished step shows a 18px Spotlight Pink circle with a white tick after its label: Lyrics when the lyrics are your own, Timing when every line is timed, Look once you've opened it, and Export after a download or burn, cleared again by any later change. Unselected tabs use Quiet Text; the selected one uses Ink with a Spotlight Pink underline. They're numbered "1 · Lyrics" through "4 · Export" to show the order of the work.

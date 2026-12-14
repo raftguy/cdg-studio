@@ -87,11 +87,17 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .mini16{display:flex;gap:2px}.mini16 i{width:9px;height:9px;border-radius:2px;outline:1px solid #ffffff30}.mini16 i.free{background:none;outline:1px dashed #ffffff55}
 .trans{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 #time{font-variant-numeric:tabular-nums;font-size:15px}
-#seek{flex:1 1 200px;accent-color:var(--acc);height:44px}
+#seek{flex:1 1 120px;accent-color:var(--acc);height:44px}
 #rate{min-height:44px;border-radius:10px;border:1px solid var(--fld);background:var(--bg);padding:0 8px}
 :root:not(:has(#t-timing.on)) .keys{display:none!important}
 .keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut)}
 .keys kbd{display:inline-flex;align-items:center;vertical-align:middle;min-height:24px;font:inherit;font-weight:700;color:var(--ink);background:var(--pan);border:1px solid var(--ln);border-bottom-width:2px;border-radius:6px;padding:1px 7px;margin-right:4px}
+.keyleg{display:contents}.keyleg>span{white-space:nowrap}
+#keyset{flex-basis:100%;margin:0}#keyset[open]{background:var(--pan);border-radius:12px;padding:0 12px 12px}
+#keylist{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 18px;margin:4px 0 12px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink)}
+.krow button{min-height:36px;padding:0 8px;gap:2px}.krow button kbd{margin:0}.krow button.wait{border-color:var(--acc);color:var(--acc)}
+#cv{cursor:pointer}
 #flash{min-height:24px;font-size:14px;color:var(--ink);font-weight:500}#flash:not(:empty)::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
 </style>
 <section id="left">
@@ -105,11 +111,12 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
   <div class="trans">
     <button id="play" class="pri" type="button" aria-label="Play"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L8.7 4.5a.8.8 0 0 0-1.2.7z"/></svg>Play</button>
     <button id="back" type="button" aria-label="Back 5 seconds"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5v5h5M4.3 15a8 8 0 1 0 1.9-8.3L3.5 9.5"/></svg>5 s</button>
+    <button id="fwd" type="button" aria-label="Forward 5 seconds"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4.5v5h-5M19.7 15a8 8 0 1 1-1.9-8.3l2.7 2.8"/></svg>5 s</button>
     <span id="time">0:00.0 / 0:00.0</span>
     <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Song position">
     <select id="rate" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="0.5">0.5×</option></select>
   </div>
-  <div class="keys"><span><kbd>Space</kbd>tap timing</span><span><kbd>B</kbd>next screen now</span><span><kbd aria-label="Backspace"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H8.5l-6 7 6 7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM17.5 9.5l-5 5M12.5 9.5l5 5"/></svg></kbd>undo</span><span><kbd aria-label="Left arrow"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></kbd><kbd aria-label="Right arrow"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></kbd>nudge</span><span><kbd>R</kbd>replay from selected</span><span><kbd>P</kbd>pause</span></div>
+  <div class="keys"><span id="keyleg" class="keyleg"></span><details class="more" id="keyset"><summary>Change keys</summary><p>Click a key, then press the key you want. Esc cancels. Holding a key down only counts once.</p><div id="keylist"></div><button type="button" id="keyreset">Reset to defaults</button></details></div>
   <div id="flash" role="status"></div>
 </section>
 <style>
@@ -1129,9 +1136,10 @@ function renderTiming(){
   $('#next').innerHTML=!S.lines.length?'No lyrics yet. Add them in the <b>Lyrics</b> tab, then come back to tap along.':tgt?`Next tap: <b>${esc(tgt)}</b>`:'Every line is tapped. Click any word to retime from there.';
   const timed=T.info.filter(Boolean).length;
   $('#tstat').textContent=`${timed} of ${S.lines.length} lines timed`;
+  const K=id=>esc(keyName(KEYS[id][0]||'none'));
   $('#modehelp').innerHTML=S.mode==='line'
-    ?'<p>Play the song and press <b>Space</b> as each line starts.</p><details class="more"><summary>More about tapping</summary><p>Press <b>B</b> at the moment the next screen should appear. It\'s optional; screens appear on their own otherwise.</p><p>For a closer color wipe, switch to <b>Tap words</b>, click a line\'s first word, and tap through it.</p></details>'
-    :'<p>Play the song and press <b>Space</b> on each word or syllable.</p><details class="more"><summary>More about tapping words</summary><p>Tapping a line\'s first word also sets when the line starts.</p><p>Words you skip are spread evenly between the ones you tap.</p></details>';
+    ?`<p>Play the song and press <b>${K('tap')}</b> as each line starts.</p><details class="more"><summary>More about tapping</summary><p>Press <b>${K('screen')}</b> at the moment the next screen should appear. It's optional; screens appear on their own otherwise.</p><p>Press <b>${K('inst')}</b> when an instrumental break starts and again when the singing comes back. <b>${K('back')}</b> and <b>${K('fwd')}</b> skip 5 seconds, so you don't have to sit through long breaks.</p><p>For a closer color wipe, switch to <b>Tap words</b>, click a line's first word, and tap through it.</p></details>`
+    :`<p>Play the song and press <b>${K('tap')}</b> on each word or syllable, or <b>${K('word')}</b> for each new word and <b>${K('syl')}</b> for each extra syllable.</p><details class="more"><summary>More about tapping words</summary><p>Tapping a line's first word also sets when the line starts.</p><p><b>${K('word')}</b> always lands on the start of a word, skipping any syllables you missed, and <b>${K('syl')}</b> never jumps to a new word, so one slip can't shift the rest of the line. Split words with <b>/</b> in Lyrics to get syllables.</p><p>Press <b>${K('inst')}</b> when an instrumental break starts and again when the singing comes back.</p><p>Words you skip are spread evenly between the ones you tap.</p></details>`;
   $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
 }
 function renderChecks(){
@@ -1165,12 +1173,13 @@ function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.
   $('#mini').innerHTML=sw.join('')}
 function changed(){TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();renderScrEdit();if(slots().base!==IMG.base){processImages();renderImgUI()}renderTiming();renderChecks();renderBudget();renderTL();stepTicks();saveSoon()}
 function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
-function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
+function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
 const nextLine=i=>i+1<S.lines.length?{l:i+1,k:0}:null;
 const nextTok=c=>c.k+1<S.lines[c.l].toks.length?{l:c.l,k:c.k+1}:nextLine(c.l);
 let popTok=null;
 function tap(){const c=S.cur;if(!c){flash('All lines are tapped. Click a word to retime from there.');return}
-  const t=Math.max(0,clk.t-S.offset*clk.rate);snap();
+  const t=Math.max(0,clk.t-S.offset*clk.rate);snap();if(instOpen){instOpen=false;renderKeys()}
+  if(S.mode==='line'||c.k===0)S.lines[c.l].end=null;   // retapping a line's start drops an old end
   popTok={l:c.l,k:S.mode==='line'?-1:c.k};
   if(S.mode==='line'){S.lines[c.l].toks[0].t=t;S.sel={l:c.l,k:0};S.cur=nextLine(c.l)}
   else{S.lines[c.l].toks[c.k].t=t;S.sel={...c};S.cur=nextTok(c)}
@@ -1291,6 +1300,7 @@ $('#saveproj').addEventListener('click',()=>saveFile(baseName()+' (CD+G project)
 let lt=0;$('#lyr').addEventListener('input',e=>{clearTimeout(lt);lt=setTimeout(()=>{$('#sampnote').hidden=true;setLyrics(e.target.value,true)},400)});
 $('#play').addEventListener('click',e=>{clk.playing?clk.pause():clk.play();e.currentTarget.blur()});
 $('#back').addEventListener('click',e=>{clk.seek(clk.t-5);e.currentTarget.blur()});
+$('#fwd').addEventListener('click',e=>{clk.seek(clk.t+5);e.currentTarget.blur()});
 $('#seek').addEventListener('input',e=>clk.seek(e.target.value/1000*(clk.dur||0)));
 $('#seek').addEventListener('change',e=>e.target.blur());
 $('#rate').addEventListener('change',e=>{clk.setRate(+e.target.value);e.target.blur()});
@@ -1462,22 +1472,110 @@ $('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 $('#undoimp').addEventListener('click',()=>{if(preImport){loadProj(preImport);preImport=null}$('#undoimp').hidden=true;flash('Import undone.')});
 setTimeout(()=>{if(standalone()){$('#dlsep').hidden=false;$('#outinfo').textContent='If your browser asks whether to allow multiple downloads, choose Allow.'}},1500);
 const typing=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search',''].includes(el.type))||el.isContentEditable);
-document.addEventListener('keydown',e=>{if(typing(e.target))return;
+/* ---------- keys: customizable, and a held key only counts once ---------- */
+// [id, what it does, short legend label, default keys, works outside the Timing tab]
+const ACTS=[
+  ['tap','Tap the next word or line','tap',['Space'],1],
+  ['word','Next word (skips leftover syllables)','next word',['KeyZ']],
+  ['syl','Next syllable of the same word','next syllable',['KeyX']],
+  ['inst','Start or end an instrumental break','instrumental',['KeyC']],
+  ['screen','Next screen appears now','next screen now',['KeyB']],
+  ['back','Back 5 seconds','5 s',['ArrowLeft'],1],
+  ['fwd','Forward 5 seconds','5 s',['ArrowRight'],1],
+  ['play','Play or pause','pause',['KeyP','KeyK'],1],
+  ['undo','Undo','undo',['Backspace']],
+  ['early','Nudge the selected word earlier (Shift: more)','nudge',['Comma']],
+  ['late','Nudge the selected word later (Shift: more)','nudge',['Period']],
+  ['replay','Replay from the selected word','replay',['KeyR']],
+  ['clear','Clear the selected word\'s timing','clear word',['Delete']]];
+const KEYS_KEY='cdg-studio-keys',KEYS={};
+function loadKeys(){let o={};try{o=JSON.parse(localStorage.getItem(KEYS_KEY)||'{}')||{}}catch(e){}
+  ACTS.forEach(([id,,,d])=>KEYS[id]=Array.isArray(o[id])&&o[id].every(c=>typeof c==='string')?o[id].slice(0,3):d.slice())}
+function saveKeys(){try{localStorage.setItem(KEYS_KEY,JSON.stringify(KEYS))}catch(e){}}
+const actFor=code=>ACTS.find(([id])=>KEYS[id].includes(code))?.[0];
+const KSVG=d=>`<svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const KICON={Backspace:'M21 5H8.5l-6 7 6 7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM17.5 9.5l-5 5M12.5 9.5l5 5',ArrowLeft:'M19 12H5M11 18l-6-6 6-6',ArrowRight:'M5 12h14M13 6l6 6-6 6',ArrowUp:'M12 19V5M6 11l6-6 6 6',ArrowDown:'M12 5v14M18 13l-6 6-6-6'};
+const KNAME={Space:'Space',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`',Enter:'Enter',Delete:'Delete',Backspace:'Backspace',ArrowLeft:'Left arrow',ArrowRight:'Right arrow',ArrowUp:'Up arrow',ArrowDown:'Down arrow',ShiftLeft:'Shift',ShiftRight:'Right Shift'};
+const keyName=c=>KNAME[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ');
+const kbd=c=>KICON[c]?`<kbd aria-label="${keyName(c)}">${KSVG(KICON[c])}</kbd>`:`<kbd>${esc(keyName(c))}</kbd>`;
+const kbds=id=>KEYS[id].length?KEYS[id].slice(0,1).map(kbd).join(''):'<kbd>–</kbd>';
+let capture=null,instOpen=false;
+function renderKeys(){
+  const lab=id=>id==='inst'?(instOpen?'end instrumental':'start instrumental'):ACTS.find(a=>a[0]===id)[2],
+    leg=[['tap'],['word'],['syl'],['inst'],['screen'],['back','fwd'],['early','late'],['undo'],['replay'],['play']];
+  $('#keyleg').innerHTML=leg.filter(g=>g.some(id=>KEYS[id].length)).map(g=>`<span>${g.map(kbds).join('')}${g[0]==='back'?'skip 5 s':lab(g[0])}</span>`).join('');
+  $('#keylist').innerHTML=ACTS.map(([id,what])=>`<div class="krow"><span>${esc(what)}</span><button type="button" data-bind="${id}" class="${capture===id?'wait':''}" aria-label="${esc(what)}: ${capture===id?'press a key':KEYS[id].map(keyName).join(' or ')||'no key'}. Click to change.">${capture===id?'Press a key…':KEYS[id].length?KEYS[id].map(kbd).join(''):'None'}</button></div>`).join('')}
+loadKeys();renderKeys();
+$('#keylist').addEventListener('click',e=>{const b=e.target.closest('[data-bind]');if(!b)return;capture=capture===b.dataset.bind?null:b.dataset.bind;renderKeys();$(`[data-bind="${capture}"]`)?.focus()});
+$('#keyreset').addEventListener('click',()=>{ACTS.forEach(([id,,,d])=>KEYS[id]=d.slice());capture=null;saveKeys();renderKeys();renderTiming();flash('Keys are back to the defaults.')});
+function bindKey(code){const id=capture;capture=null;
+  if(code==='Escape'||code==='Tab'){renderKeys();$(`[data-bind="${id}"]`)?.focus();return}
+  const was=actFor(code);if(was&&was!==id)KEYS[was]=KEYS[was].filter(c=>c!==code);
+  KEYS[id]=[code];saveKeys();renderKeys();renderTiming();$(`[data-bind="${id}"]`)?.focus();
+  flash(`${keyName(code)} now does: ${ACTS.find(a=>a[0]===id)[1]}.`+(was&&was!==id?` It no longer does: ${ACTS.find(a=>a[0]===was)[1]}.`:''))}
+
+// Z / X: a new word versus the next piece of a word split with "/", so a slip can't shift the rest of the line.
+const wordStart=c=>c.k===0||S.lines[c.l].toks[c.k-1].sp;
+function tapWord(){if(S.mode==='line'||!S.cur){tap();return}
+  let c=S.cur;while(c&&!wordStart(c))c=nextTok(c);
+  if(!c){flash('All lines are tapped. Click a word to retime from there.');return}
+  S.cur=c;tap()}
+function tapSyl(){if(S.mode==='line'){flash('Switch to Tap words to time syllables.');return}
+  const c=S.cur;if(!c){tap();return}
+  if(wordStart(c)){flash(`"${S.lines[c.l].toks[c.k].s}" starts a new word, so use ${keyName(KEYS.word[0]||'Space')} for it. Split words with / in Lyrics to get syllables.`);return}
+  tap()}
+// C: first press ends the line just sung (the break starts), second press shows the next screen (the break ends).
+function instKey(){const t=Math.max(0,clk.t-S.offset*clk.rate);
+  if(!instOpen){
+    let li=S.cur?(S.mode==='word'&&S.cur.k>0?S.cur.l:S.cur.l-1):S.lines.length-1;
+    while(li>=0&&(S.lines[li].toks[0].t==null||S.lines[li].toks[0].t>=t))li--;
+    if(li<0){flash('Tap the first line before starting an instrumental break.');return}
+    const l=S.lines[li],lastT=Math.max(...l.toks.map(k=>k.t??-1));
+    if(t<=lastT+.05){flash('That line is still being sung. Press it again once the singing stops.');return}
+    snap();l.end=t;if(S.cur&&S.cur.l===li)S.cur=nextLine(li);instOpen=true;
+    flash(`Instrumental break starts at ${fmt(t)}. Skip ahead with ${keyName(KEYS.fwd[0]||'ArrowRight')} if you like, then press ${keyName(KEYS.inst[0])} again when the singing comes back.`+
+      (S.look.instOn?'':' Instrumental screens are turned off in Look.'));
+    changed();renderKeys();return}
+  instOpen=false;renderKeys();const c=S.cur;
+  if(!c){flash('No lines left after this break.');return}
+  const pg=S.lines[c.l].page,first=S.pages[pg][0];
+  if(c.l!==first||(S.mode==='word'&&c.k>0)){flash('The next line is on the same screen, so it\'s already showing. Tap it when the singing starts.');return}
+  snap();S.lines[first].show=clk.t;flash(`Instrumental break ends at ${fmt(clk.t)}: screen ${pg+1} appears now.`);changed()}
+
+const held=new Set();
+addEventListener('blur',()=>held.clear());document.addEventListener('visibilitychange',()=>held.clear());
+document.addEventListener('keydown',e=>{
+  if(capture){if(['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight'].includes(e.code))return;
+    if(e.code!=='Tab')e.preventDefault();if(!e.repeat)bindKey(e.code);return}
+  if(typing(e.target))return;
   if((e.code==='Space'||e.code==='Enter')&&kbControl(e))return;
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
+  if(e.target.matches?.('select,input[type=range]')&&/^(Arrow|Page|Home|End)/.test(e.code))return;
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(!e.repeat)undo();return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
-  const timingTab=$('#t-timing').classList.contains('on')||TLs.open;
   if(e.code==='Escape'&&TLs.open){openTL(false);return}
-  switch(e.code){
-    case'Space':e.preventDefault();if(!clk.playing)clk.play();else if(timingTab&&!TLs.open)tap();else clk.pause();break;
-    case'KeyP':case'KeyK':clk.playing?clk.pause():clk.play();break;
-    case'KeyB':if(timingTab)markScreen();break;
-    case'Backspace':if(timingTab){e.preventDefault();undo()}break;
-    case'ArrowLeft':case'ArrowRight':if(timingTab){e.preventDefault();nudge((e.code==='ArrowLeft'?-1:1)*(e.shiftKey?.25:.05))}break;
-    case'KeyR':if(timingTab)replay();break;
-    case'Delete':if(timingTab&&S.sel){snap();S.lines[S.sel.l].toks[S.sel.k].t=null;changed()}break}});
+  const act=actFor(e.code);if(!act)return;
+  const timingTab=$('#t-timing').classList.contains('on')||TLs.open,anywhere=ACTS.find(a=>a[0]===act)[4];
+  if(!timingTab&&!anywhere)return;
+  e.preventDefault();
+  // A held key (auto-repeat, or a keyboard that resends without the repeat flag) only counts once.
+  const again=e.repeat||held.has(e.code);held.add(e.code);
+  if(again&&act!=='early'&&act!=='late')return;
+  const tapping=timingTab&&!TLs.open;
+  switch(act){
+    case'tap':if(!clk.playing)clk.play();else if(tapping)tap();else clk.pause();break;
+    case'word':case'syl':if(!tapping)break;if(!clk.playing){clk.play();break}act==='word'?tapWord():tapSyl();break;
+    case'inst':instKey();break;
+    case'screen':markScreen();break;
+    case'back':clk.seek(clk.t-5);break;
+    case'fwd':clk.seek(clk.t+5);break;
+    case'play':clk.playing?clk.pause():clk.play();break;
+    case'undo':undo();break;
+    case'early':case'late':nudge((act==='early'?-1:1)*(e.shiftKey?.25:.05));break;
+    case'replay':replay();break;
+    case'clear':if(S.sel){snap();S.lines[S.sel.l].toks[S.sel.k].t=null;changed()}break}});
 const kbControl=e=>e.target.matches?.('button,summary,select,a[href],input[type=checkbox],input[type=range],label.btn')&&e.target.matches(':focus-visible');
-document.addEventListener('keyup',e=>{if(e.code==='Space'&&!typing(e.target)&&!kbControl(e))e.preventDefault()});
+document.addEventListener('keyup',e=>{held.delete(e.code);if(e.code==='Space'&&!typing(e.target)&&!kbControl(e))e.preventDefault()});
+$('#cv').addEventListener('click',()=>{clk.playing?clk.pause():clk.play()});
 
 /* ---------- lyrics area ---------- */
 function placeBox(){const ov=$('#boxov'),on=S.look.boxOn&&$('#t-look').classList.contains('on');ov.hidden=!on;
