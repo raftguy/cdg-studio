@@ -54,7 +54,7 @@ Lyrics you've already timed are never replaced.
 - Each line has a **1 / 2 / 1+2** button for duets: each singer's words light up in their own color.
 - Each screen's **More** button opens **Clear timing** (retime that screen), **Colors** (its own colors) and **Add image** (its own background image). A small swatch or thumbnail next to the screen shows when it has its own colors or image.
 - **Clear all timing** sits under the list, next to the count of timed lines. **Undo** brings the timing back.
-- **Timeline editor** opens a timeline with the song's waveform. Drag screens, lines and words to move them, or drag their edges to change where they start and end. Dashed words aren't timed yet. Double-click a word to clear it, or a screen to unmark it.
+- **Timeline editor** opens a timeline with the song's waveform. Drag screens, lines and words to move them, or drag their edges to change where they start and end. Stretching or shrinking a line keeps its words evenly spaced. While you drag, the box gets a pink outline (a line's words get a dashed one) and a label shows its time. Dashed words aren't timed yet. Double-click a word to clear it, or a screen to unmark it.
 
 ![The timeline editor: waveform, screens, lines and words as draggable boxes](docs/screenshots/timeline.png)
 
@@ -81,9 +81,9 @@ Settings are in seven groups. The first two are open; click any group's title to
 
 On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on.
 
-![The Look tab with a background picture, the color budget and the image settings](docs/screenshots/look.png)
+![The Look tab in folding groups, with the Images group open showing a background image, the color budget and the image settings](docs/screenshots/look.png)
 
-Under the preview, **Black & white** shows the screen as a mono monitor would, and **Draw like the real disc** plays the real encoded track instead of the fast preview, so slow screen changes show exactly as they will on the machine.
+Under the preview, **Black & white** shows the screen as a mono monitor would, and **Draw like a real CD+G disc** plays the real encoded track instead of the fast preview, so slow screen changes show exactly as they will on the machine.
 
 Each tab keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 

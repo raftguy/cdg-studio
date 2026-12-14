@@ -323,6 +323,9 @@ The real CD+G screen drawn pixel-for-pixel at 300 × 216 inside a 22px-rounded T
 ### Signature: tapped words
 Each tapped word is a Tapped-Word Yellow tile with 4px corners. Syllables split with "/" are joined by a dotted divider. The word being tapped gets a Spotlight Pink outline, and the live line gets a Spotlight Pink bar and a pale pink wash.
 
+### Signature: the timeline
+A drawer of lanes (Screens, Lines, Words) under a waveform. Boxes use the same yellow, singer colors and dashed "not yet" outline as the timing list. Edge handles are 12px wide and show a two-line grip on hover and on the selected box. The box being dragged gets a 2px Spotlight Pink outline, a soft lift and a small Ink label with its name and time; when a line is dragged, its words get a dashed pink outline. Stretching a line from either edge scales all its words evenly. There's 20px of room under the last lane so it's easy to grab at the bottom of the screen.
+
 ### Signature: keycaps
 Shortcuts are shown as small keycaps: Bench Gray, 6px corners and a 2px bottom border so they read as physical keys.
 
