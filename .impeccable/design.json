@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T04:24:16+00:00",
+  "generatedAt": "2026-12-14T04:44:45+00:00",
   "title": "Design System: CD+G Studio",
   "extensions": {
     "colorMeta": {
@@ -304,6 +304,51 @@
           "#f6eeda"
         ]
       },
+      "shine-yellow": {
+        "role": "secondary",
+        "displayName": "Shine Yellow",
+        "canonical": "#ffd23f",
+        "tonalRamp": [
+          "#100a00",
+          "#2e2403",
+          "#514003",
+          "#765e0d",
+          "#9d7f14",
+          "#c0a247",
+          "#dec889",
+          "#fceec6"
+        ]
+      },
+      "live-pulse": {
+        "role": "secondary",
+        "displayName": "Live Pulse",
+        "canonical": "#ffc2d8",
+        "tonalRamp": [
+          "#13070c",
+          "#341d26",
+          "#593643",
+          "#805163",
+          "#a37184",
+          "#c198a6",
+          "#dfbfca",
+          "#fde8ef"
+        ]
+      },
+      "live-pulse-dark": {
+        "role": "secondary",
+        "displayName": "Live Pulse (dark theme)",
+        "canonical": "#5a1f38",
+        "tonalRamp": [
+          "#15060b",
+          "#371b25",
+          "#5d3343",
+          "#864c62",
+          "#aa6d83",
+          "#c794a6",
+          "#e4bdca",
+          "#ffe7ef"
+        ]
+      },
       "tv-bezel": {
         "role": "neutral",
         "displayName": "TV Bezel",
@@ -480,6 +525,31 @@
     ],
     "motion": [
       {
+        "name": "tap-pop",
+        "value": ".24s cubic-bezier(.2,.8,.3,1.5)",
+        "purpose": "A tapped word scales to 1.2 and back."
+      },
+      {
+        "name": "live-pulse",
+        "value": ".6s ease-out",
+        "purpose": "A line flashes Live Pulse as it becomes live."
+      },
+      {
+        "name": "tick-in",
+        "value": ".3s cubic-bezier(.2,.8,.3,1.4)",
+        "purpose": "A finished step tick scales in."
+      },
+      {
+        "name": "cheer",
+        "value": ".45s in, 1.2s sparkles, 2.8s total",
+        "purpose": "Ready to sing! after a download or burn."
+      },
+      {
+        "name": "control",
+        "value": ".15s ease-out",
+        "purpose": "Switch knobs and chevrons."
+      },
+      {
         "name": "reduced-motion",
         "value": "none",
         "purpose": "All animation and transitions are off when the system asks for reduced motion."
@@ -576,9 +646,11 @@
   ],
   "narrative": {
     "northStar": "The Song Workbench",
-    "overview": "CD+G Studio is a clean, well-organized bench for making a karaoke disc. Every tool sits where you'd expect it, in the order the work happens: Lyrics, Timing, Look, Export. The bench itself is quiet: white paper, a soft gray work surface, thin rule lines and the system's own font. The only thing on it that glows is the karaoke TV, because that's the real product and the place people should look.\n\nThe mood is transparent, fun and clean. Transparent: the preview shows exactly what the disc will show, and the color budget, drawing times and checks are on the bench, not hidden in a manual. Fun: the karaoke itself brings the play (the wipe across tapped words, the TV with its chunky bezel, Spotlight Pink marking what's live), not decoration around it. Clean: flat surfaces, one primary action per area, and explanations short enough that they don't crowd the tools.\n\nThe bench rejects the look of pro lyric editors (typed timestamps, menus of hard-to-find font and color settings) and anything that would hide a CD+G limitation until after a disc is burned.",
+    "overview": "CD+G Studio is a clean, well-organized bench for making a karaoke disc. Every tool sits where you'd expect it, in the order the work happens: Lyrics, Timing, Look, Export. The bench itself is quiet: white paper, a soft gray work surface, thin rule lines and the system's own font. The only thing on it that glows is the karaoke TV, because that's the real product and the place people should look.\n\nThe mood is transparent, fun and clean. The fun is a seasoning, not a theme: it shows up when something good just happened (a tap landed, a step is done, a disc is ready) and is otherwise quiet. Transparent: the preview shows exactly what the disc will show, and the color budget, drawing times and checks are on the bench, not hidden in a manual. Fun: the karaoke itself brings the play (the wipe across tapped words, the TV with its chunky bezel, Spotlight Pink marking what's live), not decoration around it. Clean: flat surfaces, one primary action per area, and explanations short enough that they don't crowd the tools.\n\nThe bench rejects the look of pro lyric editors (typed timestamps, menus of hard-to-find font and color settings) and anything that would hide a CD+G limitation until after a disc is burned.",
     "keyCharacteristics": [
+      "A pixel-drawn pink disc and a pink \"+\" in the name, as if made of CD+G tiles.",
       "A dark, lifted TV preview on an otherwise flat, light bench.",
+      "Small joys at the right moments: a word pops when you tap it, the live line pulses as it starts, each finished step gets a pink tick, and a finished download or burn says \"Ready to sing!\" on the TV.",
       "Spotlight Pink marks what is selected, live or in progress.",
       "Tapped-word yellow means \"this is timed\".",
       "Big, friendly 44px controls with gently rounded corners.",
@@ -589,6 +661,11 @@
       {
         "name": "The One Spotlight Rule",
         "body": "Spotlight Pink marks the one thing that is selected, live or moving, and the one button to press next. It is never a background fill for large areas, and never a warning: warnings are Heads-Up Amber, and plain status text is Ink with a small pink dot.",
+        "section": "colors"
+      },
+      {
+        "name": "The Milestone Rule",
+        "body": "Celebrate milestones only: a successful download or burn plays \"Ready to sing!\" once on the TV, for under 3 seconds, as an overlay that is clearly not part of the disc. Nothing celebrates while the preview is being used to judge the karaoke screen.",
         "section": "colors"
       },
       {
@@ -611,7 +688,9 @@
       "**Do** fold long tabs into groups with a status line, leaving only the essentials open.",
       "**Do** keep help text to one short line in 14px Quiet Text. Put longer explanations in a closed \"More about [topic]\" disclosure.",
       "**Do** keep the bench flat: tone and 1px Rule Lines, with shadows only on the TV and drawers.",
-      "**Do** use the system font, and nothing loaded from the internet."
+      "**Do** use the system font, and nothing loaded from the internet.",
+      "**Do** keep the fun to tapping feedback, step ticks and milestone moments, and turn all of it off for reduced motion.",
+      "**Do** draw icons as inline SVG in one family (24px grid, 2px round strokes)."
     ],
     "donts": [
       "**Don't** fill large areas with Spotlight Pink or use it as decoration.",
@@ -620,6 +699,8 @@
       "**Don't** put black text on the #ff4d8a pink; dark-mode buttons use #ff8fb4 with #2a0612 text.",
       "**Don't** put more than one primary button in the same area, or line up many equal buttons in one row.",
       "**Don't** add shadows to cards, buttons or panels.",
+      "**Don't** celebrate anything but a finished download or burn, or let a celebration look like part of the disc.",
+      "**Don't** use emoji or text glyphs (▶, ⌫, arrows) as icons.",
       "**Don't** style the bench with the karaoke palette; the user's colors stay inside the TV.",
       "**Don't** use typed timestamps or timing syntax where tapping or dragging works.",
       "**Don't** let a disc that will look wrong be exported or burned without a visible check first.",
