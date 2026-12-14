@@ -1326,6 +1326,8 @@ function importLRC(txt){let off=0;const meta={},rows=[];
     lines.push({raw,ts,brk:brk||r.t-lastT>8});brk=false;lastT=r.t}
   return {meta,lines}}
 let preImport=null;
+// Run after any timed-lyrics import (file or online), with importLRC's result. Auto-timing hooks in here.
+const onLyricsImported=[];
 // Replace the lyrics and timing with an LRC file's (plain or enhanced, word-timed). Used by Import .lrc and Find lyrics online.
 function applyLRC(txt,from){const L=importLRC(txt);
   if(!L.lines.length)return false;
@@ -1337,7 +1339,8 @@ function applyLRC(txt,from){const L=importLRC(txt);
   if(L.lines.some(l=>l.ts.slice(1).some(t=>t!=null)))S.mode='word';
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
   S.cur=null;syncLook();changed();
-  flash(`Imported ${L.lines.length} lines from ${from}. Check the screen breaks below, then add blank lines where you want new screens.`);return true}
+  flash(`Imported ${L.lines.length} lines from ${from}. Check the screen breaks below, then add blank lines where you want new screens.`);
+  onLyricsImported.forEach(f=>f(L));return true}
 // Replace the lyrics with untimed text (keeps blank lines as screen breaks).
 function applyPlain(txt,from){const text=txt.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();if(!text)return false;
   preImport=proj();S.lines=[];setLyrics(text,false);
