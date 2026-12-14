@@ -181,8 +181,10 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
       <button type="button" id="clear">Clear all timing</button>
       <button type="button" id="tlopen" aria-expanded="false">Timeline editor</button>
     </div>
-    <div class="row"><button type="button" id="autot">Auto-time words</button><label class="chk"><input type="checkbox" id="autoredo"> Redo words already timed</label><span class="mut" id="autost" aria-live="polite"></span></div>
-    <p class="help">Auto-time listens to the song and places each word between the line starts you've tapped or imported. It's a draft: play it back and fix words in the Timeline editor.</p>
+    <div class="row"><button type="button" id="autot">Auto-time words</button>
+      <select id="autometh" class="sel" aria-label="Auto-time method"><option value="quick">Quick</option><option value="ai">Accurate (46 MB download)</option><option value="iso">Most accurate (86 MB download)</option></select>
+      <label class="chk"><input type="checkbox" id="autoredo"> Redo words already timed</label><span class="mut" id="autost" aria-live="polite"></span></div>
+    <p class="help">Auto-time listens to the song and places each word. <b>Quick</b> works instantly but needs the line starts tapped or imported first. <b>Accurate</b> uses a speech model that recognizes the sung words, and can time the lines too. <b>Most accurate</b> also separates the voice from the band first, which takes about a minute. The models download once, then stay on this computer; your song never leaves it. Either way it's a draft: play it back and fix words in the Timeline editor.</p>
     <p class="help" id="autonote"></p>
     <div class="help" id="modehelp"></div>
     <div id="next"></div>
@@ -1314,19 +1316,206 @@ function analyzeSong(){const f=S.song;if(!f)return Promise.resolve(null);
 function paintAuto(){const b=$('#autot'),st=$('#autost');if(!b)return;
   st.textContent=!S.song?'Load the song to use this.':AUTO.file===S.song&&AUTO.busy?`Listening to the song… ${Math.round(AUTO.pct*100)}%`:AUTO.err&&AUTO.file===S.song?"Couldn't read this song.":'';
   const g=AUTO.guessed.filter(i=>i<S.lines.length);$('#autonote').textContent=g.length?`Line${g.length>1?'s':''} ${g.map(i=>i+1).join(', ')} had no timing, so ${g.length>1?'their':'its'} place is a rough guess. Check ${g.length>1?'them':'it'} first.`:''}
+/* ---------- AI timing: vocal isolation + speech-model alignment ---------- */
+// Needs ONNX Runtime (ort) and two models:
+//  - Spleeter 2-stems (vocals + accompaniment, fp16 ONNX): separates the singing from the band.
+//  - NeMo Conformer-CTC small (English, int8 ONNX): hears which sounds are sung when.
+// The lyrics are then "forced aligned": the model's per-40 ms sound probabilities are matched
+// against the known words, so each word gets the time where it is most likely sung.
+const AI=(()=>{
+// Tuned on the same 20 songs: how long a timed line may run before the next line's start.
+const CAP0=1.5,CAPW=.7;
+const yieldUI=()=>new Promise(r=>setTimeout(r,0));
+function fft(re,im,inv){const n=re.length;
+  for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=n;len<<=1){const a=(inv?2:-2)*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),h=len>>1;
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<h;k++){const p=i+k,q=p+h,tr=re[q]*cr-im[q]*ci,ti=re[q]*ci+im[q]*cr;
+      re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+
+// 1. Vocal isolation. L, R at 44.1 kHz. Returns the vocals, mono, at 44.1 kHz.
+async function separate(ort,voc,acc,L,R,progress=()=>{}){
+  const NF=4096,HOP=1024,BINS=1024,SPL=512,n=L.length,T=Math.max(1,Math.floor((n-NF)/HOP)+1);
+  const win=new Float32Array(NF);for(let i=0;i<NF;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/NF);
+  const out=new Float32Array(n),wsum=new Float32Array(n),re=new Float32Array(NF),im=new Float32Array(NF);
+  const nsp=Math.ceil(T/SPL);
+  for(let s=0;s<nsp;s++){
+    // Spectra of both channels for this block of 512 frames.
+    const X=[0,1].map(()=>({re:new Float32Array(SPL*BINS),im:new Float32Array(SPL*BINS)})),mag=new Float32Array(2*SPL*BINS);
+    for(let c=0;c<2;c++){const src=c?R:L;
+      for(let f=0;f<SPL;f++){const t=s*SPL+f;if(t>=T)break;const o=t*HOP;
+        for(let i=0;i<NF;i++){re[i]=(src[o+i]||0)*win[i];im[i]=0}fft(re,im);
+        for(let b=0;b<BINS;b++){X[c].re[f*BINS+b]=re[b];X[c].im[f*BINS+b]=im[b];mag[c*SPL*BINS+f*BINS+b]=Math.hypot(re[b],im[b])}}}
+    const x=new ort.Tensor('float32',mag,[2,1,SPL,BINS]);
+    const v=(await voc.run({x})).y.data,a=(await acc.run({x})).y.data;
+    // Soft mask, then back to sound: one mono vocal track (average of the two channels).
+    for(let f=0;f<SPL;f++){const t=s*SPL+f;if(t>=T)break;re.fill(0);im.fill(0);
+      for(let c=0;c<2;c++)for(let b=0;b<BINS;b++){const k=c*SPL*BINS+f*BINS+b,vv=v[k]*v[k],m=(vv+5e-11)/(vv+a[k]*a[k]+1e-10);
+        re[b]+=X[c].re[f*BINS+b]*m/2;im[b]+=X[c].im[f*BINS+b]*m/2}
+      for(let b=1;b<NF/2;b++){re[NF-b]=re[b];im[NF-b]=-im[b]}
+      fft(re,im,true);const o=t*HOP;
+      for(let i=0;i<NF&&o+i<n;i++){out[o+i]+=re[i]/NF*win[i];wsum[o+i]+=win[i]*win[i]}}
+    progress((s+1)/nsp);await yieldUI()}
+  for(let i=0;i<n;i++)if(wsum[i]>1e-3)out[i]/=wsum[i];
+  return out}
+
+// Windowed-sinc resampling (used for 44.1 kHz -> 16 kHz).
+function resample(x,from,to){const r=to/from,n=Math.floor(x.length*r),out=new Float32Array(n),fc=Math.min(1,r)*.95,W=16;
+  for(let i=0;i<n;i++){const c=i/r,i0=Math.floor(c);let s=0,ws=0;
+    for(let j=i0-W+1;j<=i0+W;j++){if(j<0||j>=x.length)continue;const d=c-j,w=.5+.5*Math.cos(Math.PI*d/W),k=d===0?fc:Math.sin(Math.PI*fc*d)/(Math.PI*d);s+=x[j]*k*w;ws+=k*w}
+    out[i]=ws?s/ws:0}return out}
+
+// 2. Kaldi-style 80-band log-mel features at 16 kHz (25 ms frames every 10 ms), as the model expects.
+function fbank(x){const FL=400,FS=160,NFFT=512,NM=80,n=x.length,T=Math.round(n/FS);
+  const win=new Float32Array(FL);for(let i=0;i<FL;i++)win[i]=Math.pow(.5-.5*Math.cos(2*Math.PI*i/(FL-1)),.85);
+  const mel=f=>1127*Math.log(1+f/700),ml=mel(20),mh=mel(8000),fb=[];
+  for(let m=0;m<NM;m++){const l=ml+m*(mh-ml)/(NM+1),c=l+(mh-ml)/(NM+1),r=c+(mh-ml)/(NM+1),w=new Float32Array(NFFT/2+1);
+    for(let b=0;b<=NFFT/2;b++){const mf=mel(b*16000/NFFT);w[b]=mf>l&&mf<r?(mf<=c?(mf-l)/(c-l):(r-mf)/(r-c)):0}fb.push(w)}
+  const F=new Float32Array(T*NM),re=new Float32Array(NFFT),im=new Float32Array(NFFT),fr=new Float32Array(FL);
+  for(let t=0;t<T;t++){const st=t*FS+FS/2-FL/2;let mean=0;
+    for(let i=0;i<FL;i++){let j=st+i;if(j<0)j=-j-1;else if(j>=n)j=2*n-j-1;j=Math.max(0,Math.min(n-1,j));fr[i]=x[j]*32768;mean+=fr[i]}
+    mean/=FL;for(let i=0;i<FL;i++)fr[i]-=mean;
+    for(let i=FL-1;i>0;i--)fr[i]-=.97*fr[i-1];fr[0]-=.97*fr[0];
+    re.fill(0);im.fill(0);for(let i=0;i<FL;i++)re[i]=fr[i]*win[i];fft(re,im);
+    for(let m=0;m<NM;m++){const w=fb[m];let s=0;for(let b=0;b<=NFFT/2;b++)if(w[b])s+=w[b]*(re[b]*re[b]+im[b]*im[b]);F[t*NM+m]=Math.log(Math.max(s,1.1920929e-7))}}
+  for(let m=0;m<NM;m++){let s=0,s2=0;for(let t=0;t<T;t++){const v=F[t*NM+m];s+=v;s2+=v*v}const mu=s/T,sd=Math.sqrt(Math.max(0,s2/T-mu*mu))+1e-5;
+    for(let t=0;t<T;t++)F[t*NM+m]=(F[t*NM+m]-mu)/sd}
+  return {F,T,NM}}
+
+// 3. Speech model over the vocals, in overlapping 30 s windows. Returns log-probabilities per
+// 40 ms frame: lp[t*V+k].
+async function logprobs(ort,asr,v16,progress=()=>{}){const {F,T,NM}=fbank(v16),WIN=3000,OV=400,V=1025,TO=Math.ceil(T/4),lp=new Float32Array(TO*V);
+  let st=0;const steps=Math.max(1,Math.ceil((T-OV)/(WIN-OV)));let k=0;
+  while(true){const en=Math.min(T,st+WIN),len=en-st,feat=new Float32Array(NM*len);
+    for(let m=0;m<NM;m++)for(let t=0;t<len;t++)feat[m*len+t]=F[(st+t)*NM+m];
+    const r=await asr.run({audio_signal:new ort.Tensor('float32',feat,[1,NM,len]),length:new ort.Tensor('int64',BigInt64Array.from([BigInt(len)]),[1])});
+    const o=r.logprobs.data,ot=r.logprobs.dims[1],s4=st/4;
+    // Keep the middle of each window; the edges see less context.
+    const keep0=st?OV/8:0,keep1=en<T?ot-OV/8:ot;
+    for(let t=keep0;t<keep1;t++){const g=s4+t;if(g>=TO)break;lp.set(o.subarray(t*V,(t+1)*V),g*V)}
+    progress(++k/steps);await yieldUI();if(en>=T)break;st+=WIN-OV}
+  return {lp,T:TO,V,fps:25}}
+
+// Lyrics to model tokens: each word split into the fewest pieces the model knows.
+function tokenizer(tokensTxt){const id=new Map();for(const ln of tokensTxt.split('\n')){const m=ln.trim().match(/^(\S+)\s+(\d+)$/);if(m)id.set(m[1],+m[2])}
+  const maxLen=Math.max(...[...id.keys()].map(k=>k.length));
+  return w=>{const s='▁'+w.toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z']/g,'');if(s.length<2)return [];
+    const n=s.length,best=new Array(n+1).fill(null);best[0]=[];
+    for(let i=0;i<n;i++){if(!best[i])continue;for(let l=1;l<=maxLen&&i+l<=n;l++){const p=s.slice(i,i+l);if(!id.has(p))continue;const c=[...best[i],id.get(p)];if(!best[i+l]||c.length<best[i+l].length)best[i+l]=c}}
+    return best[n]||[]}}
+
+// 4. CTC forced alignment of tokens over frames f0..f1. Returns the first frame of each token.
+function ctcAlign(P,toks,f0,f1){const V=P.V,lp=P.lp,BL=V-1,S=2*toks.length+1,T=f1-f0;if(!toks.length||T<toks.length)return null;
+  const lab=s=>s%2?toks[(s-1)>>1]:BL,NEG=-1e30;let prev=new Float64Array(S).fill(NEG),cur=new Float64Array(S);
+  const bp=new Uint8Array(T*S);
+  prev[0]=lp[f0*V+BL];prev[1]=lp[f0*V+lab(1)];
+  for(let t=1;t<T;t++){const r=(f0+t)*V;cur.fill(NEG);
+    for(let s=0;s<S;s++){let b=prev[s],k=0;if(s>0&&prev[s-1]>b){b=prev[s-1];k=1}
+      if(s>1&&s%2&&lab(s)!==lab(s-2)&&prev[s-2]>b){b=prev[s-2];k=2}
+      if(b<=NEG/2)continue;cur[s]=b+lp[r+lab(s)];bp[t*S+s]=k}
+    const tmp=prev;prev=cur;cur=tmp}
+  let s=prev[S-1]>=prev[S-2]?S-1:S-2;const first=new Int32Array(toks.length).fill(-1);
+  for(let t=T-1;t>=0;t--){if(s%2)first[(s-1)>>1]=f0+t;s-=bp[t*S+s]}
+  return first}
+
+// Align all lines. lines: [{toks:[{s,t}]}]; words keep their time if keep is set and timed.
+// Lines with a start use a window around it; lines without are aligned across the gap.
+function align(P,tok,lines){const fps=P.fps,out=lines.map(l=>l.toks.map(()=>null));
+  // Group syllables (tokens split with /) back into words: a word is timed by its first piece.
+  const words=[];lines.forEach((l,i)=>{let cur=null;l.toks.forEach((k,j)=>{if(!cur){cur={l:i,j,text:''};words.push(cur)}cur.text+=k.s;cur.parts=(cur.parts||[]).concat(j);if(k.sp||j===l.toks.length-1)cur=null})});
+  const wt=words.map(w=>tok(w.text));
+  // Anchor windows: each run of words between timed line starts is aligned in one go.
+  const start=i=>lines[i].toks[0].t;const runs=[];let a=0;
+  for(let i=1;i<=lines.length;i++)if(i===lines.length||start(i)!=null){runs.push([a,i]);a=i}
+  for(const [l0,l1] of runs){const ws=words.map((w,i)=>i).filter(i=>words[i].l>=l0&&words[i].l<l1);
+    const nw=ws.length,t0=start(l0)!=null?Math.max(0,start(l0)-.4):0;
+    // Without the next line's start, the run may go to the end; a timed line can't run on for ever.
+    let t1=l1<lines.length&&start(l1)!=null?start(l1)+.2:P.T/fps;if(start(l0)!=null)t1=Math.min(t1,start(l0)+CAP0+CAPW*nw);
+    const flat=[],owner=[];for(const i of ws)wt[i].forEach((t,k)=>{flat.push(t);owner.push(k===0?i:-1)});
+    const first=ctcAlign(P,flat,Math.floor(t0*fps),Math.min(P.T,Math.ceil(t1*fps)));if(!first)continue;
+    first.forEach((f,k)=>{if(owner[k]>=0){const w=words[owner[k]];out[w.l][w.j]=f/fps}})}
+  return {times:out,words}}
+
+return {separate,resample,fbank,logprobs,tokenizer,ctcAlign,align};
+})();
+
+// The model files. Looked for next to this page first (models/..., for the desktop app or a copy
+// you host yourself), otherwise downloaded once from Hugging Face and kept in this browser.
+// ONNX Runtime's WebAssembly build has no telemetry (see its Privacy.md). If a native build is ever
+// used instead (onnxruntime-node in a desktop app), set ORT_DISABLE_TELEMETRY=1 before it loads.
+const ORT_VER='1.31.1',HF='https://huggingface.co/csukuangfj/';
+const AIM={asr:{name:'conformer-ctc-small.int8.onnx',url:HF+'sherpa-onnx-nemo-ctc-en-conformer-small/resolve/main/model.int8.onnx',mb:46},
+  tokens:{name:'conformer-ctc-small.tokens.txt',url:HF+'sherpa-onnx-nemo-ctc-en-conformer-small/resolve/main/tokens.txt',mb:0},
+  voc:{name:'spleeter-2stems-vocals.fp16.onnx',url:HF+'sherpa-onnx-spleeter-2stems-fp16/resolve/main/vocals.fp16.onnx',mb:20},
+  acc:{name:'spleeter-2stems-accompaniment.fp16.onnx',url:HF+'sherpa-onnx-spleeter-2stems-fp16/resolve/main/accompaniment.fp16.onnx',mb:20}};
+const AIS={sess:{},tok:null,lp:new Map()};
+const local=location.protocol!=='file:';
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('cdg-studio-models',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function idbPut(k,v){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').put(v,k)}catch(e){}}
+async function fetchBytes(url,progress){const r=await fetch(url);if(!r.ok)throw new Error(r.status+' '+url);
+  const n=+r.headers.get('content-length')||0;if(!r.body||!n)return new Uint8Array(await r.arrayBuffer());
+  const out=new Uint8Array(n),rd=r.body.getReader();let o=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;if(o+value.length>n)return new Uint8Array(await new Response(new Blob([out.subarray(0,o),value])).arrayBuffer());out.set(value,o);o+=value.length;progress(o/n)}
+  return out.subarray(0,o)}
+async function modelFile(key,label){const m=AIM[key];let b=await idbGet(m.name);if(b)return b;
+  if(local)try{b=await fetchBytes('models/'+m.name,()=>{})}catch(e){b=null}
+  if(!b){b=await fetchBytes(m.url,p=>aiStatus(`Downloading ${label} (${m.mb} MB, once)… ${Math.round(p*100)}%`));}
+  idbPut(m.name,b);return b}
+async function loadOrt(){if(window.ort)return window.ort;
+  let base=`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`;
+  if(local)try{if((await fetch('vendor/ort/ort.wasm.min.js',{method:'HEAD'})).ok)base='vendor/ort/'}catch(e){}
+  await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=base+'ort.wasm.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('Could not load ONNX Runtime'));document.head.appendChild(sc)});
+  const o=window.ort;o.env.wasm.wasmPaths=new URL(base,location.href).href;
+  o.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1;return o}
+async function session(key,label){if(AIS.sess[key])return AIS.sess[key];const o=await loadOrt(),b=await modelFile(key,label);
+  aiStatus(`Starting ${label}…`);return AIS.sess[key]=await o.InferenceSession.create(b,{executionProviders:['wasm']})}
+const aiStatus=t=>{$('#autost').textContent=t};
+async function toRate(ch,from,to){const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  try{const len=Math.ceil(ch.length*to/from),c=new AC(1,len,to),b=c.createBuffer(1,ch.length,from);b.copyToChannel(ch,0);
+    const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();return (await c.startRendering()).getChannelData(0)}
+  catch(e){return AI.resample(ch,from,to)}}
+// Speech-model probabilities for the loaded song, with or without isolating the vocals first.
+async function songProbs(iso){const f=S.song,key=iso?'iso':'mix',c=AIS.lp.get(f);if(c&&c[key])return c[key];
+  const o=await loadOrt(),asr=await session('asr','the speech model');
+  if(!AIS.tok)AIS.tok=AI.tokenizer(new TextDecoder().decode(await modelFile('tokens','the word list')));
+  const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;aiStatus('Reading the song…');
+  let v16;
+  if(iso){const voc=await session('voc','the vocal isolator, part 1'),acc=await session('acc','the vocal isolator, part 2');
+    const ab=await new AC(2,1,44100).decodeAudioData(await f.arrayBuffer()),L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L;
+    const v=await AI.separate(o,voc,acc,L,R,p=>aiStatus(`Isolating the vocals… ${Math.round(p*100)}%`));v16=await toRate(v,44100,16000)}
+  else{const ab=await new AC(1,1,16000).decodeAudioData(await f.arrayBuffer());v16=ab.getChannelData(0)}
+  const P=await AI.logprobs(o,asr,v16,p=>aiStatus(`Listening for the words… ${Math.round(p*100)}%`));
+  if(S.song===f){const m=AIS.lp.get(f)||{};m[key]=P;AIS.lp.set(f,m)}return P}
+async function aiTime(redo,iso){
+  const P=await songProbs(iso);
+  const D=AI.align(P,AIS.tok,S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,sp:k.sp,t:k.t}))})));
+  snap();let n=0;
+  S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{if(j===0&&k.t!=null)return;const t=D.times[i][j];
+    if(t!=null){if(redo||k.t==null){k.t=Math.round(t*1000)/1000;n++}}else if(redo&&j)k.t=null}));
+  return n}
 // Fill in word timing from the song. Line starts you've tapped (or imported) anchor everything;
 // words you've tapped stay unless redo is set. Undo puts everything back.
 async function autoTime(redo,fromImport){
+  const meth=$('#autometh').value,ai=meth!=='quick';
   if(!S.song){if(!fromImport)flash('Load the song first: auto-timing listens to it.');return}
-  if(!S.lines.some(l=>l.toks[0].t!=null)){flash('Tap the lines first (Tap lines, one pass through the song), or import an .lrc. Auto-timing then places every word.');return}
+  if(!ai&&!S.lines.some(l=>l.toks[0].t!=null)){flash('Tap the lines first (Tap lines, one pass through the song), or import an .lrc. Or choose an Accurate method, which can time the lines too.');return}
   if(!redo&&S.lines.every(l=>l.toks.every(k=>k.t!=null))){if(!fromImport)flash('Every word is already timed. Tick "Redo words already timed" to redo them.');return}
-  const F=await analyzeSong();if(!F){flash("Couldn't read this song, so it can't be auto-timed.");return}
-  snap();
-  const D=AT.draft(F,S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,t:k.t})),end:l.end})),!redo);
-  S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{const t=D.times[i][j];if(t!=null)k.t=Math.round(Math.max(0,t)*1000)/1000}));
-  AUTO.guessed=D.guessed;S.mode='word';changed();paintAuto();
-  flash(`Words timed from the song${fromImport?' after the import':''}: a draft to check in the Timeline editor. Undo removes it.`)}
+  if(AUTO.running)return;AUTO.running=true;$('#autot').disabled=true;
+  try{
+    if(ai){const n=await aiTime(redo,meth==='iso');AUTO.guessed=[];changed();
+      if(!n){flash("The speech model couldn't place any words. Check that the lyrics match the song.");return}}
+    else{const F=await analyzeSong();if(!F){flash("Couldn't read this song, so it can't be auto-timed.");return}
+      snap();
+      const D=AT.draft(F,S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,t:k.t})),end:l.end})),!redo);
+      S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{const t=D.times[i][j];if(t!=null)k.t=Math.round(Math.max(0,t)*1000)/1000}));
+      AUTO.guessed=D.guessed}
+    S.mode='word';S.cur=null;changed();
+    flash(`Words timed from the song${fromImport?' after the import':''}: a draft to check in the Timeline editor. Undo removes it.`)}
+  catch(e){flash('Auto-timing stopped: '+String(e.message||e).replace(/([^.])$/,'$1.')+(ai?' The Accurate methods need an internet connection the first time, to download the models.':''))}
+  finally{AUTO.running=false;$('#autot').disabled=false;paintAuto()}}
 $('#autot').addEventListener('click',e=>{e.currentTarget.blur();autoTime($('#autoredo').checked)});
+try{const m=localStorage.getItem('cdg-autotime-method');if(m&&$(`#autometh option[value="${m}"]`))$('#autometh').value=m}catch(e){}
+$('#autometh').addEventListener('change',e=>{try{localStorage.setItem('cdg-autotime-method',e.target.value)}catch(err){}});
 
 /* ---------- events ---------- */
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{

@@ -34,7 +34,12 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 
 ### 2. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
-- **Auto-time words** listens to the song and places every word for you, between the line starts you've tapped or imported. Importing an `.lrc` that only has line times does this automatically once the MP3 is loaded. Treat it as a draft: play it back and fix the words that are off in the timeline editor. Words you've tapped yourself stay put unless you tick **Redo words already timed**.
+- **Auto-time words** listens to the song and places every word for you. Pick how:
+  - **Quick** works instantly, inside the page, but needs the line starts tapped or imported first.
+  - **Accurate** uses a speech model that recognizes the sung words, so it can time the lines too. It downloads 46 MB the first time.
+  - **Most accurate** also separates the voice from the band before listening. It downloads 86 MB the first time and takes about a minute per song.
+
+  The models stay in your browser after the first download, and your song never leaves your computer. Importing an `.lrc` that only has line times auto-times the words as soon as the MP3 is loaded. Treat the result as a draft: play it back and fix the words that are off in the timeline editor. Words you've tapped yourself stay put unless you tick **Redo words already timed**.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
 - Click any word to select it and jump there. **← / →** nudge it (hold Shift for bigger steps), **R** replays from just before it, and **Backspace** or **Undo** undoes.
 - Each line has a **1 / 2 / 1+2** button for duets: each singer's words light up in their own color.
@@ -121,3 +126,11 @@ cd disc && cdrdao write --device "<device>" --speed 8 --eject disc.toc
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Credits
+
+The Accurate auto-timing methods run these models in your browser with [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT; its WebAssembly build sends no telemetry), as converted by [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0):
+- [Spleeter](https://github.com/deezer/spleeter) 2-stems by Deezer (MIT), for separating the vocals.
+- NVIDIA NeMo [Conformer-CTC small](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/stt_en_conformer_ctc_small) English speech recognition (CC-BY-4.0).
+
+To use them offline or in a self-hosted copy, put the model files in a `models/` folder and ONNX Runtime Web's `ort.wasm.min.js`, `ort-wasm-simd-threaded.mjs` and `ort-wasm-simd-threaded.wasm` in `vendor/ort/`, next to `index.html`. The file names are listed at the top of the auto-timing code (`AIM`). The page checks there before downloading.
