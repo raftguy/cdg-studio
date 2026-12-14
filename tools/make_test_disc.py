@@ -334,12 +334,12 @@ def track_flips(pages=18, every=1.5, lead=3.0):
 
 
 # ---------- track 3: smooth scroll ----------
-def track_scroll(secs=40, px_per_sec=24):
+def track_scroll(px_per_sec=24):
     s = Stream()
     pal = [(0, 0, 0), (15, 15, 15), (6, 14, 15)] + [(0, 0, 0)] * 13
     lines = ["SMOOTH SCROLL TEST", "", "THESE LINES SHOULD", "GLIDE UP ONE PIXEL",
              "AT A TIME.", "", "IF THEY JUMP 12 PIXELS", "AT A TIME, THIS PLAYER",
-             "SKIPS FINE SCROLLING.", ""] + [f"LINE {i}" for i in range(1, 40)]
+             "SKIPS FINE SCROLLING.", ""] + [f"LINE {i}" for i in range(1, 9)] + ["END OF TEST"]
     rows = []                          # the text as a stream of 12-pixel tile rows
     for k, ln in enumerate(lines):
         b = [0] * (W * 24)
@@ -359,6 +359,8 @@ def track_scroll(secs=40, px_per_sec=24):
     s.put([pack(1, 24, [0, 0, 0])])
     s.put(clut16(pal) + [pack(1, 2, [0])] + preset(0))
     row_secs = 12 / px_per_sec
+    # Long enough for every line to scroll off the top, so the track ends on a clear screen.
+    secs = 1.0 + (len(rows) + 17) * row_secs + 2
     blank = [0] * (W * 12)
     disp = [blank] * 18               # what each tile row on screen holds, top to bottom
 

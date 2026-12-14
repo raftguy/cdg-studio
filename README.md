@@ -64,6 +64,7 @@ Settings are in seven groups. The first two are open; click any group's title to
 - **Second singer:** sung colors for singer 2 and for lines both singers share.
 - **Lyrics area and screen timing:** keep the lyrics inside a box you drag on the preview (for images with a blank area meant for text), and how early each screen appears before its first line.
   - **Smooth scroll:** instead of changing screens, the lyrics glide up one pixel at a time and each line reaches the middle of the screen as it starts.
+  - **Replace sung lines:** as each line finishes, the next screen's line is drawn in its place, so the next screen builds up while you sing. Works with any colors and pictures.
   - **Instant screens:** each screen is drawn out of sight and appears all at once. Works on plain screens with up to 4 colors; screens with a picture draw in as usual.
 
 On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on.
