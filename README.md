@@ -87,6 +87,9 @@ Settings are in seven groups. The first two are open; click any group's title to
 - **Screen by screen:** pick a screen to give it its own colors or image (the same options as **More** on that screen in Timing).
 - **Second singer:** sung colors for singer 2 and for lines both singers share.
 - **Lyrics area and screen timing:** keep the lyrics inside a box you drag on the preview (for images with a blank area meant for text), and how early each screen appears before its first line.
+  - **Smooth scroll:** instead of changing screens, the lyrics glide up one pixel at a time and each line reaches the middle of the screen as it starts.
+  - **Replace sung lines:** as each line finishes, the next screen's line is drawn in its place, so the next screen builds up while you sing. Works with any colors and pictures.
+  - **Instant screens:** each screen is drawn out of sight and appears all at once. Works on plain screens with up to 4 colors; screens with a picture draw in as usual.
 
 On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on.
 
@@ -101,6 +104,7 @@ Export is three numbered steps, then an optional lyrics file and sharing on LRCL
 
 - **1. Check** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
 - **2. Download:** **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
+- **Disc format:** CD+G plays everywhere. **CD+EG** gives pictures up to 256 colors on the few players that support it (Sega Saturn, Victor VS-G2/G3); every other player shows the 16-color version. Burn the [player test disc](docs/test-disc.md) to check what your machine supports.
 - **3. Burn to CD:** see the next section.
 - **Lyrics file (optional):** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
 - **Share on LRCLIB (optional, off until you turn it on):** **Publish to LRCLIB** shares the song's timed lyrics on LRCLIB, so **Find lyrics online**, music players and other karaoke makers can find them. It shows what will be sent, checks whether LRCLIB already has the song, and asks you to confirm the artist agreed. Publishing is public, anonymous and can't be deleted, so only publish released songs whose artist said yes.
