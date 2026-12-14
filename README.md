@@ -10,6 +10,7 @@ Simple vibe-coded project to create cd-g files for old karaoke machines.
 | File | What it is |
 | --- | --- |
 | `index.html` | The editor. One self-contained page; open it in a browser. |
+| `vendor/lame.min.js` | The MP3 encoder used only to convert non-MP3 songs ([lamejs](https://github.com/zhuker/lamejs), a JavaScript port of [LAME](https://lame.sourceforge.io/), LGPL). |
 | `Burn CD+G/` | A double-click helper that burns MP3+G songs to a CD-R (Mac only). |
 | `mp3g2toc.py` | A command-line script that turns MP3+G pairs into a disc image for `cdrdao`. The helper does the same thing for you. |
 | `LICENSE` | MIT license. |
@@ -17,7 +18,7 @@ Simple vibe-coded project to create cd-g files for old karaoke machines.
 ## Getting started
 
 Either:
-- **Open it from your computer:** download `index.html` and double-click it. It works offline.
+- **Open it from your computer:** download `index.html` and double-click it. It works offline. To convert FLAC, WAV and other non-MP3 songs offline, keep the `vendor` folder next to it; without it, the converter is fetched from the web the first time it's needed.
 - **Use it as a web page:** in this repository's **Settings → Pages**, set the source to **Deploy from a branch**, branch `main`, folder `/ (root)`. It's then available at `https://raftguy.github.io/cdg-studio/`.
 
 It was built and tested in Chrome, and should work in current versions of Safari, Firefox and Edge.
@@ -40,7 +41,8 @@ Bandcamp has no sign-in for apps (its API is only for labels and merch partners)
 Lyrics you've already timed are never replaced.
 
 ### 1. Lyrics
-- **Load MP3** (top right) loads the song. If the file is named `Artist - Title.mp3`, the title and artist are filled in for you.
+- **Load song** (top right) loads the song. If the file is named `Artist - Title.mp3`, the title and artist are filled in for you.
+- MP3s are used exactly as they are. FLAC, WAV, AIFF, AAC (.m4a) and Ogg files are converted to MP3 320 when you add them, because MP3+G needs an MP3. Apple Lossless (ALAC) only converts in browsers that can play it, such as Safari.
 - Paste the lyrics. Each line becomes one line on screen, and a **blank line starts a new screen**. A screen holds up to 5 lines; longer verses are split for you.
 - To time syllables separately, split a word with `/`, as in `beau/ti/ful`. The slash doesn't show on screen.
 - **Import .lrc** loads lyrics with timing from an LRC file.
