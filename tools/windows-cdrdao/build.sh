@@ -8,7 +8,8 @@
 # cdrdao already has a native Windows drive interface (ScsiIf-nt.cc); upstream only builds
 # it under Cygwin. This script cross-compiles it with MinGW instead, using the small
 # stand-ins in this folder for Unix-only pieces that burning doesn't use (CDDB lookups,
-# fork-based "copy --on-the-fly", setuid checks, CD-TEXT character conversion).
+# fork-based "copy --on-the-fly", setuid checks, CD-TEXT character conversion), and it
+# links MinGW's binmode.o so files are read as binary.
 # The burning code itself is unchanged.
 set -euo pipefail
 
@@ -49,7 +50,10 @@ LDFLAGS="-L$WORK/stub/lib -static -static-libgcc -static-libstdc++" \
 
 make -j"$(nproc)" ANTLR="$PCCTS/antlr/antlr" DLG="$PCCTS/dlg/dlg" -C trackdb >/dev/null
 make -j"$(nproc)" -C paranoia >/dev/null
-make -j"$(nproc)" CXXFLAGS="-O2 -include $HERE/include/wincompat.h -fpermissive" -C dao >/dev/null
+# binmode.o makes every file open in binary mode, as under Cygwin. Without it, MinGW opens
+# files as text and reading a track file stops early at the first 0x1A byte.
+make -j"$(nproc)" CXXFLAGS="-O2 -include $HERE/include/wincompat.h -fpermissive" -C dao \
+  LDFLAGS="-L$WORK/stub/lib -static -static-libgcc -static-libstdc++ $($HOST-gcc -print-file-name=binmode.o)" >/dev/null
 
 $HOST-strip dao/cdrdao.exe
 mkdir -p "$(dirname "$OUT")"

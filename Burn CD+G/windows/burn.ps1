@@ -23,7 +23,7 @@ $Songs = Join-Path $Root 'Songs to burn'
 $Work = $null
 
 $CdrdaoUrl = 'https://raw.githubusercontent.com/raftguy/cdg-studio/main/Burn%20CD%2BG/windows/cdrdao.exe'
-$CdrdaoSha256 = '62aa5b939a0649fe8660b246a6be66559247ac63028b54071220eeae359662fb'
+$CdrdaoSha256 = '8f6dcd509bfa89680b598919b9e545145b98645874ef7450ff23c1dd9392b01a'
 
 function Say([string]$t) { Write-Host $t }
 function Head1([string]$t) { Write-Host ''; Write-Host $t -ForegroundColor White }
@@ -321,19 +321,19 @@ function Invoke-Burn([string[]]$cdArgs, [int]$songCount) {
       $line = $next.Result
       if ($null -eq $line) { break }
       $next = $p.StandardError.ReadLineAsync()
-      if ($line.Trim()) { $log.Add($line) }
+      if ($line.Trim() -and $line -notmatch '^Wrote \d+ of') { $log.Add($line) }
       if ($line -match 'Wrote (\d+) of (\d+) MB') {
         $wrote = [int]$Matches[1]; $of = [int]$Matches[2]
         if (-not $writeStart) { $writeStart = $clock.Elapsed.TotalSeconds }
-        $phase = if ($song) { "Writing song $song of $songCount" } else { 'Writing' }
+        $phase = if ($song) { "Song $song of $songCount" } else { 'Writing' }
       } elseif ($line -match 'Writing track (\d+)') {
-        $song = [int]$Matches[1]; $phase = "Writing song $song of $songCount"
+        $song = [int]$Matches[1]; $phase = "Song $song of $songCount"
       } elseif ($line -match 'Pausing 10 seconds') {
         $phase = 'Starting in a few seconds'
       } elseif ($line -match 'Power calibration|Executing power') {
         $phase = 'Calibrating the laser'
       } elseif ($line -match 'Flushing cache') {
-        $phase = 'Finishing the disc (can take a minute or two)'; $wrote = $of
+        $phase = 'Finishing the disc (1-2 min)'; $wrote = $of
       } elseif ($line -match 'ERROR|[Ff]ailed|Cannot|Unable') {
         if ($shown) { Write-Host '' }
         Write-Host "  $($line.Trim())" -ForegroundColor Yellow
@@ -344,9 +344,9 @@ function Invoke-Burn([string[]]$cdArgs, [int]$songCount) {
     if ($of -gt 0) {
       $pct = [Math]::Min(1.0, $wrote / [double]$of)
       $bar = ('#' * [int][Math]::Round($pct * 20)).PadRight(20, '.')
-      $status += ("  [{0}] {1,3}%  {2} of {3} MB" -f $bar, [int]($pct * 100), $wrote, $of)
+      $status += ("  [{0}] {1,3}%  {2}/{3} MB" -f $bar, [int]($pct * 100), $wrote, $of)
       $spent = $clock.Elapsed.TotalSeconds - $writeStart
-      if ($wrote -gt 0 -and $wrote -lt $of -and $spent -gt 3) { $status += "  about $(Format-Time (($of - $wrote) * $spent / $wrote)) left" }
+      if ($wrote -gt 0 -and $wrote -lt $of -and $spent -gt 3) { $status += "  $(Format-Time (($of - $wrote) * $spent / $wrote)) left" }
     }
     $status += "  ($(Format-Time $clock.Elapsed.TotalSeconds))"
     if ($status.Length -gt $width) { $status = $status.Substring(0, $width) }
