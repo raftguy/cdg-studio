@@ -1,0 +1,10 @@
+BURN CD+G
+=========
+
+1. Put your songs in the "Songs to burn" folder: the .zip files CD+G Studio downloads,
+   or .mp3 + .cdg pairs with matching names. Songs go on the disc in name order.
+2. Double-click "Burn CD+G.command". The first time, macOS may say it can't check it:
+   right-click it, choose Open, then Open again.
+
+It installs the free cdrdao tool the first time (with Homebrew), finds your CD burner,
+and burns the disc. Use blank CD-R discs, not CD-RW.

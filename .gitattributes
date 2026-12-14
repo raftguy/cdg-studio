@@ -1,0 +1,5 @@
+# Keep Unix line endings so the Mac helper and Python script run on any checkout
+*.command text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.md text eol=lf
