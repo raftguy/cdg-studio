@@ -238,7 +238,9 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .gb>label.f,.gb>div>label.f{margin-top:12px}
 .gb{padding:0 0 20px}
 .gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}
-.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}.help.note{color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-left:3px solid var(--warn);border-radius:8px;padding:8px 12px}
+.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}.gi{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:light-dark(#fde7ef,#3a1826);color:var(--acc);font-weight:800;font-size:14px;letter-spacing:-.02em}
+#lk-song .grp{border:0;margin-top:10px}#lk-song .grp>summary,#lk-song .grow{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;min-height:56px;gap:12px}#lk-song .grp>summary:hover,#lk-song .grow:hover{border-color:var(--fld)}#lk-song .grp[open]>summary{border-color:var(--fld)}#lk-song .grow{margin-top:10px}#lk-song .gb{padding:14px 2px 14px}
+.help.note{color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-left:3px solid var(--warn);border-radius:8px;padding:8px 12px}
 .setcard{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 14px 12px;margin-top:10px}.setcard label.f{margin-top:10px}.setcard .more{margin-top:10px}.setcard>.help{margin:10px 0 0}.sch{display:block;font-size:14px}#g-img #icolw{padding-top:2px;border-bottom:0;border-radius:12px 12px 0 0;margin-top:16px}#g-img #icolw+#budget{margin-top:0;border-radius:0 0 12px 12px}#g-img #icolw[hidden]+#budget{margin-top:16px;border-radius:12px}.imgown{margin-top:10px}.owndep{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:2px 14px 10px;margin:4px 0 8px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
 
 textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
@@ -421,7 +423,7 @@ textarea.bcpaste{min-height:64px}
   <div class="tab" id="t-look">
     <div class="seg lkseg" role="group" aria-label="What to change"><button type="button" data-lk="song" aria-pressed="true">Whole song</button><button type="button" data-lk="scr" aria-pressed="false">This screen</button></div>
     <div id="lk-song">
-    <details class="grp" id="g-text" open><summary><h2 class="gt">Font and size</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
+    <details class="grp" id="g-text" open><summary><span class="gi" aria-hidden="true">Aa</span><h2 class="gt">Font and size</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
       <div class="grid2 two">
         <label class="f">Font<select id="font"></select></label>
         <label class="f">Outline<select id="outline"><option value="0">None</option><option value="1">Thin</option><option value="2">Thick</option></select></label>
@@ -430,7 +432,7 @@ textarea.bcpaste{min-height:64px}
       <label class="f fr"><span class="rl"><span>Largest text size</span><span id="sizev"></span></span><input class="r" type="range" id="size" min="12" max="22" step="1"></label>
       <p class="help">Long lines shrink to fit the screen.</p>
     </div></details>
-    <details class="grp" id="g-img" open><summary><h2 class="gt">Colors and background</h2><span class="gs" id="gs-img"></span></summary><div class="gb">
+    <details class="grp" id="g-img" open><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><h2 class="gt">Colors and background</h2><span class="gs" id="gs-img"></span></summary><div class="gb">
       <div class="row prow"><div class="f psel"><span id="pslab">Color preset</span><div class="pdd"><button type="button" id="presets" aria-haspopup="listbox" aria-expanded="false" aria-controls="preslist" aria-labelledby="pslab presets"><span class="pn"></span><span class="pdots" aria-hidden="true"></span><svg class="ic chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div id="preslist" role="listbox" aria-labelledby="pslab" hidden></div></div></div><button type="button" id="artcol">Colors from image</button></div>
       <h3>Text</h3>
       <div class="cols list">
@@ -475,7 +477,7 @@ textarea.bcpaste{min-height:64px}
         <p>To change colors for one screen, or give the title screen, the end screen or a lyrics screen its own image, pick it under the TV and choose <b>This screen</b>.</p>
       </details>
     </div></details>
-    <details class="grp" id="g-duet"><summary><h2 class="gt">Second singer</h2><span class="gs" id="gs-duet"></span></summary><div class="gb">
+    <details class="grp" id="g-duet"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17" cy="9" r="2.500"/><path d="M16 14.200c2.900.300 5 2.700 5 5.800"/></svg></span><h2 class="gt">Second singer</h2><span class="gs" id="gs-duet"></span></summary><div class="gb">
       <div class="cols list">
         <label class="sw"><input type="color" id="c-sung2"> Singer 2 sung</label>
         <label class="sw"><input type="color" id="c-sungb"> Both singers sung</label>
@@ -486,7 +488,7 @@ textarea.bcpaste{min-height:64px}
         <p>These colors use a slot in the color budget only when a line uses them.</p>
       </details>
     </div></details>
-    <details class="grp" id="g-adv"><summary><h2 class="gt">Lyrics area and screen timing</h2><span class="gs" id="gs-adv"></span></summary><div class="gb">
+    <details class="grp" id="g-adv"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h2 class="gt">Lyrics area and screen timing</h2><span class="gs" id="gs-adv"></span></summary><div class="gb">
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="box-on"> Keep the lyrics inside an area of the screen</label>
       <div id="dep-box">
         <p class="help" id="boxhelp"></p>
@@ -502,14 +504,14 @@ textarea.bcpaste{min-height:64px}
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="roll"> Replace sung lines</label>
       <p class="help">Each sung line is swapped for the next screen's line.</p>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="instant"> Instant screens</label>
-      <p class="help">Screens appear all at once instead of drawing in. Needs a plain background.</p>
+      <p class="help">Screens appear all at once instead of drawing in. Needs a plain background, or a two-tone picture with the outline off.</p>
       <p class="help note" id="insthint" role="status" hidden></p>
       <details class="more"><summary>More about these options</summary>
         <p>Smooth scroll needs a plain background, so screen images, instrumental screens and the end screen are left out.</p>
-        <p>Instant screens works only on plain screens with up to 4 colors: each pixel has to hold two screens at once. Other screens draw in as usual.</p>
+        <p>Instant screens works on screens with up to 4 colors in all, because each pixel has to hold two screens at once. The lyrics, sung and outline colors count, so a picture only fits if it has two tones and the outline is off. Other screens draw in as usual.</p>
         <p>Replace sung lines works with any colors and images, when the next screen has the same number of lines.</p></details>
     </div></details>
-    <button type="button" class="grow" id="lk-inst"><span class="gt">Instrumental breaks</span><span class="gs" id="gs-inst"></span></button>
+    <button type="button" class="grow" id="lk-inst"><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></span><span class="gt">Instrumental breaks</span><span class="gs" id="gs-inst"></span></button>
     <p class="help">To change the title screen, the end screen or one lyrics screen, pick it under the TV.</p>
     <div id="cfwrap" hidden>
       <button type="button" id="cfbtn" aria-expanded="false" aria-controls="cfpanel">Copy this look to other songs</button>
@@ -1900,15 +1902,16 @@ function tilePk(tg,md,row,col){let same=true;const cnt=new Map();
 function xorPk(tg,md,row,col){const m=new Map();
   for(let y=0;y<12;y++){const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++){const d=tg[o+x]^md[o+x];if(d){let b=m.get(d);if(!b)m.set(d,b=Array(12).fill(0));b[y]|=32>>x}}}
   return m.size?[...m].map(([d,b])=>tile(38,0,d,row,col,b)):null}
-// For instant screens: the 2-bit code (0-3) for each color a plain screen uses, or null if the
-// screen has a picture or needs more than 4 colors (it then draws in the usual way).
-function flatMap(g,buf){if(!S.look.instant||segBase(g))return null;
+// For instant screens: the 2-bit code (0-3) for each color a screen uses, or null if it needs more
+// than 4 colors (it then draws in the usual way). A picture counts toward the 4, so only a two-tone
+// picture with no outline fits. Code 0 is the color in the border, so the border shows it too.
+function flatMap(g,buf){if(!S.look.instant)return null;const pic=segBase(g);if(pic&&S.look.roll)return null;
   const used=new Set(buf);
   if(g.kind==='page')for(const i of g.p.lines)if(getTL().info[i])used.add(sungIdx(S.lines[i]));
   if(g.kind==='inst'&&S.look.instStyle==='bar')used.add(SUNG);
   if(g.kind==='page'&&g.p.dots)used.add(TTL);
-  used.delete(BG);if(used.size>3)return null;
-  const m=new Map([[BG,0]]);[...used].sort((a,b)=>a-b).forEach((c,k)=>m.set(c,k+1));return m}
+  const z=pic?buf[0]:BG;used.delete(z);if(used.size>3)return null;
+  const m=new Map([[z,0]]);[...used].sort((a,b)=>a-b).forEach((c,k)=>m.set(c,k+1));return m}
 function drawSecs(q){if(!q)return 0;const md=new Uint8Array(W*H).fill(BG);let n=0;
   for(let r=1;r<17;r++)for(let c=1;c<49;c++){const p=tilePk(q,md,r,c);if(p)n+=p.length}return n/PPS}
 const icvText=()=>{const n=sharedSlots().length;return S.look.imgColors+(n?` (${n} shared with text)`:'')};
@@ -2292,7 +2295,7 @@ function renderChecks(){
   const wide=S.lines.filter(l=>raster(l.text).over).length;
   if(wide)items.push(['bad',`${wide} line${wide>1?'s are':' is'} too long to fit even at the smallest size. Split them in the Lyrics tab.`]);
   if(S.look.eg&&!imgURLs().length)items.push(['ok','CD+EG only changes images, and this song has none.']);
-  if(ENC&&ENC.slow.length){const n=ENC.slow.length;items.push(['ok',`Instant screens: ${n} screen${n>1?'s have':' has'} an image or more than 4 colors, so ${n>1?'they draw':'it draws'} in as usual (screen ${ENC.slow.slice(0,6).map(i=>i+1).join(', ')}${n>6?', …':''}).`])}
+  if(ENC&&ENC.slow.length){const n=ENC.slow.length;items.push(['ok',`Instant screens: ${n} screen${n>1?'s have':' has'} more than 4 colors, so ${n>1?'they draw':'it draws'} in as usual (screen ${ENC.slow.slice(0,6).map(i=>i+1).join(', ')}${n>6?', …':''}).`])}
   if(ENC){ENC.late.forEach(x=>items.push(['bad',`Screen ${x.pi+1} is still drawing ${x.by.toFixed(1)} s after its first line starts. Show it earlier (press B sooner) or use a thinner outline.`]))}
   else items.push(['ok','The drawing-speed check runs when you download, or when Draw like a real CD+G disc is on.']);
   {const p=palette(),L=i=>luma(p[i]),pairs=[[TXT,SUNG,'sung and unsung lyrics','the color wipe'],[TXT,BG,'the lyrics and the background','the lyrics'],[SUNG,BG,'sung lyrics and the background','sung lines']];
@@ -2467,12 +2470,12 @@ function renderStrip(){const box=$('#strip');if(!box)return;const items=STRIP=st
   box.innerHTML=items.map(i=>`<button type="button" role="option" class="st${i.off?' off':''}${i.key===SEL?' sel':''}${i.key===nowKey?' now':''}" data-key="${i.key}" aria-selected="${i.key===SEL}" aria-label="${i.kind==='page'?i.label:{title:'Title screen',inst:'Instrumental break',end:'End screen'}[i.kind]}${i.note?', '+i.note.toLowerCase():''}"><canvas width="132" height="95"></canvas><span class="sl">${i.label}</span>${i.note?`<span class="sn">${i.note}</span>`:''}</button>`).join('');
   const cs=box.querySelectorAll('canvas'),d=tim.data;
   let iN=0,iOn=0,iPic=0;
-  items.forEach((it,n)=>{const pal=drawItem(it,tb);if(S.look.instant&&it.live&&!it.off&&it.g){iN++;try{if(segBase(it.g))iPic++;else if(flatMap(it.g,tb))iOn++}catch(e){}}for(let i=0;i<W*H;i++){const c=pal[tb[i]];d[i*4]=c[0]*17;d[i*4+1]=c[1]*17;d[i*4+2]=c[2]*17;d[i*4+3]=255}
+  items.forEach((it,n)=>{const pal=drawItem(it,tb);if(S.look.instant&&it.live&&!it.off&&it.g){iN++;try{if(flatMap(it.g,tb))iOn++;else if(segBase(it.g))iPic++}catch(e){}}for(let i=0;i<W*H;i++){const c=pal[tb[i]];d[i*4]=c[0]*17;d[i*4+1]=c[1]*17;d[i*4+2]=c[2]*17;d[i*4+3]=255}
     tcx.putImageData(tim,0,0);const x=cs[n].getContext('2d');x.imageSmoothingQuality='high';x.drawImage(tcv,0,0,132,95)});
   // Say plainly how many screens Instant screens is really working on.
   {const h=$('#insthint'),col=iN-iOn-iPic,pl=n=>n===1?'':'s';h.hidden=!S.look.instant||!iN||scrollOn();
-    h.textContent=iOn===iN?`Working on all ${iN} screens.`:!iOn&&iPic===iN?'Not working on this song: every screen has a picture behind it, so they draw in as usual.'
-      :`Working on ${iOn} of ${iN} screens. The rest draw in as usual: `+[iPic&&`${iPic} ha${iPic===1?'s':'ve'} a picture`,col&&`${col} use${col===1?'s':''} more than 4 colors`].filter(Boolean).join(', ')+'.'}
+    h.textContent=iOn===iN?`Working on all ${iN} screens.`:!iOn&&iPic===iN?'Not working on this song: every screen has a picture with too many colors, so they draw in as usual. A screen can have 4 colors in all, counting the lyrics, sung and outline colors.'
+      :`Working on ${iOn} of ${iN} screens. The rest draw in as usual: `+[iPic&&`${iPic} ha${iPic===1?'s':'ve'} a picture with too many colors`,col&&`${col} use${col===1?'s':''} more than 4 colors`].filter(Boolean).join(', ')+'.'}
   renderScrPanel()}
 const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(renderStrip,160)};
 function renderScrPanel(){const it=STRIP.find(i=>i.key===SEL),kind=it?it.kind:SEL==='inst'?'inst':null,T=getTL();
