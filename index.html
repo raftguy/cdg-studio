@@ -355,6 +355,8 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
       <label class="f">Show each screen before its first line: <span id="leadv"></span>
         <input class="r" type="range" id="lead" min="1" max="6" step="0.5"></label>
       <p class="help">For screens you didn't mark with <b>B</b> while tapping.</p>
+      <label class="chk"><input type="checkbox" class="tg" role="switch" id="instant"> Instant screens</label>
+      <p class="help">Each screen is drawn out of sight, then appears all at once instead of drawing in. Works on screens with a plain background and up to 4 colors (background, outline, lyrics, sung). Screens with a picture or two singers' colors draw in as usual.</p>
     </div></details>
   </div>
   <div class="tab" id="t-export">
@@ -664,7 +666,7 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:6,imgDetail:3,imgDark:30,imgFit:'fill',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',img:{bg:null,title:null,end:null}};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:6,imgDetail:3,imgDark:30,imgFit:'fill',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',img:{bg:null,title:null,end:null}};
 const IMG={src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],base:5};
 let TL=null,ENC=null,DEC=null,undoStack=[],lastNudge=0,need=true,openCol=null;
 let openMenu=null;
@@ -950,6 +952,20 @@ function tilePk(tg,md,row,col){let same=true;const cnt=new Map();
   const out=[tile(6,c0,c1,row,col,cs.length>1?mk(c1):Array(12).fill(0))];
   for(const c of cs.slice(2))out.push(tile(38,0,c0^c,row,col,mk(c)));
   return out}
+// XOR-only update of one tile: one packet per distinct change, and bits that don't change are
+// never touched. Instant screens use it to draw into the hidden screen without disturbing the one showing.
+function xorPk(tg,md,row,col){const m=new Map();
+  for(let y=0;y<12;y++){const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++){const d=tg[o+x]^md[o+x];if(d){let b=m.get(d);if(!b)m.set(d,b=Array(12).fill(0));b[y]|=32>>x}}}
+  return m.size?[...m].map(([d,b])=>tile(38,0,d,row,col,b)):null}
+// For instant screens: the 2-bit code (0-3) for each color a plain screen uses, or null if the
+// screen has a picture or needs more than 4 colors (it then draws in the usual way).
+function flatMap(g,buf){if(!S.look.instant||segBase(g))return null;
+  const used=new Set(buf);
+  if(g.kind==='page')for(const i of g.p.lines)if(getTL().info[i])used.add(sungIdx(S.lines[i]));
+  if(g.kind==='inst'&&S.look.instStyle==='bar')used.add(SUNG);
+  if(g.kind==='page'&&g.p.dots)used.add(TTL);
+  used.delete(BG);if(used.size>3)return null;
+  const m=new Map([[BG,0]]);[...used].sort((a,b)=>a-b).forEach((c,k)=>m.set(c,k+1));return m}
 function drawSecs(q){if(!q)return 0;const md=new Uint8Array(W*H).fill(BG);let n=0;
   for(let r=1;r<17;r++)for(let c=1;c<49;c++){const p=tilePk(q,md,r,c);if(p)n+=p.length}return n/PPS}
 function renderImgUI(){
@@ -1043,14 +1059,45 @@ function encode(){
     for(let row=r0;row<r1;row++)for(let c=1;c<49;c++){const ps=tilePk(buf,model,row,c);if(!ps)continue;
       const key=rk?.[row]??('p'+page);for(const p of ps){add(t,'draw',p,page,key);cnt[key]=(cnt[key]||0)+1}}
     for(let y=r0*12;y<r1*12;y++)model.set(buf.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
+  // Instant screens: a plain screen with up to 4 colors only needs 2 bits per pixel, so the
+  // 4-bit color numbers hold two screens at once (bits 2-3 and bits 0-1). The color table decides
+  // which pair of bits shows. The next screen is drawn into the hidden pair with XOR (which leaves
+  // the showing pair untouched), then one color-table load swaps them: the screen appears whole.
+  let pm=false,vis=0,prevS=0;const slow=[];
+  const shift=()=>vis?0:2;
+  const planeBuf=(buf,map,p)=>{const o=new Uint8Array(W*H);for(let i=0;i<o.length;i++){const c=map.get(buf[i])??0;o[i]=p?(model[i]&12)|c:(c<<2)|(model[i]&3)}return o};
+  const planePal=(map,p,pi)=>{const pl=palette(pi),cs=[0,1,2,3].map(()=>pl[BG]);map.forEach((c,ix)=>cs[c]=pl[ix]);const q=[...Array(16)].map((_,i)=>cs[p?i&3:i>>2]);return [palPk(30,q,0),palPk(31,q,8)]};
+  const xdiff=(t,target,page,rk,r0=1,r1=17)=>{
+    for(let row=r0;row<r1;row++)for(let c=1;c<49;c++){const ps=xorPk(target,model,row,c);if(!ps)continue;
+      const key=rk?.[row]??('p'+page);for(const p of ps){add(t,'draw',p,page,key);cnt[key]=(cnt[key]||0)+1}}
+    for(let y=r0*12;y<r1*12;y++)model.set(target.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
   T.segs.forEach((g,r)=>{
-    // Screen colors change instantly by reloading the color table (two packets).
-    const np=palette(segPi(g));if(np.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,np,0),r);add(g.s,'pre',palPk(31,np,8),r);pal=np}
     const A=(g.kind==='title'||g.kind==='end')&&animPlan(g);
     drawSeg(g,g.s,tg,false);
-    if(!segBase(g)&&!A){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG)}
     const rk={},r0=g.kind==='page'?rowStart(g.p.lines.length):0;
     if(g.kind==='page')g.p.lines.forEach((i,j)=>{rk[r0+3*j]=rk[r0+3*j+1]=i});
+    const fm=!A&&flatMap(g,tg);
+    if(fm){const pi=segPi(g);
+      if(pm){const hp=1-vis;xdiff(prevS,planeBuf(tg,fm,hp),Math.max(0,r-1),rk);for(const p of planePal(fm,hp,pi))add(g.s,'pre',p,r);vis=hp}
+      else{add(g.s,'pre',pk(2,[0]),r);border=0;for(let k=0;k<16;k++)add(g.s,'pre',pk(1,[0,k]),r);model.fill(0);
+        for(const p of planePal(fm,0,pi))add(g.s,'pre',p,r);vis=0;pm=true;xdiff(g.s,planeBuf(tg,fm,0),r,rk)}
+      pal=null;prevS=g.s;const sh=shift(),keep=sh?3:12;
+      if(g.kind==='page'){
+        g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=r0+3*j,rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0;
+          for(let y=0;y<LH;y++)for(let x=inf.xs;x<TW;x++)if(rs.fill[y*TW+x]){const k=(row*12+y)*W+6+x;model[k]=(model[k]&keep)|(sg<<sh)}
+          inf.strips.forEach((st,k)=>{const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
+            for(let tr=0;tr<2;tr++){const b=bits(rs.fill,tr,c,a,STEP);if(b)add(st,'wipe',tile(38,0,(tx^sg)<<sh,row+tr,c+1,b),r,i)}})});
+        if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,dotRow(g),dotRow(g)+1)}}
+      if(g.kind==='inst'&&S.look.instStyle==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,BARROW(),BARROW()+1)}
+      return}
+    // Leaving instant screens: the color numbers on screen are real colors again once the
+    // normal color table is back, so only the tiles that differ need drawing.
+    if(S.look.instant&&g.kind==='page')slow.push(g.p.pi);
+    if(pm){pm=false;border=-1}
+    prevS=g.s;
+    // Screen colors change instantly by reloading the color table (two packets).
+    const np=palette(segPi(g));if(!pal||np.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,np,0),r);add(g.s,'pre',palPk(31,np,8),r);pal=np}
+    if(!segBase(g)&&!A){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG)}
     diff(g.s,tg,r,rk);
     if(g.kind==='page'){
       g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=r0+3*j,rs=inf.rs,sg=sungIdx(S.lines[i]);
@@ -1073,7 +1120,7 @@ function encode(){
       if(pick.kind==='draw'){cnt[pick.key]--;last[pick.key]=now}
       out.set(pick.pkt,s*24)}}
   const late=[];T.shown.forEach(p=>{let m=0;for(const i of p.lines){const inf=T.info[i];if(inf&&last[i]!=null)m=Math.max(m,last[i]-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
-  return {bytes:out,late,dur};
+  return {bytes:out,late,dur,slow};
 }
 function getENC(){return ENC||(ENC=encode())}
 
@@ -1143,6 +1190,7 @@ function renderChecks(){
   T.shown.filter(p=>p.overlap).forEach(p=>items.push(['bad',`Screen ${p.pi+1} appears before screen ${p.pi} finishes. Mark it later, or unmark it.`]));
   const wide=S.lines.filter(l=>raster(l.text).over).length;
   if(wide)items.push(['bad',`${wide} line${wide>1?'s are':' is'} too long to fit even at the smallest size. Split them in the Lyrics tab.`]);
+  if(ENC&&ENC.slow.length){const n=ENC.slow.length;items.push(['ok',`Instant screens: ${n} screen${n>1?'s have':' has'} a picture or more than 4 colors, so ${n>1?'they draw':'it draws'} in as usual (screen ${ENC.slow.slice(0,6).map(i=>i+1).join(', ')}${n>6?', …':''}).`])}
   if(ENC){ENC.late.forEach(x=>items.push(['bad',`Screen ${x.pi+1} is still drawing ${x.by.toFixed(1)} s after its first line starts. Show it earlier (press B sooner) or use a thinner outline.`]))}
   else items.push(['ok','The drawing-speed check runs when you download, or when Draw like a real CD+G disc is on.']);
   {const p=palette(),L=i=>luma(p[i]),pairs=[[TXT,SUNG,'sung and unsung lyrics','the color wipe'],[TXT,BG,'the lyrics and the background','the lyrics'],[SUNG,BG,'sung lyrics and the background','sung lines']];
@@ -1195,7 +1243,7 @@ function syncLook(){const k=S.look;
   ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).value=k[c]);
   $('#title').value=S.title;$('#artist').value=S.artist;
   $('#offset').value=S.offset;$('#offv').textContent=S.offset.toFixed(2)+' s';
-  $('#box-on').checked=k.boxOn;placeBox();$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
+  $('#box-on').checked=k.boxOn;placeBox();$('#instant').checked=!!k.instant;$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
   $('#c-sung2').value=k.sung2;$('#c-sungb').value=k.sungb;$('#inst-on').checked=k.instOn;$('#inst-style').value=k.instStyle;
   $('#inst-text').value=k.instText;$('#inst-min').value=k.instMin;$('#instv').textContent=k.instMin+' s';$('#end-text').value=k.endText;
   $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
@@ -1229,7 +1277,7 @@ function lookStatus(){const k=S.look;if(!$('#gs-text'))return;
   $('#gs-img').textContent=im.length?im.join(', ').replace(/^./,c=>c.toUpperCase()):'None';
   $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Off';
   const d=S.lines.filter(l=>(l.singer||1)>1).length;$('#gs-duet').textContent=d?`Used on ${d} line${d>1?'s':''}`:'Not used';
-  $('#gs-adv').textContent=`${k.boxOn?'Custom area':'Whole screen'}, ${k.lead} s lead`;
+  $('#gs-adv').textContent=`${k.boxOn?'Custom area':'Whole screen'}, ${k.lead} s lead${k.instant?', instant screens':''}`;
   $('#dep-title').hidden=!k.card;$('#dep-inst').hidden=!k.instOn;$('#dep-box').hidden=!k.boxOn}
 function imagesChanged(){processImages();renderImgUI();changed()}
 
@@ -1349,6 +1397,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-addimg]'),
 $('#c-sung2').addEventListener('input',e=>{S.look.sung2=e.target.value;changed()});
 $('#c-sungb').addEventListener('input',e=>{S.look.sungb=e.target.value;changed()});
 $('#inst-on').addEventListener('change',e=>{S.look.instOn=e.target.checked;lookChanged()});
+$('#instant').addEventListener('change',e=>{S.look.instant=e.target.checked;lookChanged()});
 $('#inst-style').addEventListener('change',e=>{S.look.instStyle=e.target.value;e.target.blur();lookChanged()});
 $('#inst-min').addEventListener('input',e=>{S.look.instMin=+e.target.value;$('#instv').textContent=S.look.instMin+' s';changed()});
 $('#inst-text').addEventListener('input',e=>{S.look.instText=e.target.value;changed()});
