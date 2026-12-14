@@ -204,7 +204,7 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
 .bstep>b{font-size:15px}.bstep>button{justify-self:start}.bstep>span{min-width:0}.okk{color:var(--ok);font-weight:500}.okk::before{content:"✓ "}
 .blist{margin:0;padding-left:22px;display:grid;gap:4px}.blist li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.blist li>span:first-child{flex:1}
 .blist .x{min-height:30px;padding:0 9px;font-size:13px}
-#fl-res li>span small{display:block}#findpan .help .x{min-height:32px;padding:0 10px;font-size:14px;vertical-align:middle}#fl-grab{cursor:grab}a.btn{color:inherit;text-decoration:none}#pubsum small{display:block;color:var(--mut)}#pubprev{max-height:200px;white-space:pre-wrap}#fl-res .best{color:var(--acc);font-weight:500}
+#fl-res li>span small{display:block}#fl-grab{cursor:grab}a.btn{color:inherit;text-decoration:none}#pubsum small{display:block;color:var(--mut)}#pubprev{max-height:200px;white-space:pre-wrap}#fl-res .best{color:var(--acc);font-weight:500}
 .bbar{height:8px;border-radius:4px;background:var(--pan);overflow:hidden}.bbar i{display:block;height:100%;background:var(--acc)}.bbar i.over{background:#c92a2a}
 .cmd{display:block;font-size:13px;background:var(--pan);padding:8px;border-radius:8px;overflow-x:auto;white-space:pre}
 .warnp{color:var(--warn);margin:0;font-size:14px}.bphase{margin:4px 0;font-weight:500}
@@ -238,13 +238,14 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
       <span class="mut">Replaces your lyrics and timing.</span></div>
     <div class="bstep" id="findpan" hidden>
       <b>Find lyrics online</b>
-      <span class="mut">Searches <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, a free, open lyrics database. Lyrics with timing come in already timed, so you only fine-tune them. If LRCLIB has nothing, it asks <a href="https://lyrics.ovh" target="_blank" rel="noopener">lyrics.ovh</a>, which gathers plain lyrics from other sites. The artist, title, album and song length are sent to them; nothing else is.</span>
+      <span class="mut">Searches <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, then <a href="https://lyrics.ovh" target="_blank" rel="noopener">lyrics.ovh</a>. Only the song details are sent.</span>
       <div class="grid2"><label class="f">Artist<input type="text" id="fl-ar" autocomplete="off"></label><label class="f">Song title<input type="text" id="fl-ti" autocomplete="off"></label><label class="f">Album (optional)<input type="text" id="fl-al" autocomplete="off"></label></div>
       <div class="row"><button type="button" class="pri" id="fl-go">Search</button><button type="button" id="fl-x">Close</button><a class="btn" id="fl-web" target="_blank" rel="noopener">Search the web ↗</a><a class="btn" id="fl-gen" target="_blank" rel="noopener">Search Genius ↗</a><span class="mut" id="fl-st" role="status" aria-live="polite"></span></div>
       <ol class="blist" id="fl-res"></ol>
       <div class="bstep" id="fl-clip" hidden><b>Lyrics on your clipboard</b><span class="mut" id="fl-clipprev"></span>
         <div class="row"><button type="button" class="pri" id="fl-clipuse">Use copied lyrics</button><button type="button" id="fl-clipno">Not these</button></div></div>
-      <p class="help">Found them on a web page? Copy the lyrics there, then come back: CD+G Studio offers to use them. Or click <button type="button" class="x" id="fl-paste">Paste copied lyrics</button>. For one-click copying on Genius, drag <a class="btn x" id="fl-grab" href="#">Grab lyrics</a> to your bookmarks bar and click it on the song's page.</p>
+      <div class="row"><button type="button" id="fl-paste">Paste copied lyrics</button><a class="btn" id="fl-grab" href="#">Grab lyrics</a></div>
+      <details class="more"><summary>Lyrics from a web page</summary><p>Copy the lyrics on the page, then come back here and they're offered to you. On Genius, drag <b>Grab lyrics</b> to your bookmarks bar and click it on the song's page to copy them in one go.</p></details>
     </div>
   </div>
 
@@ -387,15 +388,15 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
     </div>
     <p class="mut" id="lrcinfo"></p>
     <h2>Share on LRCLIB <span class="opt">optional</span></h2>
-    <p class="help">Publish this song's timed lyrics to <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, the free lyrics database <b>Find lyrics online</b> searches, so music players and other karaoke makers can use them. Publishing is public and anonymous, and it can't be deleted afterwards. Only publish released songs whose artist has agreed to share the lyrics.</p>
+    <p class="help">Share your timing so others can find it. Publishing is public and can't be undone.</p>
     <div class="row"><button type="button" id="pubbtn" aria-expanded="false" aria-controls="pubpan">Publish to LRCLIB…</button></div>
     <div class="bstep" id="pubpan" hidden>
       <b>Check what will be sent</b>
       <span id="pubsum"></span>
-      <label class="f">Album, exactly as released<input type="text" id="pub-al" autocomplete="off"></label>
+      <label class="f">Album<input type="text" id="pub-al" autocomplete="off"></label>
       <details><summary>Show the timed lyrics</summary><pre class="cmd" id="pubprev"></pre></details>
       <p class="warnp" id="pubwhy"></p>
-      <label class="chk"><input type="checkbox" id="pubok"> The artist agreed to share these lyrics publicly, and the song is released.</label>
+      <label class="chk"><input type="checkbox" id="pubok"> The artist agreed, and the song is out</label>
       <div class="row"><button type="button" class="pri" id="pubgo" disabled>Publish</button><button type="button" id="pubx">Cancel</button></div>
       <span class="mut" id="pubst" role="status" aria-live="polite"></span>
     </div>
@@ -1490,7 +1491,7 @@ function applyLRC(txt,from){const L=importLRC(txt);
 function applyPlain(txt,from){const text=txt.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();if(!text)return false;
   preImport=proj();S.lines=[];setLyrics(text,false);
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
-  S.cur=null;syncLook();changed();flash(`Added the lyrics from ${from}. They have no timing yet: time them in the Timing tab.`);return true}
+  S.cur=null;syncLook();changed();flash(`Added the lyrics from ${from}. Time them in the Timing tab.`);return true}
 $('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   let ok;try{ok=applyLRC(await f.text(),f.name)}catch(err){flash('Could not read that file.');return}
   if(!ok)flash('No timed lines found in that file.')});
@@ -1542,7 +1543,7 @@ const LYR=(()=>{
       (await get('search',{track_name:q.title,artist_name:q.artist})||[]).forEach(add);
       if(seen.size<3&&q.artist)(await get('search',{q:q.artist+' '+q.title})||[]).forEach(add)}
     const out=[...seen.values()].map(r=>wrap(r,q)).filter(x=>x.score>=30).sort((a,b)=>b.score-a.score);
-    if(!out.some(x=>x.kind!=='none')&&q.artist&&opt.fallback!==false){opt.onStatus?.('LRCLIB has nothing. Asking lyrics.ovh…');
+    if(!out.some(x=>x.kind!=='none')&&q.artist&&opt.fallback!==false){opt.onStatus?.('Trying lyrics.ovh…');
       const t=await ovh(q.artist,q.title);if(t)out.push({source:'lyrics.ovh',title:q.title,artist:q.artist,album:'',duration:null,kind:'text',lengthDiff:null,score:0,lrc:null,plain:t})}
     return out}
   // lyrics.ovh: plain text only. It asks LRCLIB first and then copies lyrics from other lyrics sites (NetEase, eLyrics...),
@@ -1615,15 +1616,15 @@ async function runFind(){const q={artist:$('#fl-ar').value,title:$('#fl-ti').val
   try{FL=(await LYR.find(q,{onStatus:m=>$('#fl-st').textContent=m})).slice(0,6)}
   catch(e){FL=[];$('#fl-st').textContent=e.message==='offline'?"Couldn't reach LRCLIB. Check your internet connection and try again.":e.message==='busy'?'LRCLIB is busy right now. Try again in a minute.':"Couldn't search: "+e.message+'.';$('#fl-go').disabled=false;return}
   $('#fl-go').disabled=false;
-  if(!FL.length){$('#fl-st').textContent='Neither LRCLIB nor lyrics.ovh has lyrics for that song. Check the spelling, or use Search the web or Search Genius to find them, then paste them into the lyrics box.';return}
-  $('#fl-st').textContent=`${FL.length} match${FL.length>1?'es':''}. The best is first.`;
+  if(!FL.length){$('#fl-st').textContent='No lyrics found. Try Search the web, copy them there, and come back.';return}
+  $('#fl-st').textContent='';
   $('#fl-res').innerHTML=FL.map((r,i)=>{const d=r.lengthDiff,dd=d==null?'':Math.abs(d)<=2?' · same length as your MP3':` · ${Math.round(Math.abs(d))} s ${d>0?'longer':'shorter'} than your MP3`;
     return `<li><span><b>${esc(r.title)}</b> · ${esc(r.artist)}${r.album?' · '+esc(r.album):''}${r.duration?' · '+flLen(r.duration):''}<small>${i===0?'<span class="best">Best match</span> · ':''}${flKind[r.kind]}${dd} · from ${esc(r.source)}</small></span>${r.kind==='none'?'':`<button type="button" class="x" data-fl="${i}">Use</button>`}</li>`}).join('')}
 function useFound(r){const from=`${r.source} (${r.title} by ${r.artist})`;
   if(S.lyrics===SAMPLE||!S.title){S.title=r.title||S.title;S.artist=r.artist||S.artist}
   const ok=r.lrc?applyLRC(r.lrc,from):r.plain?applyPlain(r.plain,from):false;
   if(!ok){flash('That match has no lyrics to use.');return false}
-  if(r.lrc&&r.lengthDiff!=null&&Math.abs(r.lengthDiff)>2)flash(`Imported from ${r.source}. That version is ${Math.round(Math.abs(r.lengthDiff))} s ${r.lengthDiff>0?'longer':'shorter'} than your MP3, so check the timing in the Timing tab.`);
+  if(r.lrc&&r.lengthDiff!=null&&Math.abs(r.lengthDiff)>2)flash(`Imported from ${r.source}. That version is ${Math.round(Math.abs(r.lengthDiff))} s ${r.lengthDiff>0?'longer':'shorter'} than your MP3. Check the timing.`);
   return true}
 LYR.use=useFound;
 $('#findbtn').addEventListener('click',()=>openFind($('#findpan').hidden));
@@ -1721,9 +1722,9 @@ let PUB=null;
 function openPub(on){$('#pubpan').hidden=!on;$('#pubbtn').setAttribute('aria-expanded',on);if(!on)return;
   PUB={stage:'check'};$('#pubok').checked=false;$('#pubst').textContent='';$('#pub-al').value=$('#pub-al').value||S.album||'';renderPub()}
 function renderPub(){if($('#pubpan').hidden)return;const why=[];
-  if(!S.song||!isFinite(au.duration))why.push('load the MP3 (LRCLIB needs its exact length)');
-  if(!S.title.trim()||!S.artist.trim())why.push('fill in the title and artist (Look tab)');
-  if(!$('#pub-al').value.trim())why.push('type the album name');
+  if(!S.song||!isFinite(au.duration))why.push('load the MP3');
+  if(!S.title.trim()||!S.artist.trim())why.push('add the title and artist');
+  if(!$('#pub-al').value.trim())why.push('add the album');
   const P=why.length?null:lrclibPayload();if(P&&P.untimed)why.push(`time every line (${P.untimed} still untimed)`);
   $('#pubsum').innerHTML=`<b>${esc(S.title||'No title')}</b> · ${esc(S.artist||'No artist')}${S.song&&isFinite(au.duration)?' · '+flLen(au.duration):''}`+(P&&!P.untimed?`<small>${S.lines.length} lines with ${P.wordTimed?'word':'line'} timing</small>`:'');
   $('#pubprev').textContent=P&&!P.untimed?(P.body.syncedLyrics):'';
@@ -1733,13 +1734,13 @@ function renderPub(){if($('#pubpan').hidden)return;const why=[];
 async function runPub(){if($('#pubgo').disabled)return;const st=m=>$('#pubst').textContent=m,P=lrclibPayload();
   const was=PUB.stage;PUB.stage='busy';renderPub();
   try{
-    if(was!=='exists'){st('Checking whether LRCLIB already has this song…');
+    if(was!=='exists'){st('Checking LRCLIB…');
       const r=(await LYR.find({artist:P.body.artistName,title:P.body.trackName,album:P.body.albumName,duration:au.duration},{alternatives:false,fallback:false}))[0];
-      if(r&&Math.abs(r.lengthDiff??99)<=2&&r.kind!=='none'){PUB.stage='exists';st(`LRCLIB already has ${{word:'word-timed',line:'line-timed',text:'untimed'}[r.kind]} lyrics for this song. Publishing adds yours as a newer version; the old one is kept. Check them first with Find lyrics online.`);renderPub();return}}
-    st('Getting a publish ticket from LRCLIB…');const ch=await LYR.challenge();
-    st('Solving LRCLIB’s anti-spam puzzle. This can take up to a minute on a slower computer…');const nonce=await solvePow(ch.prefix,ch.target);
+      if(r&&Math.abs(r.lengthDiff??99)<=2&&r.kind!=='none'){PUB.stage='exists';st(`LRCLIB already has ${{word:'word-timed',line:'line-timed',text:'untimed'}[r.kind]} lyrics for this song. Yours would be added as a newer version.`);renderPub();return}}
+    const ch=await LYR.challenge();
+    st('Publishing… this can take up to a minute.');const nonce=await solvePow(ch.prefix,ch.target);
     st('Publishing…');await LYR.publish(P.body,ch.prefix+':'+nonce);
-    PUB.stage='done';st('Published. It shows up in LRCLIB searches within a minute.');$('#pubok').checked=false;flash('Published to LRCLIB.')}
+    PUB.stage='done';st('Published.');$('#pubok').checked=false;flash('Published to LRCLIB.')}
   catch(e){PUB.stage='check';st(e.message==='offline'?"Couldn't reach LRCLIB. Check your internet connection and try again.":"Couldn't publish: "+e.message+'. Nothing was published.')}
   renderPub()}
 $('#pubbtn').addEventListener('click',()=>openPub($('#pubpan').hidden));
