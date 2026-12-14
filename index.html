@@ -217,6 +217,7 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
 #songs .x{min-height:30px;padding:0 9px;font-size:13px}.sbt{display:flex;gap:4px}
 .bcsteps{padding-left:22px;margin:6px 0}.bcsteps li{margin:4px 0}.bcsteps .btn{min-height:36px;cursor:grab;vertical-align:middle;text-decoration:none;color:inherit}
 textarea.bcpaste{min-height:64px}
+.aplist{display:grid;gap:2px}.aplist .chk{min-height:40px}.aplist .mut{margin-left:6px}
 #checks li.warn{border-color:var(--warn)}#checks li.warn::before{content:"!";background:var(--warn)}.bphase{margin:4px 0;font-weight:500}
 #bpct{width:100%;height:10px;accent-color:var(--acc)}.blog{font-size:12px;max-height:110px;overflow:auto;background:var(--pan);border-radius:8px;padding:8px;margin:0;white-space:pre-wrap}
 #checks{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
@@ -384,6 +385,11 @@ textarea.bcpaste{min-height:64px}
       <label class="f">Show each screen before its first line: <span id="leadv"></span>
         <input class="r" type="range" id="lead" min="1" max="6" step="0.5"></label>
       <p class="help">For screens you didn't mark with <b>B</b> while tapping.</p>
+    </div></details>
+    <details class="grp" id="g-apply" hidden><summary><h2 class="gt">Use on other songs</h2><span class="gs" id="gs-apply"></span></summary><div class="gb">
+      <div id="aplist" class="aplist"></div>
+      <div class="row"><label class="chk"><input type="checkbox" id="ap-look" checked> Colors and text</label><label class="chk"><input type="checkbox" id="ap-img" checked> Images</label></div>
+      <div class="row"><button class="pri" type="button" id="apgo" disabled>Apply</button></div>
     </div></details>
   </div>
   <div class="tab" id="t-export">
@@ -1319,6 +1325,7 @@ function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
 /* ---------- events ---------- */
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   $$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));
+  if(b.dataset.tab==='look')renderApply();
   if(b.dataset.tab==='look'&&!S.look.seen){S.look.seen=true;saveSoon();stepTicks()}
   placeBox();if(b.dataset.tab==='export'){renderChecks();if(DESK?.childProcess){BURN.checked=false;renderBurn()}}b.blur()}));
 let audioFor=null;document.addEventListener('click',e=>{const l=e.target.closest('[data-sfor]');if(l)audioFor=l.dataset.sfor});
@@ -2092,7 +2099,7 @@ function renderSongs(){const box=$('#songs');if(!box)return;syncCur();const t=di
   box.innerHTML=DISC.songs.map((s,i)=>`<li class="${s.id===DISC.cur?'on':''}"><button type="button" class="sname" data-sopen="${s.id}"${s.id===DISC.cur?' aria-current="true"':''}><b>${esc(s.title||'Untitled')}</b><span class="mut">${esc([s.artist,s.album].filter(Boolean).join(' · '))}</span></button>
     ${s.mp3?`<span class="mut">${mmss(s.dur)}</span>`:`<label class="btn x" for="song" data-sfor="${s.id}">Add audio</label>`}<span class="sst ${s.lines&&s.timed>=s.lines?'done':''}">${!s.lyr?'No lyrics':s.timed?(s.timed>=s.lines?'Timed':`${s.timed}/${s.lines} lines`):'Not timed'}</span>
     <span class="sbt"><button type="button" class="x" data-smv="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" class="x" data-smv="${i}" data-d="1" aria-label="Move down"${i<DISC.songs.length-1?'':' disabled'}>↓</button><button type="button" class="x" data-srm="${s.id}" aria-label="Remove ${esc(s.title||'song')}">✕</button></span></li>`).join('');
-  $('#nosongs').hidden=!!DISC.songs.length;$('#discsum').hidden=!DISC.songs.length;$('#dlall').disabled=!DISC.songs.length;$('#dlall').hidden=!DISC.songs.length;renderDL()}
+  $('#nosongs').hidden=!!DISC.songs.length;$('#discsum').hidden=!DISC.songs.length;$('#dlall').disabled=!DISC.songs.length;$('#dlall').hidden=!DISC.songs.length;renderDL();if($('#t-look').classList.contains('on'))renderApply()}
 // Bookmark that copies the album page's JSON-LD (titles + lyrics) to the clipboard.
 const BCBM=`(()=>{const s=[...document.querySelectorAll('script[type="application/ld+json"]')].find(x=>/"byArtist"/.test(x.textContent));if(!s){alert('Open a Bandcamp album or song page first.');return}const t=s.textContent,n=(t.match(/"lyrics"/g)||[]).length,m='Copied lyrics for '+n+' song'+(n===1?'':'s')+'. Paste them into CD+G Studio.';navigator.clipboard.writeText(t).then(()=>alert(m),()=>prompt('Copy this, then paste it into CD+G Studio:',t))})()`;
 $('#bcbm').href='javascript:'+encodeURIComponent(BCBM);
@@ -2109,6 +2116,23 @@ $('#songs').addEventListener('click',async e=>{const o=e.target.closest('[data-s
 document.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
 document.addEventListener('drop',async e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();addFiles(await droppedItems(e.dataTransfer))});
 $('#addfolder').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+
+
+/* ---------- copy this song's look to other songs ---------- */
+// Pick songs one by one, so songs with their own look aren't overwritten by accident.
+const lookKey=(k,img)=>JSON.stringify([k.bg,k.text,k.sung,k.out,k.title,k.font,img?.bg||null]);
+async function renderApply(){const g=$('#g-apply');if(!g)return;const others=DISC.songs.filter(s=>s.id!==DISC.cur);g.hidden=!DISC.cur||!others.length;if(g.hidden)return;
+  const mine=lookKey(S.look,S.img),rows=[];
+  for(const s of others){const p=await dbGet('proj',s.id);const same=p&&lookKey({...S.look,...p.look},p.img)===mine;
+    rows.push(`<label class="chk"><input type="checkbox" value="${s.id}"${same?' disabled':''}> ${esc(s.title||'Untitled')}<span class="mut">${same?'same look':p&&p.look?'different look':''}</span></label>`)}
+  const keep=new Set($$('#aplist input:checked').map(i=>i.value));$('#aplist').innerHTML=rows.join('');$$('#aplist input').forEach(i=>{if(keep.has(i.value)&&!i.disabled)i.checked=true});
+  apSync()}
+function apSync(){const n=$$('#aplist input:checked').length,what=$('#ap-look').checked||$('#ap-img').checked;$('#apgo').disabled=!n||!what;$('#apgo').textContent=n?`Apply to ${n} song${n>1?'s':''}`:'Apply';$('#gs-apply').textContent=''}
+$('#g-apply').addEventListener('change',apSync);
+$('#apgo').addEventListener('click',async()=>{const ids=$$('#aplist input:checked').map(i=>i.value),look=$('#ap-look').checked,img=$('#ap-img').checked;
+  for(const id of ids){const s=DISC.songs.find(x=>x.id===id);if(!s)continue;const p=(await dbGet('proj',id))||freshProj(s);
+    if(look)p.look=JSON.parse(JSON.stringify(S.look));if(img)p.img={...S.img};await dbPut('proj',id,p)}
+  flash(`Copied this look to ${ids.length} song${ids.length>1?'s':''}.`);$$('#aplist input').forEach(i=>i.checked=false);renderApply()});
 
 /* ---------- start ---------- */
 function seedSample(){let t=4;S.pages.forEach((pg,pi)=>{if(pi)t+=2.5;

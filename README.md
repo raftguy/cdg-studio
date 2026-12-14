@@ -69,6 +69,7 @@ Settings are in seven groups. The first two are open; click any group's title to
 - **Text and colors:** font, outline and size (long lines shrink to fit). Pick a **Color preset** to start from, then adjust any color below it. **Black & white TV** reads well on black-and-white karaoke monitors.
 - **Title and end screens:** song title and artist, whether to show a title screen and its words (turn the words off if your title image has its own), and an end-screen message.
 - **Images:** a background, a title-screen image and an end-screen image. The title and end screens can use an animated GIF. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. The **color budget** shows how the 16 colors a CD+G screen can use are shared.
+- **Use on other songs** (with more than one song) copies this song's colors, text settings and images to the songs you tick. Songs that already look the same are greyed out.
 - **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message.
 - **Screen by screen:** pick a screen to give it its own colors or image (the same options as **More** on that screen in Timing).
 - **Second singer:** sung colors for singer 2 and for lines both singers share.
