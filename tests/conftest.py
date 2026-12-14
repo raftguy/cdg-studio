@@ -25,6 +25,9 @@ def editor(browser):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: m.type == "error" and errors.append(m.text))
+    # Chrome would open a "save as" dialog for every download, which a test can't answer.
+    # Without the picker the editor falls back to a plain browser download.
+    page.add_init_script("delete window.showSaveFilePicker; delete window.showDirectoryPicker")
     page.goto("file://" + os.path.join(ROOT, "index.html"))
     page.wait_for_function("document.querySelector('#lyr').value !== ''")  # the script has run
     yield page

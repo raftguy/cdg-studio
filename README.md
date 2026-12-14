@@ -37,7 +37,7 @@ The top bar has **Songs**, the song you're editing, and **Project** (save or ope
 - MP3s are used as they are. FLAC, WAV, AIFF, AAC and Ogg are converted to MP3 320 (Apple Lossless only in Safari). The converter, [lamejs](https://github.com/zhuker/lamejs) (LGPL), is built into the page.
 - The disc total shows against 80:00, with a warning before it won't fit on a CD-R.
 - **Finish the disc** lists what isn't ready yet, and **Download all songs (.zip)** gives you every song's files, numbered for the Burn CD+G helper.
-- In Chrome and Edge, **Change** next to "Saves to" sends downloads to a folder you pick, such as the helper's **Songs to burn** folder, instead of Downloads.
+- In Chrome and Edge, every download asks where to save the file, so you can put songs straight into the helper's **Songs to burn** folder. Other browsers save to your Downloads folder.
 - **Copy a look to other songs** copies the colors, text settings and images of the song you're editing to the songs you tick. Songs that already look the same are greyed out.
 
 ![The Songs page: numbered tracks with what each still needs, and the Finish the disc card](docs/screenshots/songs.png)

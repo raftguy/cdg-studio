@@ -114,7 +114,6 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
       <h3 id="fdh">Finish the disc</h3>
       <ul id="discready"></ul>
       <button type="button" class="pri" id="dlall" disabled>Download all songs (.zip)</button>
-      <div class="row dlwhere" hidden></div>
       <p class="mut" id="dlallinfo"></p>
       <button type="button" id="toburn">How to burn the disc</button>
     </div>
@@ -548,7 +547,6 @@ textarea.bcpaste{min-height:64px}
     <label class="f">Disc format<select id="fmt"><option value="cdg">CD+G</option><option value="cdeg">CD+EG (256-color images)</option></select></label>
     <p class="help" id="fmthelp"></p>
     <div class="row"><button class="pri" id="dlzip" type="button">Download song files (.zip)</button><button id="dlsep" type="button" hidden>Download .cdg and .mp3 separately</button></div>
-    <div class="row dlwhere" hidden></div>
     <p class="mut" id="outinfo"></p>
     <h2 id="burnh">3. Burn to CD</h2>
     <div id="burnbox"></div>
@@ -2425,20 +2423,18 @@ const baseName=()=>((S.artist?S.artist+' - ':'')+(S.title||'Karaoke')).replace(/
 const standalone=()=>true;
 function browserSave(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));
   a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
-// Downloads go to the browser's Downloads folder, or to a folder the user picked (Chrome and Edge).
-const DL={dir:null};
-async function dlReady(){const d=DL.dir;if(!d)return false;try{const o={mode:'readwrite'};
-  if(!d.queryPermission||await d.queryPermission(o)==='granted')return true;return await d.requestPermission(o)==='granted'}catch(e){return false}}
-async function saveFile(name,data){
-  if(DL.dir&&await dlReady()){try{const w=await(await DL.dir.getFileHandle(name.replace(/[\/\\:*?"<>|]+/g,''),{create:true})).createWritable();
-      await w.write(data instanceof Blob?data:new Blob([data]));await w.close();flash(`Saved ${name} to ${DL.dir.name}.`);return true}
-    catch(e){flash(`Couldn't save to ${DL.dir.name}, so it went to Downloads.`);browserSave(name,data);return true}}
+// Every download asks where to save, in browsers that can (Chrome and Edge). Others use the browser's own download.
+// pickDest runs before any slow work, while the click still counts as the user's; false means they cancelled.
+const cleanName=n=>n.replace(/[\/\\:*?"<>|]+/g,'');
+async function pickDest(name){if(!standalone()||!window.showSaveFilePicker)return null;
+  try{return await window.showSaveFilePicker({id:'cdg-downloads',suggestedName:cleanName(name)})}catch(e){if(e&&e.name==='AbortError'){flash('Save cancelled.');return false}return null}}
+async function writeTo(h,data){const w=await h.createWritable();await w.write(data instanceof Blob?data:new Blob([data]));await w.close()}
+async function saveFile(name,data,dest){
+  if(dest===undefined)dest=await pickDest(name);
+  if(dest===false)return false;
+  if(dest){try{await writeTo(dest,data);flash(`Saved ${dest.name}.`);return true}catch(e){}}
   browserSave(name,data);flash('Saved '+name+' to your Downloads folder.');return true}
-function renderDL(){for(const el of $$('.dlwhere')){el.hidden=!window.showDirectoryPicker||!!(el.closest('#songspage')&&!DISC.songs.length);
-  el.innerHTML=`<span class="mut">Saves to <b>${esc(DL.dir?DL.dir.name:'Downloads')}</b></span><button type="button" data-dlpick>Change</button>${DL.dir?'<button type="button" data-dlreset>Use Downloads</button>':''}`}}
-document.addEventListener('click',async e=>{
-  if(e.target.closest('[data-dlpick]')){try{const d=await window.showDirectoryPicker({id:'cdg-downloads',mode:'readwrite'});DL.dir=d;dbPut('meta','dlfolder',d);renderDL();flash(`Downloads will go to ${d.name}.`)}catch(err){if(err.name!=='AbortError')flash("Couldn't use that folder.")}}
-  if(e.target.closest('[data-dlreset]')){DL.dir=null;dbPut('meta','dlfolder',null);renderDL()}});
+const renderDL=()=>{};
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
 function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
@@ -2973,11 +2969,15 @@ async function outFiles(){const E=getENC(),files=[{name:baseName()+'.cdg',data:E
   if(S.song)files.push({name:baseName()+'.mp3',data:new Uint8Array(await S.song.arrayBuffer())});
   renderChecks();$('#outinfo').textContent=`CD+G track: ${fmt(E.dur)}, ${(E.bytes.length/1048576).toFixed(1)} MB.`;return files}
 $('#dlzip').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;
-  try{if(await saveFile(baseName()+'.zip',zip(await outFiles()))){exported=true;stepTicks();celebrate()}}catch(err){flash('Could not build the file: '+err.message)}
+  try{const dest=await pickDest(baseName()+'.zip');if(dest!==false&&await saveFile(baseName()+'.zip',zip(await outFiles()),dest)){exported=true;stepTicks();celebrate()}}catch(err){flash('Could not build the file: '+err.message)}
   btn.disabled=false});
 $('#dlsep').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;
-  try{const fs=await outFiles();if(DL.dir&&await dlReady())for(const f of fs)await saveFile(f.name,f.data);else{fs.forEach((f,i)=>setTimeout(()=>browserSave(f.name,f.data),i*600));
-    flash(`Saved ${fs.map(f=>f.name).join(' and ')} to your Downloads folder.`)}exported=true;stepTicks();celebrate()}catch(err){flash('Could not build the files: '+err.message)}
+  try{let dir=null;if(standalone()&&window.showDirectoryPicker){try{dir=await window.showDirectoryPicker({id:'cdg-downloads',mode:'readwrite'})}catch(e){if(e&&e.name==='AbortError'){flash('Save cancelled.');btn.disabled=false;return}}}
+    const fs=await outFiles();
+    if(dir){for(const f of fs)await writeTo(await dir.getFileHandle(cleanName(f.name),{create:true}),f.data);flash(`Saved ${fs.map(f=>f.name).join(' and ')} to ${dir.name}.`)}
+    else if(!standalone())for(const f of fs)await saveFile(f.name,f.data);
+    else{fs.forEach((f,i)=>setTimeout(()=>browserSave(f.name,f.data),i*600));flash(`Saved ${fs.map(f=>f.name).join(' and ')} to your Downloads folder.`)}
+    exported=true;stepTicks();celebrate()}catch(err){flash('Could not build the files: '+err.message)}
   btn.disabled=false});
 /* ---------- LRC export ---------- */
 const lrcT=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=(t-m*60).toFixed(2);return String(m).padStart(2,'0')+':'+s.padStart(5,'0')};
@@ -3339,7 +3339,7 @@ $('#pubbtn').addEventListener('click',()=>openPub($('#pubpan').hidden));
 $('#pubx').addEventListener('click',()=>{openPub(false);$('#pubbtn').focus()});
 $('#pubok').addEventListener('change',renderPub);$('#pub-al').addEventListener('input',()=>{if(PUB.stage==='exists')PUB.stage='check';renderPub()});
 $('#pubgo').addEventListener('click',runPub);
-setTimeout(()=>{if(standalone()){$('#dlsep').hidden=false;$('#outinfo').textContent='If your browser asks whether to allow multiple downloads, choose Allow.'}},1500);
+setTimeout(()=>{if(standalone()){$('#dlsep').hidden=false;$('#outinfo').textContent=window.showDirectoryPicker?'Separate files go into a folder you pick.':'If your browser asks whether to allow multiple downloads, choose Allow.'}},1500);
 const typing=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search',''].includes(el.type))||el.isContentEditable);
 /* ---------- keys: customizable, and a held key only counts once ---------- */
 // [id, what it does, short legend label, default keys, works outside the Timing tab]
@@ -3638,7 +3638,7 @@ async function renderBurn(){const box=$('#burnbox');if(!box)return;
       <details class="more"><summary>More about the helper</summary><p>Click Yes when Windows asks to let it make changes. If Windows says it protected your PC, click More info, then Run anyway.</p></details>`:`<p class="help">For any Mac: unzip it, put your song .zip files in <b>Songs to burn</b>, and double-click <b>Burn CD+G.command</b>.</p>
       <details class="more"><summary>More about the helper</summary><p>The first time, right-click <b>Burn CD+G.command</b> and choose Open, because macOS can't check where it came from.</p><p>It installs the free burning tool it needs, finds your burner and burns the disc.</p></details>`}`;
     $('#binst')?.addEventListener('click',async()=>{try{const r=inst==='installed'&&DESK.install.open?await DESK.install.open():await DESK.install.request();if(r==='failed'||r==='unavailable')flash('The app could not be installed here.')}catch(e){flash('Could not install: '+e.message)}renderBurn()});
-    $('#bhelp').addEventListener('click',async()=>{const z=await helperZip();if(standalone()){browserSave('Burn CD+G.zip',z);flash('Saved Burn CD+G.zip to your Downloads folder.')}else saveFile('Burn CD+G.zip',z)});
+    $('#bhelp').addEventListener('click',async()=>{const dest=await pickDest('Burn CD+G.zip');if(dest!==false)saveFile('Burn CD+G.zip',await helperZip(),dest)});
     return}
   let st='unavailable';try{st=await DESK.permissions.state('full-access')}catch(e){}
   if(st!=='granted'){
@@ -3988,15 +3988,16 @@ async function removeSong(id){const i=DISC.songs.findIndex(s=>s.id===id);if(i<0)
   if(id===DISC.cur){const next=DISC.songs[i+1]||DISC.songs[i-1];if(next)await openSong(next.id);else{DISC.cur=null;setSong(null);changed()}}
   DISC.songs.splice(i,1);await dbDel(id);saveDisc();renderSongs();flash(`Removed ${s.title||'the song'} from this disc.`)}
 // Every song on the disc as numbered MP3+G pairs in one .zip, ready for the Burn CD+G helper.
-async function downloadAll(btn){if(!DISC.songs.length)return;await dlReady();btn.disabled=true;const back=DISC.cur,files=[],skip=[];
+async function downloadAll(btn){if(!DISC.songs.length)return;
+  const al=DISC.songs.find(s=>s.album)?.album,ar=DISC.songs[0]?.artist,name=cleanName((ar?ar+' - ':'')+(al||'CD+G disc')).trim();
+  const dest=await pickDest(name+'.zip');if(dest===false)return;btn.disabled=true;const back=DISC.cur,files=[],skip=[];
   try{for(const[i,s]of DISC.songs.entries()){$('#dlallinfo').textContent=`Building ${i+1} of ${DISC.songs.length}: ${s.title}…`;
       await openSong(s.id);await metaReady();if(!S.song){skip.push(s.title);continue}
       if(!getTL().info.some(Boolean))skip.push(s.title+' (no timed lyrics)');
       const stem=p2(i+1)+' '+baseName();files.push({name:stem+'.cdg',data:getENC().bytes},{name:stem+'.mp3',data:new Uint8Array(await S.song.arrayBuffer())});
       await new Promise(r=>setTimeout(r,0))}
     if(back)await openSong(back);
-    const al=DISC.songs.find(s=>s.album)?.album,ar=DISC.songs[0]?.artist,name=((ar?ar+' - ':'')+(al||'CD+G disc')).replace(/[\/\\:*?"<>|]+/g,'').trim();
-    await saveFile(name+'.zip',zip(files));
+    await saveFile(name+'.zip',zip(files),dest);
     $('#dlallinfo').textContent=skip.length?`Not ready yet: ${skip.join(', ')}.`:''}
   catch(e){flash('Could not build the disc: '+e.message);$('#dlallinfo').textContent=''}
   btn.disabled=false}
@@ -4089,7 +4090,7 @@ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){
 if(saved){try{loadProj(saved);$('#sampnote').hidden=saved.lyrics===SAMPLE?false:true}catch(e){saved=null}}
 if(!saved){setLyrics(SAMPLE,false);seedSample();$('#lyr').value=SAMPLE;S.cur={l:0,k:0};syncLook();changed()}renderBurn();
 try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&Array.isArray(d.songs)){DISC.songs=d.songs.filter(s=>s&&typeof s.id==='string');DISC.cur=DISC.songs.some(s=>s.id===d.cur)?d.cur:null}}catch(e){}
-renderDL();dbGet('meta','dlfolder').then(d=>{if(d){DL.dir=d;renderDL()}});
+
 renderSongs();if(DISC.cur)dbGet('audio',DISC.cur).then(f=>{if(f&&!S.song){setSong(f);flash('')}renderSongs()});lastML=maxLines();placeBox();paintAuto();
 renderStrip();showSongs(DISC.songs.length?!DISC.cur:(S.lyrics===SAMPLE&&!S.song));
 requestAnimationFrame(frame);
