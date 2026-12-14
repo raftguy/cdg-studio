@@ -146,7 +146,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .gb>label.f,.gb>div>label.f{margin-top:12px}
 .gb{padding:0 0 20px}
 .gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}
-.psel{max-width:320px;margin-bottom:10px}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
+.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
 
 textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
@@ -383,6 +383,11 @@ textarea.bcpaste{min-height:64px}
         <label class="f">Detail<select id="idet"><option value="2">Low (draws fastest)</option><option value="3">Medium</option><option value="5">High (draws slowest)</option></select></label>
       </div>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="idith"> Smooth shading</label>
+      <div class="grid2">
+        <label class="f">Border<select id="bmode"><option value="image">Filled from image</option><option value="pick">Pick a color</option></select></label>
+        <label class="sw bdpick" id="bpickw" hidden><input type="color" id="bcolor"> Border color</label>
+      </div>
+      <p class="help" id="bdhelp"></p>
       <p class="help" id="imgcost"></p>
       <p class="help">Images are simplified to a few flat colors. A 3:2 image (like 1200 × 800) fits with no cropping.</p>
       <details class="more"><summary>More about images</summary>
@@ -1300,7 +1305,7 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',img:{bg:null,title:null,end:null}};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',img:{bg:null,title:null,end:null}};
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],slot:new Map(),shared:[],locked:new Set(),cover:new Map(),moved:new Map(),base:5,key:''};
 let TL=null,ENC=null,DEC=null,undoStack=[],lastNudge=0,need=true,openCol=null;
 let openMenu=null;
@@ -1624,7 +1629,7 @@ function b64toU8(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for
 function thumbURL(u){let t=IMG.thumbs.get(u);if(t)return t;
   t=URL.createObjectURL(new Blob([b64toU8(u)],{type:u.slice(5,u.indexOf(';'))}));IMG.thumbs.set(u,t);return t}
 // CD+G players only show pictures in the middle 288x192; the outer edge is a one-color border.
-// So pictures are fitted inside that area, with a dark border around them.
+// So pictures are fitted inside that area, and the border around them is filled to match (see setBorder).
 const IW=288,IH=192,IX=6,IY=12;
 const cover=(src,sw,sh)=>{const c=document.createElement('canvas');c.width=IW;c.height=IH;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,IW,IH);
   const fit=S.look.imgFit==='fit',s=fit?Math.min(IW/sw,IH/sh):Math.max(IW/sw,IH/sh),w=sw*s,h=sh*s,ox=(IW-w)/2,oy=(IH-h)/2;
@@ -1636,11 +1641,18 @@ const cover=(src,sw,sh)=>{const c=document.createElement('canvas');c.width=IW;c.
   const f=document.createElement('canvas');f.width=W;f.height=H;const fx=f.getContext('2d');fx.drawImage(c,IX,IY);
   return {c,x,data:fx.getImageData(0,0,W,H).data}};
 const inBorder=i=>{const x=i%W,y=(i/W)|0;return x<IX||x>=W-IX||y<IY||y>=H-IY};
-// Behind an image the border reuses the darkest color already on screen (often the outline's
-// black), so it reads as plain dark edges and never takes a color slot of its own.
-function setBorder(q){const p=palette(null);let b=BG,bl=1e9;
-  p.forEach((c,i)=>{const l=c[0]*.299+c[1]*.587+c[2]*.114;if(l<bl){bl=l;b=i}});
-  for(let i=0;i<q.length;i++)if(inBorder(i))q[i]=b;return q}
+// Behind an image the CD+G border (the strip around the picture area) is one color.
+// Filled from image (the default) uses the color seen most along the image's own edges, so the
+// picture seems to reach the edge of the TV. Pick a color uses the closest color already on
+// screen, so the border never takes one of the 16 colors for itself.
+function setBorder(q){let b=BG;
+  if(S.look.borderMode==='pick'){const p=palette(null),t=q4(S.look.borderColor||'#000000');let bd=1e9;
+    p.forEach((c,i)=>{const d=(c[0]-t[0])**2+(c[1]-t[1])**2+(c[2]-t[2])**2;if(d<bd){bd=d;b=i}})}
+  else{const cnt=new Map();
+    for(let x=IX;x<W-IX;x++)for(const y of[IY,IY+1,H-IY-2,H-IY-1]){const v=q[y*W+x];cnt.set(v,(cnt.get(v)||0)+1)}
+    for(let y=IY;y<H-IY;y++)for(const x of[IX,IX+1,W-IX-2,W-IX-1]){const v=q[y*W+x];cnt.set(v,(cnt.get(v)||0)+1)}
+    b=[...cnt.entries()].sort((a,c)=>c[1]-a[1])[0][0]}
+  IMG.border=b;for(let i=0;i<q.length;i++)if(inBorder(i))q[i]=b;return q}
 /* ---------- GIF decoding (frames for animated title and end screens) ---------- */
 function lzw(data,mcs,npix){const out=new Uint8Array(npix),clear=1<<mcs,eoi=clear+1,prefix=new Int16Array(4096),suffix=new Uint8Array(4096),stk=new Uint8Array(4097);
   for(let i=0;i<clear;i++){prefix[i]=-1;suffix[i]=i}
@@ -2226,7 +2238,11 @@ function renderScrEdit(){const sel=$('#scr-pick');if(!sel)return;const n=S.pages
 function stepTicks(){const T=getTL(),n=S.lines.length,own=n>0&&S.lyrics!==SAMPLE,done={songs:!!S.song,lyrics:own,timing:own&&T.info.every(Boolean),look:!!S.look.seen,export:exported};
   $$('[data-tab]').forEach(b=>{const d=!!done[b.dataset.tab];b.classList.toggle('done',d);b.setAttribute('aria-label',b.querySelector('.tl').textContent+(d?', done':''))})}
 const presetName=()=>{const k=S.look;return Object.keys(PRESETS).find(n=>['bg','text','sung','out','title'].every(c=>PRESETS[n][c].toLowerCase()===String(k[c]).toLowerCase()))};
-function lookStatus(){const k=S.look;if(!$('#gs-text'))return;
+function paintBorderUI(){const k=S.look,pick=k.borderMode==='pick';if(!$('#bmode'))return;
+  $('#bmode').value=pick?'pick':'image';$('#bpickw').hidden=!pick;$('#bcolor').value=k.borderColor||'#000000';
+  const imgs=imgURLs().length,c=IMG.border!=null&&imgs?toHex(palette(null)[IMG.border]):null,sw=c?`<i style="background:${c}"></i>`:'';
+  $('#bdhelp').innerHTML=!imgs?'The border matters once you add an image.':pick?`Uses the closest of the screen's colors:${sw}.`:`Matches your image's edges${sw}, so the picture seems to reach the edge of the TV.`}
+function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
   const pn=presetName();$('#presets').value=pn||'';
   $('#gs-text').textContent=`${k.font}, ${pn||'custom colors'}`;
   $('#gs-title').textContent=k.card?(k.titleText!==false?'Title screen on':'Title screen, image only'):'No title screen';
@@ -2773,6 +2789,8 @@ let it=0;const imgSoon=()=>{clearTimeout(it);it=setTimeout(imagesChanged,150)};
 $('#icol').addEventListener('input',e=>{S.look.imgColors=+e.target.value;$('#icv').textContent=icvText();imgSoon()});
 $('#idark').addEventListener('input',e=>{S.look.imgDark=+e.target.value;$('#idv').textContent=S.look.imgDark+'%';imgSoon()});
 $('#ifit').addEventListener('change',e=>{S.look.imgFit=e.target.value;e.target.blur();refitImages()});
+$('#bmode').addEventListener('change',e=>{S.look.borderMode=e.target.value;imagesChanged()});
+$('#bcolor').addEventListener('change',e=>{S.look.borderColor=e.target.value;if(S.look.borderMode==='pick')imagesChanged()});
 $('#idet').addEventListener('change',e=>{S.look.imgDetail=+e.target.value;e.target.blur();imagesChanged()});
 $('#idith').addEventListener('change',e=>{S.look.imgDither=e.target.checked;imagesChanged()});
 $('#presets').innerHTML=Object.keys(PRESETS).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="" disabled>Custom colors</option>';
