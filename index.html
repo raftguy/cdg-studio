@@ -155,7 +155,7 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
 .bstep>b{font-size:15px}.bstep>button{justify-self:start}.bstep>span{min-width:0}.okk{color:var(--ok);font-weight:500}.okk::before{content:"✓ "}
 .blist{margin:0;padding-left:22px;display:grid;gap:4px}.blist li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.blist li>span:first-child{flex:1}
 .blist .x{min-height:30px;padding:0 9px;font-size:13px}
-#fl-res li>span small{display:block}#pubsum small{display:block;color:var(--mut)}#pubprev{max-height:200px;white-space:pre-wrap}#fl-res .best{color:var(--acc);font-weight:500}
+#fl-res li>span small{display:block}a.btn{color:inherit;text-decoration:none}#pubsum small{display:block;color:var(--mut)}#pubprev{max-height:200px;white-space:pre-wrap}#fl-res .best{color:var(--acc);font-weight:500}
 .bbar{height:8px;border-radius:4px;background:var(--pan);overflow:hidden}.bbar i{display:block;height:100%;background:var(--acc)}.bbar i.over{background:#c92a2a}
 .cmd{display:block;font-size:13px;background:var(--pan);padding:8px;border-radius:8px;overflow-x:auto;white-space:pre}
 .warnp{color:var(--acc);margin:0;font-size:14px}.bphase{margin:4px 0;font-weight:500}
@@ -186,9 +186,9 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
       <span class="mut">Replaces your lyrics and timing.</span></div>
     <div class="bstep" id="findpan" hidden>
       <b>Find lyrics online</b>
-      <span class="mut">Searches <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, a free, open lyrics database. Lyrics with timing come in already timed, so you only fine-tune them. The artist, title, album and song length are sent to LRCLIB; nothing else is.</span>
+      <span class="mut">Searches <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, a free, open lyrics database. Lyrics with timing come in already timed, so you only fine-tune them. If it has nothing, search the web and paste the lyrics in. The artist, title, album and song length are sent to LRCLIB; nothing else is.</span>
       <div class="grid2"><label class="f">Artist<input type="text" id="fl-ar" autocomplete="off"></label><label class="f">Song title<input type="text" id="fl-ti" autocomplete="off"></label><label class="f">Album (optional)<input type="text" id="fl-al" autocomplete="off"></label></div>
-      <div class="row"><button type="button" class="pri" id="fl-go">Search</button><button type="button" id="fl-x">Close</button><span class="mut" id="fl-st" role="status" aria-live="polite"></span></div>
+      <div class="row"><button type="button" class="pri" id="fl-go">Search</button><button type="button" id="fl-x">Close</button><a class="btn" id="fl-web" target="_blank" rel="noopener">Search the web ↗</a><a class="btn" id="fl-gen" target="_blank" rel="noopener">Search Genius ↗</a><span class="mut" id="fl-st" role="status" aria-live="polite"></span></div>
       <ol class="blist" id="fl-res"></ol>
     </div>
   </div>
@@ -1497,14 +1497,14 @@ let FL=[];
 const flKind={word:'Word timing',line:'Line timing',text:'Text only, no timing',none:'Instrumental'};
 const mmss=t=>Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
 function openFind(on){$('#findpan').hidden=!on;$('#findbtn').setAttribute('aria-expanded',on);
-  if(on){$('#fl-ar').value=S.artist||'';$('#fl-ti').value=S.title||'';$('#fl-al').value=S.album||'';$('#fl-res').innerHTML='';$('#fl-st').textContent='';($('#fl-ti').value?$('#fl-go'):$('#fl-ti')).focus()}}
+  if(on){$('#fl-ar').value=S.artist||'';$('#fl-ti').value=S.title||'';setTimeout(flLinks);$('#fl-al').value=S.album||'';$('#fl-res').innerHTML='';$('#fl-st').textContent='';($('#fl-ti').value?$('#fl-go'):$('#fl-ti')).focus()}}
 async function runFind(){const q={artist:$('#fl-ar').value,title:$('#fl-ti').value,album:$('#fl-al').value,duration:S.song&&isFinite(au.duration)?au.duration:null};
   if(!q.title.trim()){$('#fl-st').textContent='Type the song title first.';$('#fl-ti').focus();return}
   $('#fl-go').disabled=true;$('#fl-res').innerHTML='';$('#fl-st').textContent='Searching LRCLIB…';
   try{FL=(await LYR.find(q)).slice(0,6)}
   catch(e){FL=[];$('#fl-st').textContent=e.message==='offline'?"Couldn't reach LRCLIB. Check your internet connection and try again.":e.message==='busy'?'LRCLIB is busy right now. Try again in a minute.':"Couldn't search: "+e.message+'.';$('#fl-go').disabled=false;return}
   $('#fl-go').disabled=false;
-  if(!FL.length){$('#fl-st').textContent='No lyrics found for that song. Check the spelling, try without the album, or paste the lyrics below.';return}
+  if(!FL.length){$('#fl-st').textContent='LRCLIB has no lyrics for that song. Check the spelling, or use Search the web or Search Genius to find them, then paste them into the lyrics box.';return}
   $('#fl-st').textContent=`${FL.length} match${FL.length>1?'es':''}. The best is first.`;
   $('#fl-res').innerHTML=FL.map((r,i)=>{const d=r.lengthDiff,dd=d==null?'':Math.abs(d)<=2?' · same length as your MP3':` · ${Math.round(Math.abs(d))} s ${d>0?'longer':'shorter'} than your MP3`;
     return `<li><span><b>${esc(r.title)}</b> · ${esc(r.artist)}${r.album?' · '+esc(r.album):''}${r.duration?' · '+mmss(r.duration):''}<small>${i===0?'<span class="best">Best match</span> · ':''}${flKind[r.kind]}${dd}</small></span>${r.kind==='none'?'':`<button type="button" class="x" data-fl="${i}">Use</button>`}</li>`}).join('')}
@@ -1518,6 +1518,10 @@ LYR.use=useFound;
 $('#findbtn').addEventListener('click',()=>openFind($('#findpan').hidden));
 $('#fl-x').addEventListener('click',()=>{openFind(false);$('#findbtn').focus()});
 $('#fl-go').addEventListener('click',runFind);
+// No match on LRCLIB: open a search in a new tab so the person can copy the lyrics from any site and paste them in.
+function flLinks(){const q=[$('#fl-ar').value,$('#fl-ti').value].map(v=>v.trim()).filter(Boolean).join(' ');
+  $('#fl-web').href='https://www.google.com/search?q='+encodeURIComponent(q+' lyrics');$('#fl-gen').href='https://genius.com/search?q='+encodeURIComponent(q)}
+$$('#fl-ar,#fl-ti').forEach(el=>el.addEventListener('input',flLinks));
 $$('#fl-ar,#fl-ti,#fl-al').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runFind()}}));
 $('#fl-res').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(b&&useFound(FL[+b.dataset.fl]))openFind(false)});
 /* ---------- publish to LRCLIB ---------- */
