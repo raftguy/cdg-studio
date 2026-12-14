@@ -1,0 +1,267 @@
+---
+name: CD+G Studio
+description: A friendly, private workbench for making karaoke CD+G discs.
+colors:
+  spotlight-pink: "#d4004f"
+  spotlight-pink-dark: "#ff4d8a"
+  ink: "#17171f"
+  ink-dark: "#ececf1"
+  paper: "#ffffff"
+  paper-dark: "#121216"
+  bench-gray: "#f2f2f0"
+  bench-gray-dark: "#1c1c22"
+  rule-line: "#dcdcd8"
+  rule-line-dark: "#2e2e37"
+  quiet-text: "#62626e"
+  quiet-text-dark: "#a0a0ad"
+  tapped-yellow: "#ffe27a"
+  tapped-yellow-dark: "#5c4800"
+  tv-bezel: "#1b1b22"
+  singer-two-blue: "#0a8fc2"
+  all-good-green: "#2f9e44"
+  over-limit-red: "#c92a2a"
+typography:
+  headline:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: 1.05
+  title:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "18px"
+    fontWeight: 700
+    lineHeight: 1.3
+  body:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.5
+  control:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "16px"
+    fontWeight: 500
+    lineHeight: 1.5
+  help:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.5
+  label-small:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1.35
+rounded:
+  tick: "4px"
+  key: "6px"
+  control: "10px"
+  card: "12px"
+  bench: "16px"
+  tv: "22px"
+  pill: "99px"
+spacing:
+  hair: "4px"
+  tight: "8px"
+  snug: "10px"
+  base: "12px"
+  roomy: "16px"
+  section: "24px"
+components:
+  button:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0 16px"
+    height: "44px"
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0 16px"
+    height: "44px"
+  button-small:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.help}"
+    rounded: "{rounded.control}"
+    padding: "0 9px"
+    height: "30px"
+  tab:
+    textColor: "{colors.quiet-text}"
+    typography: "{typography.control}"
+    padding: "0 14px"
+    height: "44px"
+  tab-selected:
+    textColor: "{colors.ink}"
+  segmented-selected:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.control}"
+  singer-chip:
+    backgroundColor: "{colors.bench-gray}"
+    textColor: "{colors.quiet-text}"
+    typography: "{typography.label-small}"
+    rounded: "{rounded.pill}"
+    height: "28px"
+  input:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    padding: "0 10px"
+    height: "44px"
+  card:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.card}"
+    padding: "10px 12px"
+  bench-panel:
+    backgroundColor: "{colors.bench-gray}"
+    rounded: "{rounded.bench}"
+    padding: "6px 16px 18px"
+  tv-preview:
+    backgroundColor: "{colors.tv-bezel}"
+    rounded: "{rounded.tv}"
+  tapped-word:
+    backgroundColor: "{colors.tapped-yellow}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.tick}"
+---
+
+# Design System: CD+G Studio
+
+## Overview
+
+**Creative North Star: "The Song Workbench"**
+
+CD+G Studio is a clean, well-organized bench for making a karaoke disc. Every tool sits where you'd expect it, in the order the work happens: Lyrics, Timing, Look, Export. The bench itself is quiet: white paper, a soft gray work surface, thin rule lines and the system's own font. The only thing on it that glows is the karaoke TV, because that's the real product and the place people should look.
+
+The mood is transparent, fun and clean. Transparent: the preview shows exactly what the disc will show, and the color budget, drawing times and checks are on the bench, not hidden in a manual. Fun: the karaoke itself brings the play (the wipe across tapped words, the TV with its chunky bezel, Spotlight Pink marking what's live), not decoration around it. Clean: flat surfaces, one primary action per area, and explanations short enough that they don't crowd the tools.
+
+The bench rejects the look of pro lyric editors (typed timestamps, menus of hard-to-find font and color settings) and anything that would hide a CD+G limitation until after a disc is burned.
+
+**Key Characteristics:**
+- A dark, lifted TV preview on an otherwise flat, light bench.
+- Spotlight Pink marks what is selected, live or in progress.
+- Tapped-word yellow means "this is timed".
+- Big, friendly 44px controls with gently rounded corners.
+- System font throughout; no web fonts and no outside connections.
+- Light and dark themes that follow the computer's setting.
+
+## Colors
+
+A neutral bench with one confident pink, a warm timing yellow and a dark TV. Every color has a light and a dark value; the app switches with the computer's theme.
+
+### Primary
+- **Spotlight Pink** (#d4004f light, #ff4d8a dark): the selected tab's underline, the playhead, the live lyric line, focus rings, sliders, checkboxes, progress bars and status messages. It points at what is happening now.
+
+### Secondary
+- **Tapped-Word Yellow** (#ffe27a light, #5c4800 dark, with #17171f / #fff3c4 text): the background of every tapped word and the "Next tap" label. Yellow means timed.
+
+### Tertiary
+- **Singer Two Blue** (#0a8fc2): the second singer's chip and timeline boxes.
+- **All-Good Green** (#2f9e44): "both singers" chips and passed checks.
+- **Over-Limit Red** (#c92a2a): a disc-length bar that runs past what fits on a CD.
+
+### Neutral
+- **Ink** (#17171f light, #ececf1 dark): text and the primary button's fill.
+- **Paper** (#ffffff light, #121216 dark): the page, inputs, cards and buttons.
+- **Bench Gray** (#f2f2f0 light, #1c1c22 dark): the work panel behind the tabs, the timeline drawer and code blocks.
+- **Rule Line** (#dcdcd8 light, #2e2e37 dark): borders, dividers and unselected button outlines.
+- **Quiet Text** (#62626e light, #a0a0ad dark): help text, labels, timestamps and unselected tabs.
+- **TV Bezel** (#1b1b22): the frame around the karaoke preview in both themes.
+
+### Named Rules
+**The One Spotlight Rule.** Spotlight Pink marks the one thing that is selected, live or moving. It is never a background fill for large areas.
+
+**The Yellow Means Timed Rule.** Tapped-Word Yellow appears only on words and lines that have a timing, so a glance shows what's left to tap.
+
+The karaoke screen's own colors (the user's palette) live inside the TV and never style the bench.
+
+## Typography
+
+**Body, Display and Label Font:** the operating system's own interface font (system-ui, then -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial). It's familiar, fast and private, since nothing is fetched.
+
+### Hierarchy
+- **Headline** (700, 22px, line-height 1.05): the app name in the header.
+- **Title** (700, 18px): section headings inside a tab, such as "Title screen" and "Colors".
+- **Body** (400, 16px, line-height 1.5): lyrics, inputs and the main text.
+- **Control** (500, 16px): button, tab and select labels.
+- **Help** (400, 14px, Quiet Text): field labels, help lines and status text, up to about 70 characters per line.
+- **Label Small** (400, 12–13px): timeline labels, screen headers, chip text and timestamps, which use tabular numbers.
+
+Karaoke lyrics inside the preview use their own fonts (chosen in Look), drawn as CD+G pixels. They are content, not interface type.
+
+## Layout
+
+Two columns on screens wider than 900px: the TV preview and playback controls on the left (about 53%), and the tabbed bench on the right. The left column stays put while the right one scrolls. The page is capped at 1400px wide, with outer padding of max(16px, 3vw) and a 24px gap between columns. Below 900px, the columns stack with the preview first.
+
+Inside the bench, the four numbered tabs follow the order of the work. Sections inside a tab use a Title heading, then a grid of fields (two or three across at 170px minimum, or 120px for color swatches), then short help text. Spacing builds from 4px: 8–10px inside rows of controls, 12px between fields, 14–16px between sections. The timeline editor opens as a drawer fixed to the bottom of the window.
+
+## Elevation & Depth
+
+Flat and tonal. The bench is built from tone (Paper on Bench Gray) and 1px Rule Lines, not shadows. Only two things lift off the bench: the TV preview, and the timeline drawer, which slides over the page.
+
+**Shadow Vocabulary:**
+- `0 2px 0 #000 inset, 0 14px 30px -18px #000`: the TV bezel. An inset lip plus a soft drop below.
+- `0 -10px 28px -14px #0007`: the timeline drawer, casting upward onto the page.
+
+**The Only the Stage Lifts Rule.** Cards, buttons and panels stay flat. A shadow means "this is the TV" or "this sits on top of the page".
+
+## Shapes
+
+Gently rounded everywhere, getting rounder as things get bigger: 4px for tapped-word highlights and swatches, 6px for keycaps, 10px for buttons, inputs and selects, 12px for cards, 16px for the bench panel, and 22px for the TV bezel. Chips are full pills. Borders are 1px Rule Line. Dashed outlines mean "empty" or "not yet": an empty picture slot, a free color in the budget, an untapped word in the timeline, the current line being tapped and the lyrics area box.
+
+## Components
+
+### Buttons
+Friendly and roomy: 44px tall, 16px side padding, 10px corners and weight 500.
+- **Default:** Paper fill, Rule Line border, Ink text. On hover, the border darkens to Ink. Focus shows a 3px Spotlight Pink ring, offset 2px.
+- **Primary:** Ink fill with Paper text, which inverts in dark mode. It's used for the main action in an area: Load MP3, Play, Download MP3+G.
+- **Small:** 30px tall and 13px text, used inside screen headers and lists (Clear, Colors, Add image, Remove).
+- File pickers are labels styled as buttons, so they behave the same way.
+
+### Tabs
+Text-only tabs with a 3px bottom border. Unselected tabs use Quiet Text; the selected one uses Ink with a Spotlight Pink underline. They're numbered "1 · Lyrics" through "4 · Export" to show the order of the work.
+
+### Segmented control
+Two buttons joined in one 10px-rounded outline. The chosen one fills with Ink. It's used for Tap lines / Tap words.
+
+### Singer chip
+A 28px pill on Bench Gray reading 1, 2 or 1+2. Singer two uses a blue outline and text, and both singers use green.
+
+### Inputs
+Text fields and selects are 44px with 10px corners, a Paper fill, a Rule Line border and 16px text. Labels sit above in 14px Quiet Text. Color swatches are small bordered tiles with the color well and its name. Checkboxes and sliders use Spotlight Pink.
+
+### Cards and lists
+Flat Paper cards with a 1px Rule Line and 12px corners: the burn steps, the color budget and the checks. A check needing attention gets a Spotlight Pink border. The timing list is one bordered Paper list split by screen, each with a small header row.
+
+### Signature: the karaoke TV
+The real CD+G screen drawn pixel-for-pixel at 300 × 216 inside a 22px-rounded TV Bezel. A thin status bar below the screen shows the current screen, a 16-square color strip and the Black & white and Exact CD+G output toggles. The lyrics area box is a dashed Spotlight Pink overlay with round corner handles.
+
+### Signature: tapped words
+Each tapped word is a Tapped-Word Yellow tile with 4px corners. Syllables split with "/" are joined by a dotted divider. The word being tapped gets a Spotlight Pink outline, and the live line gets a Spotlight Pink bar and a pale pink wash.
+
+### Signature: keycaps
+Shortcuts are shown as small keycaps: Bench Gray, 6px corners and a 2px bottom border so they read as physical keys.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** keep Spotlight Pink (#d4004f, #ff4d8a dark) as the single accent, for selection, focus, live state and progress.
+- **Do** give each area one primary button (Ink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.
+- **Do** keep controls 44px tall with 10px corners, and small in-list buttons at 30px.
+- **Do** show CD+G limits on the bench, where they matter, with a short plain-language line and a fix.
+- **Do** keep help text to one or two short lines in 14px Quiet Text. Put longer explanations behind a "More about this" toggle.
+- **Do** keep the bench flat: tone and 1px Rule Lines, with shadows only on the TV and drawers.
+- **Do** use the system font, and nothing loaded from the internet.
+
+### Don't:
+- **Don't** fill large areas with Spotlight Pink or use it as decoration.
+- **Don't** put more than one primary button in the same area, or line up many equal buttons in one row.
+- **Don't** add shadows to cards, buttons or panels.
+- **Don't** style the bench with the karaoke palette; the user's colors stay inside the TV.
+- **Don't** use typed timestamps or timing syntax where tapping or dragging works.
+- **Don't** let a disc that will look wrong be exported or burned without a visible check first.
+- **Don't** use heavy display fonts like Impact for karaoke text; they blur at CD+G resolution.

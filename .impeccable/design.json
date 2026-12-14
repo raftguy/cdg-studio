@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T03:50:12+00:00",
+  "title": "Design System: CD+G Studio",
+  "extensions": {
+    "colorMeta": {
+      "spotlight-pink": {
+        "role": "primary",
+        "displayName": "Spotlight Pink",
+        "canonical": "#d4004f",
+        "tonalRamp": [
+          "#1e0005",
+          "#4b0117",
+          "#7b0c2d",
+          "#af1b45",
+          "#df3a61",
+          "#f7768a",
+          "#fbb3ba",
+          "#fee9ea"
+        ]
+      },
+      "spotlight-pink-dark": {
+        "role": "primary",
+        "displayName": "Spotlight Pink (dark theme)",
+        "canonical": "#ff4d8a",
+        "tonalRamp": [
+          "#1d0008",
+          "#49031f",
+          "#780f39",
+          "#b20454",
+          "#db3e74",
+          "#f37799",
+          "#fdb0c2",
+          "#fee8ec"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#17171f",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#242529",
+          "#414148",
+          "#606069",
+          "#81818b",
+          "#a4a4ac",
+          "#c8c8ce",
+          "#eeeef2"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark theme)",
+        "canonical": "#ececf1",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#424244",
+          "#616165",
+          "#828286",
+          "#a5a5a8",
+          "#c9c9cb",
+          "#eeeef0"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Paper (dark theme)",
+        "canonical": "#121216",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#424245",
+          "#616165",
+          "#828287",
+          "#a4a4a9",
+          "#c9c9cc",
+          "#eeeef0"
+        ]
+      },
+      "bench-gray": {
+        "role": "neutral",
+        "displayName": "Bench Gray",
+        "canonical": "#f2f2f0",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424241",
+          "#616160",
+          "#828281",
+          "#a5a5a4",
+          "#c9c9c8",
+          "#eeeeee"
+        ]
+      },
+      "bench-gray-dark": {
+        "role": "neutral",
+        "displayName": "Bench Gray (dark theme)",
+        "canonical": "#1c1c22",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252528",
+          "#414146",
+          "#606067",
+          "#818288",
+          "#a4a4aa",
+          "#c8c9cd",
+          "#eeeef1"
+        ]
+      },
+      "rule-line": {
+        "role": "neutral",
+        "displayName": "Rule Line",
+        "canonical": "#dcdcd8",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#424240",
+          "#61615e",
+          "#82827f",
+          "#a5a5a2",
+          "#c9c9c7",
+          "#eeeeed"
+        ]
+      },
+      "rule-line-dark": {
+        "role": "neutral",
+        "displayName": "Rule Line (dark theme)",
+        "canonical": "#2e2e37",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#242529",
+          "#414148",
+          "#606069",
+          "#81818b",
+          "#a4a4ac",
+          "#c8c8ce",
+          "#eeeef2"
+        ]
+      },
+      "quiet-text": {
+        "role": "neutral",
+        "displayName": "Quiet Text",
+        "canonical": "#62626e",
+        "tonalRamp": [
+          "#0b0b0e",
+          "#24242a",
+          "#414149",
+          "#60606b",
+          "#81818c",
+          "#a4a4ad",
+          "#c8c8cf",
+          "#eeeef3"
+        ]
+      },
+      "quiet-text-dark": {
+        "role": "neutral",
+        "displayName": "Quiet Text (dark theme)",
+        "canonical": "#a0a0ad",
+        "tonalRamp": [
+          "#0b0b0e",
+          "#24242a",
+          "#414149",
+          "#60606b",
+          "#81818c",
+          "#a4a4ad",
+          "#c8c8cf",
+          "#eeeef3"
+        ]
+      },
+      "tapped-yellow": {
+        "role": "secondary",
+        "displayName": "Tapped-Word Yellow",
+        "canonical": "#ffe27a",
+        "tonalRamp": [
+          "#0f0b00",
+          "#2e2400",
+          "#4f4106",
+          "#736013",
+          "#99801c",
+          "#b8a460",
+          "#d7c998",
+          "#f8efcf"
+        ]
+      },
+      "tapped-yellow-dark": {
+        "role": "secondary",
+        "displayName": "Tapped-Word Yellow (dark theme)",
+        "canonical": "#5c4800",
+        "tonalRamp": [
+          "#100a01",
+          "#2d2409",
+          "#4e4118",
+          "#725f2a",
+          "#94814b",
+          "#b3a47a",
+          "#d4c9a9",
+          "#f6eeda"
+        ]
+      },
+      "tv-bezel": {
+        "role": "neutral",
+        "displayName": "TV Bezel",
+        "canonical": "#1b1b22",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252528",
+          "#414147",
+          "#606068",
+          "#81818a",
+          "#a4a4ab",
+          "#c8c8ce",
+          "#eeeef1"
+        ]
+      },
+      "singer-two-blue": {
+        "role": "tertiary",
+        "displayName": "Singer Two Blue",
+        "canonical": "#0a8fc2",
+        "tonalRamp": [
+          "#000d16",
+          "#02293a",
+          "#0c4862",
+          "#016a91",
+          "#278dbb",
+          "#69afd4",
+          "#9fd1ed",
+          "#ddf2fe"
+        ]
+      },
+      "all-good-green": {
+        "role": "tertiary",
+        "displayName": "All-Good Green",
+        "canonical": "#2f9e44",
+        "tonalRamp": [
+          "#001002",
+          "#022e0b",
+          "#0e501c",
+          "#057626",
+          "#3a9949",
+          "#72b979",
+          "#a5d9a9",
+          "#d8f9da"
+        ]
+      },
+      "over-limit-red": {
+        "role": "tertiary",
+        "displayName": "Over-Limit Red",
+        "canonical": "#c92a2a",
+        "tonalRamp": [
+          "#1e0101",
+          "#4b0406",
+          "#7b1213",
+          "#af2323",
+          "#d84c45",
+          "#f08075",
+          "#fbb5ad",
+          "#fee9e6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "App name in the header."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings inside a tab."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Lyrics, inputs and main text."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Button, tab and select labels."
+      },
+      "help": {
+        "displayName": "Help",
+        "purpose": "Field labels, help lines and status text."
+      },
+      "label-small": {
+        "displayName": "Label Small",
+        "purpose": "Timeline labels, screen headers, chips and timestamps."
+      }
+    },
+    "shadows": [
+      {
+        "name": "tv-bezel",
+        "value": "0 2px 0 #000 inset, 0 14px 30px -18px #000",
+        "purpose": "The karaoke TV preview."
+      },
+      {
+        "name": "drawer",
+        "value": "0 -10px 28px -14px #0007",
+        "purpose": "The timeline drawer over the page."
+      }
+    ],
+    "motion": [
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "All animation and transitions are off when the system asks for reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Outlined button for secondary actions.",
+      "html": "<button class=\"ds-btn\">Save project</button>",
+      "css": ".ds-btn{min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:500 16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#fff;color:#17171f;border:1px solid #dcdcd8}.ds-btn:hover{border-color:#17171f}.ds-btn:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-btn:active{background:#f2f2f0}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in an area.",
+      "html": "<button class=\"ds-btn-pri\">Download MP3+G (.zip)</button>",
+      "css": ".ds-btn-pri{min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:500 16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#17171f;color:#fff;border:1px solid #17171f}.ds-btn-pri:hover{background:#2c2c38}.ds-btn-pri:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-btn-pri:active{background:#000}"
+    },
+    {
+      "name": "Small Button",
+      "kind": "button",
+      "refersTo": "button-small",
+      "description": "Compact action inside a list or screen header.",
+      "html": "<button class=\"ds-btn-sm\">Add image</button>",
+      "css": ".ds-btn-sm{min-height:30px;padding:0 9px;border-radius:10px;cursor:pointer;font:400 13px/1.4 system-ui,sans-serif;background:#fff;color:#17171f;border:1px solid #dcdcd8}.ds-btn-sm:hover{border-color:#17171f}.ds-btn-sm:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-btn-sm:active{background:#f2f2f0}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Numbered steps of the work.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\">1 · Lyrics</button><button class=\"ds-tab\" aria-selected=\"true\">2 · Timing</button><button class=\"ds-tab\">3 · Look</button><button class=\"ds-tab\">4 · Export</button></div>",
+      "css": ".ds-tabs{display:flex;gap:4px;border-bottom:1px solid #dcdcd8}.ds-tab{min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:#62626e;cursor:pointer;font:500 16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}.ds-tab:hover{color:#17171f}.ds-tab:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-tab[aria-selected=true]{color:#17171f;border-bottom-color:#d4004f}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-selected",
+      "description": "Two joined choices, such as Tap lines / Tap words.",
+      "html": "<div class=\"ds-seg\"><button aria-pressed=\"true\">Tap lines</button><button aria-pressed=\"false\">Tap words</button></div>",
+      "css": ".ds-seg{display:inline-flex;border:1px solid #dcdcd8;border-radius:10px;overflow:hidden}.ds-seg button{min-height:44px;padding:0 16px;border:0;background:#fff;color:#17171f;cursor:pointer;font:500 16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}.ds-seg button:hover{background:#f2f2f0}.ds-seg button:focus-visible{outline:3px solid #d4004f;outline-offset:-3px}.ds-seg button[aria-pressed=true]{background:#17171f;color:#fff}"
+    },
+    {
+      "name": "Singer Chip",
+      "kind": "chip",
+      "refersTo": "singer-chip",
+      "description": "Who sings a line: 1, 2 or 1+2.",
+      "html": "<span class=\"ds-chips\"><button class=\"ds-chip\">1</button><button class=\"ds-chip ds-s2\">2</button><button class=\"ds-chip ds-s3\">1+2</button></span>",
+      "css": ".ds-chips{display:inline-flex;gap:6px}.ds-chip{min-height:28px;min-width:36px;padding:0 8px;border-radius:99px;border:1px solid transparent;background:#f2f2f0;color:#62626e;font:400 12px/1 system-ui,sans-serif;cursor:pointer}.ds-chip:hover{border-color:#62626e}.ds-chip:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-s2{border-color:#0a8fc2;color:#0a8fc2;font-weight:700}.ds-s3{border-color:#2f9e44;color:#2f9e44;font-weight:700}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled text input.",
+      "html": "<label class=\"ds-field\">Song title<input type=\"text\" value=\"Twinkle Twinkle\"></label>",
+      "css": ".ds-field{display:grid;gap:4px;font:400 14px/1.5 system-ui,sans-serif;color:#62626e}.ds-field input{min-height:44px;border:1px solid #dcdcd8;border-radius:10px;padding:0 10px;background:#fff;color:#17171f;font:400 16px/1.5 system-ui,sans-serif}.ds-field input:hover{border-color:#62626e}.ds-field input:focus-visible{outline:3px solid #d4004f;outline-offset:2px}"
+    },
+    {
+      "name": "Tapped Words",
+      "kind": "custom",
+      "refersTo": "tapped-word",
+      "description": "Timed words highlighted in yellow; the current word outlined in pink.",
+      "html": "<p class=\"ds-line\"><span class=\"ds-tk\">Twin</span><span class=\"ds-tk\">kle,</span> <span class=\"ds-tk\">twin</span><span class=\"ds-tk ds-cur\">kle,</span> <span class=\"ds-un\">little star</span></p>",
+      "css": ".ds-line{font:400 16px/2 system-ui,sans-serif;color:#17171f;border-left:4px solid #d4004f;background:#fff4f8;padding:4px 12px;margin:0}.ds-tk{background:#ffe27a;color:#17171f;padding:2px;border-radius:4px;margin-right:1px}.ds-cur{outline:2px solid #d4004f;outline-offset:1px}.ds-un{color:#62626e}.ds-tk:hover{filter:brightness(.95)}"
+    },
+    {
+      "name": "Karaoke TV",
+      "kind": "card",
+      "refersTo": "tv-preview",
+      "description": "The real CD+G screen in its bezel.",
+      "html": "<div class=\"ds-tv\"><div class=\"ds-scr\">Twinkle, twinkle</div><div class=\"ds-bar\"><span>Screen 1</span><label><input type=\"checkbox\"> Black &amp; white</label></div></div>",
+      "css": ".ds-tv{background:#1b1b22;border-radius:22px;padding:18px;box-shadow:0 2px 0 #000 inset,0 14px 30px -18px #000;max-width:360px}.ds-scr{aspect-ratio:300/216;border-radius:6px;background:#0000aa;color:#ffe000;display:grid;place-items:center;font:700 20px system-ui,sans-serif}.ds-bar{display:flex;justify-content:space-between;margin-top:10px;color:#9a9aa6;font:400 13px system-ui,sans-serif}.ds-bar input{accent-color:#ffcc00}.ds-bar label:hover{color:#fff}.ds-bar input:focus-visible{outline:3px solid #ff4d8a;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Song Workbench",
+    "overview": "CD+G Studio is a clean, well-organized bench for making a karaoke disc. Every tool sits where you'd expect it, in the order the work happens: Lyrics, Timing, Look, Export. The bench itself is quiet: white paper, a soft gray work surface, thin rule lines and the system's own font. The only thing on it that glows is the karaoke TV, because that's the real product and the place people should look.\n\nThe mood is transparent, fun and clean. Transparent: the preview shows exactly what the disc will show, and the color budget, drawing times and checks are on the bench, not hidden in a manual. Fun: the karaoke itself brings the play (the wipe across tapped words, the TV with its chunky bezel, Spotlight Pink marking what's live), not decoration around it. Clean: flat surfaces, one primary action per area, and explanations short enough that they don't crowd the tools.\n\nThe bench rejects the look of pro lyric editors (typed timestamps, menus of hard-to-find font and color settings) and anything that would hide a CD+G limitation until after a disc is burned.",
+    "keyCharacteristics": [
+      "A dark, lifted TV preview on an otherwise flat, light bench.",
+      "Spotlight Pink marks what is selected, live or in progress.",
+      "Tapped-word yellow means \"this is timed\".",
+      "Big, friendly 44px controls with gently rounded corners.",
+      "System font throughout; no web fonts and no outside connections.",
+      "Light and dark themes that follow the computer's setting."
+    ],
+    "rules": [
+      {
+        "name": "The One Spotlight Rule",
+        "body": "Spotlight Pink marks the one thing that is selected, live or moving. It is never a background fill for large areas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Yellow Means Timed Rule",
+        "body": "Tapped-Word Yellow appears only on words and lines that have a timing, so a glance shows what's left to tap.",
+        "section": "colors"
+      },
+      {
+        "name": "The Only the Stage Lifts Rule",
+        "body": "Cards, buttons and panels stay flat. A shadow means \"this is the TV\" or \"this sits on top of the page\".",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep Spotlight Pink (#d4004f, #ff4d8a dark) as the single accent, for selection, focus, live state and progress.",
+      "**Do** give each area one primary button (Ink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.",
+      "**Do** keep controls 44px tall with 10px corners, and small in-list buttons at 30px.",
+      "**Do** show CD+G limits on the bench, where they matter, with a short plain-language line and a fix.",
+      "**Do** keep help text to one or two short lines in 14px Quiet Text. Put longer explanations behind a \"More about this\" toggle.",
+      "**Do** keep the bench flat: tone and 1px Rule Lines, with shadows only on the TV and drawers.",
+      "**Do** use the system font, and nothing loaded from the internet."
+    ],
+    "donts": [
+      "**Don't** fill large areas with Spotlight Pink or use it as decoration.",
+      "**Don't** put more than one primary button in the same area, or line up many equal buttons in one row.",
+      "**Don't** add shadows to cards, buttons or panels.",
+      "**Don't** style the bench with the karaoke palette; the user's colors stay inside the TV.",
+      "**Don't** use typed timestamps or timing syntax where tapping or dragging works.",
+      "**Don't** let a disc that will look wrong be exported or burned without a visible check first.",
+      "**Don't** use heavy display fonts like Impact for karaoke text; they blur at CD+G resolution."
+    ]
+  }
+}
