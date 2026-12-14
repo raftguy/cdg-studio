@@ -36,9 +36,9 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
 - In **Tap words**, **Z** taps the next word and **X** the next syllable of the same word (split words with `/` in Lyrics). Z always lands on a word's start and X never jumps to a new word, so one slip can't shift the rest of the line.
-- Press **C** when an instrumental break starts and again when the singing comes back. **← / →** skip back or ahead 5 seconds, so you don't have to sit through long breaks. Clicking the preview also plays and pauses.
+- Press **C** when an instrumental break starts and again when the singing comes back. **, / .** skip back or ahead 5 seconds, so you don't have to sit through long breaks. Clicking the preview also plays and pauses.
 - Holding a key down only counts once, so a held key never fires a burst of taps.
-- Click any word to select it and jump there. **, / .** nudge it (hold Shift for bigger steps), **R** replays from just before it, and **Backspace** or **Undo** undoes.
+- Click any word to select it and jump there. **← / →** nudge it: move its timing a little earlier or later (0.05 s, or 0.25 s with Shift), **R** replays from just before it, and **Backspace** or **Undo** undoes.
 - **Change keys** under the preview lets you pick your own key for every action. Your choice is kept in this browser.
 - Each line has a **1 / 2 / 1+2** button for duets: each singer's words light up in their own color.
 - Each screen's **More** button opens **Clear timing** (retime that screen), **Colors** (its own colors) and **Add image** (its own background image). A small swatch or thumbnail next to the screen shows when it has its own colors or image.
@@ -54,8 +54,8 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 | X | Next syllable of the same word (Tap words) |
 | C | Start or end an instrumental break |
 | B | Next screen appears now |
-| ← / → | Back or ahead 5 seconds |
-| , / . | Nudge the selected word (Shift: bigger steps) |
+| , / . | Back or ahead 5 seconds |
+| ← / → | Nudge the selected word earlier or later (Shift: bigger steps) |
 | R | Replay from just before the selected word |
 | Delete | Clear the selected word's timing |
 | Backspace, Cmd/Ctrl+Z | Undo |

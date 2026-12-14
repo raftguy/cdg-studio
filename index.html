@@ -1480,12 +1480,12 @@ const ACTS=[
   ['syl','Next syllable of the same word','next syllable',['KeyX']],
   ['inst','Start or end an instrumental break','instrumental',['KeyC']],
   ['screen','Next screen appears now','next screen now',['KeyB']],
-  ['back','Back 5 seconds','5 s',['ArrowLeft'],1],
-  ['fwd','Forward 5 seconds','5 s',['ArrowRight'],1],
+  ['back','Back 5 seconds','5 s',['Comma'],1],
+  ['fwd','Forward 5 seconds','5 s',['Period'],1],
   ['play','Play or pause','pause',['KeyP','KeyK'],1],
   ['undo','Undo','undo',['Backspace']],
-  ['early','Nudge the selected word earlier (Shift: more)','nudge',['Comma']],
-  ['late','Nudge the selected word later (Shift: more)','nudge',['Period']],
+  ['early','Nudge the selected word earlier (Shift: more)','nudge',['ArrowLeft']],
+  ['late','Nudge the selected word later (Shift: more)','nudge',['ArrowRight']],
   ['replay','Replay from the selected word','replay',['KeyR']],
   ['clear','Clear the selected word\'s timing','clear word',['Delete']]];
 const KEYS_KEY='cdg-studio-keys',KEYS={};
@@ -1533,7 +1533,7 @@ function instKey(){const t=Math.max(0,clk.t-S.offset*clk.rate);
     const l=S.lines[li],lastT=Math.max(...l.toks.map(k=>k.t??-1));
     if(t<=lastT+.05){flash('That line is still being sung. Press it again once the singing stops.');return}
     snap();l.end=t;if(S.cur&&S.cur.l===li)S.cur=nextLine(li);instOpen=true;
-    flash(`Instrumental break starts at ${fmt(t)}. Skip ahead with ${keyName(KEYS.fwd[0]||'ArrowRight')} if you like, then press ${keyName(KEYS.inst[0])} again when the singing comes back.`+
+    flash(`Instrumental break starts at ${fmt(t)}. Skip ahead with ${keyName(KEYS.fwd[0]||'Period')} if you like, then press ${keyName(KEYS.inst[0])} again when the singing comes back.`+
       (S.look.instOn?'':' Instrumental screens are turned off in Look.'));
     changed();renderKeys();return}
   instOpen=false;renderKeys();const c=S.cur;
