@@ -37,7 +37,9 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 ### 2. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
-- Click any word to select it and jump there. **← / →** nudge it (hold Shift for bigger steps), **R** replays from just before it, and **Backspace** or **Undo** undoes.
+- In **Tap words**, **Z** jumps to the next word and **X** stays in the same word. **C** marks the start and end of an instrumental break; **, / .** skip 5 seconds. Holding a key counts once.
+- Click any word to select it and jump there. **← / →** nudge it: move its timing a little earlier or later (0.05 s, or 0.25 s with Shift), **R** replays from just before it, and **Backspace** or **Undo** undoes.
+- **Change keys** under the preview sets your own keys.
 - Each line has a **1 / 2 / 1+2** button for duets: each singer's words light up in their own color.
 - Each screen's **More** button opens **Clear timing** (retime that screen), **Colors** (its own colors) and **Add image** (its own background image). A small swatch or thumbnail next to the screen shows when it has its own colors or image.
 - **Clear all timing** sits under the list, next to the count of timed lines. **Undo** brings the timing back.
@@ -48,12 +50,19 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 | Key | Does |
 | --- | --- |
 | Space | Tap timing (plays the song if it's paused) |
+| Z | Next word (Tap words) |
+| X | Next syllable of the same word (Tap words) |
+| C | Start or end an instrumental break |
 | B | Next screen appears now |
-| ← / → | Nudge the selected word (Shift: bigger steps) |
+| , / . | Back or ahead 5 seconds |
+| ← / → | Nudge the selected word earlier or later (Shift: bigger steps) |
 | R | Replay from just before the selected word |
+| Delete | Clear the selected word's timing |
 | Backspace, Cmd/Ctrl+Z | Undo |
-| P | Play or pause |
+| P or K | Play or pause (so does clicking the preview) |
 | Esc | Close the timeline editor |
+
+All of these except Esc and Cmd/Ctrl+Z can be changed under **Change keys** in the Timing tab.
 
 ### 3. Look
 Settings are in seven groups. The first two are open; click any group's title to open or close it. Each title shows a one-line summary of its settings, so you can see them without opening it.
