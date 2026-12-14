@@ -39,7 +39,7 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 - Each line has a **1 / 2 / 1+2** button for duets: each singer's words light up in their own color.
 - Each screen's **More** button opens **Clear timing** (retime that screen), **Colors** (its own colors) and **Add image** (its own background image). A small swatch or thumbnail next to the screen shows when it has its own colors or image.
 - **Clear all timing** sits under the list, next to the count of timed lines. **Undo** brings the timing back.
-- **Timeline editor** opens a timeline with the song's waveform. Drag screens, lines and words to move them, or drag their edges to change where they start and end. Dashed words aren't timed yet. Double-click a word to clear it, or a screen to unmark it.
+- **Timeline editor** opens a timeline with the song's waveform. Drag screens, lines and words to move them, or drag their edges to change where they start and end. Stretching or shrinking a line keeps its words evenly spaced. While you drag, the box gets a pink outline (a line's words get a dashed one) and a label shows its time. Dashed words aren't timed yet. Double-click a word to clear it, or a screen to unmark it.
 
 ![The timeline editor: waveform, screens, lines and words as draggable boxes](docs/screenshots/timeline.png)
 
