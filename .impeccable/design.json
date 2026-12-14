@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T03:50:12+00:00",
+  "generatedAt": "2026-12-14T03:58:23+00:00",
   "title": "Design System: CD+G Studio",
   "extensions": {
     "colorMeta": {
@@ -32,6 +32,36 @@
           "#f37799",
           "#fdb0c2",
           "#fee8ec"
+        ]
+      },
+      "button-pink-dark": {
+        "role": "primary",
+        "displayName": "Button Pink (dark theme)",
+        "canonical": "#ff8fb4",
+        "tonalRamp": [
+          "#1a030a",
+          "#401224",
+          "#6a2740",
+          "#983d5f",
+          "#be5f7f",
+          "#d98aa3",
+          "#f2b6c7",
+          "#fee8ee"
+        ]
+      },
+      "plum-ink-dark": {
+        "role": "neutral",
+        "displayName": "Plum Ink (dark theme)",
+        "canonical": "#2a0612",
+        "tonalRamp": [
+          "#12080a",
+          "#321e23",
+          "#56383f",
+          "#7c545e",
+          "#a0757e",
+          "#be9aa2",
+          "#ddc1c7",
+          "#fbe9ed"
         ]
       },
       "ink": {
@@ -340,9 +370,9 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one main action in an area.",
+      "description": "The one main action in an area: pink in light mode, lighter pink with plum text in dark mode.",
       "html": "<button class=\"ds-btn-pri\">Download MP3+G (.zip)</button>",
-      "css": ".ds-btn-pri{min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:500 16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#17171f;color:#fff;border:1px solid #17171f}.ds-btn-pri:hover{background:#2c2c38}.ds-btn-pri:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-btn-pri:active{background:#000}"
+      "css": ".ds-btn-pri{min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:500 16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#d4004f;color:#fff;border:1px solid #d4004f}.ds-btn-pri:hover{background:#b80044}.ds-btn-pri:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-btn-pri:active{background:#9e003a}@media (prefers-color-scheme:dark){.ds-btn-pri{background:#ff8fb4;border-color:#ff8fb4;color:#2a0612}.ds-btn-pri:hover{background:#ffa3c2}.ds-btn-pri:active{background:#ff7aa6}.ds-btn-pri:focus-visible{outline-color:#ff4d8a}}"
     },
     {
       "name": "Small Button",
@@ -415,7 +445,7 @@
     "rules": [
       {
         "name": "The One Spotlight Rule",
-        "body": "Spotlight Pink marks the one thing that is selected, live or moving. It is never a background fill for large areas.",
+        "body": "Spotlight Pink marks the one thing that is selected, live or moving, and the one button to press next. It is never a background fill for large areas.",
         "section": "colors"
       },
       {
@@ -431,7 +461,7 @@
     ],
     "dos": [
       "**Do** keep Spotlight Pink (#d4004f, #ff4d8a dark) as the single accent, for selection, focus, live state and progress.",
-      "**Do** give each area one primary button (Ink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.",
+      "**Do** give each area one primary button (pink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.",
       "**Do** keep controls 44px tall with 10px corners, and small in-list buttons at 30px.",
       "**Do** show CD+G limits on the bench, where they matter, with a short plain-language line and a fix.",
       "**Do** keep help text to one or two short lines in 14px Quiet Text. Put longer explanations behind a \"More about this\" toggle.",
@@ -440,6 +470,7 @@
     ],
     "donts": [
       "**Don't** fill large areas with Spotlight Pink or use it as decoration.",
+      "**Don't** put black text on the #ff4d8a pink; dark-mode buttons use #ff8fb4 with #2a0612 text.",
       "**Don't** put more than one primary button in the same area, or line up many equal buttons in one row.",
       "**Don't** add shadows to cards, buttons or panels.",
       "**Don't** style the bench with the karaoke palette; the user's colors stay inside the TV.",
