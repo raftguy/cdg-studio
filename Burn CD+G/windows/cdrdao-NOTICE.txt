@@ -1,0 +1,9 @@
+cdrdao.exe in this folder is cdrdao 1.2.6 (https://cdrdao.sourceforge.net), by Andreas
+Mueller and contributors, built for Windows for CD+G Studio. cdrdao is free software under
+the GNU General Public License, version 2 or later (see https://www.gnu.org/licenses/gpl-2.0.html).
+
+Source: the official cdrdao 1.2.6 release
+  https://sourceforge.net/projects/cdrdao/files/rel_1_2_6/cdrdao-1.2.6.tar.bz2
+plus the small Windows build changes in tools/windows-cdrdao/ of the CD+G Studio repository
+(https://github.com/raftguy/cdg-studio). tools/windows-cdrdao/build.sh rebuilds this file
+from that source.
