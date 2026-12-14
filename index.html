@@ -100,7 +100,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
       <div id="tvhint"><b>Load an MP3 to start</b><span>Your karaoke screen shows up right here.</span></div>
       <div id="cheer" hidden aria-hidden="true"><b>Ready to sing!</b></div>
       <div id="boxov" hidden title="Lyrics area: drag to move, drag a corner to resize"><span>Lyrics area</span><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
-    <div class="tvbar"><span id="screeninfo">Preview</span><span id="mini" class="mini16" title="CD+G colors in use"></span><span class="tvopts"><label><input type="checkbox" class="tg" role="switch" id="bw"> Black &amp; white</label><label title="Plays the real disc data, so slow screen changes show exactly as they will on the machine."><input type="checkbox" class="tg" role="switch" id="exact"> Draw like the real disc</label></span></div>
+    <div class="tvbar"><span id="screeninfo">Preview</span><span id="mini" class="mini16" title="CD+G colors in use"></span><span class="tvopts"><label><input type="checkbox" class="tg" role="switch" id="bw"> Black &amp; white</label><label title="Plays the real disc data, so slow screen changes show exactly as they will on the machine."><input type="checkbox" class="tg" role="switch" id="exact"> Draw like a real CD+G disc</label></span></div>
   </div>
   <div class="trans">
     <button id="play" class="pri" type="button" aria-label="Play"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L8.7 4.5a.8.8 0 0 0-1.2.7z"/></svg>Play</button>
@@ -1119,7 +1119,7 @@ function frame(){
   const t=clk.t,playing=clk.playing;
   if(need||playing){need=false;
     let label;
-    if($('#exact').checked){const E=getENC(),n=Math.floor(t*PPS)+1;if(!DEC||DEC.n>n)DEC=new Dec();DEC.run(E.bytes,n);blit(DEC.scr,DEC.pal);label='Drawn like the real disc'}
+    if($('#exact').checked){const E=getENC(),n=Math.floor(t*PPS)+1;if(!DEC||DEC.n>n)DEC=new Dec();DEC.run(E.bytes,n);blit(DEC.scr,DEC.pal);label='Drawn like a real CD+G disc'}
     else{label=scene(t,sbuf);blit(sbuf,palette(scenePi))}
     $('#screeninfo').textContent=label;$('#tvhint').hidden=!!S.song||playing||t>0.05;
     const d=clk.dur||0;$('#time').textContent=fmt(t)+' / '+fmt(d);
@@ -1165,7 +1165,7 @@ function renderChecks(){
   const wide=S.lines.filter(l=>raster(l.text).over).length;
   if(wide)items.push(['bad',`${wide} line${wide>1?'s are':' is'} too long to fit even at the smallest size. Split them in the Lyrics tab.`]);
   if(ENC){ENC.late.forEach(x=>items.push(['bad',`Screen ${x.pi+1} is still drawing ${x.by.toFixed(1)} s after its first line starts. Show it earlier (press B sooner) or use a thinner outline.`]))}
-  else items.push(['ok','The drawing-speed check runs when you download, or when Draw like the real disc is on.']);
+  else items.push(['ok','The drawing-speed check runs when you download, or when Draw like a real CD+G disc is on.']);
   {const p=palette(),L=i=>luma(p[i]),pairs=[[TXT,SUNG,'sung and unsung lyrics','the color wipe'],[TXT,BG,'the lyrics and the background','the lyrics'],[SUNG,BG,'sung lyrics and the background','sung lines']];
     const sl=slots();if(sl.S2!=null)pairs.push([TXT,sl.S2,"singer 2's sung and unsung lyrics",'their color wipe'],[SUNG,sl.S2,'singer 1 and singer 2','who is singing']);
     if(sl.SB!=null)pairs.push([TXT,sl.SB,'"both" sung and unsung lyrics','the color wipe on shared lines']);

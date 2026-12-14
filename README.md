@@ -67,9 +67,9 @@ Settings are in seven groups. The first two are open; click any group's title to
 
 On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on.
 
-![The Look tab with a background picture, the color budget and the image settings](docs/screenshots/look.png)
+![The Look tab in folding groups, with the Images group open showing a background image, the color budget and the image settings](docs/screenshots/look.png)
 
-Under the preview, **Black & white** shows the screen as a mono monitor would, and **Draw like the real disc** plays the real encoded track instead of the fast preview, so slow screen changes show exactly as they will on the machine.
+Under the preview, **Black & white** shows the screen as a mono monitor would, and **Draw like a real CD+G disc** plays the real encoded track instead of the fast preview, so slow screen changes show exactly as they will on the machine.
 
 Each tab keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 
