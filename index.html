@@ -240,6 +240,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}
 .seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}.gi{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:light-dark(#fde7ef,#3a1826);color:var(--acc);font-weight:800;font-size:14px;letter-spacing:-.02em}
 #lk-song .grp{border:0;margin-top:10px}#lk-song .grp>summary,#lk-song .grow{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;min-height:56px;gap:12px}#lk-song .grp>summary:hover,#lk-song .grow:hover{border-color:var(--fld)}#lk-song .grp[open]>summary{border-color:var(--fld)}#lk-song .grow{margin-top:10px}#lk-song .gb{padding:14px 2px 14px}
+#ipbox .row{margin-top:10px}#ipbox .note{margin-top:10px}#ip-warn .lnk{min-height:0;padding:0;display:inline}
 .help.note{color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-left:3px solid var(--warn);border-radius:8px;padding:8px 12px}
 .setcard{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 14px 12px;margin-top:10px}.setcard label.f{margin-top:10px}.setcard .more{margin-top:10px}.setcard>.help{margin:10px 0 0}.sch{display:block;font-size:14px}#g-img #icolw{padding-top:2px;border-bottom:0;border-radius:12px 12px 0 0;margin-top:16px}#g-img #icolw+#budget{margin-top:0;border-radius:0 0 12px 12px}#g-img #icolw[hidden]+#budget{margin-top:16px;border-radius:12px}.imgown{margin-top:10px}.owndep{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:2px 14px 10px;margin:4px 0 8px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
 
@@ -504,8 +505,23 @@ textarea.bcpaste{min-height:64px}
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="roll"> Replace sung lines</label>
       <p class="help">Each sung line is swapped for the next screen's line.</p>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="instant"> Instant screens</label>
-      <p class="help">Screens appear all at once instead of drawing in. Needs a plain background, or a two-tone picture with the outline off.</p>
+      <p class="help">Screens appear all at once instead of drawing in. A screen can have 4 colors in all, so pictures need the two-color switch that appears below.</p>
       <p class="help note" id="insthint" role="status" hidden></p>
+      <div id="ipwrap" hidden>
+        <label class="chk"><input type="checkbox" class="tg" role="switch" id="instpic"> Make pictures two-color, so picture screens are instant too</label>
+        <div id="ipbox" class="setcard" hidden>
+          <b class="sch">The 4 colors of an instant screen</b>
+          <div class="cols list">
+            <label class="sw"><input type="color" id="ip-a"> Picture color 1</label>
+            <label class="sw"><input type="color" id="ip-b"> Picture color 2</label>
+            <label class="sw"><input type="color" id="ip-text"> Lyrics</label>
+            <label class="sw"><input type="color" id="ip-sung"> Sung</label>
+          </div>
+          <div class="row"><button type="button" id="ip-pick">Pick picture colors from the image</button><button type="button" id="ip-auto">Let the app pick</button></div>
+          <p class="help note" id="ip-warn" hidden>The outline is a fifth color, so picture screens still draw in. <button type="button" class="lnk" id="ip-noout">Turn the outline off</button></p>
+          <p class="help">Every picture in the song is redrawn with the two picture colors. The title screen uses the Title color where lyrics screens use Sung, and countdown dots take the Lyrics color.</p>
+        </div>
+      </div>
       <details class="more"><summary>More about these options</summary>
         <p>Smooth scroll needs a plain background, so screen images, instrumental screens and the end screen are left out.</p>
         <p>Instant screens works on screens with up to 4 colors in all, because each pixel has to hold two screens at once. The lyrics, sung and outline colors count, so a picture only fits if it has two tones and the outline is off. Other screens draw in as usual.</p>
@@ -1629,7 +1645,11 @@ function roleOf(i){const sl=slots();if(i<5)return ROLE[i];if(i===sl.S2)return ['
 // When the image asks for more colors than are free, it shares text slots, cheapest first:
 // the background (hidden behind the image), the outline (pictures nearly always have a near-black),
 // then the title, the duet colors, sung and, last, the lyrics.
-function sharedSlots(){const sl=slots(),k=Math.max(0,Math.min(16,S.look.imgColors)-(16-sl.base));
+// Instant screens can include picture screens when every picture is held to two colors of its own
+// (S.look.instPic). Lyrics and sung make the other two of the 4 colors an instant screen can have.
+const ipOn=()=>!!(S.look.instant&&S.look.instPic&&!S.look.scroll);
+const LK=()=>ipOn()?'instTones':'imgLocks';
+function sharedSlots(){if(ipOn())return [];const sl=slots(),k=Math.max(0,Math.min(16,S.look.imgColors)-(16-sl.base));
   return [BG,OUT,TTL,sl.SB,sl.S2,SUNG,TXT].filter(v=>v!=null).slice(0,k)}
 // How far (in Oklab) each shared text color may drift toward the picture's colors.
 const DRIFT={[BG]:9,[OUT]:.25,[TTL]:.2,[SUNG]:.12,[TXT]:.1};
@@ -1648,7 +1668,7 @@ function processImages(){
   const own=['title','end'].filter(r=>imgOpt(r)&&urls.includes(S.img[r])),dk0=1-S.look.imgDark/100,
     plain=u=>u===S.img.bg||S.lines.some(l=>l.img===u)||['title','end'].some(r=>S.img[r]===u&&!own.includes(r)),rawsOf=u=>IMG.anims.get(u)?.raws||[IMG.raws.get(u)];
   const srcs=[...urls.filter(plain).flatMap(u=>rawsOf(u).map(d=>[d,dk0])),...own.flatMap(r=>rawsOf(S.img[r]).map(d=>[d,1-imgOpt(r).dark/100]))];
-  const shared=sharedSlots(),nFree=Math.max(0,Math.min(S.look.imgColors,16)-shared.length),dk=1-S.look.imgDark/100,step=Math.max(1,Math.floor(srcs.length/2));
+  const shared=sharedSlots(),nFree=ipOn()?2:Math.max(0,Math.min(S.look.imgColors,16)-shared.length),dk=1-S.look.imgDark/100,step=Math.max(1,Math.floor(srcs.length/2));
   // 1. Count the picture's colors in 32,768 small bins, averaged in Oklab.
   const bm=new Map();let tot=0;
   for(const[d,dk]of srcs)for(let y=IY;y<H-IY;y+=step)for(let x=IX;x<W-IX;x+=step){const i=(y*W+x)*4,r=d[i]*dk,g=d[i+1]*dk,b=d[i+2]*dk;
@@ -1658,23 +1678,23 @@ function processImages(){
     return {c,n:e.n,w:e.n*(1+4*ch)}});
   const big=bins.filter(b=>b.n>=tot*.0002);if(big.length)bins=big;
   // Colors you removed: areas near them barely count, so another color takes the slot.
-  const bans=(S.look.imgBans||[]).map(h=>lab4(q4(h)));
+  const bans=ipOn()?[]:(S.look.imgBans||[]).map(h=>lab4(q4(h)));
   for(const b of bins)if(bans.some(c=>d2(b.c,c)<.01))b.w*=.02;
   // Text colors the picture can use as they are (see step 6). Areas already close to one barely
   // count, so image colors aren't spent on a color the text already provides.
   const over=new Set();S.lines.forEach(l=>{if(l.colors)for(const k in l.colors)over.add(k)});
-  const txt=[];for(let i=0;i<base;i++){const r=roleOf(i);if(shared.includes(i)||!r||over.has(r[0]))continue;txt.push([i,lab4(q4(S.look[r[0]])),q4(S.look[r[0]]).join()])}
+  const txt=[];if(!ipOn())for(let i=0;i<base;i++){const r=roleOf(i);if(shared.includes(i)||!r||over.has(r[0]))continue;txt.push([i,lab4(q4(S.look[r[0]])),q4(S.look[r[0]]).join()])}
   for(const b of bins)if(txt.some(([,c])=>d2(b.c,c)<.004))b.w*=.02;
   bins.sort((a,b)=>b.w-a.w);
   // 2. Starting colors: shared text slots start at the text color; the others are picked one at a
   // time, each as different as possible from those already picked, weighted by how much it's used.
   // Colors you locked are kept exactly and take free slots first.
-  const locks=[...new Set((S.look.imgLocks||[]).map(h=>q4(h).join()))].slice(0,nFree).map(k=>lab4(k.split(',').map(Number))),nl=locks.length;
+  const locks=[...new Set((S.look[LK()]||[]).map(h=>q4(h).join()))].slice(0,nFree).map(k=>lab4(k.split(',').map(Number))),nl=locks.length;
   const cen=[...shared.map(i=>lab4(q4(S.look[roleOf(i)[0]]))),...locks],fixed=cen.map(c=>c.slice()),ns=shared.length,want=Math.min(ns+nFree,ns+nl+bins.length);
   if(!cen.length&&bins.length)cen.push(bins[0].c.slice());
   const far=()=>{let best=null,bs=-1;for(const b of bins){let dd=1e9;for(const c of cen){const v=d2(b.c,c);if(v<dd)dd=v}for(const[,c]of txt){const v=d2(b.c,c);if(v<dd)dd=v}const sc=dd*Math.sqrt(b.w);if(sc>bs){bs=sc;best=b}}return bs>0?best:null};
   // After you lock, change or remove a color, the others start where they were, so they stay put.
-  const wk=urls.join()+'|'+dk+'|'+base+'|'+own.map(r=>r+imgOpt(r).dark).join()+'|'+txt.map(([i,c])=>i+':'+c.map(v=>v.toFixed(3)).join()).join(';'),prev=IMG.warm&&IMG.warm.k===wk?IMG.warm:null;
+  const wk=urls.join()+'|'+dk+'|'+base+'|'+own.map(r=>r+imgOpt(r).dark).join()+'|'+txt.map(([i,c])=>i+':'+c.map(v=>v.toFixed(3)).join()).join(';')+'|'+ipOn(),prev=IMG.warm&&IMG.warm.k===wk?IMG.warm:null;
   if(prev)for(const c of prev.c){if(cen.length>=want)break;if(bans.some(b=>d2(c,b)<.01)||cen.some(x=>d2(c,x)<.0004)||txt.some(([,x])=>d2(c,x)<.004))continue;cen.push(c.slice())}
   while(cen.length<want){const b=far();if(!b)break;cen.push(b.c.slice())}
   // 3. Refine (k-means): each color moves to the middle of the pixels nearest to it. Shared text
@@ -1909,12 +1929,12 @@ function flatMap(g,buf){if(!S.look.instant)return null;const pic=segBase(g);if(p
   const used=new Set(buf);
   if(g.kind==='page')for(const i of g.p.lines)if(getTL().info[i])used.add(sungIdx(S.lines[i]));
   if(g.kind==='inst'&&S.look.instStyle==='bar')used.add(SUNG);
-  if(g.kind==='page'&&g.p.dots)used.add(TTL);
+  if(g.kind==='page'&&g.p.dots)used.add(ipOn()?TXT:TTL);
   const z=pic?buf[0]:BG;used.delete(z);if(used.size>3)return null;
   const m=new Map([[z,0]]);[...used].sort((a,b)=>a-b).forEach((c,k)=>m.set(c,k+1));return m}
 function drawSecs(q){if(!q)return 0;const md=new Uint8Array(W*H).fill(BG);let n=0;
   for(let r=1;r<17;r++)for(let c=1;c<49;c++){const p=tilePk(q,md,r,c);if(p)n+=p.length}return n/PPS}
-const icvText=()=>{const n=sharedSlots().length;return S.look.imgColors+(n?` (${n} shared with text)`:'')};
+const icvText=()=>{if(ipOn())return '2 (set by Instant screens)';const n=sharedSlots().length;return S.look.imgColors+(n?` (${n} shared with text)`:'')};
 function renderImgUI(){
   for(const k of ['bg','title','end']){const th=$('#th-'+k),q=IMG.q[k];$('#x-'+k).hidden=!S.img[k];
     if(!q){th.textContent={bg:'No background image',title:'No title image (uses the background)',end:'No end image (uses the background)'}[k];continue}
@@ -1959,7 +1979,7 @@ const barFill=(g,t)=>Math.max(0,Math.min(BARN,Math.floor((t-g.s)/Math.max(.01,g.
 const dotsLeft=(g,t)=>Math.max(0,Math.min(3,Math.ceil(g.p.fs-t)));
 const dotRow=g=>Math.max(1,rowStart(g.p.lines.length)-1);
 function drawDots(buf,n,row){const b=lbox(),cc=Math.round((b.c0+b.c1)/2);for(let d=3-n;d<3;d++){const cx=(cc-2+2*d)*6+3,cy=row*12+6;
-  for(let y=cy-3;y<cy+3;y++)for(let x=cx-3;x<cx+3;x++)if((x+.5-cx)**2+(y+.5-cy)**2<=7.3)buf[y*W+x]=TTL}}
+  for(let y=cy-3;y<cy+3;y++)for(let x=cx-3;x<cx+3;x++)if((x+.5-cx)**2+(y+.5-cy)**2<=7.3)buf[y*W+x]=ipOn()?TXT:TTL}}
 // Title and end screens may animate (GIF). Frames are paced so each finishes drawing before the next.
 function animPlan(g){if(g._plan!==undefined)return g._plan;g._plan=null;
   const url=g.kind==='title'?S.img.title:g.kind==='end'?(S.look.endOn!==false?S.img.end:null):null,fr=url&&(IMG.aq.get(g.kind+'\n'+url)||IMG.aq.get(url));
@@ -2311,7 +2331,7 @@ function renderChecks(){
 }
 let budSel=null,pickOn=false;
 const toHex=c=>'#'+c.map(v=>(v*17).toString(16).padStart(2,'0')).join('');
-const freeImgSlots=()=>Math.max(0,Math.min(S.look.imgColors,16)-sharedSlots().length);
+const freeImgSlots=()=>ipOn()?2:Math.max(0,Math.min(S.look.imgColors,16)-sharedSlots().length);
 function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.length,sh=new Set(IMG.shared),us=new Set((IMG.also||[]).filter(i=>IMG.cover.get(i)>0)),imgs=imgURLs().length;
   const css=c=>`rgb(${c[0]*17},${c[1]*17},${c[2]*17})`,nm=i=>{const r=roleOf(i);return r?r[1]:'Image color '+(i-b+1)};
   const pct=i=>{const v=IMG.cover.get(i);return v?`${v<.01?'under 1':Math.round(v*100)}% of the image`:''};
@@ -2330,7 +2350,7 @@ function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.
     ed=`<div class="swed"><i style="background:${css(pal[i])}"></i><span><b>${esc(nm(i))}</b> ${esc(pct(i))}</span>`+
       (i>=b?`<label class="btn">Change<input type="color" data-swc value="${hx}"></label><button type="button" data-swl>${IMG.locked.has(i)?'Unlock':'Lock'}</button><button type="button" data-swr>Remove</button>`
         :`<button type="button" data-swt="${roleOf(i)[0]}">Change in Colors</button>`)+`</div>`}
-  const lk=(S.look.imgLocks||[]).length+(S.look.imgBans||[]).length;
+  const lk=(S.look[LK()]||[]).length+(ipOn()?0:(S.look.imgBans||[]).length);
   $('#budget').innerHTML=`<b>Color budget</b><div class="sw16">${sw.join('')}</div><div class="grp" style="grid-template-columns:${b}fr ${16-b}fr"><span>Text (${b})</span><span>Images (up to ${16-b})</span></div>`+
     `<p>${msg}</p>`+(sh.size||us.size||IMG.locked.size?`<p class="key">${sh.size||us.size?'<b></b>Text color the image uses too':''}${IMG.locked.size?'<u></u>Locked':''}</p>`:'')+
     (cov?`<div class="cov" role="img" aria-label="How much of the image each color covers">${cov}</div>`:'')+ed+
@@ -2339,10 +2359,10 @@ function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.
   $('#mini').innerHTML=mini.join('');pickBud();
   $$('.imgs .th').forEach(t=>t.classList.toggle('pick',pickOn));
   const sn=$('#sharenote');if(sn){sn.hidden=!sh.size;if(sh.size)sn.textContent=`Shared with your image, so they may shift slightly: ${[...sh].map(nm).join(', ')}.`}}
-function setLocks(add,del){const L=new Set(S.look.imgLocks||[]),B=new Set(S.look.imgBans||[]);
+function setLocks(add,del){const L=new Set(S.look[LK()]||[]),B=new Set(S.look.imgBans||[]);
   if(del)L.delete(del);
   if(add){if(L.size>=freeImgSlots()){flash('Every image color is locked. Unlock one first.');return false}L.add(add);B.delete(add)}
-  S.look.imgLocks=[...L];S.look.imgBans=[...B];return true}
+  S.look[LK()]=[...L];S.look.imgBans=[...B];return true}
 $('#budget').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.slot!=null){const i=+t.dataset.slot,r=roleOf(i);
     if(r&&!IMG.shared.includes(i)){budSel=null;renderBudget();$('#c-'+r[0])?.click();return}
@@ -2352,7 +2372,7 @@ $('#budget').addEventListener('click',e=>{const t=e.target.closest('button');if(
   else if(t.hasAttribute('data-swr')){setLocks(null,hx);S.look.imgBans=[...new Set([...(S.look.imgBans||[]),hx])];budSel=null;imagesChanged()}
   else if(t.dataset.swt){const c=$('#c-'+t.dataset.swt);c?.scrollIntoView({block:'center'});c?.click()}
   else if(t.hasAttribute('data-swp'))pickOpen()
-  else if(t.hasAttribute('data-swx')){S.look.imgLocks=[];S.look.imgBans=[];IMG.warm=null;budSel=null;imagesChanged()}});
+  else if(t.hasAttribute('data-swx')){S.look[LK()]=[];if(!ipOn())S.look.imgBans=[];IMG.warm=null;budSel=null;imagesChanged()}});
 $('#budget').addEventListener('change',e=>{if(!e.target.matches('[data-swc]')||budSel==null)return;
   // Changing a color swaps it out: the old one is dropped and the new one is locked in its place.
   const old=toHex(palette()[budSel]),nw=toHex(q4(e.target.value)),was=IMG.locked.has(budSel);setLocks(null,old);
@@ -2377,11 +2397,11 @@ function pickAt(x,y,lens=true){PKR.x=x=Math.max(IX,Math.min(W-IX-1,x));PKR.y=y=M
   const w=cv.clientWidth,h=cv.clientHeight,px=(x-IX+.5)/(W-2*IX)*w,py=(y-IY+.5)/(H-2*IY)*h;
   ln.style.left=Math.max(0,Math.min(w-116,px-58))+'px';ln.style.top=(py>140?py-136:py+24)+'px'}
 // Each click adds and locks a color; the popup stays open so several can be picked. Its budget row shows the result.
-function pickDone(){const hx=pickHex(),L=S.look.imgLocks||[],m=$('#pkmsg');
+function pickDone(){const hx=pickHex(),L=S.look[LK()]||[],m=$('#pkmsg');
   if(L.includes(hx)){m.textContent=`${hx.toUpperCase()} is already locked.`;return}
   if(L.length>=freeImgSlots()){m.textContent='Every image color is locked. Unlock one below first.';return}
   if(setLocks(hx)){imagesChanged();pickBud();m.textContent=`Added ${hx.toUpperCase()}.`}}
-function pickBud(){if(!$('#pickdlg').open)return;const css=c=>`rgb(${c[0]*17},${c[1]*17},${c[2]*17})`,pal=palette(),b=IMG.base,used=b+IMG.pal.length,L=(S.look.imgLocks||[]).length,free=freeImgSlots();
+function pickBud(){if(!$('#pickdlg').open)return;const css=c=>`rgb(${c[0]*17},${c[1]*17},${c[2]*17})`,pal=palette(),b=IMG.base,used=b+IMG.pal.length,L=(S.look[LK()]||[]).length,free=freeImgSlots();
   $('#pkbud').innerHTML=[...Array(16)].map((_,i)=>i>=used?'<i class="free" title="Free"></i>':IMG.locked.has(i)?`<button type="button" class="lk" data-pkun="${toHex(pal[i])}" style="background:${css(pal[i])}" aria-label="Unlock ${toHex(pal[i]).toUpperCase()}" title="Locked. Click to unlock"></button>`:`<i style="background:${css(pal[i])}" title="${i<b?'Text color':'Image color, picked by the app'}"></i>`).join('');
   $('#pkhelp').textContent=`Click the image to add a color and lock it, so the app keeps it. ${L} of ${free} image colors locked${L?'; click a locked one (outlined) to unlock it':''}. The first ${b} colors are for the text.`}
 $('#pkbud').addEventListener('click',e=>{const u=e.target.closest('[data-pkun]');if(!u)return;setLocks(null,u.dataset.pkun);imagesChanged();pickBud();$('#pkmsg').textContent=`Unlocked ${u.dataset.pkun.toUpperCase()}.`});
@@ -2474,8 +2494,8 @@ function renderStrip(){const box=$('#strip');if(!box)return;const items=STRIP=st
     tcx.putImageData(tim,0,0);const x=cs[n].getContext('2d');x.imageSmoothingQuality='high';x.drawImage(tcv,0,0,132,95)});
   // Say plainly how many screens Instant screens is really working on.
   {const h=$('#insthint'),col=iN-iOn-iPic,pl=n=>n===1?'':'s';h.hidden=!S.look.instant||!iN||scrollOn();
-    h.textContent=iOn===iN?`Working on all ${iN} screens.`:!iOn&&iPic===iN?'Not working on this song: every screen has a picture with too many colors, so they draw in as usual. A screen can have 4 colors in all, counting the lyrics, sung and outline colors.'
-      :`Working on ${iOn} of ${iN} screens. The rest draw in as usual: `+[iPic&&`${iPic} ha${iPic===1?'s':'ve'} a picture with too many colors`,col&&`${col} use${col===1?'s':''} more than 4 colors`].filter(Boolean).join(', ')+'.'}
+    h.textContent=iOn===iN?`Working on all ${iN} screens.`:!iOn&&iPic===iN?'Not working on this song: every screen has a picture with too many colors, so they draw in as usual.'+(S.look.instPic?'':' Turn on the two-color switch below to include them.')
+      :`Working on ${iOn} of ${iN} screens. The rest draw in as usual: `+[iPic&&`${iPic} ha${iPic===1?'s':'ve'} a picture with too many colors`,col&&`${col} use${col===1?'s':''} more than 4 colors`].filter(Boolean).join(', ')+'.'+(iPic&&!S.look.instPic?' Turn on the two-color switch below to include pictures.':'')}
   renderScrPanel()}
 const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(renderStrip,160)};
 function renderScrPanel(){const it=STRIP.find(i=>i.key===SEL),kind=it?it.kind:SEL==='inst'?'inst':null,T=getTL();
@@ -2510,6 +2530,9 @@ function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
     for(const r of ['title','end']){const el=$(`[data-own=${r}]`),O=imgOpt(r),on=!!(S.look.imgOpt?.[r]);el.hidden=!S.img[r];el.querySelector('[data-ownon]').checked=on;el.querySelector('.owndep').hidden=!on;
       const v=O||{dark:k.imgDark,detail:k.imgDetail,dither:k.imgDither};el.querySelector('[data-owndark]').value=v.dark;el.querySelector('[data-ownv]').textContent=v.dark+'%';el.querySelector('[data-owndetail]').value=v.detail;el.querySelector('[data-owndither]').checked=!!v.dither;
       el.querySelector('[data-ownhelp]').textContent=on?'Image colors and Image fit are still shared by the whole song.':"It uses the song's image settings (Look, Whole song)."}
+    {const ip=ipOn(),p=palette(),hx=i=>IMG.pal[i]?toHex(IMG.pal[i]):'#000000';$('#ipwrap').hidden=!k.instant||!!k.scroll||!any;$('#instpic').checked=!!k.instPic;$('#ipbox').hidden=!ip;
+      if(ip){$('#ip-a').value=hx(0);$('#ip-b').value=hx(1);$('#ip-b').closest('label').hidden=IMG.pal.length<2;$('#ip-text').value=k.text;$('#ip-sung').value=k.sung;$('#ip-warn').hidden=!(k.outline>0)}
+      $('#icol').disabled=ip;$('#icv').textContent=icvText()}
     $('#bgcolrow').hidden=bg;$('#th-bg').hidden=!bg;$('#bgimg').classList.toggle('has',bg);$('#bgpick').textContent=bg?'Change image':'Use an image instead';
     $('#bghelp').textContent=bg?'It covers the whole screen, so the background color is not used.':'';$('#bghelp').hidden=!bg;$('#imgset').hidden=!any;$('#icolw').hidden=!any}
   $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Hidden';
@@ -3050,7 +3073,15 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-addimg]'),
 $('#c-sung2').addEventListener('input',e=>{S.look.sung2=e.target.value;changed()});
 $('#c-sungb').addEventListener('input',e=>{S.look.sungb=e.target.value;changed()});
 $('#inst-on').addEventListener('change',e=>{S.look.instOn=e.target.checked;lookChanged()});
-$('#instant').addEventListener('change',e=>{S.look.instant=e.target.checked;lookChanged()});
+$('#instant').addEventListener('change',e=>{S.look.instant=e.target.checked;if(S.look.instPic)imagesChanged();else lookChanged()});
+$('#instpic').addEventListener('change',e=>{S.look.instPic=e.target.checked;IMG.warm=null;imagesChanged()});
+// Changing one picture color keeps the other where it is: both become fixed choices.
+for(const[id,i]of[['ip-a',0],['ip-b',1]])$('#'+id).addEventListener('change',e=>{const t=[0,1].map(j=>IMG.pal[j]?toHex(IMG.pal[j]):null);t[i]=toHex(q4(e.target.value));S.look.instTones=[...new Set(t.filter(Boolean))];IMG.warm=null;imagesChanged()});
+$('#ip-text').addEventListener('input',e=>{S.look.text=e.target.value;changed()});
+$('#ip-sung').addEventListener('input',e=>{S.look.sung=e.target.value;changed()});
+$('#ip-pick').addEventListener('click',()=>pickOpen());
+$('#ip-auto').addEventListener('click',()=>{S.look.instTones=[];IMG.warm=null;imagesChanged()});
+$('#ip-noout').addEventListener('click',()=>{S.look.outline=0;rcache.clear();lookChanged()});
 $('#fmt').addEventListener('change',e=>{S.look.eg=e.target.value==='cdeg';syncLook();imagesChanged()});
 $('#ssize').addEventListener('input',e=>{S.look.scrollSize=+e.target.value;lookChanged()});
 $('#roll').addEventListener('change',e=>{S.look.roll=e.target.checked;lookChanged()});
@@ -4205,11 +4236,11 @@ $('#addfolder').addEventListener('change',e=>{addFiles([...e.target.files]);e.ta
 // Each part lists the look settings it covers and, if it has one, its image.
 const APG=[['text','Text style (font, size, outline)',['font','size','bold','outline'],null],
   ['colors','Colors',['bg','text','sung','out','title','sung2','sungb'],null],
-  ['bgimg','Background image',['imgColors','imgDetail','imgDark','imgDither','imgFit','borderMode','borderColor','imgBans','imgLocks'],'bg'],
+  ['bgimg','Background image',['imgColors','imgDetail','imgDark','imgDither','imgFit','borderMode','borderColor','imgBans','imgLocks','instTones'],'bg'],
   ['title','Title screen',['card','titleText'],'title'],
   ['inst','Instrumental breaks',['instOn','instMin','instStyle','instText'],null],
   ['end','End screen',['endOn','endText'],'end'],
-  ['layout','Lyrics area and screen timing',['lead','boxOn','box','instant','scroll','roll','scrollSize'],null]];
+  ['layout','Lyrics area and screen timing',['lead','boxOn','box','instant','instPic','scroll','roll','scrollSize'],null]];
 $('#apwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-apg="${g[0]}" checked> ${g[1]}</label>`).join('');
 function applyParts(from,parts,look,img){for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}
   for(const[id]of parts)if(id==='title'||id==='end'){const o=from.look.imgOpt?.[id];look.imgOpt={...(look.imgOpt||{})};if(o)look.imgOpt[id]={...o};else delete look.imgOpt[id]}}
