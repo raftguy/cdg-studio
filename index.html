@@ -274,6 +274,9 @@ label.f input[type=text],label.f select{min-height:44px;border:1px solid var(--f
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .sw{display:flex;align-items:center;gap:8px;font-size:14px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:6px 8px;cursor:pointer}
 .sw input{width:40px;height:32px;border:0;padding:0;background:none;cursor:pointer}
+.cols.list{grid-template-columns:minmax(0,1fr);gap:0;max-width:420px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin:0 0 10px}
+.cols.list .sw{flex-direction:row-reverse;justify-content:space-between;min-height:48px;padding:6px 12px;font-size:15px;border:0;border-top:1px solid var(--ln);border-radius:0}.cols.list .sw:first-child{border-top:0}
+.prow{align-items:flex-end;gap:12px;margin:0 0 14px}.prow .psel{flex:1 1 200px;margin:0}
 .chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
 input[type=range].r{width:100%;accent-color:var(--acc)}
@@ -403,8 +406,8 @@ textarea.bcpaste{min-height:64px}
       </div>
       <p class="help">Long lines shrink automatically to fit the screen.</p>
       <h3>Colors</h3>
-      <label class="f psel">Color preset<select id="presets"></select></label><button type="button" id="artcol">Colors from image</button>
-      <div class="cols">
+      <div class="row prow"><label class="f psel">Color preset<select id="presets"></select></label><button type="button" id="artcol">Colors from image</button></div>
+      <div class="cols list">
         <label class="sw"><input type="color" id="c-bg"> Background</label>
         <label class="sw"><input type="color" id="c-text"> Lyrics</label>
         <label class="sw"><input type="color" id="c-sung"> Sung</label>
@@ -448,7 +451,7 @@ textarea.bcpaste{min-height:64px}
       </details>
     </div></details>
     <details class="grp" id="g-duet"><summary><h2 class="gt">Second singer</h2><span class="gs" id="gs-duet"></span></summary><div class="gb">
-      <div class="cols">
+      <div class="cols list">
         <label class="sw"><input type="color" id="c-sung2"> Singer 2 sung</label>
         <label class="sw"><input type="color" id="c-sungb"> Both singers sung</label>
       </div>
@@ -2321,7 +2324,7 @@ function celebrate(){const c=$('#cheer');[...c.querySelectorAll('i')].forEach(i=
     i.style.cssText=`left:${50+Math.cos(a)*18}%;top:${50+Math.sin(a)*14}%;background:${n%2?'#ff4d8a':'#ffe27a'};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r*.7}px;animation-delay:${Math.random()*.35}s`;c.append(i)}
   c.hidden=false;clearTimeout(cheerT);cheerT=setTimeout(()=>c.hidden=true,2800)}
 function renderScrEdit(pi){const l=S.lines[S.pages[pi][0]],k=colorsFor(pi);
-  $('#scr-edit').innerHTML=`<div class="cols">${[['bg','Background'],['text','Lyrics'],['sung','Sung'],['out','Outline']].map(([c,nm])=>`<label class="sw"><input type="color" data-pck="${c}" data-pi="${pi}" value="${esc(k[c])}"> ${nm}</label>`).join('')}</div>
+  $('#scr-edit').innerHTML=`<div class="cols list">${[['bg','Background'],['text','Lyrics'],['sung','Sung'],['out','Outline']].map(([c,nm])=>`<label class="sw"><input type="color" data-pck="${c}" data-pi="${pi}" value="${esc(k[c])}"> ${nm}</label>`).join('')}</div>
     <div class="row"><button type="button" data-pcreset="${pi}"${l.colors?'':' disabled'}>Match the song's colors</button></div>
     <div class="row">${l.img?`<img class="scrthumb" alt="" src="${thumbURL(l.img)}"><button type="button" data-addimg="${S.pages[pi][0]}">Change image</button><button type="button" data-rmimg="${S.pages[pi][0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" data-addimg="${S.pages[pi][0]}">Add an image for this screen</button>`}</div>
     <p class="help">${l.img?'':'With no image of its own, this screen uses the background. '}To time this screen or clear its timing, use the Timing step.</p>`}
