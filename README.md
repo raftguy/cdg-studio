@@ -26,16 +26,26 @@ It was built and tested in Chrome, and should work in current versions of Safari
 
 ## How to use it
 
-The editor has four tabs, used roughly in order. The preview on the left shows the karaoke screen as it will look on a TV. Each tab gets a pink tick when that step is done: your own lyrics are in, every line is timed, you've looked at Look, and you've downloaded or burned the latest version.
+The editor has five tabs, used roughly in order. The preview on the left shows the karaoke screen as it will look on a TV. Each tab gets a pink tick when that step is done: a song is added, your own lyrics are in, every line is timed, you've looked at Look, and you've downloaded or burned the latest version.
 
-### 1. Lyrics
-- **Load MP3** (top right) loads the song. If the file is named `Artist - Title.mp3`, the title and artist are filled in for you.
+### 1. Songs
+- Start here. **Add songs** takes one song or several, **Add album folder** takes a whole album, or drop folders, files or a Bandcamp `.zip` on the page. Click a song to edit it; ↑ / ↓ set the disc order.
+- Tags fill in titles, artists and lyrics. A folder's cover image becomes the background and title screen and sets the colors; an image named `back` becomes the end screen. `.lrc` or `.txt` lyrics named like a song are added to it, with the `.lrc` timing.
+- MP3s are used as they are. FLAC, WAV, AIFF, AAC and Ogg are converted to MP3 320 (Apple Lossless only in Safari). The converter, [lamejs](https://github.com/zhuker/lamejs) (LGPL), is built into the page.
+- The disc total shows against 80:00, with a warning before it won't fit on a CD-R.
+- **Download all songs (.zip)** gives you every song's files, numbered for the Burn CD+G helper.
+- In Chrome and Edge, **Change** next to "Saves to" sends downloads to a folder you pick, such as the helper's **Songs to burn** folder, instead of Downloads.
+
+#### From Bandcamp
+Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and add the `.zip`. For lyrics, drag the **CD+G lyrics** button to your bookmarks bar, click it on the album's Bandcamp page, and paste into the Songs tab. Lyrics you've already timed are never replaced.
+
+### 2. Lyrics
 - Paste the lyrics. Each line becomes one line on screen, and a **blank line starts a new screen**. A screen holds up to 5 lines; longer verses are split for you.
 - To time syllables separately, split a word with `/`, as in `beau/ti/ful`. The slash doesn't show on screen.
 - **Import .lrc** loads lyrics with timing from an LRC file.
 - **Find lyrics online** searches [LRCLIB](https://lrclib.net), a free, open lyrics database, by artist, title and (optionally) album. Results with word or line timing come in already timed; text-only results come in untimed. If LRCLIB has nothing, it asks lyrics.ovh for plain lyrics, and if that fails too, **Search the web** and **Search Genius** open a search. Copy the lyrics on that page and come back: CD+G Studio offers **Use copied lyrics** and cleans out extras such as "Source:" lines and [Chorus] labels. The **Grab lyrics** bookmark copies a Genius page's lyrics (or any selected text) in one click. If your MP3 is loaded, its length is used to pick the right version. Only the artist, title, album and song length are sent. See [docs/lyrics-sources.md](docs/lyrics-sources.md) for why LRCLIB and not Spotify or Musixmatch.
 
-### 2. Timing
+### 3. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
 - **Auto-time words** times the words for you, as a draft to check in the timeline editor. **Quick** needs the lines timed first. **Accurate** (46 MB download, once) and **Most accurate** (86 MB, about a minute per song) use a speech model and can time the lines too. Your song stays on your computer.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
@@ -66,12 +76,13 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 
 All of these except Esc and Cmd/Ctrl+Z can be changed under **Change keys** in the Timing tab.
 
-### 3. Look
+### 4. Look
 Settings are in seven groups. The first two are open; click any group's title to open or close it. Each title shows a one-line summary of its settings, so you can see them without opening it.
 
 - **Text and colors:** font, outline and size (long lines shrink to fit). Pick a **Color preset** to start from, then adjust any color below it. **Black & white TV** reads well on black-and-white karaoke monitors.
 - **Title and end screens:** song title and artist, whether to show a title screen and its words (turn the words off if your title image has its own), and an end-screen message.
 - **Images:** a background, a title-screen image and an end-screen image. The title and end screens can use an animated GIF. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. The **color budget** shows how the 16 colors a CD+G screen can use are shared.
+- **Use on other songs** (with more than one song) copies this song's colors, text settings and images to the songs you tick. Songs that already look the same are greyed out.
 - **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message.
 - **Screen by screen:** pick a screen to give it its own colors or image (the same options as **More** on that screen in Timing).
 - **Second singer:** sung colors for singer 2 and for lines both singers share.
@@ -85,7 +96,7 @@ Under the preview, **Black & white** shows the screen as a mono monitor would, a
 
 Each tab keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 
-### 4. Export
+### 5. Export
 Export is three numbered steps, then an optional lyrics file and sharing on LRCLIB. When a download or burn finishes, the preview says **Ready to sing!** for a moment.
 
 - **1. Check** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
