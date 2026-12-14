@@ -69,6 +69,7 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .pkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.pkhead h2{margin:0;font-size:20px}#pksrcw{max-width:280px;margin:0 0 10px}
 .pkwrap{position:relative;line-height:0}#pkcv{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;cursor:crosshair;touch-action:none;background:#000}
 #pklens{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000,0 8px 24px #0009;pointer-events:none;image-rendering:pixelated}
+.pkbh{display:block;font-size:14px;margin-top:10px}#pkmsg{color:var(--mut);margin-left:auto;text-align:right}#pickdlg .sw16{max-width:520px}#pickdlg{overflow:auto}
 .pkfoot{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:36px;font-size:15px}#pksw{width:36px;height:36px;border-radius:8px;border:1px solid var(--fld);flex:none}
 .apf{border:0;margin:14px 0 0;padding:0;min-width:0}.subp{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px 14px 12px;margin:8px 0 12px}.subp .chk{min-height:36px;margin:0;font-size:15px}.subp .row{margin-top:12px;gap:14px}.subp .lnk{min-height:36px;padding:0;font-size:14px}#cslist{max-height:240px;overflow:auto}#cslist .mut{margin-left:6px;font-size:13px}#cfwrap{margin:14px 0 0}#cswrap{margin-top:14px}#cfbtn[aria-expanded=true],#csbtn[aria-expanded=true]{border-color:var(--ink)}.apn{font-size:14px;font-weight:700;color:var(--ink);padding:0;margin-bottom:2px}#g-apply .chk{min-height:36px;margin:0;font-size:15px}#g-apply .lnk{min-height:36px;padding:0;font-size:14px}#g-apply .row{margin-top:12px}#g-apply #apgo{flex:1;justify-content:center}.card p:empty{display:none}
 details.card.grp{border:0;padding:4px 18px}details.card .gt{font-size:16px}
@@ -98,11 +99,13 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
     <label class="btn" for="proj">Open project</label><input id="proj" type="file" accept=".json,application/json"></div></details>
 </header>
 <dialog id="pickdlg" aria-labelledby="pkh">
-  <div class="pkhead"><h2 id="pkh">Pick a color from the image</h2><button type="button" id="pkx" aria-label="Close">Cancel</button></div>
+  <div class="pkhead"><h2 id="pkh">Pick a color from the image</h2><button type="button" class="pri" id="pkx">Done</button></div>
   <label class="f" id="pksrcw">Image<select id="pksrc"></select></label>
   <div class="pkwrap"><canvas id="pkcv" width="720" height="480" tabindex="0" role="img" aria-label="The image. Move over it to see a magnified view, then click the color you want. With a keyboard: arrow keys move, Enter picks."></canvas><canvas id="pklens" width="110" height="110" aria-hidden="true" hidden></canvas></div>
-  <div class="pkfoot"><i id="pksw"></i><span id="pktxt" role="status"></span></div>
-  <p class="help">Click the color you want. It joins the image's colors and is locked, so the app keeps it.</p>
+  <div class="pkfoot"><i id="pksw"></i><span id="pktxt"></span><span id="pkmsg" role="status"></span></div>
+  <b class="pkbh">Color budget</b>
+  <div class="sw16" id="pkbud"></div>
+  <p class="help" id="pkhelp"></p>
 </dialog>
 <section id="songspage" hidden>
   <div class="spmain">
@@ -306,20 +309,20 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
 .th canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 .th{position:relative}.th .anim{position:absolute;left:6px;bottom:6px;background:#000c;color:#fff;font-size:12px;padding:1px 6px;border-radius:5px}
 #budget{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:12px}
-#budget .sw16{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:8px 0 6px}
-#budget .sw16 i{aspect-ratio:1;border-radius:5px;box-shadow:inset 0 0 0 1px #0003}
-#budget .sw16 i.free{background:none;box-shadow:none;border:1.5px dashed var(--ln)}
+:is(#budget,#pickdlg) .sw16{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:8px 0 6px}
+:is(#budget,#pickdlg) .sw16 i{aspect-ratio:1;border-radius:5px;box-shadow:inset 0 0 0 1px #0003}
+:is(#budget,#pickdlg) .sw16 i.free{background:none;box-shadow:none;border:1.5px dashed var(--ln)}
 #budget .grp{display:grid;grid-template-columns:5fr 11fr;gap:4px;font-size:13px;color:var(--mut)}
 #budget .grp span+span{border-left:1px solid var(--ln);padding-left:6px}
 #budget p{margin:4px 0 0;font-size:15px}
-#budget .sw16 i.sh{position:relative}#budget .sw16 i.sh::after{content:"";position:absolute;left:20%;right:20%;bottom:-5px;height:2px;border-radius:1px;background:var(--acc)}
+:is(#budget,#pickdlg) .sw16 i.sh{position:relative}:is(#budget,#pickdlg) .sw16 i.sh::after{content:"";position:absolute;left:20%;right:20%;bottom:-5px;height:2px;border-radius:1px;background:var(--acc)}
 #budget .cov{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:10px 0 2px;box-shadow:inset 0 0 0 1px #0003}#budget .cov span{min-width:2px}
 #budget .key{font-size:13px;color:var(--mut)}#budget .key b{display:inline-block;width:10px;height:2px;background:var(--acc);vertical-align:middle;margin-right:4px}
 #budget details.more{margin-top:8px}
-#budget .sw16 button{aspect-ratio:1;border-radius:5px;box-shadow:inset 0 0 0 1px #0003;border:0;padding:0;min-height:0;min-width:0;cursor:pointer;position:relative}
-#budget .sw16 button.on{outline:3px solid var(--acc);outline-offset:2px}
-#budget .sw16 button.lk{box-shadow:inset 0 0 0 2px var(--bg),0 0 0 2px var(--ink)}
-#budget .sw16 button.sh::after{content:"";position:absolute;left:20%;right:20%;bottom:-5px;height:2px;border-radius:1px;background:var(--acc)}
+:is(#budget,#pickdlg) .sw16 button{aspect-ratio:1;border-radius:5px;box-shadow:inset 0 0 0 1px #0003;border:0;padding:0;min-height:0;min-width:0;cursor:pointer;position:relative}
+:is(#budget,#pickdlg) .sw16 button.on{outline:3px solid var(--acc);outline-offset:2px}
+:is(#budget,#pickdlg) .sw16 button.lk{box-shadow:inset 0 0 0 2px var(--bg),0 0 0 2px var(--ink)}
+:is(#budget,#pickdlg) .sw16 button.sh::after{content:"";position:absolute;left:20%;right:20%;bottom:-5px;height:2px;border-radius:1px;background:var(--acc)}
 #budget .key u{display:inline-block;width:9px;height:9px;border-radius:2px;box-shadow:0 0 0 1.5px var(--ink);vertical-align:middle;margin:0 5px 0 8px}
 #budget .swed{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}#budget .swed>i{width:28px;height:28px;border-radius:6px;box-shadow:inset 0 0 0 1px #0003}
 #budget .swed span{flex:1;min-width:120px;font-size:14px;color:var(--mut)}#budget .swed b{color:var(--ink)}
@@ -2291,7 +2294,7 @@ function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.
     (cov?`<div class="cov" role="img" aria-label="How much of the image each color covers">${cov}</div>`:'')+ed+
     (imgs?`<div class="row"><button type="button" data-swp aria-haspopup="dialog">Pick from image</button>${lk?'<button type="button" data-swx>Let the app pick</button>':''}</div>`+
       `<details class="more"><summary>How are these colors picked?</summary><p>They're the image's main colors as your eye sees them, with colorful areas counting extra so they don't turn gray. Click a color to change, lock or remove it.</p>${sh.size?'<p>Shared text colors stay close to the ones you picked and readable.</p>':''}</details>`:'');
-  $('#mini').innerHTML=mini.join('');
+  $('#mini').innerHTML=mini.join('');pickBud();
   $$('.imgs .th').forEach(t=>t.classList.toggle('pick',pickOn));
   const sn=$('#sharenote');if(sn){sn.hidden=!sh.size;if(sh.size)sn.textContent=`Shared with your image, so they may shift slightly: ${[...sh].map(nm).join(', ')}.`}}
 function setLocks(add,del){const L=new Set(S.look.imgLocks||[]),B=new Set(S.look.imgBans||[]);
@@ -2320,7 +2323,7 @@ function pickImages(){const out=[],add=(u,n)=>{if(u&&IMG.raws.get(u)&&!out.some(
   add(S.img.bg,'Background');add(S.img.title,'Title screen');add(S.img.end,'End screen');S.pages.forEach((pg,pi)=>add(S.lines[pg[0]].img,'Screen '+(pi+1)));return out}
 function pickOpen(){const list=pickImages();if(!list.length){flash('Add an image first.');return}
   $('#pksrc').innerHTML=list.map((o,i)=>`<option value="${i}">${o.n}</option>`).join('');$('#pksrcw').hidden=list.length<2;
-  PKR={list,x:W>>1,y:H>>1,src:document.createElement('canvas')};PKR.src.width=W;PKR.src.height=H;$('#pickdlg').showModal();pickLoad(0);$('#pkcv').focus()}
+  PKR={list,x:W>>1,y:H>>1,src:document.createElement('canvas')};PKR.src.width=W;PKR.src.height=H;$('#pickdlg').showModal();pickLoad(0);$('#pkmsg').textContent='';pickBud();$('#pkcv').focus()}
 function pickLoad(i){const raw=IMG.raws.get(PKR.list[i].u),dk=1-S.look.imgDark/100,x=PKR.src.getContext('2d'),im=x.createImageData(W,H),d=im.data;
   for(let p=0;p<W*H*4;p+=4){d[p]=Math.round(raw[p]*dk/17)*17;d[p+1]=Math.round(raw[p+1]*dk/17)*17;d[p+2]=Math.round(raw[p+2]*dk/17)*17;d[p+3]=255}
   x.putImageData(im,0,0);PKR.d=d;const c=$('#pkcv').getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(PKR.src,IX,IY,W-2*IX,H-2*IY,0,0,720,480);pickAt(PKR.x,PKR.y,false)}
@@ -2331,7 +2334,15 @@ function pickAt(x,y,lens=true){PKR.x=x=Math.max(IX,Math.min(W-IX-1,x));PKR.y=y=M
   c.lineWidth=2;c.strokeStyle='#000';c.strokeRect(49,49,12,12);c.strokeStyle='#fff';c.strokeRect(51,51,8,8);
   const w=cv.clientWidth,h=cv.clientHeight,px=(x-IX+.5)/(W-2*IX)*w,py=(y-IY+.5)/(H-2*IY)*h;
   ln.style.left=Math.max(0,Math.min(w-116,px-58))+'px';ln.style.top=(py>140?py-136:py+24)+'px'}
-function pickDone(){const hx=pickHex();$('#pickdlg').close();pickOn=false;if(setLocks(hx)){imagesChanged();flash(`Added ${hx.toUpperCase()} to the image's colors and locked it.`)}else renderBudget()}
+// Each click adds and locks a color; the popup stays open so several can be picked. Its budget row shows the result.
+function pickDone(){const hx=pickHex(),L=S.look.imgLocks||[],m=$('#pkmsg');
+  if(L.includes(hx)){m.textContent=`${hx.toUpperCase()} is already locked.`;return}
+  if(L.length>=freeImgSlots()){m.textContent='Every image color is locked. Unlock one below first.';return}
+  if(setLocks(hx)){imagesChanged();pickBud();m.textContent=`Added ${hx.toUpperCase()}.`}}
+function pickBud(){if(!$('#pickdlg').open)return;const css=c=>`rgb(${c[0]*17},${c[1]*17},${c[2]*17})`,pal=palette(),b=IMG.base,used=b+IMG.pal.length,L=(S.look.imgLocks||[]).length,free=freeImgSlots();
+  $('#pkbud').innerHTML=[...Array(16)].map((_,i)=>i>=used?'<i class="free" title="Free"></i>':IMG.locked.has(i)?`<button type="button" class="lk" data-pkun="${toHex(pal[i])}" style="background:${css(pal[i])}" aria-label="Unlock ${toHex(pal[i]).toUpperCase()}" title="Locked. Click to unlock"></button>`:`<i style="background:${css(pal[i])}" title="${i<b?'Text color':'Image color, picked by the app'}"></i>`).join('');
+  $('#pkhelp').textContent=`Click the image to add a color and lock it, so the app keeps it. ${L} of ${free} image colors locked${L?'; click a locked one (outlined) to unlock it':''}. The first ${b} colors are for the text.`}
+$('#pkbud').addEventListener('click',e=>{const u=e.target.closest('[data-pkun]');if(!u)return;setLocks(null,u.dataset.pkun);imagesChanged();pickBud();$('#pkmsg').textContent=`Unlocked ${u.dataset.pkun.toUpperCase()}.`});
 {const cv=$('#pkcv'),at=e=>{const r=cv.getBoundingClientRect();pickAt(IX+Math.floor((e.clientX-r.left)/r.width*(W-2*IX)),IY+Math.floor((e.clientY-r.top)/r.height*(H-2*IY)))};
   cv.addEventListener('pointermove',at);cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);at(e)});
   cv.addEventListener('pointerup',e=>{at(e);pickDone()});cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')$('#pklens').hidden=true});
