@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T03:50:12+00:00",
+  "generatedAt": "2026-12-14T04:05:40+00:00",
   "title": "Design System: CD+G Studio",
   "extensions": {
     "colorMeta": {
@@ -32,6 +32,36 @@
           "#f37799",
           "#fdb0c2",
           "#fee8ec"
+        ]
+      },
+      "button-pink-dark": {
+        "role": "primary",
+        "displayName": "Button Pink (dark theme)",
+        "canonical": "#ff8fb4",
+        "tonalRamp": [
+          "#1a030a",
+          "#401224",
+          "#6a2740",
+          "#983d5f",
+          "#be5f7f",
+          "#d98aa3",
+          "#f2b6c7",
+          "#fee8ee"
+        ]
+      },
+      "plum-ink-dark": {
+        "role": "neutral",
+        "displayName": "Plum Ink (dark theme)",
+        "canonical": "#2a0612",
+        "tonalRamp": [
+          "#12080a",
+          "#321e23",
+          "#56383f",
+          "#7c545e",
+          "#a0757e",
+          "#be9aa2",
+          "#ddc1c7",
+          "#fbe9ed"
         ]
       },
       "ink": {
@@ -154,6 +184,36 @@
           "#eeeef2"
         ]
       },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "canonical": "#85858f",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252529",
+          "#414148",
+          "#606069",
+          "#81818a",
+          "#a4a4ac",
+          "#c8c8ce",
+          "#eeeef2"
+        ]
+      },
+      "field-border-dark": {
+        "role": "neutral",
+        "displayName": "Field Border (dark theme)",
+        "canonical": "#6c6c78",
+        "tonalRamp": [
+          "#0b0b0e",
+          "#24242a",
+          "#414149",
+          "#60606b",
+          "#81818c",
+          "#a4a4ad",
+          "#c8c8cf",
+          "#eeeef3"
+        ]
+      },
       "quiet-text": {
         "role": "neutral",
         "displayName": "Quiet Text",
@@ -232,31 +292,61 @@
       "singer-two-blue": {
         "role": "tertiary",
         "displayName": "Singer Two Blue",
-        "canonical": "#0a8fc2",
+        "canonical": "#0a6e99",
         "tonalRamp": [
           "#000d16",
-          "#02293a",
-          "#0c4862",
-          "#016a91",
-          "#278dbb",
-          "#69afd4",
-          "#9fd1ed",
-          "#ddf2fe"
+          "#01293c",
+          "#0a4864",
+          "#19698f",
+          "#418bb3",
+          "#76adce",
+          "#a7d0e8",
+          "#dff2fe"
+        ]
+      },
+      "singer-two-blue-dark": {
+        "role": "tertiary",
+        "displayName": "Singer Two Blue (dark theme)",
+        "canonical": "#4fc0ee",
+        "tonalRamp": [
+          "#000d15",
+          "#012939",
+          "#0a495f",
+          "#186a89",
+          "#238eb6",
+          "#68b0d0",
+          "#9ed2ea",
+          "#dbf3fe"
         ]
       },
       "all-good-green": {
         "role": "tertiary",
         "displayName": "All-Good Green",
-        "canonical": "#2f9e44",
+        "canonical": "#22773a",
         "tonalRamp": [
-          "#001002",
-          "#022e0b",
-          "#0e501c",
-          "#057626",
-          "#3a9949",
-          "#72b979",
-          "#a5d9a9",
-          "#d8f9da"
+          "#001003",
+          "#082d12",
+          "#184e26",
+          "#29723c",
+          "#4d955c",
+          "#7eb587",
+          "#add5b2",
+          "#dcf7e0"
+        ]
+      },
+      "all-good-green-dark": {
+        "role": "tertiary",
+        "displayName": "All-Good Green (dark theme)",
+        "canonical": "#5cc977",
+        "tonalRamp": [
+          "#001003",
+          "#012e10",
+          "#0a5022",
+          "#197437",
+          "#369952",
+          "#71b87f",
+          "#a4d8ad",
+          "#d7f9dc"
         ]
       },
       "over-limit-red": {
@@ -340,9 +430,9 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one main action in an area.",
+      "description": "The one main action in an area: pink in light mode, lighter pink with plum text in dark mode.",
       "html": "<button class=\"ds-btn-pri\">Download MP3+G (.zip)</button>",
-      "css": ".ds-btn-pri{min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:500 16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#17171f;color:#fff;border:1px solid #17171f}.ds-btn-pri:hover{background:#2c2c38}.ds-btn-pri:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-btn-pri:active{background:#000}"
+      "css": ".ds-btn-pri{min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:500 16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#d4004f;color:#fff;border:1px solid #d4004f}.ds-btn-pri:hover{background:#b80044}.ds-btn-pri:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-btn-pri:active{background:#9e003a}@media (prefers-color-scheme:dark){.ds-btn-pri{background:#ff8fb4;border-color:#ff8fb4;color:#2a0612}.ds-btn-pri:hover{background:#ffa3c2}.ds-btn-pri:active{background:#ff7aa6}.ds-btn-pri:focus-visible{outline-color:#ff4d8a}}"
     },
     {
       "name": "Small Button",
@@ -374,7 +464,7 @@
       "refersTo": "singer-chip",
       "description": "Who sings a line: 1, 2 or 1+2.",
       "html": "<span class=\"ds-chips\"><button class=\"ds-chip\">1</button><button class=\"ds-chip ds-s2\">2</button><button class=\"ds-chip ds-s3\">1+2</button></span>",
-      "css": ".ds-chips{display:inline-flex;gap:6px}.ds-chip{min-height:28px;min-width:36px;padding:0 8px;border-radius:99px;border:1px solid transparent;background:#f2f2f0;color:#62626e;font:400 12px/1 system-ui,sans-serif;cursor:pointer}.ds-chip:hover{border-color:#62626e}.ds-chip:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-s2{border-color:#0a8fc2;color:#0a8fc2;font-weight:700}.ds-s3{border-color:#2f9e44;color:#2f9e44;font-weight:700}"
+      "css": ".ds-chips{display:inline-flex;gap:6px}.ds-chip{min-height:28px;min-width:36px;padding:0 8px;border-radius:99px;border:1px solid transparent;background:#f2f2f0;color:#62626e;font:400 12px/1 system-ui,sans-serif;cursor:pointer}.ds-chip:hover{border-color:#62626e}.ds-chip:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-s2{border-color:#0a6e99;color:#0a6e99;font-weight:700}.ds-s3{border-color:#22773a;color:#22773a;font-weight:700}"
     },
     {
       "name": "Text Field",
@@ -382,7 +472,7 @@
       "refersTo": "input",
       "description": "Labelled text input.",
       "html": "<label class=\"ds-field\">Song title<input type=\"text\" value=\"Twinkle Twinkle\"></label>",
-      "css": ".ds-field{display:grid;gap:4px;font:400 14px/1.5 system-ui,sans-serif;color:#62626e}.ds-field input{min-height:44px;border:1px solid #dcdcd8;border-radius:10px;padding:0 10px;background:#fff;color:#17171f;font:400 16px/1.5 system-ui,sans-serif}.ds-field input:hover{border-color:#62626e}.ds-field input:focus-visible{outline:3px solid #d4004f;outline-offset:2px}"
+      "css": ".ds-field{display:grid;gap:4px;font:400 14px/1.5 system-ui,sans-serif;color:#62626e}.ds-field input{min-height:44px;border:1px solid #85858f;border-radius:10px;padding:0 10px;background:#fff;color:#17171f;font:400 16px/1.5 system-ui,sans-serif}.ds-field input:hover{border-color:#62626e}.ds-field input:focus-visible{outline:3px solid #d4004f;outline-offset:2px}"
     },
     {
       "name": "Tapped Words",
@@ -391,6 +481,14 @@
       "description": "Timed words highlighted in yellow; the current word outlined in pink.",
       "html": "<p class=\"ds-line\"><span class=\"ds-tk\">Twin</span><span class=\"ds-tk\">kle,</span> <span class=\"ds-tk\">twin</span><span class=\"ds-tk ds-cur\">kle,</span> <span class=\"ds-un\">little star</span></p>",
       "css": ".ds-line{font:400 16px/2 system-ui,sans-serif;color:#17171f;border-left:4px solid #d4004f;background:#fff4f8;padding:4px 12px;margin:0}.ds-tk{background:#ffe27a;color:#17171f;padding:2px;border-radius:4px;margin-right:1px}.ds-cur{outline:2px solid #d4004f;outline-offset:1px}.ds-un{color:#62626e}.ds-tk:hover{filter:brightness(.95)}"
+    },
+    {
+      "name": "More About Disclosure",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Closed-by-default detail under a one-line help text.",
+      "html": "<p class=\"ds-help\">Images are simplified to a few flat colors.</p><details class=\"ds-more\"><summary>More about images</summary><p>A CD+G screen has 16 colors in total.</p></details>",
+      "css": ".ds-help{font:400 14px/1.5 system-ui,sans-serif;color:#62626e;margin:0}.ds-more{font:400 14px/1.5 system-ui,sans-serif;color:#62626e}.ds-more summary{cursor:pointer;color:#17171f;font-weight:500;line-height:44px;width:max-content}.ds-more summary::marker{color:#d4004f}.ds-more summary:hover{text-decoration:underline}.ds-more summary:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-more p{margin:2px 0 8px;max-width:68ch}"
     },
     {
       "name": "Karaoke TV",
@@ -415,7 +513,7 @@
     "rules": [
       {
         "name": "The One Spotlight Rule",
-        "body": "Spotlight Pink marks the one thing that is selected, live or moving. It is never a background fill for large areas.",
+        "body": "Spotlight Pink marks the one thing that is selected, live or moving, and the one button to press next. It is never a background fill for large areas.",
         "section": "colors"
       },
       {
@@ -431,15 +529,17 @@
     ],
     "dos": [
       "**Do** keep Spotlight Pink (#d4004f, #ff4d8a dark) as the single accent, for selection, focus, live state and progress.",
-      "**Do** give each area one primary button (Ink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.",
+      "**Do** give each area one primary button (pink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.",
       "**Do** keep controls 44px tall with 10px corners, and small in-list buttons at 30px.",
       "**Do** show CD+G limits on the bench, where they matter, with a short plain-language line and a fix.",
-      "**Do** keep help text to one or two short lines in 14px Quiet Text. Put longer explanations behind a \"More about this\" toggle.",
+      "**Do** keep help text to one short line in 14px Quiet Text. Put longer explanations in a closed \"More about [topic]\" disclosure.",
       "**Do** keep the bench flat: tone and 1px Rule Lines, with shadows only on the TV and drawers.",
       "**Do** use the system font, and nothing loaded from the internet."
     ],
     "donts": [
       "**Don't** fill large areas with Spotlight Pink or use it as decoration.",
+      "**Don't** use colored text below 4.5:1 or field outlines below 3:1 in either theme.",
+      "**Don't** put black text on the #ff4d8a pink; dark-mode buttons use #ff8fb4 with #2a0612 text.",
       "**Don't** put more than one primary button in the same area, or line up many equal buttons in one row.",
       "**Don't** add shadows to cards, buttons or panels.",
       "**Don't** style the bench with the karaoke palette; the user's colors stay inside the TV.",

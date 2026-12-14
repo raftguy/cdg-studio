@@ -44,7 +44,7 @@ A free, private, browser-based CD+G editor that runs from a single HTML file wit
 
 **Technical constraints:** one self-contained HTML file with no outside connections (system fonts only, no CDNs, no analytics). Burning uses cdrdao in raw mode; it is confirmed on a Mac only. Windows and Linux users can use the editor but burn with other CD+G software. The burn flow does not use a test run (simulate), because on some drives it leaves the disc marked as written.
 
-**Terminology:** screen, title screen, end screen, instrumental break, lyrics area, singer 1 / singer 2 / both, color budget, border, Burn CD+G helper.
+**Terminology:** screen, title screen, end screen, instrumental break, lyrics area, singer 1 / singer 2 / both, color budget, border, Burn CD+G helper. Say "image" (not "picture"), "song files" for the .cdg and .mp3 pair (mentioning MP3+G once where it helps), and "Draw like the real disc" for the exact-output preview.
 
 ## Brand Commitments
 
