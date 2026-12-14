@@ -3,6 +3,8 @@ Simple vibe-coded project to create cd-g files for old karaoke machines.
 
 **CD+G Studio** is a karaoke editor that runs in your web browser. Load an MP3, paste the lyrics, tap along to time them, and download a CD+G track (an `.mp3` + `.cdg` pair, often called MP3+G) that shows the lyrics with a color wipe on CD+G karaoke machines. A helper script burns those songs to a CD-R on a Mac.
 
+![CD+G Studio: the karaoke preview with the second line mid color-wipe, next to the timing list](docs/screenshots/editor.png)
+
 ## What's in this repository
 
 | File | What it is |
@@ -38,6 +40,8 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 - Each screen has **Clear** (retime that screen), **Colors** (its own colors) and **Add image** (its own background picture).
 - **Timeline editor** opens a timeline with the song's waveform. Drag screens, lines and words to move them, or drag their edges to change where they start and end. Dashed words aren't timed yet. Double-click a word to clear it, or a screen to unmark it.
 
+![The timeline editor: waveform, screens, lines and words as draggable boxes](docs/screenshots/timeline.png)
+
 | Key | Does |
 | --- | --- |
 | Space | Tap timing (plays the song if it's paused) |
@@ -57,6 +61,8 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 - **Images:** a background, a title-screen picture and an end-screen picture. The title and end screens can use an animated GIF. **Picture fit** chooses between filling the screen (cropping the edges) and showing the whole picture. A 3:2 picture, such as 1200 × 800, fits exactly.
 - **Lyrics area:** keep the lyrics inside a box you drag on the preview, for pictures with a blank area meant for text.
 - The **color budget** shows how the 16 colors a CD+G screen can use are shared.
+
+![The Look tab with a background picture, the color budget and the image settings](docs/screenshots/look.png)
 
 Under the preview, **Black & white** shows the screen as a mono monitor would, and **Exact CD+G output** plays the real encoded track instead of the fast preview.
 
