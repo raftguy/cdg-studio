@@ -862,7 +862,7 @@ function b64toU8(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for
 function thumbURL(u){let t=IMG.thumbs.get(u);if(t)return t;
   t=URL.createObjectURL(new Blob([b64toU8(u)],{type:u.slice(5,u.indexOf(';'))}));IMG.thumbs.set(u,t);return t}
 // CD+G players only show pictures in the middle 288x192; the outer edge is a one-color border.
-// So pictures are fitted inside that area, and the border later takes the picture's edge color.
+// So pictures are fitted inside that area, and the border later takes the picture's darkest color.
 const IW=288,IH=192,IX=6,IY=12;
 const cover=(src,sw,sh)=>{const c=document.createElement('canvas');c.width=IW;c.height=IH;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,IW,IH);
   const fit=S.look.imgFit==='fit',s=fit?Math.min(IW/sw,IH/sh):Math.max(IW/sw,IH/sh),w=sw*s,h=sh*s,ox=(IW-w)/2,oy=(IH-h)/2;
@@ -874,11 +874,12 @@ const cover=(src,sw,sh)=>{const c=document.createElement('canvas');c.width=IW;c.
   const f=document.createElement('canvas');f.width=W;f.height=H;const fx=f.getContext('2d');fx.drawImage(c,IX,IY);
   return {c,x,data:fx.getImageData(0,0,W,H).data}};
 const inBorder=i=>{const x=i%W,y=(i/W)|0;return x<IX||x>=W-IX||y<IY||y>=H-IY};
-// The border shows one color: the one used most along the picture's edges.
-function setBorder(q){const cnt=new Map();
-  for(let x=IX;x<W-IX;x++)for(const y of[IY,IY+1,H-IY-2,H-IY-1]){const v=q[y*W+x];cnt.set(v,(cnt.get(v)||0)+1)}
-  for(let y=IY;y<H-IY;y++)for(const x of[IX,IX+1,W-IX-2,W-IX-1]){const v=q[y*W+x];cnt.set(v,(cnt.get(v)||0)+1)}
-  const b=[...cnt.entries()].sort((a,c)=>c[1]-a[1])[0][0];for(let i=0;i<q.length;i++)if(inBorder(i))q[i]=b;return q}
+// The border shows one color. Many players paint that color over the whole TV outside the
+// picture too, so a bright border shows up as a wide frame. Use the image's darkest color,
+// so the edges look like the black bars other karaoke discs have.
+function setBorder(q){const used=new Set();for(let i=0;i<q.length;i++)if(!inBorder(i))used.add(q[i]);
+  let b=q[IY*W+IX],bl=1e9;for(const v of used){const c=IMG.pal[v-IMG.base];if(!c)continue;const l=c[0]*.299+c[1]*.587+c[2]*.114;if(l<bl){bl=l;b=v}}
+  for(let i=0;i<q.length;i++)if(inBorder(i))q[i]=b;return q}
 /* ---------- GIF decoding (frames for animated title and end screens) ---------- */
 function lzw(data,mcs,npix){const out=new Uint8Array(npix),clear=1<<mcs,eoi=clear+1,prefix=new Int16Array(4096),suffix=new Uint8Array(4096),stk=new Uint8Array(4097);
   for(let i=0;i<clear;i++){prefix[i]=-1;suffix[i]=i}
