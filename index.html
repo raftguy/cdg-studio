@@ -216,6 +216,7 @@ select.sel{min-height:44px;border:1px solid var(--fld);border-radius:10px;paddin
 .bstep>b{font-size:15px}.bstep>button{justify-self:start}.bstep>span{min-width:0}.okk{color:var(--ok);font-weight:500}.okk::before{content:"✓ "}
 .blist{margin:0;padding-left:22px;display:grid;gap:4px}.blist li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.blist li>span:first-child{flex:1}
 .blist .x{min-height:30px;padding:0 9px;font-size:13px}
+#fl-res li>span small{display:block}#fl-grab{cursor:grab}a.btn{color:inherit;text-decoration:none}#pubsum small{display:block;color:var(--mut)}#pubprev{max-height:200px;white-space:pre-wrap}#fl-res .best{color:var(--acc);font-weight:500}
 .bbar{height:8px;border-radius:4px;background:var(--pan);overflow:hidden}.bbar i{display:block;height:100%;background:var(--acc)}.bbar i.over{background:#c92a2a}
 .cmd{display:block;font-size:13px;background:var(--pan);padding:8px;border-radius:8px;overflow-x:auto;white-space:pre}
 .warnp{color:var(--warn);margin:0;font-size:14px}.bphase{margin:4px 0;font-weight:500}
@@ -245,8 +246,19 @@ select.sel{min-height:44px;border:1px solid var(--fld);border-radius:10px;paddin
       <p>Split a long word with <b>/</b> (like <b>beau/ti/ful</b>) to time each syllable. The slash won't show on screen.</p>
       <p>Editing a line clears its timing. Lines you don't touch keep theirs.</p>
     </details>
-    <div class="row"><label class="btn" for="lrcin">Import .lrc file</label><input id="lrcin" type="file" accept=".lrc,.txt,text/plain"><button type="button" id="undoimp" hidden>Undo import</button>
-      <span class="mut">Replaces your lyrics and timing with the file's.</span></div>
+    <div class="row"><label class="btn" for="lrcin">Import .lrc file</label><input id="lrcin" type="file" accept=".lrc,.txt,text/plain"><button type="button" id="findbtn" aria-expanded="false" aria-controls="findpan">Find lyrics online</button><button type="button" id="undoimp" hidden>Undo import</button>
+      <span class="mut">Replaces your lyrics and timing.</span></div>
+    <div class="bstep" id="findpan" hidden>
+      <b>Find lyrics online</b>
+      <span class="mut">Searches <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, then <a href="https://lyrics.ovh" target="_blank" rel="noopener">lyrics.ovh</a>. Only the song details are sent.</span>
+      <div class="grid2"><label class="f">Artist<input type="text" id="fl-ar" autocomplete="off"></label><label class="f">Song title<input type="text" id="fl-ti" autocomplete="off"></label><label class="f">Album (optional)<input type="text" id="fl-al" autocomplete="off"></label></div>
+      <div class="row"><button type="button" class="pri" id="fl-go">Search</button><button type="button" id="fl-x">Close</button><a class="btn" id="fl-web" target="_blank" rel="noopener">Search the web ↗</a><a class="btn" id="fl-gen" target="_blank" rel="noopener">Search Genius ↗</a><span class="mut" id="fl-st" role="status" aria-live="polite"></span></div>
+      <ol class="blist" id="fl-res"></ol>
+      <div class="bstep" id="fl-clip" hidden><b>Lyrics on your clipboard</b><span class="mut" id="fl-clipprev"></span>
+        <div class="row"><button type="button" class="pri" id="fl-clipuse">Use copied lyrics</button><button type="button" id="fl-clipno">Not these</button></div></div>
+      <div class="row"><button type="button" id="fl-paste">Paste copied lyrics</button><a class="btn" id="fl-grab" href="#">Grab lyrics</a></div>
+      <details class="more"><summary>Lyrics from a web page</summary><p>Copy the lyrics on the page, then come back here and they're offered to you. On Genius, drag <b>Grab lyrics</b> to your bookmarks bar and click it on the song's page to copy them in one go.</p></details>
+    </div>
   </div>
 
   <div class="tab on" id="t-timing">
@@ -387,6 +399,20 @@ select.sel{min-height:44px;border:1px solid var(--fld);border-radius:10px;paddin
       <button id="dllrc" type="button">Download</button><button id="cplrc" type="button">Copy</button>
     </div>
     <p class="mut" id="lrcinfo"></p>
+    <h2>Share on LRCLIB <span class="opt">optional</span></h2>
+    <label class="chk"><input type="checkbox" class="tg" role="switch" id="pubon"> Let me publish lyrics to LRCLIB</label>
+    <p class="help">Share your timing so others can find it. Publishing is public and can't be undone.</p>
+    <div class="row" id="pubrow" hidden><button type="button" id="pubbtn" aria-expanded="false" aria-controls="pubpan">Publish to LRCLIB…</button></div>
+    <div class="bstep" id="pubpan" hidden>
+      <b>Check what will be sent</b>
+      <span id="pubsum"></span>
+      <label class="f">Album<input type="text" id="pub-al" autocomplete="off"></label>
+      <details><summary>Show the timed lyrics</summary><pre class="cmd" id="pubprev"></pre></details>
+      <p class="warnp" id="pubwhy"></p>
+      <label class="chk"><input type="checkbox" id="pubok"> The artist agreed, and the song is out</label>
+      <div class="row"><button type="button" class="pri" id="pubgo" disabled>Publish</button><button type="button" id="pubx">Cancel</button></div>
+      <span class="mut" id="pubst" role="status" aria-live="polite"></span>
+    </div>
   </div>
 </section>
 </main>
@@ -1714,7 +1740,7 @@ function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.
   $('#budget').innerHTML=`<b>Color budget</b><div class="sw16">${sw.join('')}</div><div class="grp" style="grid-template-columns:${b}fr ${16-b}fr"><span>Text (${b})</span><span>Images (up to ${16-b})</span></div>`+
     `<p>${used} of 16 colors used. ${imgs?`Your ${imgs} image${imgs>1?'s share':' uses'} ${IMG.pal.length} color${IMG.pal.length>1?'s':''}; ${16-used} free.`:`No images yet, so ${16-b} are free for images.`}</p>`;
   $('#mini').innerHTML=sw.join('')}
-function changed(){TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();renderScrEdit();if(slots().base!==IMG.base){processImages();renderImgUI()}renderTiming();renderChecks();renderBudget();renderTL();stepTicks();saveSoon()}
+function changed(){TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();renderScrEdit();if(slots().base!==IMG.base){processImages();renderImgUI()}renderTiming();renderChecks();renderBudget();renderTL();stepTicks();renderPub();saveSoon()}
 function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
 function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
 const nextLine=i=>i+1<S.lines.length?{l:i+1,k:0}:null;
@@ -1835,7 +1861,7 @@ $('#song').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
   const stem=f.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]+/,'');
   if(S.lyrics===SAMPLE||(!S.title&&!S.artist)){const m=stem.split(' - ');if(m.length>1){S.artist=m[0].trim();S.title=m.slice(1).join(' - ').trim()}else{S.title=stem;S.artist=''}syncLook()}
   flash('Loaded '+f.name+'. Paste the lyrics in the Lyrics tab.');changed();e.target.value='';if(TLs.open)loadWave()});
-au.addEventListener('loadedmetadata',()=>{need=true;TL=null;ENC=null});
+au.addEventListener('loadedmetadata',()=>{need=true;TL=null;ENC=null;renderPub()});
 au.addEventListener('play',()=>need=true);au.addEventListener('pause',()=>need=true);
 $('#proj').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
   try{loadProj(JSON.parse(await f.text()))}catch(err){flash('Could not open that file: '+err.message)}e.target.value=''});
@@ -2000,9 +2026,11 @@ function importLRC(txt){let off=0;const meta={},rows=[];
     lines.push({raw,ts,brk:brk||r.t-lastT>8});brk=false;lastT=r.t}
   return {meta,lines}}
 let preImport=null;
-$('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let L;try{L=importLRC(await f.text())}catch(err){flash('Could not read that file.');return}
-  if(!L.lines.length){flash('No timed lines found in that file.');return}
+// Run after any timed-lyrics import (file or online), with importLRC's result. Auto-timing hooks in here.
+const onLyricsImported=[];
+// Replace the lyrics and timing with an LRC file's (plain or enhanced, word-timed). Used by Import .lrc and Find lyrics online.
+function applyLRC(txt,from){const L=importLRC(txt);
+  if(!L.lines.length)return false;
   preImport=proj();
   const text=L.lines.map((l,i)=>(i&&l.brk?'\n':'')+l.raw).join('\n');
   if(L.meta.ti)S.title=L.meta.ti;if(L.meta.ar)S.artist=L.meta.ar;
@@ -2011,8 +2039,273 @@ $('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
   if(L.lines.some(l=>l.ts.slice(1).some(t=>t!=null)))S.mode='word';
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
   S.cur=null;syncLook();changed();
-  flash(`Imported ${L.lines.length} lines from ${f.name}. Check the screen breaks below, then add blank lines where you want new screens.`)});
+  flash(`Imported ${L.lines.length} lines from ${from}. Check the screen breaks below, then add blank lines where you want new screens.`);
+  onLyricsImported.forEach(f=>f(L));return true}
+// Replace the lyrics with untimed text (keeps blank lines as screen breaks).
+function applyPlain(txt,from){const text=txt.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();if(!text)return false;
+  preImport=proj();S.lines=[];setLyrics(text,false);
+  $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
+  S.cur=null;syncLook();changed();flash(`Added the lyrics from ${from}. Time them in the Timing tab.`);return true}
+$('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let ok;try{ok=applyLRC(await f.text(),f.name)}catch(err){flash('Could not read that file.');return}
+  if(!ok)flash('No timed lines found in that file.')});
 $('#undoimp').addEventListener('click',()=>{if(preImport){loadProj(preImport);preImport=null}$('#undoimp').hidden=true;flash('Import undone.')});
+/* ---------- find lyrics online ---------- */
+// Looks up lyrics on LRCLIB (lrclib.net): free, open, no account or key, and it allows requests from web pages.
+// Prefers word timing, then line timing, then plain text. Other importers (such as an album import) can call
+// LYR.find({artist,title,album,duration}) and LYR.use(result); pass {alternatives:false} when looking up many songs.
+const LYR=(()=>{
+  const API='https://lrclib.net/api/',CLIENT='CD+G Studio (open-source karaoke editor)';
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  let last=0,hdr=true;
+  // One request at a time, at least 300 ms apart, honoring 429 Retry-After (LRCLIB's published etiquette).
+  let queue=Promise.resolve();
+  function get(path,params){const run=queue.then(()=>req(path,params));queue=run.catch(()=>{});return run}
+  async function req(path,params){
+    const u=API+path+'?'+new URLSearchParams(Object.entries(params).filter(([,v])=>v!=null&&v!==''));
+    for(let n=0;n<4;n++){
+      const gap=last+300-Date.now();if(gap>0)await wait(gap);last=Date.now();
+      let r;
+      try{r=await fetch(u,hdr?{headers:{'Lrclib-Client':CLIENT}}:{})}
+      catch(e){if(hdr){hdr=false;n--;continue}throw new Error('offline')} // if the custom header is refused, retry without it
+      if(r.status===404)return null;
+      if(r.status===429){await wait((+r.headers.get('Retry-After')||5)*1000*(1+Math.random()*.3));continue}
+      if(!r.ok)throw new Error('LRCLIB answered '+r.status);
+      return r.json()}
+    throw new Error('busy')}
+  // Matching: ignore case, accents, punctuation, "feat." credits and remaster/version tags.
+  const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'')
+    .replace(/[([][^)\]]*\b(feat|ft|featuring|with|prod|remaster(ed)?|explicit|clean|bonus track)\b[^)\]]*[)\]]/g,'')
+    .replace(/\s+-\s+.*\b(remaster(ed)?|single version|album version|radio edit)\b.*$/,'')
+    .replace(/\s+(feat|ft)\.?\s.*$/,'').replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const near=(a,b)=>!a||!b?0:a===b?2:(a.includes(b)||b.includes(a))?1:0;
+  const kindOf=r=>r.instrumental?'none':(r.lyricsfile&&(r.hasWordSync||/\n\s+words:/.test(r.lyricsfile)))?'word':r.syncedLyrics?'line':r.plainLyrics?'text':'none';
+  function score(r,q){const k=kindOf(r);let s=[0,20,40][near(norm(r.trackName),norm(q.title))]+[0,15,30][near(norm(r.artistName),norm(q.artist))];
+    if(q.album&&near(norm(r.albumName),norm(q.album))===2)s+=10;
+    if(q.duration&&r.duration){const d=Math.abs(r.duration-q.duration);s+=d<=2?25:d<=5?10:d>15?-30:0}
+    return s+{word:12,line:8,text:2,none:-50}[k]}
+  function wrap(r,q){const kind=kindOf(r);return {source:'LRCLIB',id:r.id,title:r.trackName,artist:r.artistName,album:r.albumName,duration:r.duration,kind,
+    lengthDiff:q.duration&&r.duration?r.duration-q.duration:null,score:score(r,q),
+    lrc:kind==='word'?(fromLyricsfile(r.lyricsfile)||r.syncedLyrics):kind==='line'?r.syncedLyrics:null,plain:r.plainLyrics||null}}
+  async function find(q,opt={}){q={...q,title:(q.title||'').trim(),artist:(q.artist||'').trim(),album:(q.album||'').trim()};
+    if(!q.title)throw new Error('no title');
+    const seen=new Map(),add=r=>{if(r&&r.id!=null&&!seen.has(r.id))seen.set(r.id,r)},dur=q.duration?Math.round(q.duration):null;
+    const good=()=>[...seen.values()].some(r=>score(r,q)>=95);
+    if(q.artist){add(await get('get',{track_name:q.title,artist_name:q.artist,album_name:q.album,duration:dur}));
+      if(q.album&&!seen.size)add(await get('get',{track_name:q.title,artist_name:q.artist,duration:dur}))}
+    if(opt.alternatives!==false||!good()){
+      (await get('search',{track_name:q.title,artist_name:q.artist})||[]).forEach(add);
+      if(seen.size<3&&q.artist)(await get('search',{q:q.artist+' '+q.title})||[]).forEach(add)}
+    const out=[...seen.values()].map(r=>wrap(r,q)).filter(x=>x.score>=30).sort((a,b)=>b.score-a.score);
+    if(!out.some(x=>x.kind!=='none')&&q.artist&&opt.fallback!==false){opt.onStatus?.('Trying lyrics.ovh…');
+      const t=await ovh(q.artist,q.title);if(t)out.push({source:'lyrics.ovh',title:q.title,artist:q.artist,album:'',duration:null,kind:'text',lengthDiff:null,score:0,lrc:null,plain:t})}
+    return out}
+  // lyrics.ovh: plain text only. It asks LRCLIB first and then copies lyrics from other lyrics sites (NetEase, eLyrics...),
+  // so it is a fallback, used only when LRCLIB has nothing. No key; it allows requests from web pages. Can be slow or down.
+  async function ovh(artist,title){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
+    try{const r=await fetch('https://api.lyrics.ovh/v1/'+encodeURIComponent(artist)+'/'+encodeURIComponent(title),{signal:ac.signal});
+      if(!r.ok)return null;const j=await r.json();return cleanText(j&&j.lyrics)}
+    catch(e){return null}finally{clearTimeout(tm)}}
+  function cleanText(t){if(typeof t!=='string')return null;
+    t=t.replace(/\r/g,'').replace(/^\s*Paroles de la chanson[^\n]*\n/i,'').replace(/[ \t]+\n/g,'\n').trim();
+    const lines=t.split('\n'),blank=lines.filter(l=>!l.trim()).length;
+    if(blank>lines.length*.35)t=t.replace(/\n{3,}/g,'\u0000').replace(/\n\n/g,'\n').replace(/\u0000/g,'\n\n'); // every line double-spaced: undo it
+    return t.trim()||null}
+  async function post(path,body,headers){
+    const gap=last+300-Date.now();if(gap>0)await wait(gap);last=Date.now();
+    let r;const h={'Content-Type':'application/json',...headers};
+    try{r=await fetch(API+path,{method:'POST',headers:hdr?{...h,'Lrclib-Client':CLIENT}:h,body:body==null?undefined:JSON.stringify(body)})}
+    catch(e){if(!hdr)throw new Error('offline');hdr=false;return post(path,body,headers)}
+    const j=await r.json().catch(()=>null);
+    if(!r.ok)throw new Error((j&&(j.message||j.name))||('LRCLIB answered '+r.status));
+    return j}
+  const challenge=()=>post('request-challenge',null,{});
+  const publish=(body,token)=>post('publish',body,{'X-Publish-Token':token});
+  return {find,kindOf,norm,challenge,publish}})();
+
+// Lyricsfile (LRCLIB's YAML format with word timing) -> enhanced LRC, which importLRC already understands.
+// Spec: github.com/tranxuanthang/lyricsfile. Only the small YAML subset the format allows is supported.
+function parseYamlLite(src){const L=src.replace(/\r/g,'').split('\n');let i=0;
+  const ind=s=>s.match(/^ */)[0].length,skip=()=>{while(i<L.length&&/^\s*(#.*)?$/.test(L[i]))i++};
+  function scalar(v){v=v.trim();let m;
+    if((m=v.match(/^'((?:[^']|'')*)'/)))return m[1].replace(/''/g,"'");
+    if((m=v.match(/^"((?:[^"\\]|\\.)*)"/))){try{return JSON.parse('"'+m[1]+'"')}catch(e){return m[1]}}
+    v=v.replace(/\s+#.*$/,'');
+    if(v===''||v==='~'||v==='null')return null;if(v==='true')return true;if(v==='false')return false;
+    return /^-?\d+$/.test(v)?+v:v}
+  function block(n){skip();return i<L.length&&/^-(\s|$)/.test(L[i].slice(n))?seq(n):map(n)}
+  function seq(n){const a=[];
+    for(skip();i<L.length&&ind(L[i])===n&&/^-(\s|$)/.test(L[i].slice(n));skip()){const c=L[i].slice(n+1);
+      if(!c.trim()){i++;skip();a.push(i<L.length&&ind(L[i])>n?block(ind(L[i])):null)}
+      else if(/^\s*[^'"\s][^:]*:(\s|$)/.test(c)||/^\s*['"][^'"]*['"]:(\s|$)/.test(c)){L[i]=' '.repeat(n+1)+c;a.push(map(n+1+ind(c)))}
+      else{a.push(scalar(c));i++}}
+    return a}
+  function map(n){const o={};
+    for(skip();i<L.length&&ind(L[i])===n&&!/^-(\s|$)/.test(L[i].slice(n));skip()){
+      const m=L[i].slice(n).match(/^(['"]?)([^'":]+)\1:(?:\s+(.*))?$/);i++;if(!m)continue;const k=m[2].trim(),v=m[3]||'';
+      if(/^[|>][+-]?\d*(\s+#.*)?$/.test(v.trim())){const out=[];let bi=null;
+        while(i<L.length&&(!L[i].trim()||ind(L[i])>n)){if(bi==null&&L[i].trim())bi=ind(L[i]);out.push(L[i].slice(bi??0));i++}
+        while(out.length&&!out[out.length-1].trim())out.pop();o[k]=out.join('\n')+(/^[|>][+\d]*-/.test(v.trim())?'':'\n')}
+      else if(!v.trim()){skip();o[k]=i<L.length&&(ind(L[i])>n||(ind(L[i])===n&&/^-(\s|$)/.test(L[i].slice(n))))?block(ind(L[i])):null}
+      else o[k]=scalar(v)}
+    return o}
+  return block(0)}
+function fromLyricsfile(y){try{const d=parseYamlLite(y||''),ls=(d&&Array.isArray(d.lines))?d.lines.filter(l=>l&&typeof l.start_ms==='number'):[];
+  if(!ls.length)return null;const out=[];
+  ls.forEach((l,k)=>{const ws=Array.isArray(l.words)?l.words.filter(w=>w&&typeof w.start_ms==='number'&&w.text!=null):[];
+    const end=l.end_ms??(ws.length?ws[ws.length-1].end_ms:null);
+    out.push(`[${lrcT(l.start_ms/1000)}]`+(ws.length?ws.map(w=>`<${lrcT(w.start_ms/1000)}>${String(w.text).replace(/[\r\n]/g,' ')}`).join('')+(end!=null?`<${lrcT(end/1000)}>`:''):String(l.text??'')));
+    const nx=ls[k+1];if(end!=null&&nx&&nx.start_ms-end>3000)out.push(`[${lrcT(end/1000+.3)}]`)});
+  return out.join('\n')}catch(e){return null}}
+
+// Find lyrics online: panel in the Lyrics tab.
+let FL=[];
+const flKind={word:'Word timing',line:'Line timing',text:'Text only, no timing',none:'Instrumental'};
+const flLen=t=>Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
+function openFind(on){$('#findpan').hidden=!on;$('#findbtn').setAttribute('aria-expanded',on);
+  if(on){$('#fl-ar').value=S.artist||'';$('#fl-ti').value=S.title||'';setTimeout(flLinks);$('#fl-al').value=S.album||'';$('#fl-res').innerHTML='';$('#fl-st').textContent='';($('#fl-ti').value?$('#fl-go'):$('#fl-ti')).focus()}}
+async function runFind(){const q={artist:$('#fl-ar').value,title:$('#fl-ti').value,album:$('#fl-al').value,duration:S.song&&isFinite(au.duration)?au.duration:null};
+  if(!q.title.trim()){$('#fl-st').textContent='Type the song title first.';$('#fl-ti').focus();return}
+  $('#fl-go').disabled=true;$('#fl-res').innerHTML='';$('#fl-st').textContent='Searching LRCLIB…';
+  try{FL=(await LYR.find(q,{onStatus:m=>$('#fl-st').textContent=m})).slice(0,6)}
+  catch(e){FL=[];$('#fl-st').textContent=e.message==='offline'?"Couldn't reach LRCLIB. Check your internet connection and try again.":e.message==='busy'?'LRCLIB is busy right now. Try again in a minute.':"Couldn't search: "+e.message+'.';$('#fl-go').disabled=false;return}
+  $('#fl-go').disabled=false;
+  if(!FL.length){$('#fl-st').textContent='No lyrics found. Try Search the web, copy them there, and come back.';return}
+  $('#fl-st').textContent='';
+  $('#fl-res').innerHTML=FL.map((r,i)=>{const d=r.lengthDiff,dd=d==null?'':Math.abs(d)<=2?' · same length as your MP3':` · ${Math.round(Math.abs(d))} s ${d>0?'longer':'shorter'} than your MP3`;
+    return `<li><span><b>${esc(r.title)}</b> · ${esc(r.artist)}${r.album?' · '+esc(r.album):''}${r.duration?' · '+flLen(r.duration):''}<small>${i===0?'<span class="best">Best match</span> · ':''}${flKind[r.kind]}${dd} · from ${esc(r.source)}</small></span>${r.kind==='none'?'':`<button type="button" class="x" data-fl="${i}">Use</button>`}</li>`}).join('')}
+function useFound(r){const from=`${r.source} (${r.title} by ${r.artist})`;
+  if(S.lyrics===SAMPLE||!S.title){S.title=r.title||S.title;S.artist=r.artist||S.artist}
+  const ok=r.lrc?applyLRC(r.lrc,from):r.plain?applyPlain(r.plain,from):false;
+  if(!ok){flash('That match has no lyrics to use.');return false}
+  if(r.lrc&&r.lengthDiff!=null&&Math.abs(r.lengthDiff)>2)flash(`Imported from ${r.source}. That version is ${Math.round(Math.abs(r.lengthDiff))} s ${r.lengthDiff>0?'longer':'shorter'} than your MP3. Check the timing.`);
+  return true}
+LYR.use=useFound;
+$('#findbtn').addEventListener('click',()=>openFind($('#findpan').hidden));
+$('#fl-x').addEventListener('click',()=>{openFind(false);$('#findbtn').focus()});
+$('#fl-go').addEventListener('click',runFind);
+// No match on LRCLIB: open a search in a new tab so the person can copy the lyrics from any site and paste them in.
+function flLinks(){const q=[$('#fl-ar').value,$('#fl-ti').value].map(v=>v.trim()).filter(Boolean).join(' ');
+  $('#fl-web').href='https://www.google.com/search?q='+encodeURIComponent(q+' lyrics');$('#fl-gen').href='https://genius.com/search?q='+encodeURIComponent(q)}
+$$('#fl-ar,#fl-ti').forEach(el=>el.addEventListener('input',flLinks));
+// Lyrics from a web page, without the app reading other sites (browsers don't allow it, and lyrics sites' terms forbid
+// automated copying). The person copies the lyrics (by hand or with the Grab lyrics bookmark); when they come back,
+// the copied text is offered here, cleaned of the extras lyrics pages add.
+function cleanCopied(t){t=String(t||'').replace(/\r/g,'').replace(/ /g,' ').replace(/[ \t]+$/gm,'');
+  const junk=[/^ai overview$/i,/^lyrics$/i,/^source:\s/i,/^songwriters?:/i,/^writer\(s\):/i,/^lyrics (licensed|provided) by/i,/^\d*\s*contributors?\b/i,/^translations?$/i,/^you might also like$/i,/^\d*\s*embed$/i,/^see .* live$/i,/^get tickets as low as/i,/^read more$/i,/^report a problem$/i];
+  let ls=t.split('\n').filter(l=>!junk.some(r=>r.test(l.trim())));
+  ls=ls.map(l=>/^\s*\[[^\]]*\]\s*$/.test(l)||/^\s*\((verse|chorus|bridge|intro|outro|hook|pre-chorus)[^)]*\)\s*$/i.test(l)?'':l); // [Chorus] labels become screen breaks
+  if(ls.length&&/\blyrics$/i.test(ls[0].trim())&&ls[0].length<120)ls.shift(); // Genius's "<Title> Lyrics" heading
+  if(ls.length)ls[ls.length-1]=ls[ls.length-1].replace(/\d*Embed$/,'');
+  return ls.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+const looksLikeLyrics=t=>{const ls=t.split('\n').filter(l=>l.trim());return ls.length>=3&&t.length<20000&&!/^https?:\/\//.test(t.trim())&&ls.filter(l=>l.length<120).length>=ls.length*.8};
+let clipSeen='',clipWait=false,clipText='';
+async function checkClip(force){if(!(clipWait||force)||!navigator.clipboard?.readText)return false;
+  let t;try{t=await navigator.clipboard.readText()}catch(e){return false}
+  const c=cleanCopied(t);if(!c||(!force&&t===clipSeen)||!looksLikeLyrics(c))return false;
+  clipSeen=t;clipText=c;const ls=c.split('\n').filter(l=>l.trim());
+  $('#fl-clipprev').textContent=`${ls.length} lines, starting “${ls[0].slice(0,60)}”`;$('#fl-clip').hidden=false;
+  if($('#findpan').hidden)openFind(true);$('#fl-clip').hidden=false;return true}
+$$('#fl-web,#fl-gen').forEach(a=>a.addEventListener('click',()=>{clipWait=true;navigator.clipboard?.readText?.().then(t=>clipSeen=t,()=>{})}));
+window.addEventListener('focus',()=>setTimeout(()=>checkClip(false),150));
+$('#fl-clipuse').addEventListener('click',()=>{if(clipText&&applyPlain(clipText,'your clipboard')){clipWait=false;$('#fl-clip').hidden=true;openFind(false)}});
+$('#fl-clipno').addEventListener('click',()=>{$('#fl-clip').hidden=true;clipWait=false});
+$('#fl-paste').addEventListener('click',async()=>{if(await checkClip(true))return;
+  if(!navigator.clipboard?.readText){$('#lyr').focus();flash('Press Ctrl+V (Cmd+V on a Mac) to paste the lyrics here.');return}
+  flash('No lyrics on your clipboard. Select the lyrics on the page, copy them, then try again.')});
+// Grab lyrics bookmark: on a Genius or AZLyrics page it copies the lyrics; anywhere else, the selected text.
+const GRAB=`(()=>{let t=String(getSelection()).trim();if(t.length<20){const g=[...document.querySelectorAll('[data-lyrics-container]')];
+if(g.length)t=g.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('[data-exclude-from-selection]').forEach(x=>x.parentNode.removeChild(x));c.querySelectorAll('br').forEach(b=>b.replaceWith('\\n'));return c.textContent}).join('\\n\\n');
+else{const a=[...document.querySelectorAll('div:not([class])')].find(d=>d.innerHTML.includes('Usage of azlyrics'));if(a)t=a.innerText}}
+t=(t||'').trim();if(!t){alert('Select the lyrics on this page, then click this bookmark again.');return}
+const n=t.split('\\n').filter(Boolean).length,m='Copied '+n+' lines. Go back to CD+G Studio to use them.',f=()=>{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');document.body.removeChild(x);alert(m)};
+navigator.clipboard?navigator.clipboard.writeText(t).then(()=>alert(m),f):f()})()`;
+$('#fl-grab').href='javascript:'+encodeURIComponent(GRAB);
+$('#fl-grab').addEventListener('click',e=>{e.preventDefault();flash('Drag this button to your bookmarks bar, then click it on a lyrics page.')});
+
+$$('#fl-ar,#fl-ti,#fl-al').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runFind()}}));
+$('#fl-res').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(b&&useFound(FL[+b.dataset.fl]))openFind(false)});
+/* ---------- publish to LRCLIB ---------- */
+// LRCLIB lets anyone publish without an account. To stop spam it asks for a proof of work: find a number (nonce)
+// so that SHA-256(prefix + nonce) is at most the target it sends. Same scheme as LRCGET's challenge_solver.rs.
+const POW_SRC=`const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+// SHA-256 of a message of at most 55 bytes (one block); returns the first words for comparing.
+function hash(b,len,W){for(let i=0;i<16;i++)W[i]=0;for(let i=0;i<len;i++)W[i>>2]|=b[i]<<(24-(i&3)*8);W[len>>2]|=0x80<<(24-(len&3)*8);W[15]=len*8;
+  for(let i=16;i<64;i++){const a=W[i-15],c=W[i-2];W[i]=(((a>>>7|a<<25)^(a>>>18|a<<14)^(a>>>3))+W[i-7]+((c>>>17|c<<15)^(c>>>19|c<<13)^(c>>>10))+W[i-16])|0}
+  let a=H[0],b2=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+  for(let i=0;i<64;i++){const t1=(h+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+K[i]+W[i])|0,t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&b2)^(a&c)^(b2&c)))|0;
+    h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
+  return [(a+H[0])>>>0,(b2+H[1])>>>0,(c+H[2])>>>0,(d+H[3])>>>0,(e+H[4])>>>0,(f+H[5])>>>0,(g+H[6])>>>0,(h+H[7])>>>0]}
+function ok(h,T){for(let i=0;i<8;i++){if(h[i]<T[i])return true;if(h[i]>T[i])return false}return true}
+function search(prefix,target,start,step,count){const T=[];for(let i=0;i<8;i++)T.push(parseInt(target.slice(i*8,i*8+8),16)>>>0);
+  const b=new Uint8Array(64),W=new Int32Array(64);for(let i=0;i<prefix.length;i++)b[i]=prefix.charCodeAt(i);
+  for(let n=start,k=0;k<count;n+=step,k++){const s=String(n);for(let i=0;i<s.length;i++)b[prefix.length+i]=s.charCodeAt(i);
+    if(ok(hash(b,prefix.length+s.length,W),T))return n}
+  return -1}
+onmessage=e=>{const {prefix,target,start,step}=e.data;for(let n=start;;n+=step*2e6){const r=search(prefix,target,n,step,2e6);if(r>=0){postMessage(r);return}}};`;
+// Solve on every core with Web Workers; fall back to small slices on the page if workers aren't allowed.
+function solvePow(prefix,target){
+  if(!/^[\x21-\x7e]{1,40}$/.test(prefix)||!/^[0-9a-fA-F]{64}$/.test(target))return Promise.reject(new Error('LRCLIB sent an unexpected challenge'));
+  const n=Math.max(1,Math.min(8,(navigator.hardwareConcurrency||2)-1));
+  return new Promise((res,rej)=>{let ws=[];
+    try{const url=URL.createObjectURL(new Blob([POW_SRC],{type:'text/javascript'}));
+      for(let i=0;i<n;i++){const w=new Worker(url);w.onmessage=e=>{ws.forEach(x=>x.terminate());URL.revokeObjectURL(url);res(String(e.data))};w.onerror=ev=>{ev.preventDefault();fallback()};w.postMessage({prefix,target,start:i,step:n});ws.push(w)}}
+    catch(e){fallback()}
+    let fell=false;
+    function fallback(){if(fell)return;fell=true;ws.forEach(x=>x.terminate());ws=[];
+      const search=new Function(POW_SRC.replace(/onmessage=[\s\S]*$/,'')+';return search')();let k=0;
+      (function step(){const r=search(prefix,target,k,1,2e5);if(r>=0)res(String(r));else{k+=2e5;setTimeout(step,0)}})()}})}
+
+// What will be sent: the song's details as typed, its exact length, and the lyrics as LRC (plus word timing).
+function lrclibPayload(){
+  const T=getTL(),untimed=S.lines.filter((l,i)=>!T.info[i]).length;
+  const synced=makeLRC(false).text.split('\n').filter(l=>!/^\[(ti|ar|al|length|by|offset):/.test(l)).join('\n').trim();
+  const plain=S.lyrics.replace(/\//g,'').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();
+  const q=v=>"'"+String(v).replace(/[\r\n]+/g,' ').replace(/'/g,"''")+"'",ms=t=>Math.max(0,Math.round(t*1000));
+  const rows=S.lines.map((l,i)=>({l,f:T.info[i]})).filter(r=>r.f).sort((a,b)=>a.f.s-b.f.s);
+  const wordTimed=rows.some(r=>r.l.toks.length>1&&r.l.toks.every(t=>t.t!=null));
+  let lyricsfile=null;
+  if(wordTimed){const y=["version: '1.0'",'metadata:',`  title: ${q(S.title)}`,`  artist: ${q(S.artist)}`,`  album: ${q($('#pub-al').value.trim())}`,`  duration_ms: ${ms(au.duration)}`,'lines:'];
+    rows.forEach(r=>{const tk=r.l.toks;y.push(`  - text: ${q(r.l.text)}`,`    start_ms: ${ms(r.f.s)}`,`    end_ms: ${ms(r.f.e)}`);
+      if(tk.length>1&&tk.every(t=>t.t!=null)){y.push('    words:');
+        tk.forEach((t,j)=>{const e=j+1<tk.length?tk[j+1].t:r.f.e;y.push(`      - text: ${q(t.s+(t.sp?' ':''))}`,`        start_ms: ${ms(t.t)}`,`        end_ms: ${ms(Math.max(t.t,e))}`)})}});
+    y.push('plain: |',...plain.split('\n').map(l=>l?'  '+l:''));lyricsfile=y.join('\n')+'\n'}
+  return {untimed,wordTimed,body:{trackName:S.title.trim(),artistName:S.artist.trim(),albumName:$('#pub-al').value.trim(),duration:Math.round(au.duration),plainLyrics:plain,syncedLyrics:synced,...(lyricsfile?{lyricsfile}:{})}}}
+let PUB=null;
+function openPub(on){$('#pubpan').hidden=!on;$('#pubbtn').setAttribute('aria-expanded',on);if(!on)return;
+  PUB={stage:'check'};$('#pubok').checked=false;$('#pubst').textContent='';$('#pub-al').value=$('#pub-al').value||S.album||'';renderPub()}
+function renderPub(){if($('#pubpan').hidden)return;const why=[];
+  if(!S.song||!isFinite(au.duration))why.push('load the MP3');
+  if(!S.title.trim()||!S.artist.trim())why.push('add the title and artist');
+  if(!$('#pub-al').value.trim())why.push('add the album');
+  const P=why.length?null:lrclibPayload();if(P&&P.untimed)why.push(`time every line (${P.untimed} still untimed)`);
+  $('#pubsum').innerHTML=`<b>${esc(S.title||'No title')}</b> · ${esc(S.artist||'No artist')}${S.song&&isFinite(au.duration)?' · '+flLen(au.duration):''}`+(P&&!P.untimed?`<small>${S.lines.length} lines with ${P.wordTimed?'word':'line'} timing</small>`:'');
+  $('#pubprev').textContent=P&&!P.untimed?(P.body.syncedLyrics):'';
+  $('#pubwhy').textContent=why.length?'Before publishing: '+why.join(', ')+'.':'';
+  $('#pubgo').disabled=!!why.length||!$('#pubok').checked||PUB.stage==='busy';
+  $('#pubgo').textContent=PUB.stage==='exists'?'Publish anyway':'Publish'}
+async function runPub(){if($('#pubgo').disabled||!$('#pubon').checked)return;const st=m=>$('#pubst').textContent=m,P=lrclibPayload();
+  const was=PUB.stage;PUB.stage='busy';renderPub();
+  try{
+    if(was!=='exists'){st('Checking LRCLIB…');
+      const r=(await LYR.find({artist:P.body.artistName,title:P.body.trackName,album:P.body.albumName,duration:au.duration},{alternatives:false,fallback:false}))[0];
+      if(r&&Math.abs(r.lengthDiff??99)<=2&&r.kind!=='none'){PUB.stage='exists';st(`LRCLIB already has ${{word:'word-timed',line:'line-timed',text:'untimed'}[r.kind]} lyrics for this song. Yours would be added as a newer version.`);renderPub();return}}
+    const ch=await LYR.challenge();
+    st('Publishing… this can take up to a minute.');const nonce=await solvePow(ch.prefix,ch.target);
+    st('Publishing…');await LYR.publish(P.body,ch.prefix+':'+nonce);
+    PUB.stage='done';st('Published.');$('#pubok').checked=false;flash('Published to LRCLIB.')}
+  catch(e){PUB.stage='check';st(e.message==='offline'?"Couldn't reach LRCLIB. Check your internet connection and try again.":"Couldn't publish: "+e.message+'. Nothing was published.')}
+  renderPub()}
+// Opt-in: nothing is ever sent to LRCLIB unless this is turned on (remembered in this browser).
+function syncPubOn(){const on=$('#pubon').checked;$('#pubrow').hidden=!on;if(!on)openPub(false)}
+try{$('#pubon').checked=localStorage.getItem('cdg-studio-lrclib-publish')==='1'}catch(e){}
+$('#pubon').addEventListener('change',e=>{try{localStorage.setItem('cdg-studio-lrclib-publish',e.target.checked?'1':'0')}catch(err){}syncPubOn()});
+syncPubOn();
+$('#pubbtn').addEventListener('click',()=>openPub($('#pubpan').hidden));
+$('#pubx').addEventListener('click',()=>{openPub(false);$('#pubbtn').focus()});
+$('#pubok').addEventListener('change',renderPub);$('#pub-al').addEventListener('input',()=>{if(PUB.stage==='exists')PUB.stage='check';renderPub()});
+$('#pubgo').addEventListener('click',runPub);
 setTimeout(()=>{if(standalone()){$('#dlsep').hidden=false;$('#outinfo').textContent='If your browser asks whether to allow multiple downloads, choose Allow.'}},1500);
 const typing=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search',''].includes(el.type))||el.isContentEditable);
 /* ---------- keys: customizable, and a held key only counts once ---------- */

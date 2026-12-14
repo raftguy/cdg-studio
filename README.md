@@ -33,6 +33,7 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 - Paste the lyrics. Each line becomes one line on screen, and a **blank line starts a new screen**. A screen holds up to 5 lines; longer verses are split for you.
 - To time syllables separately, split a word with `/`, as in `beau/ti/ful`. The slash doesn't show on screen.
 - **Import .lrc** loads lyrics with timing from an LRC file.
+- **Find lyrics online** searches [LRCLIB](https://lrclib.net), a free, open lyrics database, by artist, title and (optionally) album. Results with word or line timing come in already timed; text-only results come in untimed. If LRCLIB has nothing, it asks lyrics.ovh for plain lyrics, and if that fails too, **Search the web** and **Search Genius** open a search. Copy the lyrics on that page and come back: CD+G Studio offers **Use copied lyrics** and cleans out extras such as "Source:" lines and [Chorus] labels. The **Grab lyrics** bookmark copies a Genius page's lyrics (or any selected text) in one click. If your MP3 is loaded, its length is used to pick the right version. Only the artist, title, album and song length are sent. See [docs/lyrics-sources.md](docs/lyrics-sources.md) for why LRCLIB and not Spotify or Musixmatch.
 
 ### 2. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
@@ -84,12 +85,13 @@ Under the preview, **Black & white** shows the screen as a mono monitor would, a
 Each tab keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 
 ### 4. Export
-Export is three numbered steps, then an optional lyrics file. When a download or burn finishes, the preview says **Ready to sing!** for a moment.
+Export is three numbered steps, then an optional lyrics file and sharing on LRCLIB. When a download or burn finishes, the preview says **Ready to sing!** for a moment.
 
 - **1. Check** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
 - **2. Download:** **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
 - **3. Burn to CD:** see the next section.
 - **Lyrics file (optional):** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
+- **Share on LRCLIB (optional, off until you turn it on):** **Publish to LRCLIB** shares the song's timed lyrics on LRCLIB, so **Find lyrics online**, music players and other karaoke makers can find them. It shows what will be sent, checks whether LRCLIB already has the song, and asks you to confirm the artist agreed. Publishing is public, anonymous and can't be deleted, so only publish released songs whose artist said yes.
 - **Save project** / **Open project** (top right) save and reopen your work as a `.json` file.
 
 ## Burning a CD+G disc (Mac)
