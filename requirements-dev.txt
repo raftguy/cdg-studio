@@ -1,0 +1,3 @@
+# Only for running the tests. The editor and the burn helper need none of this.
+pytest>=8
+playwright>=1.45
