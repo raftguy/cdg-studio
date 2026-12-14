@@ -356,11 +356,17 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
         <input class="r" type="range" id="lead" min="1" max="6" step="0.5"></label>
       <p class="help">For screens you didn't mark with <b>B</b> while tapping.</p>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="scroll"> Smooth scroll</label>
-      <p class="help">Instead of changing screens, the lyrics glide up one pixel at a time, like a teleprompter, and each line reaches the middle of the screen as it starts. Uses the song's colors on a plain background; screen images, instrumental screens and the end screen are left out.</p>
+      <p class="help">Lyrics glide up line by line instead of changing screens.</p>
+      <label class="f" id="dep-scroll">Scroll text size: <span id="ssizev"></span>
+        <input class="r" type="range" id="ssize" min="16" max="34" step="2"></label>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="roll"> Replace sung lines</label>
-      <p class="help">As each line finishes, the next screen's line is drawn in its place, so the next screen builds up while you sing and never has to draw all at once. Works with any colors and pictures, when the next screen has the same number of lines.</p>
+      <p class="help">Each sung line is swapped for the next screen's line.</p>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="instant"> Instant screens</label>
-      <p class="help">Each screen is drawn out of sight, then appears all at once instead of drawing in. Works on screens with a plain background and up to 4 colors (background, outline, lyrics, sung), because each pixel has to hold two screens at once. Screens with a picture or two singers' colors draw in as usual, or roll in with Replace sung lines.</p>
+      <p class="help">Screens appear all at once instead of drawing in.</p>
+      <details class="more"><summary>More about these options</summary>
+        <p>Smooth scroll needs a plain background, so screen images, instrumental screens and the end screen are left out.</p>
+        <p>Instant screens works only on plain screens with up to 4 colors: each pixel has to hold two screens at once. Other screens draw in as usual.</p>
+        <p>Replace sung lines works with any colors and images, when the next screen has the same number of lines.</p></details>
     </div></details>
   </div>
   <div class="tab" id="t-export">
@@ -368,7 +374,7 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
     <ul id="checks"></ul>
     <h2>2. Download</h2>
     <p class="help">A .zip with <b id="fname">Artist - Title</b>.cdg and its .mp3 (the MP3+G pair karaoke software uses). Burn it in step 3.</p>
-    <label class="f">Disc format<select id="fmt"><option value="cdg">CD+G: plays on every karaoke machine</option><option value="cdeg">CD+EG: 256-color pictures on CD+EG players</option></select></label>
+    <label class="f">Disc format<select id="fmt"><option value="cdg">CD+G</option><option value="cdeg">CD+EG (256-color images)</option></select></label>
     <p class="help" id="fmthelp"></p>
     <div class="row"><button class="pri" id="dlzip" type="button">Download song files (.zip)</button><button id="dlsep" type="button" hidden>Download .cdg and .mp3 separately</button></div>
     <p class="mut" id="outinfo"></p>
@@ -672,7 +678,7 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:6,imgDetail:3,imgDark:30,imgFit:'fill',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,scroll:false,eg:false,roll:false,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',img:{bg:null,title:null,end:null}};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:6,imgDetail:3,imgDark:30,imgFit:'fill',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',img:{bg:null,title:null,end:null}};
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],base:5};
 let TL=null,ENC=null,DEC=null,undoStack=[],lastNudge=0,need=true,openCol=null;
 let openMenu=null;
@@ -1040,7 +1046,7 @@ function paint(buf,rs,row,col,inf,t,sung=SUNG){paintAt(buf,rs,row*12,col,inf,t,s
 function paintAt(buf,rs,y0,col,inf,t,sung=SUNG){
   const ol=S.look.outline>0;let sx=-1;
   if(inf&&inf.xs>=0){let k=0;while(k<inf.strips.length&&inf.strips[k]<=t)k++;sx=inf.xs+k*STEP}
-  for(let y=0;y<LH;y++){if(y0+y<IY||y0+y>=H-IY)continue;const o=(y0+y)*W+6,ro=y*TW;
+  for(let y=0;y<(rs.h||LH);y++){if(y0+y<IY||y0+y>=H-IY)continue;const o=(y0+y)*W+6,ro=y*TW;
     for(let x=0;x<TW;x++){if(rs.fill[ro+x])buf[o+x]=(inf&&x>=inf.xs&&x<sx)?sung:col;else if(ol&&rs.ou[ro+x])buf[o+x]=OUT}}}
 const setBase=(buf,q)=>q?buf.set(q):buf.fill(BG);
 // The song is a run of segments: title, lyric screens, instrumental breaks and the end screen.
@@ -1107,20 +1113,36 @@ function scene(t,buf){
     if(t<sc.s0){const g=segAt(t);if(g.kind==='title'){drawSeg(g,t,buf,true);return 'Title screen'}buf.fill(BG);return 'Empty screen'}
     drawScroll(t,buf);return 'Scrolling lyrics'}
   const g=segAt(t);scenePi=segPi(g);drawSeg(g,t,buf,true);return segLabel(g)}
-// Smooth scroll: the timed lines sit on one long strip, a line every 3 tile rows (36 pixels),
-// and the strip glides up so each line reaches row SC_F as it starts. One packet moves the
-// whole screen a pixel; new lines are drawn into the row that wraps round at the bottom.
-const SC_F=7,SC_P=36;
+// Smooth scroll: the timed lines sit on one long strip with a blank tile row between them, and
+// the strip glides up so each line reaches row SC_F as it starts. One packet moves the whole
+// screen a pixel; new lines are drawn into the row that wraps round at the bottom. Lines are
+// 2 tile rows tall, or 3 for large text (Scroll text size).
+const SC_F=7;
 const scrollOn=()=>!!S.look.scroll&&getTL().info.some(Boolean);
+const src=document.createElement('canvas');src.width=TW;src.height=36;const srx=src.getContext('2d',{willReadFrequently:true});
+function sraster(text,size,h){const ol=+S.look.outline,maxW=TW-2*ol-2,maxH=h-2*ol;let sz=size,m,ref;
+  for(;;sz--){srx.font=`${S.look.bold?'bold ':''}${sz}px ${fam()}`;m=srx.measureText(text);ref=srx.measureText('Hgjpy|');
+    if((m.width<=maxW&&ref.actualBoundingBoxAscent+ref.actualBoundingBoxDescent<=maxH)||sz<=9)break}
+  const asc=ref.actualBoundingBoxAscent,hh=asc+ref.actualBoundingBoxDescent,x0=Math.round((TW-m.width)/2),y=Math.round((h-hh)/2+asc);
+  srx.clearRect(0,0,TW,36);srx.fillStyle='#fff';srx.fillText(text,x0,y);
+  const d=srx.getImageData(0,0,TW,h).data,fill=new Uint8Array(TW*h);for(let i=0;i<fill.length;i++)fill[i]=d[i*4+3]>110?1:0;
+  const ou=new Uint8Array(fill.length);if(ol)for(let yy=0;yy<h;yy++)for(let xx=0;xx<TW;xx++)if(fill[yy*TW+xx])for(let dy=-ol;dy<=ol;dy++)for(let dx=-ol;dx<=ol;dx++){if(ol>1&&Math.abs(dx)===ol&&Math.abs(dy)===ol)continue;const a=yy+dy,b=xx+dx;if(a>=0&&a<h&&b>=0&&b<TW)ou[a*TW+b]=1}
+  const pos=[];for(let i=0;i<=text.length;i++)pos.push(x0+srx.measureText(text.slice(0,i)).width);
+  return {fill,ou,pos,h}}
 function scrollPlan(){const T=getTL();if(T._sc)return T._sc;
-  const ls=[],st=[];S.lines.forEach((l,i)=>{const f=T.info[i];if(f){ls.push(i);st.push(Math.max(f.s,st.length?st[st.length-1]+.05:0))}});
+  const size=S.look.scrollSize||28,R=size>22?3:2,pitch=(R+1)*12,ls=[],st=[],ln={};
+  S.lines.forEach((l,i)=>{const f=T.info[i];if(!f)return;ls.push(i);st.push(Math.max(f.s,st.length?st[st.length-1]+.05:0));
+    const rs=sraster(l.text,size,R*12),pa=f.an.map(([c,t])=>[rs.pos[c],t]);let xs=-1,xe=-1;
+    for(let x=0;x<TW;x++)for(let y=0;y<rs.h;y++)if(rs.fill[y*TW+x]){if(xs<0)xs=x;xe=x;break}
+    const strips=[];if(xs>=0){xs-=xs%STEP;for(let x=xs;x<=xe;x+=STEP)strips.push(interp(pa,x))}
+    ln[i]={rs,xs,strips}});
   // A second after the last line ends, the last lines glide up and off, leaving a clear screen.
-  return T._sc={ls,st,s0:T.title?Math.max(0,st[0]-S.look.lead):0,ee:ls.length?Math.max(st[st.length-1],T.info[ls[ls.length-1]].e)+1:0}}
-function scrollPos(sc,t){const st=sc.st;if(!st.length||t<=st[0])return 0;
-  for(let k=1;k<st.length;k++)if(t<st[k]){const D=Math.min(1,.6*(st[k]-st[k-1])),a=st[k]-D;return t<=a?SC_P*(k-1):Math.round(SC_P*(k-1)+SC_P*(t-a)/D)}
-  const P=SC_P*(st.length-1),u=Math.min(1,Math.max(0,(t-sc.ee)/1.5));return P+Math.round(u*(SC_F*12+LH))}
-function drawScroll(t,buf){buf.fill(BG);const sc=scrollPlan(),P=scrollPos(sc,t),T=getTL();
-  sc.ls.forEach((i,k)=>{const y0=(3*k+SC_F)*12-P;if(y0+LH<=IY||y0>=H-IY)return;const inf=T.info[i];paintAt(buf,inf.rs,y0,TXT,inf,t,sungIdx(S.lines[i]))})}
+  return T._sc={ls,st,ln,R,pitch,s0:T.title?Math.max(0,st[0]-S.look.lead):0,ee:ls.length?Math.max(st[st.length-1],T.info[ls[ls.length-1]].e)+1:0}}
+function scrollPos(sc,t){const st=sc.st,P0=sc.pitch;if(!st.length||t<=st[0])return 0;
+  for(let k=1;k<st.length;k++)if(t<st[k]){const D=Math.min(1,.6*(st[k]-st[k-1])),a=st[k]-D;return t<=a?P0*(k-1):Math.round(P0*(k-1)+P0*(t-a)/D)}
+  const P=P0*(st.length-1),u=Math.min(1,Math.max(0,(t-sc.ee)/1.5));return P+Math.round(u*(SC_F*12+sc.R*12))}
+function drawScroll(t,buf){buf.fill(BG);const sc=scrollPlan(),P=scrollPos(sc,t);
+  sc.ls.forEach((i,k)=>{const y0=(k*(sc.R+1)+SC_F)*12-P;if(y0+sc.R*12<=IY||y0>=H-IY)return;const L=sc.ln[i];paintAt(buf,L.rs,y0,TXT,L,t,sungIdx(S.lines[i]))})}
 
 /* ---------- CD+G encoder ---------- */
 function pk(ins,d){const p=new Uint8Array(24);p[0]=9;p[1]=ins&63;for(let i=0;i<d.length&&i<16;i++)p[4+i]=d[i]&63;return p}
@@ -1248,10 +1270,11 @@ function encodeScroll(){
   put(pk(24,[BG,0,0]));
   // Tiles for each line, made at rows 1-2 and moved to the right row when sent.
   const q=[],left={},done={},wipes=[];
-  sc.ls.forEach((i,k)=>{const inf=T.info[i],sg=sungIdx(S.lines[i]);tg.fill(BG);paint(tg,inf.rs,1,TXT,null,0);left[i]=0;
-    for(let tr=0;tr<2;tr++)for(let c=1;c<49;c++){const ps=tilePk(tg,bgm,1+tr,c);if(ps)for(const p of ps){q.push({vr:3*k+tr,i,p});left[i]++}}
+  const R=sc.R;
+  sc.ls.forEach((i,k)=>{const inf=sc.ln[i],sg=sungIdx(S.lines[i]);tg.fill(BG);paint(tg,inf.rs,1,TXT,null,0);left[i]=0;
+    for(let tr=0;tr<R;tr++)for(let c=1;c<49;c++){const ps=tilePk(tg,bgm,1+tr,c);if(ps)for(const p of ps){q.push({vr:k*(R+1)+tr,i,p});left[i]++}}
     if(inf.xs>=0)inf.strips.forEach((st,n)=>{const x=inf.xs+n*STEP,c=Math.floor(x/6),a=x%6;
-      for(let tr=0;tr<2;tr++){const b=bits(inf.rs.fill,tr,c,a,STEP);if(b)wipes.push({t:st,i,vr:3*k+tr,p:tile(38,0,TXT^sg,0,c+1,b)})}})});
+      for(let tr=0;tr<R;tr++){const b=bits(inf.rs.fill,tr,c,a,STEP);if(b)wipes.push({t:st,i,vr:k*(R+1)+tr,p:tile(38,0,TXT^sg,0,c+1,b)})}})});
   wipes.sort((a,b)=>a.t-b.t);
   let C=0,f=0,qi=0,wi=0;
   while(s<total){const t=s/PPS,P=scrollPos(sc,t),wc=Math.floor(P/12),wf=P%12;
@@ -1268,12 +1291,14 @@ function encodeScroll(){
 
 /* ---------- CD+G decoder (exact preview) ---------- */
 class Dec{constructor(eg){this.eg=!!eg;this.scr=new Uint8Array(W*H);this.scr2=new Uint8Array(W*H);this.pal=Array(16).fill([0,0,0]);
-    this.big=[...Array(256)].map(()=>[0,0,0]);this.shown=this.big.map(c=>c.slice());this.wm=1;this.dm=1;this.n=0;this.fx=0;this.fy=0}
+    this.big=[...Array(256)].map(()=>[0,0,0]);this.shown=this.big.map(c=>c.slice());this.wm=1;this.dm=1;this.n=0;this.fx=0;this.fy=0;this.border=0}
   // What the screen shows: the picture area moved by the fine scroll offsets. A CD+EG player in
   // 256-color mode combines both memories: 4 bits from each.
   view(){const e=this.eg&&this.dm===0,v=new Uint8Array(W*H);
     for(let i=0;i<W*H;i++)v[i]=e?this.scr[i]|(this.scr2[i]<<4):this.scr[i];
     if(this.fx||this.fy)for(let y=IY;y<H-IY;y++)for(let x=IX;x<W-IX;x++){const j=(y+this.fy)*W+x+this.fx;v[y*W+x]=e?this.scr[j]|(this.scr2[j]<<4):this.scr[j]}
+    // The border always shows the border color, whatever is drawn in the memory behind it.
+    for(let i=0;i<W*H;i++)if(inBorder(i))v[i]=this.border;
     return {buf:v,pal:e?this.shown.map(c=>c.map(x=>x*15/63)):this.pal}}
   font(a,o,b,ins,xor){const d=i=>b[o+4+i]&63,c0=d(0)&15,c1=d(1)&15,row=d(2)&31,col=d(3)&63;
     for(let y=0;y<12;y++){const v=d(4+y);for(let x=0;x<6;x++){const yy=row*12+y,xx=col*6+x;if(yy>=H||xx>=W)continue;
@@ -1296,7 +1321,7 @@ class Dec{constructor(eg){this.eg=!!eg;this.scr=new Uint8Array(W*H);this.scr2=ne
     if(ins===1){this.scr.fill(d(0)&15);this.fx=this.fy=0;if(e256)this.scr2.fill(0)}
     else if(ins===20||ins===24){const c=d(0)&15,h=d(1),v=d(2);this.fx=Math.min(h&7,5);this.fy=Math.min(v&15,11);
       this.scroll(this.scr,c,h,v,ins===20);if(e256)this.scroll(this.scr2,0,h,v,ins===20)}
-    else if(ins===2){const c=d(0)&15;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<6||x>=294||y<12||y>=204)this.scr[y*W+x]=c;if(e256)for(let i=0;i<W*H;i++)if(inBorder(i))this.scr2[i]=0}
+    else if(ins===2){const c=d(0)&15;this.border=c;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<6||x>=294||y<12||y>=204)this.scr[y*W+x]=c;if(e256)for(let i=0;i<W*H;i++)if(inBorder(i))this.scr2[i]=0}
     else if(ins===6||ins===38)this.font(this.scr,o,b,ins,ins===38);
     else if(ins===30||ins===31){const base=ins===30?0:8;for(let k=0;k<8;k++){const hi=d(2*k),lo=d(2*k+1),h4=[(hi>>2)&15,((hi&3)<<2)|((lo>>4)&3),lo&15];
       this.pal[base+k]=h4;if(e256){const c=this.big[base+k];for(let j=0;j<3;j++)c[j]=(c[j]&3)|(h4[j]<<2)}}}}}}
@@ -1355,8 +1380,8 @@ function renderChecks(){
   T.shown.filter(p=>p.overlap).forEach(p=>items.push(['bad',`Screen ${p.pi+1} appears before screen ${p.pi} finishes. Mark it later, or unmark it.`]));
   const wide=S.lines.filter(l=>raster(l.text).over).length;
   if(wide)items.push(['bad',`${wide} line${wide>1?'s are':' is'} too long to fit even at the smallest size. Split them in the Lyrics tab.`]);
-  if(S.look.eg&&!imgURLs().length)items.push(['ok','CD+EG only changes pictures, and this song has none, so it will look the same as CD+G.']);
-  if(ENC&&ENC.slow.length){const n=ENC.slow.length;items.push(['ok',`Instant screens: ${n} screen${n>1?'s have':' has'} a picture or more than 4 colors, so ${n>1?'they draw':'it draws'} in as usual (screen ${ENC.slow.slice(0,6).map(i=>i+1).join(', ')}${n>6?', …':''}).`])}
+  if(S.look.eg&&!imgURLs().length)items.push(['ok','CD+EG only changes images, and this song has none.']);
+  if(ENC&&ENC.slow.length){const n=ENC.slow.length;items.push(['ok',`Instant screens: ${n} screen${n>1?'s have':' has'} an image or more than 4 colors, so ${n>1?'they draw':'it draws'} in as usual (screen ${ENC.slow.slice(0,6).map(i=>i+1).join(', ')}${n>6?', …':''}).`])}
   if(ENC){ENC.late.forEach(x=>items.push(['bad',`Screen ${x.pi+1} is still drawing ${x.by.toFixed(1)} s after its first line starts. Show it earlier (press B sooner) or use a thinner outline.`]))}
   else items.push(['ok','The drawing-speed check runs when you download, or when Draw like a real CD+G disc is on.']);
   {const p=palette(),L=i=>luma(p[i]),pairs=[[TXT,SUNG,'sung and unsung lyrics','the color wipe'],[TXT,BG,'the lyrics and the background','the lyrics'],[SUNG,BG,'sung lyrics and the background','sung lines']];
@@ -1409,7 +1434,7 @@ function syncLook(){const k=S.look;
   ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).value=k[c]);
   $('#title').value=S.title;$('#artist').value=S.artist;
   $('#offset').value=S.offset;$('#offv').textContent=S.offset.toFixed(2)+' s';
-  $('#box-on').checked=k.boxOn;placeBox();$('#instant').checked=!!k.instant;$('#roll').checked=!!k.roll;$('#roll').disabled=!!k.scroll;$('#fmt').value=k.eg?'cdeg':'cdg';$('#fmthelp').textContent=k.eg?'Pictures get up to 256 colors on a CD+EG player, such as a Sega Saturn or a Victor VS-G2 or VS-G3. Every other karaoke machine shows the usual 16-color version, but the extra data slows drawing a little. Lyrics look the same either way.':'The standard format. Pick CD+EG only if your machine shows CD+EG WORKS on track 1 of the player test disc.';$('#scroll').checked=!!k.scroll;$('#instant').disabled=!!k.scroll;$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
+  $('#box-on').checked=k.boxOn;placeBox();$('#instant').checked=!!k.instant;$('#ssize').value=k.scrollSize||28;$('#ssizev').textContent=(k.scrollSize||28)+' px';$('#dep-scroll').hidden=!k.scroll;$('#roll').checked=!!k.roll;$('#roll').disabled=!!k.scroll;$('#fmt').value=k.eg?'cdeg':'cdg';$('#fmthelp').textContent=k.eg?'Few machines show CD+EG (Sega Saturn); the rest show 16 colors.':'Plays on every karaoke machine.';$('#scroll').checked=!!k.scroll;$('#instant').disabled=!!k.scroll;$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
   $('#c-sung2').value=k.sung2;$('#c-sungb').value=k.sungb;$('#inst-on').checked=k.instOn;$('#inst-style').value=k.instStyle;
   $('#inst-text').value=k.instText;$('#inst-min').value=k.instMin;$('#instv').textContent=k.instMin+' s';$('#end-text').value=k.endText;
   $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
@@ -1565,6 +1590,7 @@ $('#c-sungb').addEventListener('input',e=>{S.look.sungb=e.target.value;changed()
 $('#inst-on').addEventListener('change',e=>{S.look.instOn=e.target.checked;lookChanged()});
 $('#instant').addEventListener('change',e=>{S.look.instant=e.target.checked;lookChanged()});
 $('#fmt').addEventListener('change',e=>{S.look.eg=e.target.value==='cdeg';syncLook();imagesChanged()});
+$('#ssize').addEventListener('input',e=>{S.look.scrollSize=+e.target.value;lookChanged()});
 $('#roll').addEventListener('change',e=>{S.look.roll=e.target.checked;lookChanged()});
 $('#scroll').addEventListener('change',e=>{S.look.scroll=e.target.checked;lookChanged()});
 $('#inst-style').addEventListener('change',e=>{S.look.instStyle=e.target.value;e.target.blur();lookChanged()});
