@@ -88,7 +88,6 @@ Under the preview is a strip with every screen in the song, in order: the title 
 
 **Whole song**
 
-- **Copy look from another song** (shown when the disc has more than one song) copies the parts you tick from another song onto this one. **Undo copy** puts things back.
 - **Text and colors:** font, outline and size (long lines shrink to fit). Pick a **Color preset** to start from (the menu shows each preset's five colors as dots), then adjust any color below it. **Black & white TV** reads well on black-and-white karaoke monitors.
 - **Background image:** the picture behind every screen that has none of its own. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. The **color budget** shows how the 16 colors a CD+G screen can use are shared, and a bar under it shows how much of the image each color covers. Push **Image colors** past 11 (up to 16) and the image also shares the text colors, which shift slightly toward the image but stay readable. Click an image color in the budget to change, lock or remove it, or use **Pick from image**: it opens a large view of the image with a magnifier that follows the pointer, and the color you click is added and locked. **Border** fills the CD+G border (the strip around the picture area) to match the image's edges, so the picture seems to reach the edge of the TV; choose **Pick a color** to use your own color instead (the closest of the screen's colors).
 - **Second singer:** sung colors for singer 2 and for lines both singers share.
@@ -96,6 +95,7 @@ Under the preview is a strip with every screen in the song, in order: the title 
   - **Smooth scroll:** instead of changing screens, the lyrics glide up one pixel at a time and each line reaches the middle of the screen as it starts.
   - **Replace sung lines:** as each line finishes, the next screen's line is drawn in its place, so the next screen builds up while you sing. Works with any colors and pictures.
   - **Instant screens:** each screen is drawn out of sight and appears all at once. Works on plain screens with up to 4 colors; screens with a picture draw in as usual.
+- **Copy this look to other songs** (at the bottom, shown when the disc has more than one song) copies the parts you tick from this song onto the songs you tick. **Undo copy** puts them back.
 
 **This screen** (the one picked in the strip)
 

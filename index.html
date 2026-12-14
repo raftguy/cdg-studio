@@ -70,7 +70,7 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .pkwrap{position:relative;line-height:0}#pkcv{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;cursor:crosshair;touch-action:none;background:#000}
 #pklens{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000,0 8px 24px #0009;pointer-events:none;image-rendering:pixelated}
 .pkfoot{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:36px;font-size:15px}#pksw{width:36px;height:36px;border-radius:8px;border:1px solid var(--fld);flex:none}
-.apf{border:0;margin:14px 0 0;padding:0;min-width:0}.subp{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px 14px 12px;margin:8px 0 12px}.subp .chk{min-height:36px;margin:0;font-size:15px}.subp .row{margin-top:12px;gap:14px}.subp .lnk{min-height:36px;padding:0;font-size:14px}#cslist{max-height:240px;overflow:auto}#cslist .mut{margin-left:6px;font-size:13px}#cfwrap{margin:0 0 6px}#cswrap{margin-top:14px}#cfbtn[aria-expanded=true],#csbtn[aria-expanded=true]{border-color:var(--ink)}.apn{font-size:14px;font-weight:700;color:var(--ink);padding:0;margin-bottom:2px}#g-apply .chk{min-height:36px;margin:0;font-size:15px}#g-apply .lnk{min-height:36px;padding:0;font-size:14px}#g-apply .row{margin-top:12px}#g-apply #apgo{flex:1;justify-content:center}.card p:empty{display:none}
+.apf{border:0;margin:14px 0 0;padding:0;min-width:0}.subp{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px 14px 12px;margin:8px 0 12px}.subp .chk{min-height:36px;margin:0;font-size:15px}.subp .row{margin-top:12px;gap:14px}.subp .lnk{min-height:36px;padding:0;font-size:14px}#cslist{max-height:240px;overflow:auto}#cslist .mut{margin-left:6px;font-size:13px}#cfwrap{margin:14px 0 0}#cswrap{margin-top:14px}#cfbtn[aria-expanded=true],#csbtn[aria-expanded=true]{border-color:var(--ink)}.apn{font-size:14px;font-weight:700;color:var(--ink);padding:0;margin-bottom:2px}#g-apply .chk{min-height:36px;margin:0;font-size:15px}#g-apply .lnk{min-height:36px;padding:0;font-size:14px}#g-apply .row{margin-top:12px}#g-apply #apgo{flex:1;justify-content:center}.card p:empty{display:none}
 details.card.grp{border:0;padding:4px 18px}details.card .gt{font-size:16px}
 .grip{color:var(--mut);cursor:grab;border:0;background:none;padding:0;min-height:44px;min-width:28px;justify-content:center}.grip:hover{color:var(--ink);background:none}.grip:active{cursor:grabbing}
 #songs li{cursor:pointer;transition:background .12s,border-color .12s}#songs li:hover{background:var(--pan);border-color:var(--fld)}#songs li.on:hover{border-color:var(--acc)}#songs li:hover .pill{background:var(--bg)}#songs li:hover .sname b{text-decoration:underline}
@@ -417,14 +417,6 @@ textarea.bcpaste{min-height:64px}
   <div class="tab" id="t-look">
     <div class="seg lkseg" role="group" aria-label="What to change"><button type="button" data-lk="song" aria-pressed="true">Whole song</button><button type="button" data-lk="scr" aria-pressed="false">This screen</button></div>
     <div id="lk-song">
-    <div id="cfwrap" hidden>
-      <button type="button" id="cfbtn" aria-expanded="false" aria-controls="cfpanel">Copy look from another song</button>
-      <div id="cfpanel" class="subp" hidden>
-        <label class="f"><span class="apn">Copy the look of</span><select id="cfsrc"></select></label>
-        <fieldset class="apf"><legend class="apn">What to copy</legend><div id="cfwhat" class="aplist"></div></fieldset>
-        <div class="row"><button type="button" class="pri" id="cfgo">Copy onto this song</button><button type="button" class="lnk" data-lookundo hidden>Undo copy</button></div>
-        <p class="help">This replaces those settings on this song. Lyrics, timing and single-screen colors or images stay as they are.</p>
-      </div>
     </div>
     <details class="grp" id="g-text" open><summary><h2 class="gt">Text and colors</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
       <div class="grid2 two">
@@ -514,6 +506,16 @@ textarea.bcpaste{min-height:64px}
     </div></details>
     <button type="button" class="grow" id="lk-inst"><span class="gt">Instrumental breaks</span><span class="gs" id="gs-inst"></span></button>
     <p class="help">To change the title screen, the end screen or one lyrics screen, pick it under the TV.</p>
+    <div id="cfwrap" hidden>
+      <button type="button" id="cfbtn" aria-expanded="false" aria-controls="cfpanel">Copy this look to other songs</button>
+      <div id="cfpanel" class="subp" hidden>
+        <fieldset class="apf"><legend class="apn">Onto these songs</legend>
+          <div class="row cspk"><button type="button" class="lnk" data-cfpick="all">All</button><button type="button" class="lnk" data-cfpick="none">None</button></div>
+          <div id="cflist" class="aplist"></div></fieldset>
+        <fieldset class="apf"><legend class="apn">What to copy</legend><div id="cfwhat" class="aplist"></div></fieldset>
+        <div class="row"><button type="button" class="pri" id="cfgo" disabled>Copy</button><button type="button" class="lnk" data-lookundo hidden>Undo copy</button></div>
+      </div>
+    </div>
     </div>
     <div id="lk-scr" hidden>
       <div class="scrhead"><h2 id="ps-name"></h2><span class="mut" id="ps-sub"></span></div>
@@ -2457,7 +2459,7 @@ const KEY='cdg-studio-v1';let st=0;
 const proj=()=>({v:1,lyrics:S.lyrics,times:times(),shows:shows(),title:S.title,artist:S.artist,mode:S.mode,offset:S.offset,look:S.look,songName:S.songName,img:S.img,pimgs:S.lines.map(l=>l.img||null),ends:ends(),singers:S.lines.map(l=>l.singer||1),pcolors:S.lines.map(l=>l.colors||null),conf:S.lines.map(l=>l.toks.map(k=>{const v=confOf(k);return v==null?null:Math.round(v*100)/100}))});
 let warnedSave=false;
 function saveSoon(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(proj()))}catch(e){if(!warnedSave&&!DISC.cur){warnedSave=true;flash('Too big to keep automatically. Use Save project to keep your work.')}}discSoon()},500)}
-function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');SEL=null;PEEK=null;lookBack=null;$$('[data-lookundo]').forEach(b=>b.hidden=true);csFor='';
+function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');SEL=null;PEEK=null;lookBack=null;undoShow(false);csFor='';
   S.title=String(o.title??'');S.artist=String(o.artist??'');S.mode=o.mode==='word'?'word':'line';
   S.offset=Number.isFinite(+o.offset)?+o.offset:0.08;S.look={...S.look,...(o.look||{})};
   if(!FONTS.includes(S.look.font))S.look.font='Arial';
@@ -4138,22 +4140,27 @@ const APG=[['text','Text style (font, size, outline)',['font','size','bold','out
   ['layout','Lyrics area and screen timing',['lead','boxOn','box','instant','scroll','roll','scrollSize'],null]];
 $('#apwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-apg="${g[0]}" checked> ${g[1]}</label>`).join('');
 function applyParts(from,parts,look,img){for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}}
-// One step of undo for a copied look, on the open song.
+// One step of undo for a copied look. lookBack is a function that puts things back.
 let lookBack=null;
-function lookSnap(){lookBack={id:DISC.cur,look:JSON.stringify(S.look),img:{...S.img},lines:S.lines.map(l=>({colors:l.colors?{...l.colors}:null,img:l.img||null}))};$$('[data-lookundo]').forEach(b=>b.hidden=false)}
+const undoShow=on=>$$('[data-lookundo]').forEach(b=>b.hidden=!on);
 function lookRefresh(){processImages();rcache.clear();syncLook();changed()}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-lookundo]')||!lookBack)return;const b=lookBack;lookBack=null;$$('[data-lookundo]').forEach(x=>x.hidden=true);
-  if(b.id!==DISC.cur||b.lines.length!==S.lines.length){flash("Can't undo: the song has changed since.");return}
-  S.look=JSON.parse(b.look);S.img=b.img;S.lines.forEach((l,i)=>{l.colors=b.lines[i].colors;l.img=b.lines[i].img});lookRefresh();flash('Copy undone.')});
-/* Look step, Whole song: pull a look from another song on the disc onto this one. */
+function lookSnap(){const id=DISC.cur,look=JSON.stringify(S.look),img={...S.img},lines=S.lines.map(l=>({colors:l.colors?{...l.colors}:null,img:l.img||null}));
+  lookBack=()=>{if(id!==DISC.cur||lines.length!==S.lines.length){flash("Can't undo: the song has changed since.");return}
+    S.look=JSON.parse(look);S.img=img;S.lines.forEach((l,i)=>{l.colors=lines[i].colors;l.img=lines[i].img});lookRefresh();flash('Copy undone.')};undoShow(true)}
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-lookundo]')||!lookBack)return;const f=lookBack;lookBack=null;undoShow(false);await f()});
+/* Look step, Whole song: push this song's look onto other songs on the disc. */
 $('#cfwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-cfg="${g[0]}" checked> ${g[1]}</label>`).join('');
-function cfOpen(on){$('#cfpanel').hidden=!on;$('#cfbtn').setAttribute('aria-expanded',on);if(!on)return;const sel=$('#cfsrc'),prev=sel.value;
-  sel.innerHTML=DISC.songs.map((s,i)=>s.id===DISC.cur?'':`<option value="${s.id}">${i+1}. ${esc(s.title||'Untitled')}</option>`).join('');if([...sel.options].some(o=>o.value===prev))sel.value=prev}
+function cfSync(){const n=$$('#cflist input:checked').length;$('#cfgo').disabled=!n||!$$('#cfwhat input:checked').length;$('#cfgo').textContent=n?`Copy to ${n} song${n>1?'s':''}`:'Copy'}
+function cfOpen(on){$('#cfpanel').hidden=!on;$('#cfbtn').setAttribute('aria-expanded',on);if(!on)return;const keep=new Set($$('#cflist input:checked').map(i=>i.value));
+  $('#cflist').innerHTML=DISC.songs.map((s,i)=>s.id===DISC.cur?'':`<label class="chk"><input type="checkbox" value="${s.id}"${keep.has(s.id)?' checked':''}> ${i+1}. ${esc(s.title||'Untitled')}</label>`).join('');cfSync()}
 $('#cfbtn').addEventListener('click',()=>cfOpen($('#cfpanel').hidden));
-$('#cfwhat').addEventListener('change',()=>{$('#cfgo').disabled=!$$('#cfwhat input:checked').length});
-$('#cfgo').addEventListener('click',async()=>{const src=$('#cfsrc').value,parts=APG.filter(g=>$(`[data-cfg=${g[0]}]`).checked),from=src&&await dbGet('proj',src);
-  if(!from||!from.look){flash("That song has no look saved yet. Open it once, then try again.");return}
-  lookSnap();applyParts(from,parts,S.look,S.img);lookRefresh();flash(`Copied the look of ${DISC.songs.find(s=>s.id===src)?.title||'that song'}.`)});
+$('#cfpanel').addEventListener('change',cfSync);
+$('#cfpanel').addEventListener('click',e=>{const b=e.target.closest('[data-cfpick]');if(!b)return;$$('#cflist input').forEach(i=>i.checked=b.dataset.cfpick==='all');cfSync()});
+$('#cfgo').addEventListener('click',async()=>{const ids=$$('#cflist input:checked').map(i=>i.value),parts=APG.filter(g=>$(`[data-cfg=${g[0]}]`).checked),from={look:S.look,img:S.img},prev=[];
+  for(const id of ids){const s=DISC.songs.find(x=>x.id===id);if(!s)continue;const p=(await dbGet('proj',id))||freshProj(s);prev.push([id,JSON.parse(JSON.stringify(p))]);
+    p.look=p.look||{};p.img=p.img||{};applyParts(from,parts,p.look,p.img);await dbPut('proj',id,p)}
+  lookBack=async()=>{for(const[id,p]of prev)await dbPut('proj',id,p);renderSongs();flash('Copy undone.')};undoShow(true);
+  $$('#cflist input').forEach(i=>i.checked=false);cfSync();flash(`Copied this look to ${ids.length} song${ids.length>1?'s':''}.`)});
 /* Look step, This screen: give other lyrics screens this screen's colors and image. */
 let csFor='';
 function csRender(force){const it=STRIP.find(i=>i.key===SEL),ok=!!it&&it.kind==='page'&&S.pages.length>1;$('#cswrap').hidden=!ok;if(!ok||$('#cspanel').hidden)return;
