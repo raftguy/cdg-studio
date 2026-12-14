@@ -26,6 +26,19 @@ It was built and tested in Chrome, and should work in current versions of Safari
 
 The editor has four tabs, used roughly in order. The preview on the left shows the karaoke screen as it will look on a TV.
 
+### Songs (whole albums)
+- One project can hold a whole album. **Add songs** takes MP3s, or the `.zip` Bandcamp gives you (no need to unzip). You can also drop files anywhere on the page. Click a song to edit it; ↑ / ↓ set the disc order.
+- Titles, artists, track numbers and any lyrics stored in the MP3 tags are filled in for you. A `cover.jpg` in the zip becomes the title-screen picture.
+- The disc total shows against 80:00. You're warned when the songs won't fit on an 80-minute CD-R, need an 80-minute disc rather than a 74-minute one, or go over 99 tracks. What counts is playing time: a CD stores plain CD audio, so MP3 bitrate doesn't change how much fits.
+- **Download all songs (.zip)** gives you every song as numbered `.mp3` + `.cdg` pairs, ready for the Burn CD+G helper.
+
+#### From Bandcamp
+Bandcamp has no sign-in for apps (its API is only for labels and merch partners), so you download as usual and drop the files in:
+1. In your Bandcamp collection, click **download** on the album or song, choose **MP3 320**, and add the `.zip` with **Add songs**.
+2. Drag the **CD+G lyrics** button (Songs tab) to your bookmarks bar. On the album's Bandcamp page, click it: it copies the lyrics for every song on the page. Paste them into the box in the Songs tab. Or save the album page (Ctrl+S / Cmd+S) and add the `.html` file instead.
+
+Lyrics you've already timed are never replaced.
+
 ### 1. Lyrics
 - **Load MP3** (top right) loads the song. If the file is named `Artist - Title.mp3`, the title and artist are filled in for you.
 - Paste the lyrics. Each line becomes one line on screen, and a **blank line starts a new screen**. A screen holds up to 5 lines; longer verses are split for you.
