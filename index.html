@@ -249,7 +249,7 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
     <div class="row"><button type="button" id="autot">Auto-time words</button>
       <select id="autometh" class="sel" aria-label="Auto-time method"><option value="quick">Quick</option><option value="ai">Accurate (46 MB download)</option><option value="iso">Most accurate (86 MB download)</option></select>
       <label class="chk"><input type="checkbox" id="autoredo"> Redo words already timed</label><span class="mut" id="autost" aria-live="polite"></span></div>
-    <p class="help">Auto-time listens to the song and places each word. <b>Quick</b> works instantly but needs the line starts tapped or imported first. <b>Accurate</b> uses a speech model that recognizes the sung words, and can time the lines too. <b>Most accurate</b> also separates the voice from the band first, which takes about a minute. The models download once, then stay on this computer; your song never leaves it. Either way it's a draft: play it back and fix words in the Timeline editor.</p>
+    <div class="help"><p>Auto-time places each word for you, as a draft to fix in the Timeline editor.</p><details class="more"><summary>More about auto-time</summary><p><b>Quick</b> works instantly but needs the line starts tapped or imported first.</p><p><b>Accurate</b> uses a speech model that recognizes the sung words, so it can time the lines too. <b>Most accurate</b> also separates the voice from the band first, which takes about a minute.</p><p>The models download once and stay on this computer. Your song never leaves it.</p></details></div>
     <p class="help" id="autonote"></p>
     <div class="help" id="modehelp"></div>
     <div id="next"></div>
