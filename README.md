@@ -80,7 +80,7 @@ Export is three numbered steps, then an optional lyrics file and sharing on LRCL
 - **2. Download:** **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
 - **3. Burn to CD:** see the next section.
 - **Lyrics file (optional):** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
-- **Share on LRCLIB (optional):** **Publish to LRCLIB** shares the song's timed lyrics on LRCLIB, so **Find lyrics online**, music players and other karaoke makers can find them. It shows what will be sent, checks whether LRCLIB already has the song, and asks you to confirm the artist agreed. Publishing is public, anonymous and can't be deleted, so only publish released songs whose artist said yes.
+- **Share on LRCLIB (optional, off until you turn it on):** **Publish to LRCLIB** shares the song's timed lyrics on LRCLIB, so **Find lyrics online**, music players and other karaoke makers can find them. It shows what will be sent, checks whether LRCLIB already has the song, and asks you to confirm the artist agreed. Publishing is public, anonymous and can't be deleted, so only publish released songs whose artist said yes.
 - **Save project** / **Open project** (top right) save and reopen your work as a `.json` file.
 
 ## Burning a CD+G disc (Mac)

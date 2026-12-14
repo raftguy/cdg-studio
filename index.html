@@ -388,8 +388,9 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
     </div>
     <p class="mut" id="lrcinfo"></p>
     <h2>Share on LRCLIB <span class="opt">optional</span></h2>
+    <label class="chk"><input type="checkbox" class="tg" role="switch" id="pubon"> Let me publish lyrics to LRCLIB</label>
     <p class="help">Share your timing so others can find it. Publishing is public and can't be undone.</p>
-    <div class="row"><button type="button" id="pubbtn" aria-expanded="false" aria-controls="pubpan">Publish to LRCLIB…</button></div>
+    <div class="row" id="pubrow" hidden><button type="button" id="pubbtn" aria-expanded="false" aria-controls="pubpan">Publish to LRCLIB…</button></div>
     <div class="bstep" id="pubpan" hidden>
       <b>Check what will be sent</b>
       <span id="pubsum"></span>
@@ -1731,7 +1732,7 @@ function renderPub(){if($('#pubpan').hidden)return;const why=[];
   $('#pubwhy').textContent=why.length?'Before publishing: '+why.join(', ')+'.':'';
   $('#pubgo').disabled=!!why.length||!$('#pubok').checked||PUB.stage==='busy';
   $('#pubgo').textContent=PUB.stage==='exists'?'Publish anyway':'Publish'}
-async function runPub(){if($('#pubgo').disabled)return;const st=m=>$('#pubst').textContent=m,P=lrclibPayload();
+async function runPub(){if($('#pubgo').disabled||!$('#pubon').checked)return;const st=m=>$('#pubst').textContent=m,P=lrclibPayload();
   const was=PUB.stage;PUB.stage='busy';renderPub();
   try{
     if(was!=='exists'){st('Checking LRCLIB…');
@@ -1743,6 +1744,11 @@ async function runPub(){if($('#pubgo').disabled)return;const st=m=>$('#pubst').t
     PUB.stage='done';st('Published.');$('#pubok').checked=false;flash('Published to LRCLIB.')}
   catch(e){PUB.stage='check';st(e.message==='offline'?"Couldn't reach LRCLIB. Check your internet connection and try again.":"Couldn't publish: "+e.message+'. Nothing was published.')}
   renderPub()}
+// Opt-in: nothing is ever sent to LRCLIB unless this is turned on (remembered in this browser).
+function syncPubOn(){const on=$('#pubon').checked;$('#pubrow').hidden=!on;if(!on)openPub(false)}
+try{$('#pubon').checked=localStorage.getItem('cdg-studio-lrclib-publish')==='1'}catch(e){}
+$('#pubon').addEventListener('change',e=>{try{localStorage.setItem('cdg-studio-lrclib-publish',e.target.checked?'1':'0')}catch(err){}syncPubOn()});
+syncPubOn();
 $('#pubbtn').addEventListener('click',()=>openPub($('#pubpan').hidden));
 $('#pubx').addEventListener('click',()=>{openPub(false);$('#pubbtn').focus()});
 $('#pubok').addEventListener('change',renderPub);$('#pub-al').addEventListener('input',()=>{if(PUB.stage==='exists')PUB.stage='check';renderPub()});
