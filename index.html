@@ -204,7 +204,7 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
 .bstep>b{font-size:15px}.bstep>button{justify-self:start}.bstep>span{min-width:0}.okk{color:var(--ok);font-weight:500}.okk::before{content:"✓ "}
 .blist{margin:0;padding-left:22px;display:grid;gap:4px}.blist li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.blist li>span:first-child{flex:1}
 .blist .x{min-height:30px;padding:0 9px;font-size:13px}
-#fl-res li>span small{display:block}a.btn{color:inherit;text-decoration:none}#pubsum small{display:block;color:var(--mut)}#pubprev{max-height:200px;white-space:pre-wrap}#fl-res .best{color:var(--acc);font-weight:500}
+#fl-res li>span small{display:block}#findpan .help .x{min-height:32px;padding:0 10px;font-size:14px;vertical-align:middle}#fl-grab{cursor:grab}a.btn{color:inherit;text-decoration:none}#pubsum small{display:block;color:var(--mut)}#pubprev{max-height:200px;white-space:pre-wrap}#fl-res .best{color:var(--acc);font-weight:500}
 .bbar{height:8px;border-radius:4px;background:var(--pan);overflow:hidden}.bbar i{display:block;height:100%;background:var(--acc)}.bbar i.over{background:#c92a2a}
 .cmd{display:block;font-size:13px;background:var(--pan);padding:8px;border-radius:8px;overflow-x:auto;white-space:pre}
 .warnp{color:var(--warn);margin:0;font-size:14px}.bphase{margin:4px 0;font-weight:500}
@@ -242,6 +242,9 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
       <div class="grid2"><label class="f">Artist<input type="text" id="fl-ar" autocomplete="off"></label><label class="f">Song title<input type="text" id="fl-ti" autocomplete="off"></label><label class="f">Album (optional)<input type="text" id="fl-al" autocomplete="off"></label></div>
       <div class="row"><button type="button" class="pri" id="fl-go">Search</button><button type="button" id="fl-x">Close</button><a class="btn" id="fl-web" target="_blank" rel="noopener">Search the web ↗</a><a class="btn" id="fl-gen" target="_blank" rel="noopener">Search Genius ↗</a><span class="mut" id="fl-st" role="status" aria-live="polite"></span></div>
       <ol class="blist" id="fl-res"></ol>
+      <div class="bstep" id="fl-clip" hidden><b>Lyrics on your clipboard</b><span class="mut" id="fl-clipprev"></span>
+        <div class="row"><button type="button" class="pri" id="fl-clipuse">Use copied lyrics</button><button type="button" id="fl-clipno">Not these</button></div></div>
+      <p class="help">Found them on a web page? Copy the lyrics there, then come back: CD+G Studio offers to use them. Or click <button type="button" class="x" id="fl-paste">Paste copied lyrics</button>. For one-click copying on Genius, drag <a class="btn x" id="fl-grab" href="#">Grab lyrics</a> to your bookmarks bar and click it on the song's page.</p>
     </div>
   </div>
 
@@ -1630,6 +1633,41 @@ $('#fl-go').addEventListener('click',runFind);
 function flLinks(){const q=[$('#fl-ar').value,$('#fl-ti').value].map(v=>v.trim()).filter(Boolean).join(' ');
   $('#fl-web').href='https://www.google.com/search?q='+encodeURIComponent(q+' lyrics');$('#fl-gen').href='https://genius.com/search?q='+encodeURIComponent(q)}
 $$('#fl-ar,#fl-ti').forEach(el=>el.addEventListener('input',flLinks));
+// Lyrics from a web page, without the app reading other sites (browsers don't allow it, and lyrics sites' terms forbid
+// automated copying). The person copies the lyrics (by hand or with the Grab lyrics bookmark); when they come back,
+// the copied text is offered here, cleaned of the extras lyrics pages add.
+function cleanCopied(t){t=String(t||'').replace(/\r/g,'').replace(/ /g,' ').replace(/[ \t]+$/gm,'');
+  const junk=[/^ai overview$/i,/^lyrics$/i,/^source:\s/i,/^songwriters?:/i,/^writer\(s\):/i,/^lyrics (licensed|provided) by/i,/^\d*\s*contributors?\b/i,/^translations?$/i,/^you might also like$/i,/^\d*\s*embed$/i,/^see .* live$/i,/^get tickets as low as/i,/^read more$/i,/^report a problem$/i];
+  let ls=t.split('\n').filter(l=>!junk.some(r=>r.test(l.trim())));
+  ls=ls.map(l=>/^\s*\[[^\]]*\]\s*$/.test(l)||/^\s*\((verse|chorus|bridge|intro|outro|hook|pre-chorus)[^)]*\)\s*$/i.test(l)?'':l); // [Chorus] labels become screen breaks
+  if(ls.length&&/\blyrics$/i.test(ls[0].trim())&&ls[0].length<120)ls.shift(); // Genius's "<Title> Lyrics" heading
+  if(ls.length)ls[ls.length-1]=ls[ls.length-1].replace(/\d*Embed$/,'');
+  return ls.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+const looksLikeLyrics=t=>{const ls=t.split('\n').filter(l=>l.trim());return ls.length>=3&&t.length<20000&&!/^https?:\/\//.test(t.trim())&&ls.filter(l=>l.length<120).length>=ls.length*.8};
+let clipSeen='',clipWait=false,clipText='';
+async function checkClip(force){if(!(clipWait||force)||!navigator.clipboard?.readText)return false;
+  let t;try{t=await navigator.clipboard.readText()}catch(e){return false}
+  const c=cleanCopied(t);if(!c||(!force&&t===clipSeen)||!looksLikeLyrics(c))return false;
+  clipSeen=t;clipText=c;const ls=c.split('\n').filter(l=>l.trim());
+  $('#fl-clipprev').textContent=`${ls.length} lines, starting “${ls[0].slice(0,60)}”`;$('#fl-clip').hidden=false;
+  if($('#findpan').hidden)openFind(true);$('#fl-clip').hidden=false;return true}
+$$('#fl-web,#fl-gen').forEach(a=>a.addEventListener('click',()=>{clipWait=true;navigator.clipboard?.readText?.().then(t=>clipSeen=t,()=>{})}));
+window.addEventListener('focus',()=>setTimeout(()=>checkClip(false),150));
+$('#fl-clipuse').addEventListener('click',()=>{if(clipText&&applyPlain(clipText,'your clipboard')){clipWait=false;$('#fl-clip').hidden=true;openFind(false)}});
+$('#fl-clipno').addEventListener('click',()=>{$('#fl-clip').hidden=true;clipWait=false});
+$('#fl-paste').addEventListener('click',async()=>{if(await checkClip(true))return;
+  if(!navigator.clipboard?.readText){$('#lyr').focus();flash('Press Ctrl+V (Cmd+V on a Mac) to paste the lyrics here.');return}
+  flash('No lyrics on your clipboard. Select the lyrics on the page, copy them, then try again.')});
+// Grab lyrics bookmark: on a Genius or AZLyrics page it copies the lyrics; anywhere else, the selected text.
+const GRAB=`(()=>{let t=String(getSelection()).trim();if(t.length<20){const g=[...document.querySelectorAll('[data-lyrics-container]')];
+if(g.length)t=g.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('[data-exclude-from-selection]').forEach(x=>x.parentNode.removeChild(x));c.querySelectorAll('br').forEach(b=>b.replaceWith('\\n'));return c.textContent}).join('\\n\\n');
+else{const a=[...document.querySelectorAll('div:not([class])')].find(d=>d.innerHTML.includes('Usage of azlyrics'));if(a)t=a.innerText}}
+t=(t||'').trim();if(!t){alert('Select the lyrics on this page, then click this bookmark again.');return}
+const n=t.split('\\n').filter(Boolean).length,m='Copied '+n+' lines. Go back to CD+G Studio to use them.',f=()=>{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');document.body.removeChild(x);alert(m)};
+navigator.clipboard?navigator.clipboard.writeText(t).then(()=>alert(m),f):f()})()`;
+$('#fl-grab').href='javascript:'+encodeURIComponent(GRAB);
+$('#fl-grab').addEventListener('click',e=>{e.preventDefault();flash('Drag this button to your bookmarks bar, then click it on a lyrics page.')});
+
 $$('#fl-ar,#fl-ti,#fl-al').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runFind()}}));
 $('#fl-res').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(b&&useFound(FL[+b.dataset.fl]))openFind(false)});
 /* ---------- publish to LRCLIB ---------- */
