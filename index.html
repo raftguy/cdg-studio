@@ -366,6 +366,8 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
     <ul id="checks"></ul>
     <h2>2. Download</h2>
     <p class="help">A .zip with <b id="fname">Artist - Title</b>.cdg and its .mp3 (the MP3+G pair karaoke software uses). Burn it in step 3.</p>
+    <label class="f">Disc format<select id="fmt"><option value="cdg">CD+G: plays on every karaoke machine</option><option value="cdeg">CD+EG: 256-color pictures on CD+EG players</option></select></label>
+    <p class="help" id="fmthelp"></p>
     <div class="row"><button class="pri" id="dlzip" type="button">Download song files (.zip)</button><button id="dlsep" type="button" hidden>Download .cdg and .mp3 separately</button></div>
     <p class="mut" id="outinfo"></p>
     <h2>3. Burn to CD</h2>
@@ -668,8 +670,8 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:6,imgDetail:3,imgDark:30,imgFit:'fill',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,scroll:false,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',img:{bg:null,title:null,end:null}};
-const IMG={src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],base:5};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:6,imgDetail:3,imgDark:30,imgFit:'fill',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,scroll:false,eg:false,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',img:{bg:null,title:null,end:null}};
+const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],base:5};
 let TL=null,ENC=null,DEC=null,undoStack=[],lastNudge=0,need=true,openCol=null;
 let openMenu=null;
 const ICON={play:'<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L8.7 4.5a.8.8 0 0 0-1.2.7z"/></svg>',pause:'<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>'};
@@ -822,7 +824,7 @@ function palette(pi){const k=colorsFor(pi),sl=slots(),p=Array(16).fill(q4(k.bg))
 const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
 function imgURLs(){return [...new Set([S.img.bg,S.img.title,S.img.end,...S.lines.map(l=>l.img)])].filter(u=>u&&IMG.raws.has(u))}
 function processImages(){
-  const urls=imgURLs(),base=slots().base;IMG.base=base;IMG.qs=new Map();IMG.aq=new Map();IMG.q={bg:null,title:null,end:null};IMG.pal=[];
+  const urls=imgURLs(),base=slots().base;IMG.base=base;IMG.s=new Map();IMG.fam=null;IMG.qs=new Map();IMG.aq=new Map();IMG.q={bg:null,title:null,end:null};IMG.pal=[];
   if(!urls.length)return;
   const srcs=urls.flatMap(u=>IMG.anims.get(u)?.raws||[IMG.raws.get(u)]);
   const n=Math.min(S.look.imgColors,16-base),dk=1-S.look.imgDark/100,step=Math.max(1,Math.floor(srcs.length/2));
@@ -858,7 +860,52 @@ function processImages(){
   for(const u of urls){const A=IMG.anims.get(u);
     if(A){const fr=A.raws.map(d=>setBorder(quant(d)));IMG.aq.set(u,fr);IMG.qs.set(u,fr[0])}else IMG.qs.set(u,setBorder(quant(IMG.raws.get(u))))}
   for(const k of ['bg','title','end'])IMG.q[k]=IMG.qs.get(S.img[k])||null;
+  processEG(urls,base,dk);
 }
+/* ---------- CD+EG: 16 shades for each picture color ---------- */
+// A CD+EG player adds 4 more bits to every pixel, so each of the 16 CD+G colors can have 16
+// shades (256 colors). Lyrics colors keep one shade, so the words look the same on any player;
+// each picture color gets its own 16 shades, picked from the picture. CD+G players ignore the
+// extra bits and show the 16-color version.
+const EGMAX=2;   // shades per 6x12 tile, so each tile's extra bits are one packet
+const to6=v=>Math.round(v*63/15);
+function processEG(urls,base,dk){if(!S.look.eg||!IMG.pal.length)return;
+  const n=IMG.pal.length,smp=IMG.pal.map(()=>[]),still=urls.filter(u=>!IMG.anims.has(u));
+  for(const u of still){const d=IMG.raws.get(u),q=IMG.qs.get(u);
+    for(let y=IY;y<H-IY;y+=2)for(let x=IX;x<W-IX;x+=2){const i=y*W+x,j=q[i]-base;if(j>=0&&j<n&&smp[j].length<6000)smp[j].push([d[i*4]*dk,d[i*4+1]*dk,d[i*4+2]*dk])}}
+  IMG.fam=smp.map((pts,j)=>{const b8=IMG.pal[j].map(v=>v*17),sh=[b8];
+    if(pts.length>=15){pts.sort((a,b)=>luma8(a)-luma8(b));let cen=[...Array(15)].map((_,k)=>pts[Math.floor((k+.5)*pts.length/15)].slice());
+      for(let it=0;it<8;it++){const sum=cen.map(()=>[0,0,0,0]);for(const p of pts){let b=0,bd=1e9;for(let k=0;k<cen.length;k++){const dd=d2(p,cen[k]);if(dd<bd){bd=dd;b=k}}const t=sum[b];t[0]+=p[0];t[1]+=p[1];t[2]+=p[2];t[3]++}
+        cen=cen.map((c,k)=>sum[k][3]?[sum[k][0]/sum[k][3],sum[k][1]/sum[k][3],sum[k][2]/sum[k][3]]:c)}
+      sh.push(...cen)}
+    while(sh.length<16)sh.push(b8);
+    return sh.map(c=>c.map(v=>Math.max(0,Math.min(63,Math.round(v*63/255)))))});
+  IMG.fam[0]&&IMG.fam.forEach((f,j)=>f[0]=IMG.pal[j].map(to6));
+  const f8=IMG.fam.map(f=>f.map(c=>c.map(v=>v*255/63)));
+  for(const u of still){const d=IMG.raws.get(u),q=IMG.qs.get(u),sp=new Uint8Array(W*H);
+    const near=(i,j,opts)=>{const px=[d[i*4]*dk,d[i*4+1]*dk,d[i*4+2]*dk];let b=opts[0],bd=1e9;for(const k of opts){const dd=d2(px,f8[j][k]);if(dd<bd){bd=dd;b=k}}return b};
+    const all=[...Array(16).keys()];
+    for(let tr=1;tr<17;tr++)for(let tc=1;tc<49;tc++){const cnt=new Map(),idx=[];
+      for(let y=0;y<12;y++)for(let x=0;x<6;x++){const i=(tr*12+y)*W+tc*6+x,j=q[i]-base;if(j<0||j>=n)continue;const k=near(i,j,all);sp[i]=k;idx.push(i);cnt.set(k,(cnt.get(k)||0)+1)}
+      if(cnt.size<=EGMAX)continue;
+      // Keep the pair of shades that suits the whole tile best: a tile can mix picture colors,
+      // and a shade number means a different shade in each color's family.
+      const cand=[...new Set([0,...[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(e=>e[0])])];let keep=null,best=1e18;
+      for(let x=0;x<cand.length;x++)for(let y=x+1;y<cand.length;y++){const pr=[cand[x],cand[y]];let e=0;
+        for(const i of idx){const j=q[i]-base,px=[d[i*4]*dk,d[i*4+1]*dk,d[i*4+2]*dk];e+=Math.min(d2(px,f8[j][pr[0]]),d2(px,f8[j][pr[1]]))}
+        if(e<best){best=e;keep=pr}}
+      for(const i of idx)sp[i]=near(i,q[i]-base,keep)}
+    IMG.s.set(u,sp)}}
+const luma8=c=>c[0]*.299+c[1]*.587+c[2]*.114;
+// The 256-color table: lyrics colors have one shade, picture colors have their 16.
+function pal256(p16){const out=[];for(let i=0;i<256;i++){const p=i&15,f=IMG.fam&&p>=IMG.base?IMG.fam[p-IMG.base]:null;out.push(f?f[i>>4]:p16[p].map(to6))}return out}
+// Which picture a segment shows behind its text (its URL), matching segBase.
+function segImg(g){const ok=u=>u&&IMG.qs.has(u)?u:null;
+  if(g.kind==='title')return ok(S.img.title)||ok(S.img.bg);if(g.kind==='end')return ok(S.img.end)||ok(S.img.bg);
+  if(g.kind==='page')return ok(S.lines[S.pages[g.p.pi][0]]?.img)||ok(S.img.bg);return ok(S.img.bg)}
+const segS=g=>{const u=segImg(g);return u&&!IMG.anims.has(u)?IMG.s.get(u)||null:null};
+function egScene(t){if(!S.look.eg||!IMG.fam||scrollOn())return null;const sp=segS(segAt(t));if(!sp)return null;
+  const v=new Uint8Array(W*H);for(let i=0;i<v.length;i++)v[i]=sbuf[i]|(sp[i]<<4);return {buf:v,pal:pal256(palette(scenePi)).map(c=>c.map(x=>x*15/63))}}
 // The background used behind a screen: its own image if it has one, else the song background.
 const pageQ=pi=>{const u=S.lines[S.pages[pi][0]]?.img;return (u&&IMG.qs.get(u))||IMG.q.bg};
 function b64toU8(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
@@ -1057,6 +1104,13 @@ function drawScroll(t,buf){buf.fill(BG);const sc=scrollPlan(),P=scrollPos(sc,t),
 /* ---------- CD+G encoder ---------- */
 function pk(ins,d){const p=new Uint8Array(24);p[0]=9;p[1]=ins&63;for(let i=0;i<d.length&&i<16;i++)p[4+i]=d[i]&63;return p}
 const tile=(ins,c0,c1,row,col,b)=>pk(ins,[c0,c1,row,col,...b]);
+// CD+EG packets (mode 1, item 2). CD+G players skip them.
+const pk2=(ins,d)=>{const p=pk(ins,d);p[0]=10;return p};
+const egMem=()=>pk2(3,Array(16).fill(3));   // 256-color display, write both memories
+function egPalPk(c,full=true){const out=[];
+  for(let g=0;g<(full?32:2);g++){const d=[];for(let k=0;k<8;k++){const[r,gg,b]=c[g*8+k],R=r>>2,G=gg>>2,B=b>>2;d.push((R<<2)|(G>>2),((G&3)<<4)|B)}out.push(pk2(16+g,d))}
+  for(let g=0;g<(full?16:1);g++){const d=[];for(let k=0;k<16;k++){const[r,gg,b]=c[g*16+k];d.push(((r&3)<<4)|((gg&3)<<2)|(b&3))}out.push(pk2(48+g,d))}
+  out.push(egMem(),egMem());return out}
 function palPk(ins,pal,base){const d=[];for(let i=base;i<base+8;i++){const[r,g,b]=pal[i];d.push((r<<2)|(g>>2),((g&3)<<4)|b)}return pk(ins,d)}
 function bits(m,tr,c,a=0,z=6){const out=[];let any=0;
   for(let y=0;y<12;y++){let v=0;const ro=(tr*12+y)*TW+c*6;for(let x=0;x<6;x++)v=(v<<1)|((x>=a&&x<a+z)?m[ro+x]:0);out.push(v);any|=v}
@@ -1069,8 +1123,18 @@ class Heap{constructor(){this.a=[]}get size(){return this.a.length}get top(){ret
 function encode(){
   const T=getTL(),dur=Math.max(S.song?(au.duration||0):0,T.end+1),jobs=[],cnt={};let seq=0;
   const add=(t,kind,pkt,page,key)=>jobs.push({t:Math.max(0,t),kind,pkt,page,key,seq:seq++});
+  const EG=!!S.look.eg,smodel=new Uint8Array(W*H);
+  if(EG)for(let k=0;k<4;k++)add(0,'set',egMem(),-1);
   let pal=palette(null);add(0,'set',palPk(30,pal,0),-1);add(0,'set',palPk(31,pal,8),-1);
   for(let r=0;r<16;r++)add(0,'set',pk(1,[BG,r]),-1);add(0,'set',pk(2,[BG]),-1);
+  if(EG)for(const p of egPalPk(pal256(pal)))add(0,'set',p,-1);
+  // CD+EG: the extra 4 bits of each pixel (the picture's shades), drawn with item-2 packets.
+  // They go out only when nothing else is waiting, so they never hold up the lyrics; a clear
+  // screen (memory preset) wipes the extra bits too, so any still waiting are dropped then.
+  const sdiff=(t,sp,page,rk)=>{if(!EG)return;const tgt=sp||new Uint8Array(W*H);
+    for(let row=1;row<17;row++)for(let c=1;c<49;c++){const ps=tilePk(tgt,smodel,row,c);if(!ps)continue;
+      for(const p of ps){p[0]=10;if(p[1]===38)p[1]=14;add(t,'eg',p,page)}}
+    smodel.set(tgt.subarray(0,W*H))};
   // Each segment is drawn by comparing it with what is already showing and repainting only
   // the 6x12 tiles that change, top to bottom. Plain backgrounds are cleared in one go first.
   const model=new Uint8Array(W*H).fill(BG),tg=new Uint8Array(W*H);
@@ -1087,7 +1151,7 @@ function encode(){
   let pm=false,vis=0,prevS=0;const slow=[];
   const shift=()=>vis?0:2;
   const planeBuf=(buf,map,p)=>{const o=new Uint8Array(W*H);for(let i=0;i<o.length;i++){const c=map.get(buf[i])??0;o[i]=p?(model[i]&12)|c:(c<<2)|(model[i]&3)}return o};
-  const planePal=(map,p,pi)=>{const pl=palette(pi),cs=[0,1,2,3].map(()=>pl[BG]);map.forEach((c,ix)=>cs[c]=pl[ix]);const q=[...Array(16)].map((_,i)=>cs[p?i&3:i>>2]);return [palPk(30,q,0),palPk(31,q,8)]};
+  const planePal=(map,p,pi)=>{const pl=palette(pi),cs=[0,1,2,3].map(()=>pl[BG]);map.forEach((c,ix)=>cs[c]=pl[ix]);const q=[...Array(16)].map((_,i)=>cs[p?i&3:i>>2]);return [palPk(30,q,0),palPk(31,q,8),...(EG?egPalPk(q.map(c=>c.map(to6)).concat(Array(240).fill([0,0,0])),false):[])]};
   const xdiff=(t,target,page,rk,r0=1,r1=17)=>{
     for(let row=r0;row<r1;row++)for(let c=1;c<49;c++){const ps=xorPk(target,model,row,c);if(!ps)continue;
       const key=rk?.[row]??('p'+page);for(const p of ps){add(t,'draw',p,page,key);cnt[key]=(cnt[key]||0)+1}}
@@ -1100,7 +1164,7 @@ function encode(){
     const fm=!A&&flatMap(g,tg);
     if(fm){const pi=segPi(g);
       if(pm){const hp=1-vis;xdiff(prevS,planeBuf(tg,fm,hp),Math.max(0,r-1),rk);for(const p of planePal(fm,hp,pi))add(g.s,'pre',p,r);vis=hp}
-      else{add(g.s,'pre',pk(2,[0]),r);border=0;for(let k=0;k<16;k++)add(g.s,'pre',pk(1,[0,k]),r);model.fill(0);
+      else{add(g.s,'pre',pk(2,[0]),r);border=0;for(let k=0;k<16;k++)add(g.s,'pre',pk(1,[0,k]),r);model.fill(0);smodel.fill(0);
         for(const p of planePal(fm,0,pi))add(g.s,'pre',p,r);vis=0;pm=true;xdiff(g.s,planeBuf(tg,fm,0),r,rk)}
       pal=null;prevS=g.s;const sh=shift(),keep=sh?3:12;
       if(g.kind==='page'){
@@ -1117,9 +1181,9 @@ function encode(){
     if(pm){pm=false;border=-1}
     prevS=g.s;
     // Screen colors change instantly by reloading the color table (two packets).
-    const np=palette(segPi(g));if(!pal||np.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,np,0),r);add(g.s,'pre',palPk(31,np,8),r);pal=np}
-    if(!segBase(g)&&!A){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG)}
-    diff(g.s,tg,r,rk);
+    const np=palette(segPi(g));if(!pal||np.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,np,0),r);add(g.s,'pre',palPk(31,np,8),r);if(EG)for(const p of egPalPk(pal256(np)))add(g.s,'pre',p,r);pal=np}
+    if(!segBase(g)&&!A){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG);smodel.fill(0)}
+    diff(g.s,tg,r,rk);sdiff(g.s,A?null:segS(g),r,rk);
     if(g.kind==='page'){
       g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=r0+3*j,rs=inf.rs,sg=sungIdx(S.lines[i]);
         for(let y=0;y<LH;y++)for(let x=inf.xs;x<TW;x++)if(rs.fill[y*TW+x])model[(row*12+y)*W+6+x]=sg;
@@ -1129,16 +1193,17 @@ function encode(){
     if(g.kind==='inst'&&S.look.instStyle==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,BARROW(),BARROW()+1)}
     if(A)for(const f of A.plan.slice(1))diff(f.t,A.bufs[f.i],r,null)});
   jobs.sort((a,b)=>a.t-b.t||a.seq-b.seq);
-  const total=Math.ceil(dur*PPS),out=new Uint8Array(total*24),Wq=new Heap(),Oq=new Heap(),last={};let ji=0,cur=-1;
+  const total=Math.ceil(dur*PPS),out=new Uint8Array(total*24),Wq=new Heap(),Oq=new Heap(),Eq=new Heap(),last={};let ji=0,cur=-1;
   for(let s=0;s<total;s++){const now=s/PPS;
-    while(ji<jobs.length&&jobs[ji].t<=now){const j=jobs[ji++];(j.kind==='wipe'?Wq:Oq).push(j)}
+    while(ji<jobs.length&&jobs[ji].t<=now){const j=jobs[ji++];(j.kind==='wipe'?Wq:j.kind==='eg'?Eq:Oq).push(j)}
     let pick=null;
     for(;;){while(Wq.size&&Wq.top.page<cur)Wq.pop();
       if(Wq.size&&!cnt[Wq.top.key]){pick=Wq.pop();break}
-      if(Oq.size)pick=Oq.pop();
+      if(Oq.size)pick=Oq.pop();else if(Eq.size)pick=Eq.pop();
       break}
     if(pick){if(pick.page>cur)cur=pick.page;
       if(pick.kind==='draw'){cnt[pick.key]--;last[pick.key]=now}
+      if(pick.pkt[0]===9&&pick.pkt[1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
       out.set(pick.pkt,s*24)}}
   const late=[];T.shown.forEach(p=>{let m=0;for(const i of p.lines){const inf=T.info[i];if(inf&&last[i]!=null)m=Math.max(m,last[i]-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
   return {bytes:out,late,dur,slow};
@@ -1149,7 +1214,9 @@ function getENC(){return ENC||(ENC=scrollOn()?encodeScroll():encode())}
 function encodeScroll(){
   const T=getTL(),sc=scrollPlan(),dur=Math.max(S.song?(au.duration||0):0,T.end+1,sc.st[sc.st.length-1]+3),total=Math.ceil(dur*PPS),out=new Uint8Array(total*24);
   const pal=palette(null);let s=0;const put=p=>{if(s<total)out.set(p,s*24);s++};
+  if(S.look.eg)for(let k=0;k<4;k++)put(egMem());
   put(palPk(30,pal,0));put(palPk(31,pal,8));for(let r=0;r<16;r++)put(pk(1,[BG,r]));put(pk(2,[BG]));
+  if(S.look.eg)egPalPk(pal256(pal)).forEach(put);
   const bgm=new Uint8Array(W*H).fill(BG),tg=new Uint8Array(W*H);
   if(sc.s0>0){const g=T.segs.find(x=>x.kind==='title');if(g){drawSeg(g,0,tg,false);for(let r=1;r<17;r++)for(let c=1;c<49;c++)for(const p of tilePk(tg,bgm,r,c)||[])put(p)}}
   s=Math.max(s,Math.round(sc.s0*PPS));
@@ -1176,25 +1243,39 @@ function encodeScroll(){
   return {bytes:out,late,dur,slow:[]}}
 
 /* ---------- CD+G decoder (exact preview) ---------- */
-class Dec{constructor(){this.scr=new Uint8Array(W*H);this.pal=Array(16).fill([0,0,0]);this.n=0;this.fx=0;this.fy=0}
-  // What the screen shows: the picture area moved by the fine scroll offsets.
-  view(){if(!this.fx&&!this.fy)return this.scr;const v=new Uint8Array(this.scr);
-    for(let y=IY;y<H-IY;y++)for(let x=IX;x<W-IX;x++)v[y*W+x]=this.scr[(y+this.fy)*W+x+this.fx];return v}
-  run(b,upto){while(this.n<upto&&(this.n+1)*24<=b.length){const o=this.n*24;this.n++;if((b[o]&63)!==9)continue;
-    const ins=b[o+1]&63,d=i=>b[o+4+i]&63;
-    if(ins===1){this.scr.fill(d(0)&15);this.fx=this.fy=0}
-    else if(ins===20||ins===24){const c=d(0)&15,h=d(1),v=d(2),s=this.scr;this.fx=Math.min(h&7,5);this.fy=Math.min(v&15,11);
-      const vc=v>>4,hc=h>>4;
-      if(vc===1||vc===2){const cp=new Uint8Array(s),up=vc===2;for(let y=0;y<H;y++){const sy=up?(y+12)%H:(y+H-12)%H;s.set(cp.subarray(sy*W,sy*W+W),y*W)}
-        if(ins===20){const y0=up?H-12:0;s.fill(c,y0*W,(y0+12)*W)}}
-      if(hc===1||hc===2){const cp=new Uint8Array(s),lf=hc===2;for(let y=0;y<H;y++)for(let x=0;x<W;x++)s[y*W+x]=cp[y*W+(lf?(x+6)%W:(x+W-6)%W)];
-        if(ins===20){const x0=lf?W-6:0;for(let y=0;y<H;y++)s.fill(c,y*W+x0,y*W+x0+6)}}}
-    else if(ins===2){const c=d(0)&15;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<6||x>=294||y<12||y>=204)this.scr[y*W+x]=c}
-    else if(ins===6||ins===38){const c0=d(0)&15,c1=d(1)&15,row=d(2)&31,col=d(3)&63;
-      for(let y=0;y<12;y++){const v=d(4+y);for(let x=0;x<6;x++){const yy=row*12+y,xx=col*6+x;if(yy>=H||xx>=W)continue;
-        const c=(v>>(5-x))&1?c1:c0,i=yy*W+xx;this.scr[i]=ins===38?this.scr[i]^c:c}}}
-    else if(ins===30||ins===31){const base=ins===30?0:8;for(let k=0;k<8;k++){const hi=d(2*k),lo=d(2*k+1);
-      this.pal[base+k]=[(hi>>2)&15,((hi&3)<<2)|((lo>>4)&3),lo&15]}}}}}
+class Dec{constructor(eg){this.eg=!!eg;this.scr=new Uint8Array(W*H);this.scr2=new Uint8Array(W*H);this.pal=Array(16).fill([0,0,0]);
+    this.big=[...Array(256)].map(()=>[0,0,0]);this.shown=this.big.map(c=>c.slice());this.wm=1;this.dm=1;this.n=0;this.fx=0;this.fy=0}
+  // What the screen shows: the picture area moved by the fine scroll offsets. A CD+EG player in
+  // 256-color mode combines both memories: 4 bits from each.
+  view(){const e=this.eg&&this.dm===0,v=new Uint8Array(W*H);
+    for(let i=0;i<W*H;i++)v[i]=e?this.scr[i]|(this.scr2[i]<<4):this.scr[i];
+    if(this.fx||this.fy)for(let y=IY;y<H-IY;y++)for(let x=IX;x<W-IX;x++){const j=(y+this.fy)*W+x+this.fx;v[y*W+x]=e?this.scr[j]|(this.scr2[j]<<4):this.scr[j]}
+    return {buf:v,pal:e?this.shown.map(c=>c.map(x=>x*15/63)):this.pal}}
+  font(a,o,b,ins,xor){const d=i=>b[o+4+i]&63,c0=d(0)&15,c1=d(1)&15,row=d(2)&31,col=d(3)&63;
+    for(let y=0;y<12;y++){const v=d(4+y);for(let x=0;x<6;x++){const yy=row*12+y,xx=col*6+x;if(yy>=H||xx>=W)continue;
+      const c=(v>>(5-x))&1?c1:c0,i=yy*W+xx;a[i]=xor?a[i]^c:c}}}
+  scroll(s,c,h,v,pre){const vc=v>>4,hc=h>>4;
+    if(vc===1||vc===2){const cp=new Uint8Array(s),up=vc===2;for(let y=0;y<H;y++){const sy=up?(y+12)%H:(y+H-12)%H;s.set(cp.subarray(sy*W,sy*W+W),y*W)}
+      if(pre){const y0=up?H-12:0;s.fill(c,y0*W,(y0+12)*W)}}
+    if(hc===1||hc===2){const cp=new Uint8Array(s),lf=hc===2;for(let y=0;y<H;y++)for(let x=0;x<W;x++)s[y*W+x]=cp[y*W+(lf?(x+6)%W:(x+W-6)%W)];
+      if(pre){const x0=lf?W-6:0;for(let y=0;y<H;y++)s.fill(c,y*W+x0,y*W+x0+6)}}}
+  run(b,upto){while(this.n<upto&&(this.n+1)*24<=b.length){const o=this.n*24;this.n++;const mode=b[o]&63,ins=b[o+1]&63,d=i=>b[o+4+i]&63;
+    const e256=this.eg&&this.dm===0;
+    if(mode===10){if(!this.eg)continue;
+      if(ins===3){const m=d(0);this.wm=m&3;this.dm=(m>>2)&3;if(this.dm===0&&this.wm===3)this.shown=this.big.map(c=>c.slice())}
+      else if(!e256)continue;
+      else if(ins===6||ins===14)this.font(this.scr2,o,b,ins,ins===14);
+      else if(ins>=16&&ins<48){const base=(ins-16)*8;for(let k=0;k<8;k++){const hi=d(2*k),lo=d(2*k+1),c=this.big[base+k],h4=[(hi>>2)&15,((hi&3)<<2)|((lo>>4)&3),lo&15];for(let j=0;j<3;j++)c[j]=(c[j]&3)|(h4[j]<<2)}}
+      else if(ins>=48&&ins<64){const base=(ins-48)*16;for(let k=0;k<16;k++){const v=d(k),c=this.big[base+k],l2=[(v>>4)&3,(v>>2)&3,v&3];for(let j=0;j<3;j++)c[j]=(c[j]&60)|l2[j]}}
+      continue}
+    if(mode!==9)continue;
+    if(ins===1){this.scr.fill(d(0)&15);this.fx=this.fy=0;if(e256)this.scr2.fill(0)}
+    else if(ins===20||ins===24){const c=d(0)&15,h=d(1),v=d(2);this.fx=Math.min(h&7,5);this.fy=Math.min(v&15,11);
+      this.scroll(this.scr,c,h,v,ins===20);if(e256)this.scroll(this.scr2,0,h,v,ins===20)}
+    else if(ins===2){const c=d(0)&15;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<6||x>=294||y<12||y>=204)this.scr[y*W+x]=c;if(e256)for(let i=0;i<W*H;i++)if(inBorder(i))this.scr2[i]=0}
+    else if(ins===6||ins===38)this.font(this.scr,o,b,ins,ins===38);
+    else if(ins===30||ins===31){const base=ins===30?0:8;for(let k=0;k<8;k++){const hi=d(2*k),lo=d(2*k+1),h4=[(hi>>2)&15,((hi&3)<<2)|((lo>>4)&3),lo&15];
+      this.pal[base+k]=h4;if(e256){const c=this.big[base+k];for(let j=0;j<3;j++)c[j]=(c[j]&3)|(h4[j]<<2)}}}}}}
 
 /* ---------- drawing the preview ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),sbuf=new Uint8Array(W*H);
@@ -1205,8 +1286,8 @@ function frame(){
   const t=clk.t,playing=clk.playing;
   if(need||playing){need=false;
     let label;
-    if($('#exact').checked){const E=getENC(),n=Math.floor(t*PPS)+1;if(!DEC||DEC.n>n)DEC=new Dec();DEC.run(E.bytes,n);blit(DEC.view(),DEC.pal);label='Drawn like a real CD+G disc'}
-    else{label=scene(t,sbuf);blit(sbuf,palette(scenePi))}
+    if($('#exact').checked){const E=getENC(),n=Math.floor(t*PPS)+1;if(!DEC||DEC.n>n||DEC.eg!==!!S.look.eg)DEC=new Dec(S.look.eg);DEC.run(E.bytes,n);const v=DEC.view();blit(v.buf,v.pal);label=S.look.eg?'Drawn like a real CD+EG disc':'Drawn like a real CD+G disc'}
+    else{label=scene(t,sbuf);const eg=egScene(t);if(eg)blit(eg.buf,eg.pal);else blit(sbuf,palette(scenePi))}
     $('#screeninfo').textContent=label;$('#tvhint').hidden=!!S.song||playing||t>0.05;
     const d=clk.dur||0;$('#time').textContent=fmt(t)+' / '+fmt(d);
     if(document.activeElement!==$('#seek'))$('#seek').value=d?Math.round(t/d*1000):0;
@@ -1250,6 +1331,7 @@ function renderChecks(){
   T.shown.filter(p=>p.overlap).forEach(p=>items.push(['bad',`Screen ${p.pi+1} appears before screen ${p.pi} finishes. Mark it later, or unmark it.`]));
   const wide=S.lines.filter(l=>raster(l.text).over).length;
   if(wide)items.push(['bad',`${wide} line${wide>1?'s are':' is'} too long to fit even at the smallest size. Split them in the Lyrics tab.`]);
+  if(S.look.eg&&!imgURLs().length)items.push(['ok','CD+EG only changes pictures, and this song has none, so it will look the same as CD+G.']);
   if(ENC&&ENC.slow.length){const n=ENC.slow.length;items.push(['ok',`Instant screens: ${n} screen${n>1?'s have':' has'} a picture or more than 4 colors, so ${n>1?'they draw':'it draws'} in as usual (screen ${ENC.slow.slice(0,6).map(i=>i+1).join(', ')}${n>6?', …':''}).`])}
   if(ENC){ENC.late.forEach(x=>items.push(['bad',`Screen ${x.pi+1} is still drawing ${x.by.toFixed(1)} s after its first line starts. Show it earlier (press B sooner) or use a thinner outline.`]))}
   else items.push(['ok','The drawing-speed check runs when you download, or when Draw like a real CD+G disc is on.']);
@@ -1303,7 +1385,7 @@ function syncLook(){const k=S.look;
   ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).value=k[c]);
   $('#title').value=S.title;$('#artist').value=S.artist;
   $('#offset').value=S.offset;$('#offv').textContent=S.offset.toFixed(2)+' s';
-  $('#box-on').checked=k.boxOn;placeBox();$('#instant').checked=!!k.instant;$('#scroll').checked=!!k.scroll;$('#instant').disabled=!!k.scroll;$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
+  $('#box-on').checked=k.boxOn;placeBox();$('#instant').checked=!!k.instant;$('#fmt').value=k.eg?'cdeg':'cdg';$('#fmthelp').textContent=k.eg?'Pictures get up to 256 colors on a CD+EG player, such as a Sega Saturn or a Victor VS-G2 or VS-G3. Every other karaoke machine shows the usual 16-color version, but the extra data slows drawing a little. Lyrics look the same either way.':'The standard format. Pick CD+EG only if your machine shows CD+EG WORKS on track 1 of the player test disc.';$('#scroll').checked=!!k.scroll;$('#instant').disabled=!!k.scroll;$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
   $('#c-sung2').value=k.sung2;$('#c-sungb').value=k.sungb;$('#inst-on').checked=k.instOn;$('#inst-style').value=k.instStyle;
   $('#inst-text').value=k.instText;$('#inst-min').value=k.instMin;$('#instv').textContent=k.instMin+' s';$('#end-text').value=k.endText;
   $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
@@ -1458,6 +1540,7 @@ $('#c-sung2').addEventListener('input',e=>{S.look.sung2=e.target.value;changed()
 $('#c-sungb').addEventListener('input',e=>{S.look.sungb=e.target.value;changed()});
 $('#inst-on').addEventListener('change',e=>{S.look.instOn=e.target.checked;lookChanged()});
 $('#instant').addEventListener('change',e=>{S.look.instant=e.target.checked;lookChanged()});
+$('#fmt').addEventListener('change',e=>{S.look.eg=e.target.value==='cdeg';syncLook();imagesChanged()});
 $('#scroll').addEventListener('change',e=>{S.look.scroll=e.target.checked;lookChanged()});
 $('#inst-style').addEventListener('change',e=>{S.look.instStyle=e.target.value;e.target.blur();lookChanged()});
 $('#inst-min').addEventListener('input',e=>{S.look.instMin=+e.target.value;$('#instv').textContent=S.look.instMin+' s';changed()});
