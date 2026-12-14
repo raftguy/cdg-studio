@@ -42,6 +42,8 @@ tar xjf cdrdao.tar.bz2
 cd cdrdao-$VERSION
 cp "$HERE/Cddb-stub.cc" trackdb/Cddb.cc
 sed -i '0,/#include/s//#include <stdint.h>\n#include/' trackdb/lec.cc
+# Track files must be read as binary. cdrdao already does that for Cygwin; do it for MinGW too.
+sed -i 's/^#ifdef __CYGWIN__$/#if defined(__CYGWIN__) || defined(_WIN32)/' trackdb/TrackData.cc
 
 CPPFLAGS="-I$HERE/include" \
 LDFLAGS="-L$WORK/stub/lib -static -static-libgcc -static-libstdc++" \

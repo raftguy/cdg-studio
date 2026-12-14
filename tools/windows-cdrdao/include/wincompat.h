@@ -64,6 +64,11 @@ static inline int fcntl(int, int, ...) { return 0; }
 #ifdef __cplusplus
 }
 #endif
+/* Open every file in binary mode, as Cygwin does. Text mode stops reading a track file
+   at the first 0x1A byte. */
+#include <fcntl.h>
+#include <stdlib.h>
+__attribute__((constructor)) static void cdg_binary_files(void) { _fmode = _O_BINARY; }
 #endif
 #endif
 #ifdef _WIN32
