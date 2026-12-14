@@ -238,7 +238,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .gb>label.f,.gb>div>label.f{margin-top:12px}
 .gb{padding:0 0 20px}
 .gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}
-.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}#imgset{margin-top:6px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
+.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}#imgset{margin-top:6px}.imgown{margin-top:10px}.owndep{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:2px 14px 10px;margin:4px 0 8px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
 
 textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
@@ -420,7 +420,6 @@ textarea.bcpaste{min-height:64px}
   <div class="tab" id="t-look">
     <div class="seg lkseg" role="group" aria-label="What to change"><button type="button" data-lk="song" aria-pressed="true">Whole song</button><button type="button" data-lk="scr" aria-pressed="false">This screen</button></div>
     <div id="lk-song">
-    </div>
     <details class="grp" id="g-text" open><summary><h2 class="gt">Font and size</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
       <div class="grid2 two">
         <label class="f">Font<select id="font"></select></label>
@@ -454,7 +453,7 @@ textarea.bcpaste{min-height:64px}
       <div class="grid2">
         <label class="f">Image fit<select id="ifit"><option value="fill">Fill the screen (crops edges)</option><option value="fit">Show the whole image</option></select></label>
       </div>
-      <p class="help">A 3:2 image (like 1200 × 800) fits with no cropping. These settings cover every image in the song.</p>
+      <p class="help">A 3:2 image (like 1200 × 800) fits with no cropping. These settings cover every image in the song. The title and end images can have their own darkening, detail and shading: pick that screen under the TV.</p>
       <details class="more"><summary>More image settings</summary>
       <div class="grid2">
         <label class="f">Detail<select id="idet"><option value="2">Low (draws fastest)</option><option value="3">Medium</option><option value="5">High (draws slowest)</option></select></label>
@@ -552,6 +551,15 @@ textarea.bcpaste{min-height:64px}
           <div class="row"><label class="btn" for="f-title">Title screen image</label><input id="f-title" type="file" accept="image/*"><button type="button" id="x-title" hidden>Remove</button></div></div>
           </div>
           <p class="help">Can be an animated GIF. With no image, it uses the background.</p>
+          <div class="imgown" data-own="title" hidden>
+            <label class="chk"><input type="checkbox" class="tg" role="switch" data-ownon> Give this image its own settings</label>
+            <div class="owndep" hidden>
+              <label class="f"><span class="rl"><span>Darken image</span><span data-ownv></span></span><input class="r" type="range" data-owndark min="0" max="80" step="5"></label>
+              <div class="grid2 two"><label class="f">Detail<select data-owndetail><option value="2">Low (draws fastest)</option><option value="3">Medium</option><option value="5">High (draws slowest)</option></select></label></div>
+              <label class="chk"><input type="checkbox" class="tg" role="switch" data-owndither> Smooth shading</label>
+            </div>
+            <p class="help" data-ownhelp></p>
+          </div>
         </div>
       </div>
       <div id="ps-inst" hidden>
@@ -575,6 +583,15 @@ textarea.bcpaste{min-height:64px}
           <div class="row"><label class="btn" for="f-end">End screen image</label><input id="f-end" type="file" accept="image/*"><button type="button" id="x-end" hidden>Remove</button></div></div>
           </div>
           <p class="help">Can be an animated GIF. With no message or image, the song ends on the plain background.</p>
+          <div class="imgown" data-own="end" hidden>
+            <label class="chk"><input type="checkbox" class="tg" role="switch" data-ownon> Give this image its own settings</label>
+            <div class="owndep" hidden>
+              <label class="f"><span class="rl"><span>Darken image</span><span data-ownv></span></span><input class="r" type="range" data-owndark min="0" max="80" step="5"></label>
+              <div class="grid2 two"><label class="f">Detail<select data-owndetail><option value="2">Low (draws fastest)</option><option value="3">Medium</option><option value="5">High (draws slowest)</option></select></label></div>
+              <label class="chk"><input type="checkbox" class="tg" role="switch" data-owndither> Smooth shading</label>
+            </div>
+            <p class="help" data-ownhelp></p>
+          </div>
         </div>
       </div>
     </div>
@@ -1617,15 +1634,21 @@ function sharedSlots(){const sl=slots(),k=Math.max(0,Math.min(16,S.look.imgColor
 const DRIFT={[BG]:9,[OUT]:.25,[TTL]:.2,[SUNG]:.12,[TXT]:.1};
 const shareKey=()=>{const sh=sharedSlots();return sh.length?sh.map(i=>roleOf(i)[0]+'='+S.look[roleOf(i)[0]]).join():''};
 function imgURLs(){return [...new Set([S.img.bg,S.img.title,S.img.end,...S.lines.map(l=>l.img)])].filter(u=>u&&IMG.raws.has(u))}
+// The title and end images can have their own darkening, detail and shading (S.look.imgOpt.title / .end).
+// Everything else about images, and every other image, uses the song's settings.
+const imgOpt=r=>{const o=S.look.imgOpt?.[r];return o&&S.img[r]?{dark:o.dark??S.look.imgDark,detail:o.detail??S.look.imgDetail,dither:o.dither??S.look.imgDither}:null};
 function processImages(){
   const urls=imgURLs(),sl=slots(),base=sl.base;IMG.base=base;IMG.key=shareKey();IMG.s=new Map();IMG.fam=null;IMG.qs=new Map();IMG.aq=new Map();IMG.q={bg:null,title:null,end:null};
   IMG.pal=[];IMG.slot=new Map();IMG.shared=[];IMG.locked=new Set();IMG.cover=new Map();IMG.moved=new Map();
   if(!urls.length)return;
-  const srcs=urls.flatMap(u=>IMG.anims.get(u)?.raws||[IMG.raws.get(u)]);
+  // Each picture is counted at the darkness it will be drawn with.
+  const own=['title','end'].filter(r=>imgOpt(r)&&urls.includes(S.img[r])),dk0=1-S.look.imgDark/100,
+    plain=u=>u===S.img.bg||S.lines.some(l=>l.img===u)||['title','end'].some(r=>S.img[r]===u&&!own.includes(r)),rawsOf=u=>IMG.anims.get(u)?.raws||[IMG.raws.get(u)];
+  const srcs=[...urls.filter(plain).flatMap(u=>rawsOf(u).map(d=>[d,dk0])),...own.flatMap(r=>rawsOf(S.img[r]).map(d=>[d,1-imgOpt(r).dark/100]))];
   const shared=sharedSlots(),nFree=Math.max(0,Math.min(S.look.imgColors,16)-shared.length),dk=1-S.look.imgDark/100,step=Math.max(1,Math.floor(srcs.length/2));
   // 1. Count the picture's colors in 32,768 small bins, averaged in Oklab.
   const bm=new Map();let tot=0;
-  for(const d of srcs)for(let y=IY;y<H-IY;y+=step)for(let x=IX;x<W-IX;x+=step){const i=(y*W+x)*4,r=d[i]*dk,g=d[i+1]*dk,b=d[i+2]*dk;
+  for(const[d,dk]of srcs)for(let y=IY;y<H-IY;y+=step)for(let x=IX;x<W-IX;x+=step){const i=(y*W+x)*4,r=d[i]*dk,g=d[i+1]*dk,b=d[i+2]*dk;
     const k=((r>>3)<<10)|((g>>3)<<5)|(b>>3);let e=bm.get(k);if(!e){e={r:0,g:0,b:0,n:0};bm.set(k,e)}e.r+=r;e.g+=g;e.b+=b;e.n++;tot++}
   let bins=[...bm.values()].map(e=>{const c=okl(e.r/e.n,e.g/e.n,e.b/e.n),ch=Math.hypot(c[1],c[2]);
     // Colorful areas count a little extra, so a red logo isn't swallowed by a big gray wall.
@@ -1643,7 +1666,7 @@ function processImages(){
   if(!cen.length&&bins.length)cen.push(bins[0].c.slice());
   const far=()=>{let best=null,bs=-1;for(const b of bins){let dd=1e9;for(const c of cen){const v=d2(b.c,c);if(v<dd)dd=v}const sc=dd*Math.sqrt(b.w);if(sc>bs){bs=sc;best=b}}return bs>0?best:null};
   // After you lock, change or remove a color, the others start where they were, so they stay put.
-  const wk=urls.join()+'|'+dk+'|'+base,prev=IMG.warm&&IMG.warm.k===wk?IMG.warm:null;
+  const wk=urls.join()+'|'+dk+'|'+base+'|'+own.map(r=>r+imgOpt(r).dark).join(),prev=IMG.warm&&IMG.warm.k===wk?IMG.warm:null;
   if(prev)for(const c of prev.c){if(cen.length>=want)break;if(bans.some(b=>d2(c,b)<.01)||cen.some(x=>d2(c,x)<.0004))continue;cen.push(c.slice())}
   while(cen.length<want){const b=far();if(!b)break;cen.push(b.c.slice())}
   // 3. Refine (k-means): each color moves to the middle of the pixels nearest to it. Shared text
@@ -1692,13 +1715,13 @@ function processImages(){
   // 6. Draw each picture with those colors. Optional dithering mixes two close colors in a fine
   // checker pattern to suggest the shades in between.
   const labs=ent.map(e=>e.lab),slotOf=ent.map(e=>e.slot),labBySlot=new Map(ent.map(e=>[e.slot,e.lab]));
-  const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],dith=!!S.look.imgDither;
-  const quant=d=>{const q=new Uint8Array(W*H);
+  const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],dith0=!!S.look.imgDither;
+  const quant=(d,O)=>{const q=new Uint8Array(W*H),dk=O?1-O.dark/100:dk0,dith=O?!!O.dither:dith0;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,p=okl(d[i*4]*dk,d[i*4+1]*dk,d[i*4+2]*dk);let a=0,da=1e9,b=0,db=1e9;
       for(let j=0;j<labs.length;j++){const dd=d2(p,labs[j]);if(dd<da){b=a;db=da;a=j;da=dd}else if(dd<db){b=j;db=dd}}
       if(dith&&db<1e9&&d2(labs[a],labs[b])<.04){const t=Math.sqrt(da)/(Math.sqrt(da)+Math.sqrt(db));if(t>(BAY[(y&3)*4+(x&3)]+.5)/16)a=b}
       q[i]=slotOf[a]}
-    const mx=S.look.imgDetail;
+    const mx=O?O.detail:S.look.imgDetail;
     for(let tr=0;tr<18;tr++)for(let tc=0;tc<50;tc++){const cnt=new Map();
       for(let y=0;y<12;y++)for(let x=0;x<6;x++){const v=q[(tr*12+y)*W+tc*6+x];cnt.set(v,(cnt.get(v)||0)+1)}
       if(cnt.size<=mx)continue;
@@ -1709,6 +1732,8 @@ function processImages(){
   for(const u of urls){const A=IMG.anims.get(u);
     if(A){const fr=A.raws.map(d=>setBorder(quant(d)));IMG.aq.set(u,fr);IMG.qs.set(u,fr[0])}else IMG.qs.set(u,setBorder(quant(IMG.raws.get(u))))}
   for(const k of ['bg','title','end'])IMG.q[k]=IMG.qs.get(S.img[k])||null;
+  for(const r of own){const O=imgOpt(r),u=S.img[r],A=IMG.anims.get(u);
+    if(A){const fr=A.raws.map(d=>setBorder(quant(d,O)));IMG.aq.set(r+'\n'+u,fr);IMG.q[r]=fr[0]}else IMG.q[r]=setBorder(quant(IMG.raws.get(u),O))}
   // How much of the pictures each color covers, for the color budget.
   let all=0;for(const q of IMG.qs.values())for(let y=IY;y<H-IY;y++)for(let x=IX;x<W-IX;x++){const v=q[y*W+x];IMG.cover.set(v,(IMG.cover.get(v)||0)+1);all++}
   IMG.cover.forEach((v,k)=>IMG.cover.set(k,v/all));
@@ -1924,7 +1949,7 @@ function drawDots(buf,n,row){const b=lbox(),cc=Math.round((b.c0+b.c1)/2);for(let
   for(let y=cy-3;y<cy+3;y++)for(let x=cx-3;x<cx+3;x++)if((x+.5-cx)**2+(y+.5-cy)**2<=7.3)buf[y*W+x]=TTL}}
 // Title and end screens may animate (GIF). Frames are paced so each finishes drawing before the next.
 function animPlan(g){if(g._plan!==undefined)return g._plan;g._plan=null;
-  const url=g.kind==='title'?S.img.title:g.kind==='end'?(S.look.endOn!==false?S.img.end:null):null,fr=url&&IMG.aq.get(url);
+  const url=g.kind==='title'?S.img.title:g.kind==='end'?(S.look.endOn!==false?S.img.end:null):null,fr=url&&(IMG.aq.get(g.kind+'\n'+url)||IMG.aq.get(url));
   if(!fr||fr.length<2||g.e-g.s<1)return null;
   const delays=IMG.anims.get(url).delays,bufs=fr.map(q=>{const b=new Uint8Array(W*H);b.set(q);overlay(g,b);return b});
   const cnt=(a,b)=>{let n=0;for(let r=0;r<18;r++)for(let c=0;c<50;c++){const p=tilePk(b,a,r,c);if(p)n+=p.length}return n};
@@ -2323,12 +2348,12 @@ $('#budget').addEventListener('change',e=>{if(!e.target.matches('[data-swc]')||b
 // Pick from image: a large view of the image with a magnifier that follows the pointer.
 // The view shows each pixel already rounded to a CD+G color, so what you click is what you get.
 let PKR=null;
-function pickImages(){const out=[],add=(u,n)=>{if(u&&IMG.raws.get(u)&&!out.some(o=>o.u===u))out.push({u,n})};
-  add(S.img.bg,'Background');add(S.img.title,'Title screen');add(S.img.end,'End screen');S.pages.forEach((pg,pi)=>add(S.lines[pg[0]].img,'Screen '+(pi+1)));return out}
+function pickImages(){const out=[],add=(u,n,r)=>{if(u&&IMG.raws.get(u)&&!out.some(o=>o.u===u))out.push({u,n,r})};
+  add(S.img.bg,'Background');add(S.img.title,'Title screen','title');add(S.img.end,'End screen','end');S.pages.forEach((pg,pi)=>add(S.lines[pg[0]].img,'Screen '+(pi+1)));return out}
 function pickOpen(){const list=pickImages();if(!list.length){flash('Add an image first.');return}
   $('#pksrc').innerHTML=list.map((o,i)=>`<option value="${i}">${o.n}</option>`).join('');$('#pksrcw').hidden=list.length<2;
   PKR={list,x:W>>1,y:H>>1,src:document.createElement('canvas')};PKR.src.width=W;PKR.src.height=H;$('#pickdlg').showModal();pickLoad(0);$('#pkmsg').textContent='';pickBud();$('#pkcv').focus()}
-function pickLoad(i){const raw=IMG.raws.get(PKR.list[i].u),dk=1-S.look.imgDark/100,x=PKR.src.getContext('2d'),im=x.createImageData(W,H),d=im.data;
+function pickLoad(i){const raw=IMG.raws.get(PKR.list[i].u),dk=1-((PKR.list[i].r&&imgOpt(PKR.list[i].r))?.dark??S.look.imgDark)/100,x=PKR.src.getContext('2d'),im=x.createImageData(W,H),d=im.data;
   for(let p=0;p<W*H*4;p+=4){d[p]=Math.round(raw[p]*dk/17)*17;d[p+1]=Math.round(raw[p+1]*dk/17)*17;d[p+2]=Math.round(raw[p+2]*dk/17)*17;d[p+3]=255}
   x.putImageData(im,0,0);PKR.d=d;const c=$('#pkcv').getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(PKR.src,IX,IY,W-2*IX,H-2*IY,0,0,720,480);pickAt(PKR.x,PKR.y,false)}
 const pickHex=()=>{const p=(PKR.y*W+PKR.x)*4;return toHex([PKR.d[p]/17,PKR.d[p+1]/17,PKR.d[p+2]/17])};
@@ -2464,6 +2489,9 @@ function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
   $('#gs-text').textContent=`${k.font}, ${k.size} px`;
   $('#gs-img').textContent=`${pn||'Custom colors'}, ${S.img.bg?'image':'plain'} background`;
   {const bg=!!S.img.bg,any=bg||!!S.img.title||!!S.img.end||S.lines.some(l=>l.img);
+    for(const r of ['title','end']){const el=$(`[data-own=${r}]`),O=imgOpt(r),on=!!(S.look.imgOpt?.[r]);el.hidden=!S.img[r];el.querySelector('[data-ownon]').checked=on;el.querySelector('.owndep').hidden=!on;
+      const v=O||{dark:k.imgDark,detail:k.imgDetail,dither:k.imgDither};el.querySelector('[data-owndark]').value=v.dark;el.querySelector('[data-ownv]').textContent=v.dark+'%';el.querySelector('[data-owndetail]').value=v.detail;el.querySelector('[data-owndither]').checked=!!v.dither;
+      el.querySelector('[data-ownhelp]').textContent=on?'Image colors and Image fit are still shared by the whole song.':"It uses the song's image settings (Look, Whole song)."}
     $('#bgcolrow').hidden=bg;$('#th-bg').hidden=!bg;$('#bgimg').classList.toggle('has',bg);$('#bgpick').textContent=bg?'Change image':'Use an image instead';
     $('#bghelp').textContent=bg?'It covers the whole screen, so the background color is not used.':'';$('#bghelp').hidden=!bg;$('#imgset').hidden=!any}
   $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Hidden';
@@ -3013,6 +3041,14 @@ $('#inst-style').addEventListener('change',e=>{S.look.instStyle=e.target.value;e
 $('#inst-min').addEventListener('input',e=>{S.look.instMin=+e.target.value;$('#instv').textContent=S.look.instMin+' s';changed()});
 $('#inst-text').addEventListener('input',e=>{S.look.instText=e.target.value;changed()});
 $('#end-text').addEventListener('input',e=>{S.look.endText=e.target.value;changed()});
+{const set=(r,f)=>{const o={...(S.look.imgOpt||{})};f(o);S.look.imgOpt=o},cur=r=>S.look.imgOpt?.[r]||{dark:S.look.imgDark,detail:S.look.imgDetail,dither:S.look.imgDither};
+  $('#lk-scr').addEventListener('change',e=>{const el=e.target.closest('[data-own]');if(!el)return;const r=el.dataset.own,t=e.target;
+    if(t.matches('[data-ownon]'))set(r,o=>{if(t.checked)o[r]={dark:S.look.imgDark,detail:S.look.imgDetail,dither:!!S.look.imgDither};else delete o[r]});
+    else if(t.matches('[data-owndetail]'))set(r,o=>o[r]={...cur(r),detail:+t.value});
+    else if(t.matches('[data-owndither]'))set(r,o=>o[r]={...cur(r),dither:t.checked});
+    else return;imagesChanged()});
+  $('#lk-scr').addEventListener('input',e=>{const t=e.target;if(!t.matches('[data-owndark]'))return;const r=t.closest('[data-own]').dataset.own;set(r,o=>o[r]={...cur(r),dark:+t.value});
+    t.closest('[data-own]').querySelector('[data-ownv]').textContent=t.value+'%';imgSoon()})}
 $('#end-on').addEventListener('change',e=>{S.look.endOn=e.target.checked;lookChanged()});
 let it=0;const imgSoon=()=>{clearTimeout(it);it=setTimeout(imagesChanged,150)};
 $('#icol').addEventListener('input',e=>{S.look.imgColors=+e.target.value;$('#icv').textContent=icvText();imgSoon()});
@@ -4157,7 +4193,8 @@ const APG=[['text','Text style (font, size, outline)',['font','size','bold','out
   ['end','End screen',['endOn','endText'],'end'],
   ['layout','Lyrics area and screen timing',['lead','boxOn','box','instant','scroll','roll','scrollSize'],null]];
 $('#apwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-apg="${g[0]}" checked> ${g[1]}</label>`).join('');
-function applyParts(from,parts,look,img){for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}}
+function applyParts(from,parts,look,img){for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}
+  for(const[id]of parts)if(id==='title'||id==='end'){const o=from.look.imgOpt?.[id];look.imgOpt={...(look.imgOpt||{})};if(o)look.imgOpt[id]={...o};else delete look.imgOpt[id]}}
 // One step of undo for a copied look. lookBack is a function that puts things back.
 let lookBack=null;
 const undoShow=on=>$$('[data-lookundo]').forEach(b=>b.hidden=!on);

@@ -100,7 +100,7 @@ Under the preview is a strip with every screen in the song, in order: the title 
 **This screen** (the one picked in the strip)
 
 - **A lyrics screen** can have its own colors and its own image. **Copy this style to other screens** gives its colors, its image or both to the screens you tick; **Every other screen** ticks alternate screens, for a two-color pattern. **Undo copy** puts things back.
-- **Title screen:** song title and artist, whether its words show (turn them off if your title image has its own), and its image, which can be an animated GIF.
+- **Title screen:** song title and artist, whether its words show (turn them off if your title image has its own), and its image, which can be an animated GIF. **Give this image its own settings** lets the title image (and likewise the end image) have its own darkening, detail and shading instead of the song's. Image colors and Image fit stay shared by the whole song.
 - **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message. The settings cover every break in the song. If the song has no long break yet, **Instrumental breaks** at the bottom of Whole song opens them.
 - **End screen:** a message after the last line, and its image (also an animated GIF if you like).
 - The title screen, the breaks and the end screen each have a **Show** switch, on by default. A screen you switch off stays in the strip, dimmed and marked **Hidden**, so you can pick it and switch it back on.
