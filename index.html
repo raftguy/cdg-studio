@@ -67,7 +67,8 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}.card li.bad::before{content:"! ";color:var(--warn);font-weight:700}.card li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
 .card>button,.card>.btn{justify-content:center}.card p:empty{display:none}
 details.card.grp{border:0;padding:4px 18px}details.card .gt{font-size:16px}
-.grip{color:var(--mut);cursor:grab;display:inline-flex}
+.grip{color:var(--mut);cursor:grab;border:0;background:none;padding:0;min-height:44px;min-width:28px;justify-content:center}.grip:hover{color:var(--ink);background:none}.grip:active{cursor:grabbing}
+#songs li{cursor:pointer;transition:background .12s,border-color .12s}#songs li:hover{background:var(--pan);border-color:var(--fld)}#songs li.on:hover{border-color:var(--acc)}#songs li:hover .pill{background:var(--bg)}#songs li:hover .sname b{text-decoration:underline}
 .pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pill{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--pan);color:var(--mut);white-space:nowrap}.pill:empty{display:none}.pill.ok{color:var(--ok)}.pill.ok::before{content:"✓ "}.pill.part{color:var(--warn)}
 #songs li.dragging{opacity:.5}#songs li.over{box-shadow:0 -3px 0 var(--acc)}
 .empty{display:grid;gap:4px;margin:0 0 12px}.empty b{font-size:18px}.empty p{margin:0;color:var(--mut)}
@@ -99,7 +100,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
     <ol id="songs"></ol>
     <div class="row"><label class="btn pri" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><label class="btn" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><input id="song" type="file" accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg"></div>
     <div class="row" id="samprow"><button type="button" class="lnk" id="trysample">Or look around with the sample song<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
-    <p class="help" id="orderhelp" hidden>Track numbers are the order on the disc. Drag a song, or use the arrows, to change it.</p>
+    <p class="help" id="orderhelp" hidden>Track numbers are the order on the disc. Drag a song to change it.</p>
     <details class="more" id="bcmore"><summary>Lyrics from Bandcamp</summary>
     <ol class="help bcsteps">
       <li>Download the album (MP3 320 is best) and add the .zip above.</li>
@@ -4008,11 +4009,11 @@ function renderSongs(){const box=$('#songs');if(!box)return;syncCur();const t=di
     ${iss.map(([k,m])=>`<p class="${k==='bad'?'warnp':'mut'}">${esc(m)}</p>`).join('')}`;
   const full=s=>!!s.lines&&s.timed>=s.lines;
   box.innerHTML=DISC.songs.map((s,i)=>{const cur=s.id===DISC.cur,f=full(s),step=!s.lyr?'lyrics':!f?'timing':'look',cta=!s.lyr?'Add lyrics':!s.timed?'Time it':!f?'Keep timing':'Open';
-    return `<li class="${cur?'on':''}" draggable="true" data-i="${i}"><span class="grip" aria-hidden="true"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><span class="trk">${i+1}</span>
+    return `<li class="${cur?'on':''}" draggable="true" data-i="${i}"><button type="button" class="grip" data-sgrip="${i}" aria-label="Move ${esc(s.title||'song')}, track ${i+1} of ${n}. Drag, or press the up and down arrow keys" title="Drag to reorder"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><span class="trk">${i+1}</span>
     <button type="button" class="sname" data-sopen="${s.id}" data-step="${step}"${cur?' aria-current="true"':''}><b>${esc(s.title||'Untitled')}</b><span class="mut">${esc([s.artist,s.album,s.mp3?mmss(s.dur):''].filter(Boolean).join(' · '))}</span></button>
     <span class="pills">${s.mp3?'':`<label class="btn x" for="song" data-sfor="${s.id}">Add audio</label>`}<span class="pill ${s.lyr?'ok':''}">${s.lyr?'Lyrics':'No lyrics yet'}</span><span class="pill sst ${f?'ok':s.timed?'part':''}">${!s.lyr?'':f?'Timing':s.timed?`Timing ${s.timed} of ${s.lines}`:'Not timed'}</span></span>
     <button type="button" class="x" data-sopen="${s.id}" data-step="${step}">${cta}</button>
-    <span class="sbt"><button type="button" class="x" data-smv="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="x" data-smv="${i}" data-d="1" aria-label="Move down"${i<n-1?'':' disabled'}><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M18 13l-6 6-6-6"/></svg></button><button type="button" class="x" data-srm="${s.id}" aria-label="Remove ${esc(s.title||'song')}"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></li>`}).join('');
+    <span class="sbt"><button type="button" class="x" data-srm="${s.id}" aria-label="Remove ${esc(s.title||'song')}"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></li>`}).join('');
   const notReady=DISC.songs.map((s,i)=>!s.mp3?`Track ${i+1} has no audio`:!s.lyr?`Track ${i+1} has no lyrics`:!full(s)?`Track ${i+1}: ${s.lines-s.timed} line${s.lines-s.timed===1?'':'s'} still need timing`:null).filter(Boolean);
   $('#fdh').textContent=n>1?'Finish the disc':'Finish';
   $('#discready').innerHTML=notReady.length?notReady.slice(0,5).map(m=>`<li class="bad">${esc(m)}</li>`).join('')+(notReady.length>5?`<li class="mut">and ${notReady.length-5} more</li>`:''):`<li class="ok">${n>1?`All ${n} songs are ready to sing`:'Ready to sing'}</li>`;
@@ -4058,10 +4059,15 @@ $('#bcpaste').addEventListener('input',e=>{const v=e.target.value;if(!v.trim())r
   if(!info){$('#bcres').textContent="That isn't what the bookmark copies. Try the bookmark again.";return}
   e.target.value='';applyBC(info)});
 $('#dlall').addEventListener('click',e=>downloadAll(e.currentTarget));
-$('#songs').addEventListener('click',async e=>{const o=e.target.closest('[data-sopen]'),r=e.target.closest('[data-srm]'),m=e.target.closest('[data-smv]');
-  if(o){await openSong(o.dataset.sopen);goStep(o.dataset.step||'lyrics')}
-  if(r)await removeSong(r.dataset.srm);
-  if(m){const i=+m.dataset.smv,j=i+ +m.dataset.d;[DISC.songs[i],DISC.songs[j]]=[DISC.songs[j],DISC.songs[i]];saveDisc();renderSongs()}});
+// Clicking anywhere on a row opens the song, except on its own buttons.
+$('#songs').addEventListener('click',async e=>{const r=e.target.closest('[data-srm]');if(r){await removeSong(r.dataset.srm);return}
+  if(e.target.closest('.grip,label'))return;
+  const o=e.target.closest('[data-sopen]')||e.target.closest('li')?.querySelector('[data-sopen]');
+  if(o){await openSong(o.dataset.sopen);goStep(o.dataset.step||'lyrics')}});
+// Keyboard way to reorder: focus a row's handle and press the up or down arrow.
+$('#songs').addEventListener('keydown',e=>{const g=e.target.closest('[data-sgrip]');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();e.stopPropagation();
+  const i=+g.dataset.sgrip,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=DISC.songs.length)return;[DISC.songs[i],DISC.songs[j]]=[DISC.songs[j],DISC.songs[i]];saveDisc();renderSongs();
+  $(`#songs [data-sgrip="${j}"]`)?.focus();flash(`${DISC.songs[j].title||'Song'} is now track ${j+1}.`)});
 document.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
 document.addEventListener('drop',async e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();addFiles(await droppedItems(e.dataTransfer))});
 $('#addfolder').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});

@@ -31,7 +31,7 @@ The top bar has **Songs**, the song you're editing, and **Project** (save or ope
 ### Songs
 - A fresh page opens here. **Add songs** takes one song or several, **Add album folder** takes a whole album, or drop folders, files or a Bandcamp `.zip` on the page. Adding a single song takes you straight to its Lyrics step; **look around with the sample song** opens the editor without adding anything.
 - With one song you never need to come back: everything, including downloading and burning, is in the four steps.
-- With several songs this page is the disc. Each row shows its track number, what the song still needs (lyrics, timing) and a button that opens it at that step. Drag a row, or use ↑ / ↓, to change the disc order.
+- With several songs this page is the disc. Each row shows its track number and what the song still needs (lyrics, timing); click a row to open the song at that step. Drag a row to change the disc order. With a keyboard, focus the row's handle and press ↑ or ↓.
 - In the top bar, the song button shows which song you're editing (and "track 2 of 5" on a disc). Click it to switch to another song.
 - Tags fill in titles, artists and lyrics. A folder's cover image becomes the background and title screen and sets the colors; an image named `back` becomes the end screen. `.lrc` or `.txt` lyrics named like a song are added to it, with the `.lrc` timing.
 - MP3s are used as they are. FLAC, WAV, AIFF, AAC and Ogg are converted to MP3 320 (Apple Lossless only in Safari). The converter, [lamejs](https://github.com/zhuker/lamejs) (LGPL), is built into the page.
