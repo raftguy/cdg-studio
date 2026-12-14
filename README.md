@@ -96,26 +96,12 @@ Tips:
 
 ## Burning a CD+G disc (Windows)
 
-1. Copy the whole `Burn CD+G` folder anywhere (keep its `windows` folder with it).
-2. Put your songs in its **Songs to burn** folder, as on a Mac.
-3. Double-click **Burn CD+G (Windows).bat**. If Windows says it protected your PC, click **More info**, then **Run anyway**. Click **Yes** when Windows asks to let it make changes: sending the disc to the burner needs administrator rights.
-4. Follow the prompts. The first time it offers to install `ffmpeg` (to read the MP3s) with `winget`, which comes with Windows 10 and 11. It then finds your burner, asks for a blank CD-R and burns.
+1. Copy the `Burn CD+G` folder anywhere, keeping its `windows` folder.
+2. Put your songs in **Songs to burn**, as on a Mac.
+3. Double-click **Burn CD+G (Windows).bat** and click **Yes** when Windows asks. (If Windows says it protected your PC, click **More info**, then **Run anyway**.)
+4. Follow the prompts. The first time, it offers to install `ffmpeg` with `winget`.
 
-Tips:
-- If Windows pops up a message about the blank disc, close it; don't choose to burn files with Windows.
-- Raw mode (type **R**) works the same as on a Mac.
-- It uses `windows\cdrdao.exe`, a Windows build of the same `cdrdao` the Mac helper uses, made from the official source (see `tools/windows-cdrdao`). If that file is missing, the helper downloads it from this repository and checks it before use.
-- The Windows helper has been checked by an automated test that builds a disc image on Windows, but it has **not yet been tested with a real burner**. Try a single cheap CD-R first, and if it fails, the message on screen helps us fix it.
-
-### Command-line alternative
-
-`mp3g2toc.py` needs Python 3, `ffmpeg` and `cdrdao`:
-
-```bash
-python3 mp3g2toc.py disc "01 Song.mp3" "02 Song.mp3"   # each .mp3 needs a matching .cdg
-cdrdao scanbus                                          # find your burner's device name
-cd disc && cdrdao write --device "<device>" --speed 8 --eject disc.toc
-```
+It uses `windows\cdrdao.exe`, a Windows build of the same `cdrdao` the Mac helper uses (see `tools/windows-cdrdao`). The Windows helper is new: try one cheap CD-R first.
 
 ## Windows and Linux
 
