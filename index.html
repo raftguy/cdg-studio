@@ -65,7 +65,7 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .spside{display:grid;gap:16px}
 .card{background:var(--pan);border-radius:14px;padding:18px;display:grid;gap:10px}.card h3{margin:0;font-size:18px}
 .card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}.card li.bad::before{content:"! ";color:var(--warn);font-weight:700}.card li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
-.card>button,.card>.btn{justify-content:center}.card p:empty{display:none}
+.card>button,.card>.btn{justify-content:center}.apf{border:0;margin:14px 0 0;padding:0;min-width:0}.apn{font-size:14px;font-weight:700;color:var(--ink);padding:0;margin-bottom:2px}#g-apply .chk{min-height:36px;margin:0;font-size:15px}#g-apply .lnk{min-height:36px;padding:0;font-size:14px}#g-apply .row{margin-top:12px}#g-apply #apgo{flex:1;justify-content:center}.card p:empty{display:none}
 details.card.grp{border:0;padding:4px 18px}details.card .gt{font-size:16px}
 .grip{color:var(--mut);cursor:grab;border:0;background:none;padding:0;min-height:44px;min-width:28px;justify-content:center}.grip:hover{color:var(--ink);background:none}.grip:active{cursor:grabbing}
 #songs li{cursor:pointer;transition:background .12s,border-color .12s}#songs li:hover{background:var(--pan);border-color:var(--fld)}#songs li.on:hover{border-color:var(--acc)}#songs li:hover .pill{background:var(--bg)}#songs li:hover .sname b{text-decoration:underline}
@@ -119,10 +119,11 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
       <button type="button" id="toburn">How to burn the disc</button>
     </div>
     <details class="grp card" id="g-apply" hidden><summary><h3 class="gt">Copy a look to other songs</h3><span class="gs" id="gs-apply"></span></summary><div class="gb">
-    <p class="help">Copies the look of <b id="apfrom"></b>, the song you're editing.</p>
-    <div id="aplist" class="aplist"></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="ap-look" checked> Colors and text</label><label class="chk"><input type="checkbox" id="ap-img" checked> Images</label></div>
-    <div class="row"><button class="pri" type="button" id="apgo" disabled>Apply</button></div>
+    <label class="f"><span class="apn">1. Copy the look of</span><select id="apsrc"></select></label>
+    <fieldset class="apf"><legend class="apn">2. Onto these songs</legend><div id="aplist" class="aplist"></div><button type="button" class="lnk" id="apall">Select all</button></fieldset>
+    <fieldset class="apf"><legend class="apn">3. What to copy</legend><div id="apwhat" class="aplist"></div></fieldset>
+    <div class="row"><button class="pri" type="button" id="apgo" disabled>Copy</button></div>
+    <p class="help">This replaces those settings on the songs you pick. Lyrics, timing and single-screen colors or images are never changed.</p>
   </div></details>
   </aside>
 </section>
@@ -4073,21 +4074,36 @@ document.addEventListener('drop',async e=>{if(!e.dataTransfer?.files?.length)ret
 $('#addfolder').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 
 
-/* ---------- copy this song's look to other songs ---------- */
-// Pick songs one by one, so songs with their own look aren't overwritten by accident.
-const lookKey=(k,img)=>JSON.stringify([k.bg,k.text,k.sung,k.out,k.title,k.font,img?.bg||null]);
-async function renderApply(){const g=$('#g-apply');if(!g)return;$('#apfrom').textContent=S.title||'Untitled song';const others=DISC.songs.filter(s=>s.id!==DISC.cur);g.hidden=!DISC.cur||!others.length;if(g.hidden)return;
-  const mine=lookKey(S.look,S.img),rows=[];
-  for(const s of others){const p=await dbGet('proj',s.id);const same=p&&lookKey({...S.look,...p.look},p.img)===mine;
-    rows.push(`<label class="chk"><input type="checkbox" value="${s.id}"${same?' disabled':''}> ${esc(s.title||'Untitled')}<span class="mut">${same?'same look':p&&p.look?'different look':''}</span></label>`)}
-  const keep=new Set($$('#aplist input:checked').map(i=>i.value));$('#aplist').innerHTML=rows.join('');$$('#aplist input').forEach(i=>{if(keep.has(i.value)&&!i.disabled)i.checked=true});
+/* ---------- copy one song's look to other songs ---------- */
+// Three choices: which song to copy from, which songs to change, and which parts of the look to copy.
+// Each part lists the look settings it covers and, if it has one, its image.
+const APG=[['text','Text style (font, size, outline)',['font','size','bold','outline'],null],
+  ['colors','Colors',['bg','text','sung','out','title','sung2','sungb'],null],
+  ['bgimg','Background image',['imgColors','imgDetail','imgDark','imgDither','imgFit','borderMode','borderColor','imgBans','imgLocks'],'bg'],
+  ['title','Title screen',['card','titleText'],'title'],
+  ['inst','Instrumental breaks',['instOn','instMin','instStyle','instText'],null],
+  ['end','End screen',['endOn','endText'],'end'],
+  ['layout','Lyrics area and screen timing',['lead','boxOn','box','instant','scroll','roll','scrollSize'],null]];
+$('#apwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-apg="${g[0]}" checked> ${g[1]}</label>`).join('');
+function renderApply(){const g=$('#g-apply');if(!g)return;g.hidden=DISC.songs.length<2;if(g.hidden)return;
+  const sel=$('#apsrc'),prev=sel.value,nm=(s,i)=>`${i+1}. ${esc(s.title||'Untitled')}`;
+  sel.innerHTML=DISC.songs.map((s,i)=>`<option value="${s.id}">${nm(s,i)}</option>`).join('');
+  sel.value=DISC.songs.some(s=>s.id===prev)?prev:(DISC.cur||DISC.songs[0].id);
+  const keep=new Set($$('#aplist input:checked').map(i=>i.value));
+  $('#aplist').innerHTML=DISC.songs.map((s,i)=>s.id===sel.value?'':`<label class="chk"><input type="checkbox" value="${s.id}"${keep.has(s.id)?' checked':''}> ${nm(s,i)}</label>`).join('');
   apSync()}
-function apSync(){const n=$$('#aplist input:checked').length,what=$('#ap-look').checked||$('#ap-img').checked;$('#apgo').disabled=!n||!what;$('#apgo').textContent=n?`Apply to ${n} song${n>1?'s':''}`:'Apply';$('#gs-apply').textContent=''}
-$('#g-apply').addEventListener('change',apSync);
-$('#apgo').addEventListener('click',async()=>{const ids=$$('#aplist input:checked').map(i=>i.value),look=$('#ap-look').checked,img=$('#ap-img').checked;
-  for(const id of ids){const s=DISC.songs.find(x=>x.id===id);if(!s)continue;const p=(await dbGet('proj',id))||freshProj(s);
-    if(look)p.look=JSON.parse(JSON.stringify(S.look));if(img)p.img={...S.img};await dbPut('proj',id,p)}
-  flash(`Copied this look to ${ids.length} song${ids.length>1?'s':''}.`);$$('#aplist input').forEach(i=>i.checked=false);renderApply()});
+function apSync(){const all=$$('#aplist input'),n=all.filter(i=>i.checked).length,what=$$('#apwhat input:checked').length;
+  $('#apgo').disabled=!n||!what;$('#apgo').textContent=n?`Copy to ${n} song${n>1?'s':''}`:'Copy';$('#apall').textContent=n&&n===all.length?'Select none':'Select all';$('#gs-apply').textContent=''}
+$('#g-apply').addEventListener('change',e=>{if(e.target.id==='apsrc')renderApply();else apSync()});
+$('#apall').addEventListener('click',()=>{const all=$$('#aplist input'),on=!all.every(i=>i.checked);all.forEach(i=>i.checked=on);apSync()});
+$('#apgo').addEventListener('click',async()=>{const src=$('#apsrc').value,ids=$$('#aplist input:checked').map(i=>i.value),parts=APG.filter(g=>$(`[data-apg=${g[0]}]`).checked);
+  const from=src===DISC.cur?{look:S.look,img:S.img}:await dbGet('proj',src);
+  if(!from||!from.look){flash("That song has no look saved yet. Open it once, then try again.");return}
+  const put=(look,img)=>{for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}};
+  for(const id of ids){const s=DISC.songs.find(x=>x.id===id);if(!s)continue;
+    if(id===DISC.cur){put(S.look,S.img);processImages();rcache.clear();syncLook();changed();continue}
+    const p=(await dbGet('proj',id))||freshProj(s);p.look=p.look||{};p.img=p.img||{};put(p.look,p.img);await dbPut('proj',id,p)}
+  flash(`Copied to ${ids.length} song${ids.length>1?'s':''}.`);$$('#aplist input').forEach(i=>i.checked=false);renderApply()});
 
 /* ---------- start ---------- */
 function seedSample(){let t=5.2;S.pages.forEach((pg,pi)=>{if(pi)t+=2.5;
