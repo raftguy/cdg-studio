@@ -121,7 +121,7 @@ cd disc && cdrdao write --device "<device>" --speed 8 --eject disc.toc
 
 ## Limitations
 
-- **CD+G itself is limited.** A screen has 16 colors in total, pictures show in a 288 × 192 area inside a one-color border, and drawing is slow: a full screen change can take 1 to 3 seconds. That's why animated GIFs only play on the title and end screens, and why busy pictures are simplified into flat colors.
+- **CD+G itself is limited.** A screen has 16 colors in total, pictures show in a 288 × 192 area inside a one-color border, and drawing is slow: a full screen change can take 1 to 3 seconds. That's why animated GIFs only play on the title and end screens, and why busy pictures are simplified into flat colors. On a plain background each screen of lyrics is drawn hidden and then appears all at once; over a picture, each line draws left to right at full height.
 - **One disc holds about 80 minutes** (roughly 15 to 20 songs).
 - **Burning has been tested on one Mac with one drive** (a slim USB DVD writer). Some drives, especially slim USB ones, don't write the lyric data reliably; full-size external burners are the safest choice.
 - Old TVs crop a little off every edge of the picture, so keep important parts of pictures away from the edges.
