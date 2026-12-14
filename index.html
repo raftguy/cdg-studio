@@ -1535,7 +1535,7 @@ function fromLyricsfile(y){try{const d=parseYamlLite(y||''),ls=(d&&Array.isArray
 // Find lyrics online: panel in the Lyrics tab.
 let FL=[];
 const flKind={word:'Word timing',line:'Line timing',text:'Text only, no timing',none:'Instrumental'};
-const mmss=t=>Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
+const flLen=t=>Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
 function openFind(on){$('#findpan').hidden=!on;$('#findbtn').setAttribute('aria-expanded',on);
   if(on){$('#fl-ar').value=S.artist||'';$('#fl-ti').value=S.title||'';setTimeout(flLinks);$('#fl-al').value=S.album||'';$('#fl-res').innerHTML='';$('#fl-st').textContent='';($('#fl-ti').value?$('#fl-go'):$('#fl-ti')).focus()}}
 async function runFind(){const q={artist:$('#fl-ar').value,title:$('#fl-ti').value,album:$('#fl-al').value,duration:S.song&&isFinite(au.duration)?au.duration:null};
@@ -1547,7 +1547,7 @@ async function runFind(){const q={artist:$('#fl-ar').value,title:$('#fl-ti').val
   if(!FL.length){$('#fl-st').textContent='Neither LRCLIB nor lyrics.ovh has lyrics for that song. Check the spelling, or use Search the web or Search Genius to find them, then paste them into the lyrics box.';return}
   $('#fl-st').textContent=`${FL.length} match${FL.length>1?'es':''}. The best is first.`;
   $('#fl-res').innerHTML=FL.map((r,i)=>{const d=r.lengthDiff,dd=d==null?'':Math.abs(d)<=2?' · same length as your MP3':` · ${Math.round(Math.abs(d))} s ${d>0?'longer':'shorter'} than your MP3`;
-    return `<li><span><b>${esc(r.title)}</b> · ${esc(r.artist)}${r.album?' · '+esc(r.album):''}${r.duration?' · '+mmss(r.duration):''}<small>${i===0?'<span class="best">Best match</span> · ':''}${flKind[r.kind]}${dd} · from ${esc(r.source)}</small></span>${r.kind==='none'?'':`<button type="button" class="x" data-fl="${i}">Use</button>`}</li>`}).join('')}
+    return `<li><span><b>${esc(r.title)}</b> · ${esc(r.artist)}${r.album?' · '+esc(r.album):''}${r.duration?' · '+flLen(r.duration):''}<small>${i===0?'<span class="best">Best match</span> · ':''}${flKind[r.kind]}${dd} · from ${esc(r.source)}</small></span>${r.kind==='none'?'':`<button type="button" class="x" data-fl="${i}">Use</button>`}</li>`}).join('')}
 function useFound(r){const from=`${r.source} (${r.title} by ${r.artist})`;
   if(S.lyrics===SAMPLE||!S.title){S.title=r.title||S.title;S.artist=r.artist||S.artist}
   const ok=r.lrc?applyLRC(r.lrc,from):r.plain?applyPlain(r.plain,from):false;
@@ -1619,7 +1619,7 @@ function renderPub(){if($('#pubpan').hidden)return;const why=[];
   if(!S.title.trim()||!S.artist.trim())why.push('fill in the title and artist (Look tab)');
   if(!$('#pub-al').value.trim())why.push('type the album name');
   const P=why.length?null:lrclibPayload();if(P&&P.untimed)why.push(`time every line (${P.untimed} still untimed)`);
-  $('#pubsum').innerHTML=`<b>${esc(S.title||'No title')}</b> · ${esc(S.artist||'No artist')}${S.song&&isFinite(au.duration)?' · '+mmss(au.duration):''}`+(P&&!P.untimed?`<small>${S.lines.length} lines with ${P.wordTimed?'word':'line'} timing</small>`:'');
+  $('#pubsum').innerHTML=`<b>${esc(S.title||'No title')}</b> · ${esc(S.artist||'No artist')}${S.song&&isFinite(au.duration)?' · '+flLen(au.duration):''}`+(P&&!P.untimed?`<small>${S.lines.length} lines with ${P.wordTimed?'word':'line'} timing</small>`:'');
   $('#pubprev').textContent=P&&!P.untimed?(P.body.syncedLyrics):'';
   $('#pubwhy').textContent=why.length?'Before publishing: '+why.join(', ')+'.':'';
   $('#pubgo').disabled=!!why.length||!$('#pubok').checked||PUB.stage==='busy';
