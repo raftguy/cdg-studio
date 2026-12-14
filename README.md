@@ -58,17 +58,19 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 - **Colors:** pick your own or use a preset. **Black & white TV** reads well on black-and-white karaoke monitors.
 - **Second singer:** sung colors for singer 2 and for lines both singers share.
 - **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message.
-- **Images:** a background, a title-screen picture and an end-screen picture. The title and end screens can use an animated GIF. **Picture fit** chooses between filling the screen (cropping the edges) and showing the whole picture. A 3:2 picture, such as 1200 × 800, fits exactly.
+- **Images:** a background, a title-screen picture and an end-screen picture. The title and end screens can use an animated GIF. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole picture. A 3:2 picture, such as 1200 × 800, fits exactly.
 - **Lyrics area:** keep the lyrics inside a box you drag on the preview, for pictures with a blank area meant for text.
 - The **color budget** shows how the 16 colors a CD+G screen can use are shared.
 
 ![The Look tab with a background picture, the color budget and the image settings](docs/screenshots/look.png)
 
-Under the preview, **Black & white** shows the screen as a mono monitor would, and **Exact CD+G output** plays the real encoded track instead of the fast preview.
+Under the preview, **Black & white** shows the screen as a mono monitor would, and **Draw like the real disc** plays the real encoded track instead of the fast preview, so slow screen changes show exactly as they will on the machine.
+
+Each tab keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 
 ### 4. Export
 - **Checks** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
-- **Download MP3+G (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3`. You can also download the two files separately.
+- **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
 - **Lyrics file:** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
 - **Save project** / **Open project** (top right) save and reopen your work as a `.json` file.
 

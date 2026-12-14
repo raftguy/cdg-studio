@@ -252,6 +252,9 @@ Text fields and selects are 44px with 10px corners, a Paper fill, a Field Border
 ### Cards and lists
 Flat Paper cards with a 1px Rule Line and 12px corners: the burn steps, the color budget and the checks. A check needing attention gets a Spotlight Pink border. The timing list is one bordered Paper list split by screen, each with a small header row.
 
+### Help text and "More about" disclosures
+Help is one line of 14px Quiet Text under the setting it explains. Anything longer goes in a disclosure, closed by default: a "More about [topic]" summary (44px tall, Ink, weight 500, with a Spotlight Pink triangle marker) that opens to short 14px Quiet Text paragraphs up to 68 characters wide.
+
 ### Signature: the karaoke TV
 The real CD+G screen drawn pixel-for-pixel at 300 × 216 inside a 22px-rounded TV Bezel. A thin status bar below the screen shows the current screen, a 16-square color strip and the Black & white and Exact CD+G output toggles. The lyrics area box is a dashed Spotlight Pink overlay with round corner handles.
 
@@ -268,7 +271,7 @@ Shortcuts are shown as small keycaps: Bench Gray, 6px corners and a 2px bottom b
 - **Do** give each area one primary button (pink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.
 - **Do** keep controls 44px tall with 10px corners, and small in-list buttons at 30px.
 - **Do** show CD+G limits on the bench, where they matter, with a short plain-language line and a fix.
-- **Do** keep help text to one or two short lines in 14px Quiet Text. Put longer explanations behind a "More about this" toggle.
+- **Do** keep help text to one short line in 14px Quiet Text. Put longer explanations in a closed "More about [topic]" disclosure.
 - **Do** keep the bench flat: tone and 1px Rule Lines, with shadows only on the TV and drawers.
 - **Do** use the system font, and nothing loaded from the internet.
 

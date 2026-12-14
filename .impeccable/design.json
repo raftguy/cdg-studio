@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T04:01:11+00:00",
+  "generatedAt": "2026-12-14T04:05:40+00:00",
   "title": "Design System: CD+G Studio",
   "extensions": {
     "colorMeta": {
@@ -483,6 +483,14 @@
       "css": ".ds-line{font:400 16px/2 system-ui,sans-serif;color:#17171f;border-left:4px solid #d4004f;background:#fff4f8;padding:4px 12px;margin:0}.ds-tk{background:#ffe27a;color:#17171f;padding:2px;border-radius:4px;margin-right:1px}.ds-cur{outline:2px solid #d4004f;outline-offset:1px}.ds-un{color:#62626e}.ds-tk:hover{filter:brightness(.95)}"
     },
     {
+      "name": "More About Disclosure",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Closed-by-default detail under a one-line help text.",
+      "html": "<p class=\"ds-help\">Images are simplified to a few flat colors.</p><details class=\"ds-more\"><summary>More about images</summary><p>A CD+G screen has 16 colors in total.</p></details>",
+      "css": ".ds-help{font:400 14px/1.5 system-ui,sans-serif;color:#62626e;margin:0}.ds-more{font:400 14px/1.5 system-ui,sans-serif;color:#62626e}.ds-more summary{cursor:pointer;color:#17171f;font-weight:500;line-height:44px;width:max-content}.ds-more summary::marker{color:#d4004f}.ds-more summary:hover{text-decoration:underline}.ds-more summary:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-more p{margin:2px 0 8px;max-width:68ch}"
+    },
+    {
       "name": "Karaoke TV",
       "kind": "card",
       "refersTo": "tv-preview",
@@ -524,7 +532,7 @@
       "**Do** give each area one primary button (pink fill), make the rest outlined defaults, and move rarely used actions into a smaller control or menu.",
       "**Do** keep controls 44px tall with 10px corners, and small in-list buttons at 30px.",
       "**Do** show CD+G limits on the bench, where they matter, with a short plain-language line and a fix.",
-      "**Do** keep help text to one or two short lines in 14px Quiet Text. Put longer explanations behind a \"More about this\" toggle.",
+      "**Do** keep help text to one short line in 14px Quiet Text. Put longer explanations in a closed \"More about [topic]\" disclosure.",
       "**Do** keep the bench flat: tone and 1px Rule Lines, with shadows only on the TV and drawers.",
       "**Do** use the system font, and nothing loaded from the internet."
     ],
