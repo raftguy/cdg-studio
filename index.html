@@ -54,7 +54,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 <header>
   <h1><svg class="logo" viewBox="0 0 12 12" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--acc)" d="M4 0h4v1h-4zM2 1h8v1h-8zM1 2h2v1h-2zM5 2h6v1h-6zM1 3h1v1h-1zM3 3h8v1h-8zM0 4h2v1h-2zM3 4h9v1h-9zM0 5h5v1h-5zM7 5h5v1h-5zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h12v1h-12zM1 8h10v1h-10zM1 9h10v1h-10zM2 10h8v1h-8zM4 11h4v1h-4z"/><path fill="#ffd23f" d="M3 2h2v1h-2zM2 3h1v1h-1zM2 4h1v1h-1z"/><path fill="var(--bg)" d="M5 5h2v1h-2zM5 6h2v1h-2z"/></svg><span>CD<span class="plus">+</span>G Studio</span></h1>
   <span id="songname">No song loaded</span>
-  <label class="btn pri" for="song">Load song</label><input id="song" type="file" accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg">
+  <label class="btn pri" for="song">Load song</label><input id="song" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg">
   <button id="saveproj" type="button" aria-label="Save project"><span>Save<span class="wide"> project</span></span></button>
   <label class="btn" for="proj"><span>Open<span class="wide"> project</span></span></label><input id="proj" type="file" accept=".json,application/json">
 </header>
@@ -240,9 +240,9 @@ textarea.bcpaste{min-height:64px}
   <div class="tab" id="t-songs">
     <h2>Songs on this disc</h2>
     <div id="discsum"></div>
-    <p class="help" id="nosongs">Put a whole album in one project: add the songs (or the .zip Bandcamp gives you) and switch between songs here. You can also drop files anywhere on the page.</p>
+    <p class="help" id="nosongs">Put a whole album in one project: pick its folder with <b>Add album folder</b>, pick several songs with <b>Add songs</b>, or drop folders, files or a Bandcamp .zip anywhere on the page. The folder's cover picture is used for the background and title screen (a picture named <i>back</i> becomes the end screen), and <b>.lrc</b> or <b>.txt</b> lyrics named like a song are added to it, with timing from .lrc files.</p>
     <ol id="songs"></ol>
-    <div class="row"><label class="btn pri" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.zip,.html,.htm,application/zip"><button type="button" id="dlall" disabled>Download all songs (.zip)</button></div>
+    <div class="row"><label class="btn pri" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><label class="btn" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><button type="button" id="dlall" disabled>Download all songs (.zip)</button></div>
     <p class="mut" id="dlallinfo"></p>
     <p class="help">A CD-R holds 80 minutes of songs (older 74-minute discs hold less). What counts is playing time, not file size: the disc stores plain CD audio, so a 320 kbps MP3 takes the same room as a 128 kbps one, and the lyrics ride alongside it for free. New songs start with the current song's look.</p>
     <h2>From Bandcamp</h2>
@@ -1310,7 +1310,10 @@ $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   $$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));
   if(b.dataset.tab==='look'&&!S.look.seen){S.look.seen=true;saveSoon();stepTicks()}
   placeBox();if(b.dataset.tab==='export'){renderChecks();if(DESK?.childProcess){BURN.checked=false;renderBurn()}}b.blur()}));
-$('#song').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';
+$('#song').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;
+  // Several songs picked at once go on the song list.
+  if(e.target.files.length>1){const fs=[...e.target.files];e.target.value='';$('[data-tab=songs]').click();addFiles(fs);return}
+  e.target.value='';
   if(!isMP3(f)){const lab=$('label[for=song]');lab.classList.add('busy');
     try{f=await toMP3(f,q=>flash(`Converting ${f.name} to MP3… ${Math.round(q*100)}%`))}catch(err){flash(`Could not load ${f.name}: ${err.message}.`);return}finally{lab.classList.remove('busy')}}
   setSong(f);if(DISC.cur)dbPut('audio',DISC.cur,f);else ensureCur();
@@ -1896,8 +1899,8 @@ const audioDur=f=>new Promise(res=>{const a=new Audio(),u=URL.createObjectURL(f)
   a.preload='metadata';a.onloadedmetadata=()=>done(Number.isFinite(a.duration)?a.duration:0);a.onerror=()=>done(0);a.src=u});
 // New songs take the current song's look; an album cover becomes their background and title
 // picture (where those are empty) and sets their colors.
-const freshProj=(o,cover,cols)=>({v:1,lyrics:o.lyrics||'',title:o.title||'',artist:o.artist||'',mode:'line',offset:S.offset,
-  look:{...JSON.parse(JSON.stringify(S.look)),...(cols||{})},img:{...S.img,bg:S.img.bg||cover||null,title:S.img.title||cover||null},songName:o.file?.name||''});
+const freshProj=(o,art,cols)=>({v:1,lyrics:o.lyrics||'',title:o.title||'',artist:o.artist||'',mode:'line',offset:S.offset,
+  look:{...JSON.parse(JSON.stringify(S.look)),...(cols||{})},img:{...S.img,bg:S.img.bg||art?.front||null,title:S.img.title||art?.front||null,end:S.img.end||art?.back||null},songName:o.file?.name||''});
 // Make sure the song being edited is on the list (it isn't the first time an MP3 is loaded).
 async function ensureCur(){if(DISC.cur)return;const s={id:newId(),title:S.title,artist:S.artist,dur:0,trk:0,album:''};
   DISC.songs.push(s);DISC.cur=s.id;if(S.song){await dbPut('audio',s.id,S.song);s.dur=await audioDur(S.song)}await stashCur();renderSongs()}
@@ -1981,47 +1984,81 @@ async function applyBC(info){if(!DISC.songs.length){flash('Add the songs first, 
   if(none.length)msg.push(`Bandcamp has no lyrics for ${none.join(', ')}.`);
   if(miss.length&&info.tracks.length>1)msg.push(`Not on that page: ${miss.join(', ')}.`);
   $('#bcres').textContent=msg.join(' ');flash(msg[0])}
-async function addFiles(list){const files=[...list];if(!files.length)return;flash('Reading '+(files.length>1?files.length+' files':files[0].name)+'…');
-  const audio=[],pages=[],other=[];let cover=null;
-  for(const f of files){const n=f.name.toLowerCase();
-    if(n.endsWith('.zip')){try{for(const e of await unzip(f)){const m=e.name.toLowerCase();
-        if(AUDIO_RE.test(m))audio.push(await e.file(m.endsWith('.mp3')?'audio/mpeg':''));
-        else if(/^cover\.(jpe?g|png)$/.test(m)&&!cover)cover=await e.file(m.endsWith('png')?'image/png':'image/jpeg');
-}}
-      catch(err){flash(`Could not open ${f.name}: ${err.message}.`);return}}
-    else if(isAudio(f))audio.push(f);
-    else if(/\.(html?|json|txt)$/.test(n))pages.push(f);
-    else other.push(f.name)}
-  if(!audio.length&&!pages.length){flash('Add songs (MP3, FLAC, WAV, AIFF, AAC or Ogg), the .zip Bandcamp gives you, or a saved Bandcamp page.');return}
+// Everything a drop, a folder or a zip holds, flattened to [{file, path}] (path keeps the folders).
+async function expandItems(list){const out=[],keep=n=>AUDIO_RE.test(n)||/\.(jpe?g|png|gif|webp|lrc|txt|html?|json)$/i.test(n);
+  for(const it of list){const f=it.file||it,path=it.path||f.webkitRelativePath||f.name;
+    if(/\.zip$/i.test(f.name)){try{for(const e of await unzip(f))if(keep(e.name)){const m=e.name.toLowerCase(),
+          type=m.endsWith('.mp3')?'audio/mpeg':/\.jpe?g$/.test(m)?'image/jpeg':m.endsWith('.png')?'image/png':m.endsWith('.gif')?'image/gif':m.endsWith('.webp')?'image/webp':'';
+          out.push({file:await e.file(type),path:f.name.replace(/\.zip$/i,'')+'/'+e.path})}}
+      catch(err){flash(`Could not open ${f.name}: ${err.message}.`)}}
+    else out.push({file:f,path})}
+  return out}
+// Folders dropped on the page: walk them (readEntries returns at most 100 entries per call).
+async function droppedItems(dt){const roots=[...(dt.items||[])].map(i=>i.webkitGetAsEntry?.()).filter(Boolean);
+  if(!roots.length||roots.every(r=>r.isFile))return [...dt.files];const out=[];
+  const walk=async en=>{if(en.isFile){const f=await new Promise((res,rej)=>en.file(res,rej)).catch(()=>null);if(f)out.push({file:f,path:en.fullPath.replace(/^\//,'')});return}
+    const rd=en.createReader();for(;;){const batch=await new Promise(res=>rd.readEntries(res,()=>res([])));if(!batch.length)break;for(const c of batch)await walk(c)}};
+  for(const r of roots)await walk(r);return out}
+const dirOf=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';
+const stemOf=n=>n.replace(/^.*\//,'').replace(/\.[^.]+$/,'');
+// The front cover in a folder: cover/folder/front/album art by name, otherwise its biggest picture.
+// A picture named back becomes the end screen.
+function folderArt(imgs){const named=re=>imgs.find(i=>re.test(stemOf(i.path)));
+  const front=named(/^(cover|folder|front|album ?art\w*|albumart\w*|artwork|album|.*\bfront\b.*)$/i)||imgs.filter(i=>!/back|inlay|disc|cd\b|tray|booklet/i.test(stemOf(i.path))).sort((a,b)=>b.file.size-a.file.size)[0]||null;
+  return {front:front?.file||null,back:named(/^(back|back ?cover|.*\bback\b.*)$/i)?.file||null}}
+// An .lrc file as a project's lyrics and timing, the same way Import .lrc file reads it.
+function lrcProj(txt){const L=importLRC(txt);if(!L.lines.length)return null;
+  const text=L.lines.map((l,i)=>(i&&l.brk?'\n':'')+l.raw).join('\n'),{lines}=build(text);
+  const times=lines.map((ln,i)=>{const src=L.lines[i];if(!src)return null;return src.ts.length===ln.toks.length?src.ts:ln.toks.map((k,j)=>j?null:src.ts[0])});
+  return {lyrics:text,times,mode:L.lines.some(l=>l.ts.slice(1).some(t=>t!=null))?'word':'line'}}
+async function addFiles(list){let items=list;if(!items.length)return;flash('Reading '+(items.length>1?items.length+' files':(items[0].file||items[0]).name)+'…');
+  items=await expandItems(items);
+  const audio=items.filter(i=>isAudio(i.file)),imgs=items.filter(i=>/\.(jpe?g|png|gif|webp)$/i.test(i.file.name)),
+    lyrs=items.filter(i=>/\.(lrc|txt)$/i.test(i.file.name)),pages=items.filter(i=>/\.(html?|json)$/i.test(i.file.name));
+  if(!audio.length&&!pages.length&&!lyrs.length){flash('Add songs (MP3, FLAC, WAV, AIFF, AAC or Ogg), a folder or .zip of them, or a saved Bandcamp page.');return}
   // Anything that isn't an MP3 is converted to MP3 320 once, here.
-  const failed=[];for(let i=0;i<audio.length;i++){const f=audio[i];if(isMP3(f))continue;
-    try{audio[i]=await toMP3(f,q=>flash(`Converting ${f.name} to MP3 (${i+1} of ${audio.length})… ${Math.round(q*100)}%`))}
+  const failed=[];for(let i=0;i<audio.length;i++){const f=audio[i].file;if(isMP3(f))continue;
+    try{audio[i]={...audio[i],file:await toMP3(f,q=>flash(`Converting ${f.name} to MP3 (${i+1} of ${audio.length})… ${Math.round(q*100)}%`))}}
     catch(err){failed.push(`${f.name}: ${err.message}`);audio[i]=null}}
-  audio.splice(0,audio.length,...audio.filter(Boolean));
-  if(failed.length){$('#bcres').textContent='Could not add '+failed.join('; ')+'.';if(!audio.length&&!pages.length){flash('Could not add '+failed[0]+'.');return}}
-  let added=0;
-  if(audio.length){
+  const songs=audio.filter(Boolean);
+  if(failed.length){$('#bcres').textContent='Could not add '+failed.join('; ')+'.';if(!songs.length&&!pages.length){flash('Could not add '+failed[0]+'.');return}}
+  let added=0;const usedLy=new Set();
+  if(songs.length){
     const blank=!DISC.cur&&!S.song&&(S.lyrics===SAMPLE||!S.lyrics.trim());
     if(!blank)await ensureCur();else await stashCur();
-    const rows=[];for(const f of audio){const t=await readTags(f),stem=f.name.replace(/\.[^.]+$/,''),parts=stem.split(' - ');
-      // Bandcamp names files "Artist - Album - 01 Title.mp3".
+    const rows=[];for(const{file:f,path}of songs){const t=await readTags(f),stem=stemOf(f.name),parts=stem.split(' - ');
+      // Bandcamp names files "Artist - Album - 01 Title.mp3"; folders often use "01 Title.mp3".
       const m=parts[parts.length-1].match(/^(\d{1,3})[\s._-]+(.*)$/);
-      rows.push({file:f,title:t.title||(m?m[2]:parts[parts.length-1]).trim(),artist:t.artist||(parts.length>1?parts[0].trim():''),album:t.album||(parts.length>2?parts[1].trim():''),
-        trk:t.trk||(m?+m[1]:0),lyrics:cleanLyrics(t.lyrics),dur:await audioDur(f),pic:t.pic})}
-    // Album art: cover.jpg from Bandcamp's zip, or the picture embedded in the first MP3.
-    cover=cover||rows.find(r=>r.pic)?.pic;let cov=null,cols=null;
-    if(cover){cov=await new Promise(r=>{imgFromFile(cover,r,false);setTimeout(()=>r(null),5000)});if(cov&&!S.img.bg&&!S.img.title)cols=await artColors(cov)}
-    rows.sort((a,b)=>(a.album===b.album?(a.trk-b.trk):0)||natural(a.file.name,b.file.name));
+      const r={file:f,dir:dirOf(path),stem,title:t.title||(m?m[2]:parts[parts.length-1]).trim(),artist:t.artist||(parts.length>1?parts[0].trim():''),album:t.album||(parts.length>2?parts[1].trim():'')||(dirOf(path).split('/').pop()||'').replace(/\s*\[[^\]]*\]$/,'').trim(),
+        trk:t.trk||(m?+m[1]:0),lyrics:cleanLyrics(t.lyrics),dur:await audioDur(f),pic:t.pic};
+      // A lyrics file next to the song: same name, or named after its title. .lrc brings timing too.
+      const mine=lyrs.filter(l=>dirOf(l.path)===r.dir&&(stemOf(l.path).toLowerCase()===stem.toLowerCase()||normT(stemOf(l.path).replace(/^\d{1,3}[\s._-]+/,''))===normT(r.title)))
+        .sort((a,b)=>(/\.lrc$/i.test(b.path)?1:0)-(/\.lrc$/i.test(a.path)?1:0));
+      for(const l of mine){const txt=await l.file.text();
+        if(/\.lrc$/i.test(l.path)){const p=lrcProj(txt);if(p){r.lrc=p;r.lyrics=p.lyrics;usedLy.add(l);break}}
+        else if(txt.trim()){r.lyrics=cleanLyrics(txt);usedLy.add(l);break}}
+      rows.push(r)}
+    // Pictures: each folder's own cover (and back), else the picture inside the song file.
+    const art=new Map(),urls=new Map(),url=b=>b?(urls.get(b)||urls.set(b,new Promise(r=>{imgFromFile(b,r,false);setTimeout(()=>r(null),5000)})).get(b)):null;
+    for(const r of rows){if(!art.has(r.dir))art.set(r.dir,folderArt(imgs.filter(i=>dirOf(i.path)===r.dir)));const a=art.get(r.dir);
+      r.img={front:await url(a.front||r.pic),back:await url(a.back)}}
+    // Each album's colors come from its own cover (unless the current look already has pictures).
+    const colsBy=new Map();if(!S.img.bg&&!S.img.title)for(const r of rows)if(r.img.front){if(!colsBy.has(r.img.front))colsBy.set(r.img.front,await artColors(r.img.front));r.cols=colsBy.get(r.img.front)}
+    rows.sort((a,b)=>(a.dir===b.dir&&a.album===b.album?(a.trk-b.trk):0)||natural(a.dir+'/'+a.file.name,b.dir+'/'+b.file.name));
     let dup=0,first=null;
     for(const r of rows){if(DISC.songs.some(s=>normT(s.title)===normT(r.title)&&normT(s.artist)===normT(r.artist)&&Math.abs((s.dur||0)-r.dur)<1)){dup++;continue}
-      const s={id:newId(),title:r.title,artist:r.artist,album:r.album,trk:r.trk,dur:r.dur,mp3:true,lyr:!!r.lyrics,lines:r.lyrics?r.lyrics.split('\n').filter(l=>l.trim()).length:0,timed:0};
-      await dbPut('audio',s.id,r.file);await dbPut('proj',s.id,freshProj(r,cov,cols));DISC.songs.push(s);added++;first=first||s.id}
+      const p=freshProj(r,r.img,r.cols);if(r.lrc)Object.assign(p,r.lrc);
+      const s={id:newId(),title:r.title,artist:r.artist,album:r.album,trk:r.trk,dur:r.dur,mp3:true,lyr:!!r.lyrics,lines:r.lyrics?r.lyrics.split('\n').filter(l=>l.trim()).length:0,
+        timed:r.lrc?r.lrc.times.filter(t=>t&&t[0]!=null).length:0};
+      await dbPut('audio',s.id,r.file);await dbPut('proj',s.id,p);DISC.songs.push(s);added++;first=first||s.id}
     saveDisc();
     if(blank&&first)await openSong(first);
     renderSongs();
-    const withLy=rows.filter(r=>r.lyrics).length;
-    flash(`Added ${added} song${added===1?'':'s'}${dup?` (${dup} already on the list)`:''}.${withLy?` ${withLy} came with lyrics.`:''}`)}
-  for(const f of pages){const info=parseBC(await f.text());if(info)await applyBC(info);else flash(`${f.name} doesn't look like a Bandcamp album or track page.`)}
+    const withLy=rows.filter(r=>r.lyrics).length,timed=rows.filter(r=>r.lrc).length,pics=new Set(rows.map(r=>r.img.front).filter(Boolean)).size;
+    flash(`Added ${added} song${added===1?'':'s'}${dup?` (${dup} already on the list)`:''}.${withLy?` ${withLy} came with lyrics${timed?` (${timed} already timed)`:''}.`:''}${pics?` Found ${pics>1?pics+' album covers':'the album cover'}.`:''}`)}
+  for(const{file:f}of pages){const info=parseBC(await f.text());if(info)await applyBC(info);else if(!songs.length)flash(`${f.name} doesn't look like a Bandcamp album or track page.`)}
+  // Leftover .txt/.json files may be what the lyrics bookmark copied.
+  for(const l of lyrs)if(!usedLy.has(l)&&/\.txt$/i.test(l.path)){const info=parseBC(await l.file.text());if(info)await applyBC(info)}
   const bad=discIssues().find(i=>i[0]==='bad');if(added&&bad)setTimeout(()=>flash(bad[1]),3600)}
 async function removeSong(id){const i=DISC.songs.findIndex(s=>s.id===id);if(i<0)return;const s=DISC.songs[i];
   if(id===DISC.cur){const next=DISC.songs[i+1]||DISC.songs[i-1];if(next)await openSong(next.id);else{DISC.cur=null;setSong(null);changed()}}
@@ -2051,7 +2088,7 @@ function renderSongs(){const box=$('#songs');if(!box)return;syncCur();const t=di
 const BCBM=`(()=>{const s=[...document.querySelectorAll('script[type="application/ld+json"]')].find(x=>/"byArtist"/.test(x.textContent));if(!s){alert('Open an album or track page on Bandcamp, then click this bookmark.');return}const t=s.textContent,n=(t.match(/"lyrics"/g)||[]).length,m='Copied lyrics for '+n+' song'+(n===1?'':'s')+'. Go back to CD+G Studio and paste them into the Bandcamp lyrics box.';navigator.clipboard.writeText(t).then(()=>alert(m),()=>prompt('Copy this (Ctrl+C or Cmd+C), then paste it into CD+G Studio:',t))})()`;
 $('#bcbm').href='javascript:'+encodeURIComponent(BCBM);
 $('#bcbm').addEventListener('click',e=>{e.preventDefault();flash('Drag this button to your bookmarks bar, then click it on a Bandcamp album page.')});
-$('#addsongs').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+$('#addsongs').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 $('#bcpaste').addEventListener('input',e=>{const v=e.target.value;if(!v.trim())return;const info=parseBC(v);
   if(!info){$('#bcres').textContent="That doesn't look like what the bookmark copies. Click the bookmark on the album page again, then paste.";return}
   e.target.value='';applyBC(info)});
@@ -2061,7 +2098,8 @@ $('#songs').addEventListener('click',async e=>{const o=e.target.closest('[data-s
   if(r)await removeSong(r.dataset.srm);
   if(m){const i=+m.dataset.smv,j=i+ +m.dataset.d;[DISC.songs[i],DISC.songs[j]]=[DISC.songs[j],DISC.songs[i]];saveDisc();renderSongs()}});
 document.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
-document.addEventListener('drop',e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();addFiles(e.dataTransfer.files)});
+document.addEventListener('drop',async e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();addFiles(await droppedItems(e.dataTransfer))});
+$('#addfolder').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 
 /* ---------- start ---------- */
 function seedSample(){let t=4;S.pages.forEach((pg,pi)=>{if(pi)t+=2.5;

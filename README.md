@@ -28,7 +28,8 @@ It was built and tested in Chrome, and should work in current versions of Safari
 The editor has four tabs, used roughly in order. The preview on the left shows the karaoke screen as it will look on a TV. Each tab gets a pink tick when that step is done: your own lyrics are in, every line is timed, you've looked at Look, and you've downloaded or burned the latest version.
 
 ### Songs (whole albums)
-- One project can hold a whole album. **Add songs** takes MP3s, or the `.zip` Bandcamp gives you (no need to unzip). You can also drop files anywhere on the page. Click a song to edit it; ↑ / ↓ set the disc order.
+- One project can hold a whole album. **Add album folder** takes a folder of songs (subfolders too), **Add songs** takes several files at once, and you can drop folders, files or a Bandcamp `.zip` anywhere on the page. Click a song to edit it; ↑ / ↓ set the disc order.
+- Other files in the folder are used too: the cover picture (`cover`, `folder`, `front`… or the biggest picture) becomes the background and title screen, a picture named `back` becomes the end screen, and `.lrc` or `.txt` lyrics named like a song (`01 Song.lrc` or `Song.txt`) are added to it, with the timing from `.lrc` files.
 - Titles, artists, track numbers and any lyrics stored in the MP3 tags are filled in for you. The album art (`cover.jpg` in the zip, or the picture inside the MP3) becomes the background and title-screen picture, and the lyric, wipe and title colors are picked to match it. **Colors from picture** in the Look tab does the same for any picture you add.
 - The disc total shows against 80:00. You're warned when the songs won't fit on an 80-minute CD-R, need an 80-minute disc rather than a 74-minute one, or go over 99 tracks. What counts is playing time: a CD stores plain CD audio, so MP3 bitrate doesn't change how much fits.
 - **Download all songs (.zip)** gives you every song as numbered `.mp3` + `.cdg` pairs, ready for the Burn CD+G helper.
