@@ -238,7 +238,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .gb>label.f,.gb>div>label.f{margin-top:12px}
 .gb{padding:0 0 20px}
 .gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}
-.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}#imgset{margin-top:6px}.imgown{margin-top:10px}.owndep{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:2px 14px 10px;margin:4px 0 8px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
+.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}.setcard{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 14px 12px;margin-top:10px}.setcard label.f{margin-top:10px}.setcard .more{margin-top:10px}.setcard>.help{margin:10px 0 0}.sch{display:block;font-size:14px}#g-img #icolw{padding-top:2px;border-bottom:0;border-radius:12px 12px 0 0;margin-top:16px}#g-img #icolw+#budget{margin-top:0;border-radius:0 0 12px 12px}#g-img #icolw[hidden]+#budget{margin-top:16px;border-radius:12px}.imgown{margin-top:10px}.owndep{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:2px 14px 10px;margin:4px 0 8px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
 
 textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
@@ -445,19 +445,12 @@ textarea.bcpaste{min-height:64px}
       <div class="bgimg" id="bgimg"><div class="th" id="th-bg" hidden>No background image</div>
         <div class="bgside"><div class="row"><label class="btn" for="f-bg" id="bgpick">Use an image instead</label><input id="f-bg" type="file" accept="image/*"><button type="button" id="x-bg" hidden>Use a color instead</button></div>
         <p class="help" id="bghelp"></p></div></div>
-      <div id="imgset" hidden>
-      <div class="grid2">
-        <label class="f"><span class="rl"><span>Image colors</span><span id="icv"></span></span><input class="r" type="range" id="icol" min="2" max="16" step="1" list="icol-free"><datalist id="icol-free"><option value="11"></option></datalist></label>
-        <label class="f"><span class="rl"><span>Darken image</span><span id="idv"></span></span><input class="r" type="range" id="idark" min="0" max="80" step="5"></label>
-      </div>
-      <div class="grid2">
+      <div id="imgset" class="setcard" hidden>
+        <b class="sch">Image settings</b>
         <label class="f">Image fit<select id="ifit"><option value="fill">Fill the screen (crops edges)</option><option value="fit">Show the whole image</option></select></label>
-      </div>
-      <p class="help">A 3:2 image (like 1200 × 800) fits with no cropping. These settings cover every image in the song. The title and end images can have their own darkening, detail and shading: pick that screen under the TV.</p>
-      <details class="more"><summary>More image settings</summary>
-      <div class="grid2">
+        <label class="f"><span class="rl"><span>Darken image</span><span id="idv"></span></span><input class="r" type="range" id="idark" min="0" max="80" step="5"></label>
+        <details class="more"><summary>More image settings</summary>
         <label class="f">Detail<select id="idet"><option value="2">Low (draws fastest)</option><option value="3">Medium</option><option value="5">High (draws slowest)</option></select></label>
-      </div>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="idith"> Smooth shading</label>
       <div class="grid2">
         <label class="f">Border<select id="bmode"><option value="image">Filled from image</option><option value="pick">Pick a color</option></select></label>
@@ -465,7 +458,11 @@ textarea.bcpaste{min-height:64px}
       </div>
       <p class="help" id="bdhelp"></p>
       <p class="help" id="imgcost"></p>
-      </details>
+        </details>
+        <p class="help">A 3:2 image (like 1200 × 800) fits with no cropping. These cover every image in the song; the title and end images can have their own darkening, detail and shading on their screen.</p>
+      </div>
+      <div id="icolw" class="setcard" hidden>
+        <label class="f"><span class="rl"><span>Image colors</span><span id="icv"></span></span><input class="r" type="range" id="icol" min="2" max="16" step="1" list="icol-free"><datalist id="icol-free"><option value="11"></option></datalist></label>
       </div>
       <div id="budget"></div>
       <details class="more"><summary>More about colors and images</summary>
@@ -2493,7 +2490,7 @@ function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
       const v=O||{dark:k.imgDark,detail:k.imgDetail,dither:k.imgDither};el.querySelector('[data-owndark]').value=v.dark;el.querySelector('[data-ownv]').textContent=v.dark+'%';el.querySelector('[data-owndetail]').value=v.detail;el.querySelector('[data-owndither]').checked=!!v.dither;
       el.querySelector('[data-ownhelp]').textContent=on?'Image colors and Image fit are still shared by the whole song.':"It uses the song's image settings (Look, Whole song)."}
     $('#bgcolrow').hidden=bg;$('#th-bg').hidden=!bg;$('#bgimg').classList.toggle('has',bg);$('#bgpick').textContent=bg?'Change image':'Use an image instead';
-    $('#bghelp').textContent=bg?'It covers the whole screen, so the background color is not used.':'';$('#bghelp').hidden=!bg;$('#imgset').hidden=!any}
+    $('#bghelp').textContent=bg?'It covers the whole screen, so the background color is not used.':'';$('#bghelp').hidden=!bg;$('#imgset').hidden=!any;$('#icolw').hidden=!any}
   $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Hidden';
   const d=S.lines.filter(l=>(l.singer||1)>1).length;$('#gs-duet').textContent=d?`Used on ${d} line${d>1?'s':''}`:'Not used';
   $('#gs-adv').textContent=`${k.boxOn?'Custom area':'Whole screen'}, ${k.lead} s lead${k.scroll?', smooth scroll':(k.roll?', replace sung lines':'')+(k.instant?', instant screens':'')}`;
