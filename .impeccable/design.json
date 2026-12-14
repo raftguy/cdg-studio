@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T03:58:23+00:00",
+  "generatedAt": "2026-12-14T04:01:11+00:00",
   "title": "Design System: CD+G Studio",
   "extensions": {
     "colorMeta": {
@@ -184,6 +184,36 @@
           "#eeeef2"
         ]
       },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "canonical": "#85858f",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252529",
+          "#414148",
+          "#606069",
+          "#81818a",
+          "#a4a4ac",
+          "#c8c8ce",
+          "#eeeef2"
+        ]
+      },
+      "field-border-dark": {
+        "role": "neutral",
+        "displayName": "Field Border (dark theme)",
+        "canonical": "#6c6c78",
+        "tonalRamp": [
+          "#0b0b0e",
+          "#24242a",
+          "#414149",
+          "#60606b",
+          "#81818c",
+          "#a4a4ad",
+          "#c8c8cf",
+          "#eeeef3"
+        ]
+      },
       "quiet-text": {
         "role": "neutral",
         "displayName": "Quiet Text",
@@ -262,31 +292,61 @@
       "singer-two-blue": {
         "role": "tertiary",
         "displayName": "Singer Two Blue",
-        "canonical": "#0a8fc2",
+        "canonical": "#0a6e99",
         "tonalRamp": [
           "#000d16",
-          "#02293a",
-          "#0c4862",
-          "#016a91",
-          "#278dbb",
-          "#69afd4",
-          "#9fd1ed",
-          "#ddf2fe"
+          "#01293c",
+          "#0a4864",
+          "#19698f",
+          "#418bb3",
+          "#76adce",
+          "#a7d0e8",
+          "#dff2fe"
+        ]
+      },
+      "singer-two-blue-dark": {
+        "role": "tertiary",
+        "displayName": "Singer Two Blue (dark theme)",
+        "canonical": "#4fc0ee",
+        "tonalRamp": [
+          "#000d15",
+          "#012939",
+          "#0a495f",
+          "#186a89",
+          "#238eb6",
+          "#68b0d0",
+          "#9ed2ea",
+          "#dbf3fe"
         ]
       },
       "all-good-green": {
         "role": "tertiary",
         "displayName": "All-Good Green",
-        "canonical": "#2f9e44",
+        "canonical": "#22773a",
         "tonalRamp": [
-          "#001002",
-          "#022e0b",
-          "#0e501c",
-          "#057626",
-          "#3a9949",
-          "#72b979",
-          "#a5d9a9",
-          "#d8f9da"
+          "#001003",
+          "#082d12",
+          "#184e26",
+          "#29723c",
+          "#4d955c",
+          "#7eb587",
+          "#add5b2",
+          "#dcf7e0"
+        ]
+      },
+      "all-good-green-dark": {
+        "role": "tertiary",
+        "displayName": "All-Good Green (dark theme)",
+        "canonical": "#5cc977",
+        "tonalRamp": [
+          "#001003",
+          "#012e10",
+          "#0a5022",
+          "#197437",
+          "#369952",
+          "#71b87f",
+          "#a4d8ad",
+          "#d7f9dc"
         ]
       },
       "over-limit-red": {
@@ -404,7 +464,7 @@
       "refersTo": "singer-chip",
       "description": "Who sings a line: 1, 2 or 1+2.",
       "html": "<span class=\"ds-chips\"><button class=\"ds-chip\">1</button><button class=\"ds-chip ds-s2\">2</button><button class=\"ds-chip ds-s3\">1+2</button></span>",
-      "css": ".ds-chips{display:inline-flex;gap:6px}.ds-chip{min-height:28px;min-width:36px;padding:0 8px;border-radius:99px;border:1px solid transparent;background:#f2f2f0;color:#62626e;font:400 12px/1 system-ui,sans-serif;cursor:pointer}.ds-chip:hover{border-color:#62626e}.ds-chip:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-s2{border-color:#0a8fc2;color:#0a8fc2;font-weight:700}.ds-s3{border-color:#2f9e44;color:#2f9e44;font-weight:700}"
+      "css": ".ds-chips{display:inline-flex;gap:6px}.ds-chip{min-height:28px;min-width:36px;padding:0 8px;border-radius:99px;border:1px solid transparent;background:#f2f2f0;color:#62626e;font:400 12px/1 system-ui,sans-serif;cursor:pointer}.ds-chip:hover{border-color:#62626e}.ds-chip:focus-visible{outline:3px solid #d4004f;outline-offset:2px}.ds-s2{border-color:#0a6e99;color:#0a6e99;font-weight:700}.ds-s3{border-color:#22773a;color:#22773a;font-weight:700}"
     },
     {
       "name": "Text Field",
@@ -412,7 +472,7 @@
       "refersTo": "input",
       "description": "Labelled text input.",
       "html": "<label class=\"ds-field\">Song title<input type=\"text\" value=\"Twinkle Twinkle\"></label>",
-      "css": ".ds-field{display:grid;gap:4px;font:400 14px/1.5 system-ui,sans-serif;color:#62626e}.ds-field input{min-height:44px;border:1px solid #dcdcd8;border-radius:10px;padding:0 10px;background:#fff;color:#17171f;font:400 16px/1.5 system-ui,sans-serif}.ds-field input:hover{border-color:#62626e}.ds-field input:focus-visible{outline:3px solid #d4004f;outline-offset:2px}"
+      "css": ".ds-field{display:grid;gap:4px;font:400 14px/1.5 system-ui,sans-serif;color:#62626e}.ds-field input{min-height:44px;border:1px solid #85858f;border-radius:10px;padding:0 10px;background:#fff;color:#17171f;font:400 16px/1.5 system-ui,sans-serif}.ds-field input:hover{border-color:#62626e}.ds-field input:focus-visible{outline:3px solid #d4004f;outline-offset:2px}"
     },
     {
       "name": "Tapped Words",
@@ -470,6 +530,7 @@
     ],
     "donts": [
       "**Don't** fill large areas with Spotlight Pink or use it as decoration.",
+      "**Don't** use colored text below 4.5:1 or field outlines below 3:1 in either theme.",
       "**Don't** put black text on the #ff4d8a pink; dark-mode buttons use #ff8fb4 with #2a0612 text.",
       "**Don't** put more than one primary button in the same area, or line up many equal buttons in one row.",
       "**Don't** add shadows to cards, buttons or panels.",

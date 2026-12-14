@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CD+G Studio</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121216);--ink:light-dark(#17171f,#ececf1);--mut:light-dark(#62626e,#a0a0ad);--pan:light-dark(#f2f2f0,#1c1c22);--ln:light-dark(#dcdcd8,#2e2e37);--acc:light-dark(#d4004f,#ff4d8a);--hi:light-dark(#ffe27a,#5c4800);--hit:light-dark(#17171f,#fff3c4);--bez:#1b1b22}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121216);--ink:light-dark(#17171f,#ececf1);--mut:light-dark(#62626e,#a0a0ad);--pan:light-dark(#f2f2f0,#1c1c22);--ln:light-dark(#dcdcd8,#2e2e37);--acc:light-dark(#d4004f,#ff4d8a);--hi:light-dark(#ffe27a,#5c4800);--hit:light-dark(#17171f,#fff3c4);--bez:#1b1b22;--fld:light-dark(#85858f,#6c6c78);--s2:light-dark(#0a6e99,#4fc0ee);--s3:light-dark(#22773a,#5cc977);--ok:light-dark(#22773a,#5cc977)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -55,7 +56,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .trans{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 #time{font-variant-numeric:tabular-nums;font-size:15px}
 #seek{flex:1 1 200px;accent-color:var(--acc);height:44px}
-#rate{min-height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);padding:0 8px}
+#rate{min-height:44px;border-radius:10px;border:1px solid var(--fld);background:var(--bg);padding:0 8px}
 .keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut)}
 .keys kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--pan);border:1px solid var(--ln);border-bottom-width:2px;border-radius:6px;padding:1px 7px;margin-right:4px}
 #flash{min-height:24px;font-size:14px;color:var(--acc);font-weight:500}
@@ -83,7 +84,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .tab{display:none;padding-top:14px}.tab.on{display:block}
 .tab h2{font-size:18px;margin:4px 0 6px}
-textarea{width:100%;min-height:340px;border:1px solid var(--ln);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
+textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
 .seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:var(--bg)}
@@ -99,7 +100,7 @@ textarea{width:100%;min-height:340px;border:1px solid var(--ln);border-radius:10
 .pce{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 10px;align-items:center}
 .pce .sw{padding:4px 8px}.pce .sw input{width:32px;height:26px}
 .sg{flex:none;min-height:28px;min-width:36px;padding:0 8px;font-size:12px;border-radius:99px;color:var(--mut);background:var(--pan);border-color:transparent;justify-content:center}
-.sg.s2{border-color:#0a8fc2;color:#0a8fc2;font-weight:700}.sg.s3{border-color:#2f9e44;color:#2f9e44;font-weight:700}
+.sg.s2{border-color:var(--s2);color:var(--s2);font-weight:700}.sg.s3{border-color:var(--s3);color:var(--s3);font-weight:700}
 .pgh .x{min-height:30px;padding:0 9px;font-size:13px}.pgh .sp{flex:1}.pgh{flex-wrap:wrap}
 .pgh .mini{height:30px;aspect-ratio:300/216;border-radius:4px;object-fit:cover}
 .ln{display:flex;gap:10px;padding:4px 12px;align-items:baseline;border-left:4px solid transparent}
@@ -116,7 +117,7 @@ textarea{width:100%;min-height:340px;border:1px solid var(--ln);border-radius:10
 .help{font-size:14px;color:var(--mut);margin:6px 0}
 .help p{margin:4px 0}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-label.f input[type=text],label.f select{min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink)}
+label.f input[type=text],label.f select{min-height:44px;border:1px solid var(--fld);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .sw{display:flex;align-items:center;gap:8px;font-size:14px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:6px 8px;cursor:pointer}
@@ -136,9 +137,9 @@ input[type=range].r{width:100%;accent-color:var(--acc)}
 #budget .grp{display:grid;grid-template-columns:5fr 11fr;gap:4px;font-size:13px;color:var(--mut)}
 #budget .grp span+span{border-left:1px solid var(--ln);padding-left:6px}
 #budget p{margin:4px 0 0;font-size:15px}
-.sel{min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink)}
+.sel{min-height:44px;border:1px solid var(--fld);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink)}
 .bstep{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}
-.bstep>b{font-size:15px}.bstep>button{justify-self:start}.bstep>span{min-width:0}.okk{color:#2f9e44;font-weight:500}.okk::before{content:"✓ "}
+.bstep>b{font-size:15px}.bstep>button{justify-self:start}.bstep>span{min-width:0}.okk{color:var(--ok);font-weight:500}.okk::before{content:"✓ "}
 .blist{margin:0;padding-left:22px;display:grid;gap:4px}.blist li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.blist li>span:first-child{flex:1}
 .blist .x{min-height:30px;padding:0 9px;font-size:13px}
 .bbar{height:8px;border-radius:4px;background:var(--pan);overflow:hidden}.bbar i{display:block;height:100%;background:var(--acc)}.bbar i.over{background:#c92a2a}

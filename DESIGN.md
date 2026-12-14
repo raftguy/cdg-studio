@@ -14,13 +14,17 @@ colors:
   bench-gray-dark: "#1c1c22"
   rule-line: "#dcdcd8"
   rule-line-dark: "#2e2e37"
+  field-border: "#85858f"
+  field-border-dark: "#6c6c78"
   quiet-text: "#62626e"
   quiet-text-dark: "#a0a0ad"
   tapped-yellow: "#ffe27a"
   tapped-yellow-dark: "#5c4800"
   tv-bezel: "#1b1b22"
-  singer-two-blue: "#0a8fc2"
-  all-good-green: "#2f9e44"
+  singer-two-blue: "#0a6e99"
+  singer-two-blue-dark: "#4fc0ee"
+  all-good-green: "#22773a"
+  all-good-green-dark: "#5cc977"
   over-limit-red: "#c92a2a"
 typography:
   headline:
@@ -170,8 +174,8 @@ A neutral bench with one confident pink, a warm timing yellow and a dark TV. Eve
 - **Tapped-Word Yellow** (#ffe27a light, #5c4800 dark, with #17171f / #fff3c4 text): the background of every tapped word and the "Next tap" label. Yellow means timed.
 
 ### Tertiary
-- **Singer Two Blue** (#0a8fc2): the second singer's chip and timeline boxes.
-- **All-Good Green** (#2f9e44): "both singers" chips and passed checks.
+- **Singer Two Blue** (#0a6e99 light, #4fc0ee dark): the second singer's chip.
+- **All-Good Green** (#22773a light, #5cc977 dark): "both singers" chips and passed checks.
 - **Over-Limit Red** (#c92a2a): a disc-length bar that runs past what fits on a CD.
 
 ### Neutral
@@ -179,6 +183,7 @@ A neutral bench with one confident pink, a warm timing yellow and a dark TV. Eve
 - **Paper** (#ffffff light, #121216 dark): the page, inputs, cards and buttons.
 - **Bench Gray** (#f2f2f0 light, #1c1c22 dark): the work panel behind the tabs, the timeline drawer and code blocks.
 - **Rule Line** (#dcdcd8 light, #2e2e37 dark): borders, dividers and unselected button outlines.
+- **Field Border** (#85858f light, #6c6c78 dark): the outline of text fields, dropdowns and the lyrics box, at least 3:1 against both the field and the bench so fields are easy to find.
 - **Quiet Text** (#62626e light, #a0a0ad dark): help text, labels, timestamps and unselected tabs.
 - **TV Bezel** (#1b1b22): the frame around the karaoke preview in both themes.
 
@@ -242,7 +247,7 @@ Two buttons joined in one 10px-rounded outline. The chosen one fills with Ink. I
 A 28px pill on Bench Gray reading 1, 2 or 1+2. Singer two uses a blue outline and text, and both singers use green.
 
 ### Inputs
-Text fields and selects are 44px with 10px corners, a Paper fill, a Rule Line border and 16px text. Labels sit above in 14px Quiet Text. Color swatches are small bordered tiles with the color well and its name. Checkboxes and sliders use Spotlight Pink.
+Text fields and selects are 44px with 10px corners, a Paper fill, a Field Border and 16px text. Labels sit above in 14px Quiet Text. Color swatches are small bordered tiles with the color well and its name. Checkboxes and sliders use Spotlight Pink.
 
 ### Cards and lists
 Flat Paper cards with a 1px Rule Line and 12px corners: the burn steps, the color budget and the checks. A check needing attention gets a Spotlight Pink border. The timing list is one bordered Paper list split by screen, each with a small header row.
@@ -269,6 +274,7 @@ Shortcuts are shown as small keycaps: Bench Gray, 6px corners and a 2px bottom b
 
 ### Don't:
 - **Don't** fill large areas with Spotlight Pink or use it as decoration.
+- **Don't** use colored text below 4.5:1 or field outlines below 3:1 in either theme.
 - **Don't** put black text on the #ff4d8a pink; dark-mode buttons use #ff8fb4 with #2a0612 text.
 - **Don't** put more than one primary button in the same area, or line up many equal buttons in one row.
 - **Don't** add shadows to cards, buttons or panels.
