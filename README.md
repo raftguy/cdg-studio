@@ -37,6 +37,7 @@ The editor has four tabs, used roughly in order. The preview on the left shows t
 
 ### 2. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
+- **Auto-time words** times the words for you, as a draft to check in the timeline editor. **Quick** needs the lines timed first. **Accurate** (46 MB download, once) and **Most accurate** (86 MB, about a minute per song) use a speech model and can time the lines too. Your song stays on your computer.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
 - In **Tap words**, **Z** jumps to the next word and **X** stays in the same word. **C** marks the start and end of an instrumental break; **, / .** skip 5 seconds. Holding a key counts once.
 - Click any word to select it and jump there. **← / →** nudge it: move its timing a little earlier or later (0.05 s, or 0.25 s with Shift), **R** replays from just before it, and **Backspace** or **Undo** undoes.
@@ -177,3 +178,11 @@ GitHub Actions runs the tests on every pull request.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Credits
+
+The Accurate auto-timing methods run these models in your browser with [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT; its WebAssembly build sends no telemetry), as converted by [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0):
+- [Spleeter](https://github.com/deezer/spleeter) 2-stems by Deezer (MIT), for separating the vocals.
+- NVIDIA NeMo [Conformer-CTC small](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/stt_en_conformer_ctc_small) English speech recognition (CC-BY-4.0).
+
+To use them offline or in a self-hosted copy, put the model files in a `models/` folder and ONNX Runtime Web's `ort.wasm.min.js`, `ort-wasm-simd-threaded.mjs` and `ort-wasm-simd-threaded.wasm` in `vendor/ort/`, next to `index.html`. The file names are listed at the top of the auto-timing code (`AIM`). The page checks there before downloading.

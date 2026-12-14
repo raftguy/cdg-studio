@@ -71,7 +71,7 @@ A free, private, browser-based CD+G editor that runs from a single HTML file wit
 1. **Transparent about CD+G.** Explain each limitation where it bites, in plain words, with what to do about it. Users of every skill level should understand why the disc will look the way it does.
 2. **The preview is the truth.** It shows what the karaoke screen will show, including the border, color limits, black-and-white monitors and drawing delays.
 3. **Tap, don't type.** Timing comes from listening and pressing a key; fixing comes from dragging. Nobody types a timestamp.
-4. **Private and local.** Songs, lyrics and pictures stay on the user's computer, with no accounts or outside connections.
+4. **Private and local.** Songs, lyrics and pictures stay on the user's computer, with no accounts. The only outside connections are features the user opts into (see Technical constraints).
 5. **Simple first, power when reached for.** The four tabs follow the order of the work (Lyrics, Timing, Look, Export). Advanced tools such as the timeline, lyrics area and duets stay out of the way until needed.
 
 ## Accessibility & Inclusion
