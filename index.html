@@ -1629,14 +1629,16 @@ function sharedSlots(){const sl=slots(),k=Math.max(0,Math.min(16,S.look.imgColor
   return [BG,OUT,TTL,sl.SB,sl.S2,SUNG,TXT].filter(v=>v!=null).slice(0,k)}
 // How far (in Oklab) each shared text color may drift toward the picture's colors.
 const DRIFT={[BG]:9,[OUT]:.25,[TTL]:.2,[SUNG]:.12,[TXT]:.1};
+// Every text color, and which ones a screen overrides: pictures are redrawn when these change, since they may use them.
+const textKey=()=>{const b=slots().base,o=new Set();let k='';for(let i=0;i<b;i++){const r=roleOf(i);if(r)k+=S.look[r[0]]+','}S.lines.forEach(l=>{if(l.colors)for(const x in l.colors)o.add(x)});return k+[...o].sort().join()};
 const shareKey=()=>{const sh=sharedSlots();return sh.length?sh.map(i=>roleOf(i)[0]+'='+S.look[roleOf(i)[0]]).join():''};
 function imgURLs(){return [...new Set([S.img.bg,S.img.title,S.img.end,...S.lines.map(l=>l.img)])].filter(u=>u&&IMG.raws.has(u))}
 // The title and end images can have their own darkening, detail and shading (S.look.imgOpt.title / .end).
 // Everything else about images, and every other image, uses the song's settings.
 const imgOpt=r=>{const o=S.look.imgOpt?.[r];return o&&S.img[r]?{dark:o.dark??S.look.imgDark,detail:o.detail??S.look.imgDetail,dither:o.dither??S.look.imgDither}:null};
 function processImages(){
-  const urls=imgURLs(),sl=slots(),base=sl.base;IMG.base=base;IMG.key=shareKey();IMG.s=new Map();IMG.fam=null;IMG.qs=new Map();IMG.aq=new Map();IMG.q={bg:null,title:null,end:null};
-  IMG.pal=[];IMG.slot=new Map();IMG.shared=[];IMG.locked=new Set();IMG.cover=new Map();IMG.moved=new Map();
+  const urls=imgURLs(),sl=slots(),base=sl.base;IMG.base=base;IMG.key=shareKey();IMG.tkey=textKey();IMG.s=new Map();IMG.fam=null;IMG.qs=new Map();IMG.aq=new Map();IMG.q={bg:null,title:null,end:null};
+  IMG.pal=[];IMG.slot=new Map();IMG.shared=[];IMG.also=[];IMG.locked=new Set();IMG.cover=new Map();IMG.moved=new Map();
   if(!urls.length)return;
   // Each picture is counted at the darkness it will be drawn with.
   const own=['title','end'].filter(r=>imgOpt(r)&&urls.includes(S.img[r])),dk0=1-S.look.imgDark/100,
@@ -1654,6 +1656,11 @@ function processImages(){
   // Colors you removed: areas near them barely count, so another color takes the slot.
   const bans=(S.look.imgBans||[]).map(h=>lab4(q4(h)));
   for(const b of bins)if(bans.some(c=>d2(b.c,c)<.01))b.w*=.02;
+  // Text colors the picture can use as they are (see step 6). Areas already close to one barely
+  // count, so image colors aren't spent on a color the text already provides.
+  const over=new Set();S.lines.forEach(l=>{if(l.colors)for(const k in l.colors)over.add(k)});
+  const txt=[];for(let i=0;i<base;i++){const r=roleOf(i);if(shared.includes(i)||!r||over.has(r[0]))continue;txt.push([i,lab4(q4(S.look[r[0]])),q4(S.look[r[0]]).join()])}
+  for(const b of bins)if(txt.some(([,c])=>d2(b.c,c)<.004))b.w*=.02;
   bins.sort((a,b)=>b.w-a.w);
   // 2. Starting colors: shared text slots start at the text color; the others are picked one at a
   // time, each as different as possible from those already picked, weighted by how much it's used.
@@ -1661,10 +1668,10 @@ function processImages(){
   const locks=[...new Set((S.look.imgLocks||[]).map(h=>q4(h).join()))].slice(0,nFree).map(k=>lab4(k.split(',').map(Number))),nl=locks.length;
   const cen=[...shared.map(i=>lab4(q4(S.look[roleOf(i)[0]]))),...locks],fixed=cen.map(c=>c.slice()),ns=shared.length,want=Math.min(ns+nFree,ns+nl+bins.length);
   if(!cen.length&&bins.length)cen.push(bins[0].c.slice());
-  const far=()=>{let best=null,bs=-1;for(const b of bins){let dd=1e9;for(const c of cen){const v=d2(b.c,c);if(v<dd)dd=v}const sc=dd*Math.sqrt(b.w);if(sc>bs){bs=sc;best=b}}return bs>0?best:null};
+  const far=()=>{let best=null,bs=-1;for(const b of bins){let dd=1e9;for(const c of cen){const v=d2(b.c,c);if(v<dd)dd=v}for(const[,c]of txt){const v=d2(b.c,c);if(v<dd)dd=v}const sc=dd*Math.sqrt(b.w);if(sc>bs){bs=sc;best=b}}return bs>0?best:null};
   // After you lock, change or remove a color, the others start where they were, so they stay put.
-  const wk=urls.join()+'|'+dk+'|'+base+'|'+own.map(r=>r+imgOpt(r).dark).join(),prev=IMG.warm&&IMG.warm.k===wk?IMG.warm:null;
-  if(prev)for(const c of prev.c){if(cen.length>=want)break;if(bans.some(b=>d2(c,b)<.01)||cen.some(x=>d2(c,x)<.0004))continue;cen.push(c.slice())}
+  const wk=urls.join()+'|'+dk+'|'+base+'|'+own.map(r=>r+imgOpt(r).dark).join()+'|'+txt.map(([i,c])=>i+':'+c.map(v=>v.toFixed(3)).join()).join(';'),prev=IMG.warm&&IMG.warm.k===wk?IMG.warm:null;
+  if(prev)for(const c of prev.c){if(cen.length>=want)break;if(bans.some(b=>d2(c,b)<.01)||cen.some(x=>d2(c,x)<.0004)||txt.some(([,x])=>d2(c,x)<.004))continue;cen.push(c.slice())}
   while(cen.length<want){const b=far();if(!b)break;cen.push(b.c.slice())}
   // 3. Refine (k-means): each color moves to the middle of the pixels nearest to it. Shared text
   // colors may only drift a little, and stay put if nothing in the picture is near them.
@@ -1683,10 +1690,10 @@ function processImages(){
       if(j<ns){const f=fixed[j],lim=DRIFT[shared[j]]??.12,dd=Math.sqrt(d2(c,f));if(dd>lim)c=f.map((v,q)=>v+(c[q]-v)*lim/dd)}
       cen[j]=c}}
   // 4. Round to CD+G colors and drop repeats.
-  const seen=new Set(),ent=[];
+  const seen=new Set(txt.map(t=>t[2])),ent=[];
   cen.forEach((c,j)=>{const lk=j>=ns&&j<ns+nl;let rgb=snap4(c);const key=rgb.join();if(j>=ns&&!lk&&(seen.has(key)||bans.some(b=>d2(lab4(rgb),b)<.01)))return;seen.add(key);ent.push({slot:j<ns?shared[j]:-1,rgb,lab:lab4(rgb),lock:lk})});
   // Two colors can round to the same CD+G color; fill the gap with the next most different color.
-  for(const b of bins.map(b=>({b,s:Math.min(...ent.map(e=>d2(b.c,e.lab)))*Math.sqrt(b.w)})).sort((x,y)=>y.s-x.s)){
+  for(const b of bins.map(b=>({b,s:Math.min(...ent.map(e=>d2(b.c,e.lab)),...txt.map(t=>d2(b.c,t[1])))*Math.sqrt(b.w)})).sort((x,y)=>y.s-x.s)){
     if(ent.length>=want)break;const rgb=snap4(b.b.c),key=rgb.join();if(seen.has(key)||bans.some(c=>d2(lab4(rgb),c)<.01))continue;seen.add(key);ent.push({slot:-1,rgb,lab:lab4(rgb)})}
   // 5. Keep shared text colors readable: lyrics, sung and title must stand out from the outline,
   // and sung from the lyrics. If the picture pulled one too far, pull it back toward your color.
@@ -1712,6 +1719,10 @@ function processImages(){
   // 6. Draw each picture with those colors. Optional dithering mixes two close colors in a fine
   // checker pattern to suggest the shades in between.
   const labs=ent.map(e=>e.lab),slotOf=ent.map(e=>e.slot),labBySlot=new Map(ent.map(e=>[e.slot,e.lab]));
+  // The picture may also use any text color exactly as it is, wherever that is the closest match, so a
+  // sung or lyrics color that is in the picture doesn't need an image color of its own. A color that
+  // some screen changes is left out: it would change the picture on that screen.
+  IMG.also=[];for(const[i,lab]of txt){if(slotOf.includes(i))continue;labs.push(lab);slotOf.push(i);labBySlot.set(i,lab);IMG.also.push(i)}
   const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],dith0=!!S.look.imgDither;
   const quant=(d,O)=>{const q=new Uint8Array(W*H),dk=O?1-O.dark/100:dk0,dith=O?!!O.dither:dith0;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,p=okl(d[i*4]*dk,d[i*4+1]*dk,d[i*4+2]*dk);let a=0,da=1e9,b=0,db=1e9;
@@ -2296,12 +2307,12 @@ function renderChecks(){
 let budSel=null,pickOn=false;
 const toHex=c=>'#'+c.map(v=>(v*17).toString(16).padStart(2,'0')).join('');
 const freeImgSlots=()=>Math.max(0,Math.min(S.look.imgColors,16)-sharedSlots().length);
-function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.length,sh=new Set(IMG.shared),imgs=imgURLs().length;
+function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.length,sh=new Set(IMG.shared),us=new Set((IMG.also||[]).filter(i=>IMG.cover.get(i)>0)),imgs=imgURLs().length;
   const css=c=>`rgb(${c[0]*17},${c[1]*17},${c[2]*17})`,nm=i=>{const r=roleOf(i);return r?r[1]:'Image color '+(i-b+1)};
   const pct=i=>{const v=IMG.cover.get(i);return v?`${v<.01?'under 1':Math.round(v*100)}% of the image`:''};
-  const tip=i=>[nm(i)+(sh.has(i)?', shared with the image'+(IMG.moved.has(i)?` (you picked ${toHex(IMG.moved.get(i)).toUpperCase()})`:''):'')+(IMG.locked.has(i)?', locked':''),pct(i)].filter(Boolean).join(' · ');
+  const tip=i=>[nm(i)+(us.has(i)?', also used in the image':'')+(sh.has(i)?', shared with the image'+(IMG.moved.has(i)?` (you picked ${toHex(IMG.moved.get(i)).toUpperCase()})`:''):'')+(IMG.locked.has(i)?', locked':''),pct(i)].filter(Boolean).join(' · ');
   if(budSel!=null&&budSel>=used)budSel=null;
-  const cls=i=>[sh.has(i)&&'sh',IMG.locked.has(i)&&'lk',budSel===i&&'on'].filter(Boolean).join(' ');
+  const cls=i=>[(sh.has(i)||us.has(i))&&'sh',IMG.locked.has(i)&&'lk',budSel===i&&'on'].filter(Boolean).join(' ');
   const mini=[...Array(16)].map((_,i)=>i>=used?'<i class="free"></i>':`<i style="background:${css(pal[i])}" title="${esc(tip(i))}"></i>`);
   const sw=[...Array(16)].map((_,i)=>i>=used?'<i class="free" title="Free"></i>':
     `<button type="button" class="${cls(i)}" data-slot="${i}" style="background:${css(pal[i])}" title="${esc(tip(i))}" aria-label="${esc(tip(i))}" aria-pressed="${budSel===i}"></button>`);
@@ -2316,7 +2327,7 @@ function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.
         :`<button type="button" data-swt="${roleOf(i)[0]}">Change in Colors</button>`)+`</div>`}
   const lk=(S.look.imgLocks||[]).length+(S.look.imgBans||[]).length;
   $('#budget').innerHTML=`<b>Color budget</b><div class="sw16">${sw.join('')}</div><div class="grp" style="grid-template-columns:${b}fr ${16-b}fr"><span>Text (${b})</span><span>Images (up to ${16-b})</span></div>`+
-    `<p>${msg}</p>`+(sh.size||IMG.locked.size?`<p class="key">${sh.size?'<b></b>Shared with the image':''}${IMG.locked.size?'<u></u>Locked':''}</p>`:'')+
+    `<p>${msg}</p>`+(sh.size||us.size||IMG.locked.size?`<p class="key">${sh.size||us.size?'<b></b>Text color the image uses too':''}${IMG.locked.size?'<u></u>Locked':''}</p>`:'')+
     (cov?`<div class="cov" role="img" aria-label="How much of the image each color covers">${cov}</div>`:'')+ed+
     (imgs?`<div class="row"><button type="button" data-swp aria-haspopup="dialog">Pick from image</button>${lk?'<button type="button" data-swx>Let the app pick</button>':''}</div>`+
       `<details class="more"><summary>How are these colors picked?</summary><p>They're the image's main colors as your eye sees them, with colorful areas counting extra so they don't turn gray. Click a color to change, lock or remove it.</p>${sh.size?'<p>Shared text colors stay close to the ones you picked and readable.</p>':''}</details>`:'');
@@ -2377,7 +2388,7 @@ $('#pkbud').addEventListener('click',e=>{const u=e.target.closest('[data-pkun]')
   $('#pksrc').addEventListener('change',e=>pickLoad(+e.target.value));$('#pkx').addEventListener('click',()=>$('#pickdlg').close());
   // Keys typed in the popup must not reach the timing shortcuts behind it.
   for(const ev of ['keydown','keyup'])$('#pickdlg').addEventListener(ev,e=>e.stopPropagation())}
-function changed(){TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}renderTiming();renderChecks();renderBudget();renderTL();stepTicks();renderPub();saveSoon()}
+function changed(){TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}else if(IMG.pal.length&&textKey()!==IMG.tkey)imgSoon();renderTiming();renderChecks();renderBudget();renderTL();stepTicks();renderPub();saveSoon()}
 function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
 function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
 const nextLine=i=>i+1<S.lines.length?{l:i+1,k:0}:null;
