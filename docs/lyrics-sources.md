@@ -13,6 +13,7 @@ So the line timing an artist sees in Spotify is stored at Musixmatch, not at Spo
 | Source | Timing | Key or account | Usable from this app? |
 | --- | --- | --- | --- |
 | **LRCLIB** (lrclib.net) | Word (some songs), line, plain | None | **Yes.** Free, open, allows requests from web pages (CORS). Used by Find lyrics online. |
+| **lyrics.ovh** | Plain only | None | **Yes, as a fallback.** Free, allows requests from web pages. It asks LRCLIB first, then copies lyrics from other lyrics sites (NetEase, eLyrics and others), which is a legal gray area. Used only when LRCLIB has nothing; can be slow or down. |
 | Musixmatch API | Line ("subtitles") and word ("richsync") only on paid commercial plans; the free plan returns a partial (about 30%) plain-text excerpt for non-commercial use | API key | Not now. A key would be visible to anyone in a browser-only app, and the free plan can't return usable lyrics. Would need a paid plan and a small server. |
 | Spotify | Line (from Musixmatch) | Spotify account | **No.** No public lyrics API. The unofficial endpoint needs a user's login cookie and breaks Spotify's terms. |
 | Apple Music | Word/syllable (TTML) | Developer account plus a subscriber's token | **No.** Lyrics aren't part of the public MusicKit API. |
@@ -26,7 +27,8 @@ So the line timing an artist sees in Spotify is stored at Musixmatch, not at Spo
 
 1. Asks LRCLIB's `/api/get` for an exact match (artist, title, album, and length to within 2 seconds), then again without the album.
 2. Searches `/api/search` by title and artist, then by free text, to collect alternatives.
-3. Scores each result on title, artist, album and length match, preferring **word timing** (from LRCLIB's Lyricsfile field), then **line timing**, then plain text. Instrumental records are left out.
+3. If LRCLIB has nothing, asks [lyrics.ovh](https://github.com/NTag/lyrics.ovh) for plain text (pass `{fallback:false}` to skip it). If that fails too, the panel offers **Search the web** and **Search Genius** links so the person can copy lyrics from any site.
+4. Scores each result on title, artist, album and length match, preferring **word timing** (from LRCLIB's Lyricsfile field), then **line timing**, then plain text. Instrumental records are left out.
 
 Each result has `kind` (`word`, `line`, `text`), `lrc` (enhanced LRC when timed), `plain`, and `lengthDiff` (seconds versus the loaded MP3). `LYR.use(result)` loads it through the same path as **Import .lrc**, so **Undo import** works.
 
