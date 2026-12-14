@@ -65,7 +65,12 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .spside{display:grid;gap:16px}
 .card{background:var(--pan);border-radius:14px;padding:18px;display:grid;gap:10px}.card h3{margin:0;font-size:18px}
 .card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}.card li.bad::before{content:"! ";color:var(--warn);font-weight:700}.card li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
-.card>button,.card>.btn{justify-content:center}.apf{border:0;margin:14px 0 0;padding:0;min-width:0}.subp{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px 14px 12px;margin:8px 0 12px}.subp .chk{min-height:36px;margin:0;font-size:15px}.subp .row{margin-top:12px;gap:14px}.subp .lnk{min-height:36px;padding:0;font-size:14px}#cslist{max-height:240px;overflow:auto}#cslist .mut{margin-left:6px;font-size:13px}#cfwrap{margin:0 0 6px}#cswrap{margin-top:14px}#cfbtn[aria-expanded=true],#csbtn[aria-expanded=true]{border-color:var(--ink)}.apn{font-size:14px;font-weight:700;color:var(--ink);padding:0;margin-bottom:2px}#g-apply .chk{min-height:36px;margin:0;font-size:15px}#g-apply .lnk{min-height:36px;padding:0;font-size:14px}#g-apply .row{margin-top:12px}#g-apply #apgo{flex:1;justify-content:center}.card p:empty{display:none}
+.card>button,.card>.btn{justify-content:center} #pickdlg{border:1px solid var(--ln);border-radius:16px;padding:18px;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 30px 80px -20px #000a}#pickdlg::backdrop{background:#0009}
+.pkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.pkhead h2{margin:0;font-size:20px}#pksrcw{max-width:280px;margin:0 0 10px}
+.pkwrap{position:relative;line-height:0}#pkcv{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;cursor:crosshair;touch-action:none;background:#000}
+#pklens{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000,0 8px 24px #0009;pointer-events:none;image-rendering:pixelated}
+.pkfoot{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:36px;font-size:15px}#pksw{width:36px;height:36px;border-radius:8px;border:1px solid var(--fld);flex:none}
+.apf{border:0;margin:14px 0 0;padding:0;min-width:0}.subp{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px 14px 12px;margin:8px 0 12px}.subp .chk{min-height:36px;margin:0;font-size:15px}.subp .row{margin-top:12px;gap:14px}.subp .lnk{min-height:36px;padding:0;font-size:14px}#cslist{max-height:240px;overflow:auto}#cslist .mut{margin-left:6px;font-size:13px}#cfwrap{margin:0 0 6px}#cswrap{margin-top:14px}#cfbtn[aria-expanded=true],#csbtn[aria-expanded=true]{border-color:var(--ink)}.apn{font-size:14px;font-weight:700;color:var(--ink);padding:0;margin-bottom:2px}#g-apply .chk{min-height:36px;margin:0;font-size:15px}#g-apply .lnk{min-height:36px;padding:0;font-size:14px}#g-apply .row{margin-top:12px}#g-apply #apgo{flex:1;justify-content:center}.card p:empty{display:none}
 details.card.grp{border:0;padding:4px 18px}details.card .gt{font-size:16px}
 .grip{color:var(--mut);cursor:grab;border:0;background:none;padding:0;min-height:44px;min-width:28px;justify-content:center}.grip:hover{color:var(--ink);background:none}.grip:active{cursor:grabbing}
 #songs li{cursor:pointer;transition:background .12s,border-color .12s}#songs li:hover{background:var(--pan);border-color:var(--fld)}#songs li.on:hover{border-color:var(--acc)}#songs li:hover .pill{background:var(--bg)}#songs li:hover .sname b{text-decoration:underline}
@@ -92,6 +97,13 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
     <button id="saveproj" type="button">Save project</button>
     <label class="btn" for="proj">Open project</label><input id="proj" type="file" accept=".json,application/json"></div></details>
 </header>
+<dialog id="pickdlg" aria-labelledby="pkh">
+  <div class="pkhead"><h2 id="pkh">Pick a color from the image</h2><button type="button" id="pkx" aria-label="Close">Cancel</button></div>
+  <label class="f" id="pksrcw">Image<select id="pksrc"></select></label>
+  <div class="pkwrap"><canvas id="pkcv" width="720" height="480" tabindex="0" role="img" aria-label="The image. Move over it to see a magnified view, then click the color you want. With a keyboard: arrow keys move, Enter picks."></canvas><canvas id="pklens" width="110" height="110" aria-hidden="true" hidden></canvas></div>
+  <div class="pkfoot"><i id="pksw"></i><span id="pktxt" role="status"></span></div>
+  <p class="help">Click the color you want. It joins the image's colors and is locked, so the app keeps it.</p>
+</dialog>
 <section id="songspage" hidden>
   <div class="spmain">
     <h2 id="sph">Songs</h2>
@@ -2275,7 +2287,7 @@ function renderBudget(){const pal=palette(),sl=slots(),b=sl.base,used=b+IMG.pal.
   $('#budget').innerHTML=`<b>Color budget</b><div class="sw16">${sw.join('')}</div><div class="grp" style="grid-template-columns:${b}fr ${16-b}fr"><span>Text (${b})</span><span>Images (up to ${16-b})</span></div>`+
     `<p>${msg}</p>`+(sh.size||IMG.locked.size?`<p class="key">${sh.size?'<b></b>Shared with the image':''}${IMG.locked.size?'<u></u>Locked':''}</p>`:'')+
     (cov?`<div class="cov" role="img" aria-label="How much of the image each color covers">${cov}</div>`:'')+ed+
-    (imgs?`<div class="row"><button type="button" data-swp aria-pressed="${pickOn}">${pickOn?'Click the image…':'Pick from image'}</button>${lk?'<button type="button" data-swx>Let the app pick</button>':''}</div>`+
+    (imgs?`<div class="row"><button type="button" data-swp aria-haspopup="dialog">Pick from image</button>${lk?'<button type="button" data-swx>Let the app pick</button>':''}</div>`+
       `<details class="more"><summary>How are these colors picked?</summary><p>They're the image's main colors as your eye sees them, with colorful areas counting extra so they don't turn gray. Click a color to change, lock or remove it.</p>${sh.size?'<p>Shared text colors stay close to the ones you picked and readable.</p>':''}</details>`:'');
   $('#mini').innerHTML=mini.join('');
   $$('.imgs .th').forEach(t=>t.classList.toggle('pick',pickOn));
@@ -2292,19 +2304,40 @@ $('#budget').addEventListener('click',e=>{const t=e.target.closest('button');if(
   if(t.hasAttribute('data-swl')){if(IMG.locked.has(i))setLocks(null,hx);else if(!setLocks(hx))return;budSel=null;imagesChanged()}
   else if(t.hasAttribute('data-swr')){setLocks(null,hx);S.look.imgBans=[...new Set([...(S.look.imgBans||[]),hx])];budSel=null;imagesChanged()}
   else if(t.dataset.swt){const c=$('#c-'+t.dataset.swt);c?.scrollIntoView({block:'center'});c?.click()}
-  else if(t.hasAttribute('data-swp')){pickOn=!pickOn;renderBudget()}
+  else if(t.hasAttribute('data-swp'))pickOpen()
   else if(t.hasAttribute('data-swx')){S.look.imgLocks=[];S.look.imgBans=[];IMG.warm=null;budSel=null;imagesChanged()}});
 $('#budget').addEventListener('change',e=>{if(!e.target.matches('[data-swc]')||budSel==null)return;
   // Changing a color swaps it out: the old one is dropped and the new one is locked in its place.
   const old=toHex(palette()[budSel]),nw=toHex(q4(e.target.value)),was=IMG.locked.has(budSel);setLocks(null,old);
   if(!setLocks(nw))return;if(!was&&old!==nw)S.look.imgBans=[...new Set([...(S.look.imgBans||[]),old])];
   if(IMG.warm)IMG.warm.s[budSel-IMG.base]=lab4(q4(nw));budSel=null;imagesChanged()});
-// Pick from image: click a thumbnail to lock the color under the pointer.
-$('.imgs').addEventListener('click',e=>{if(!pickOn)return;const cv=e.target.closest('.th')?.querySelector('canvas');if(!cv)return;
-  const k=cv.parentElement.id.slice(3),raw=IMG.raws.get(S.img[k]);if(!raw)return;
-  const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);
-  if(x<IX||x>=W-IX||y<IY||y>=H-IY)return;const p=(y*W+x)*4,dk=1-S.look.imgDark/100;
-  pickOn=false;if(setLocks(toHex([0,1,2].map(j=>Math.round(raw[p+j]*dk/17)))))imagesChanged();else renderBudget()});
+// Pick from image: a large view of the image with a magnifier that follows the pointer.
+// The view shows each pixel already rounded to a CD+G color, so what you click is what you get.
+let PKR=null;
+function pickImages(){const out=[],add=(u,n)=>{if(u&&IMG.raws.get(u)&&!out.some(o=>o.u===u))out.push({u,n})};
+  add(S.img.bg,'Background');add(S.img.title,'Title screen');add(S.img.end,'End screen');S.pages.forEach((pg,pi)=>add(S.lines[pg[0]].img,'Screen '+(pi+1)));return out}
+function pickOpen(){const list=pickImages();if(!list.length){flash('Add an image first.');return}
+  $('#pksrc').innerHTML=list.map((o,i)=>`<option value="${i}">${o.n}</option>`).join('');$('#pksrcw').hidden=list.length<2;
+  PKR={list,x:W>>1,y:H>>1,src:document.createElement('canvas')};PKR.src.width=W;PKR.src.height=H;$('#pickdlg').showModal();pickLoad(0);$('#pkcv').focus()}
+function pickLoad(i){const raw=IMG.raws.get(PKR.list[i].u),dk=1-S.look.imgDark/100,x=PKR.src.getContext('2d'),im=x.createImageData(W,H),d=im.data;
+  for(let p=0;p<W*H*4;p+=4){d[p]=Math.round(raw[p]*dk/17)*17;d[p+1]=Math.round(raw[p+1]*dk/17)*17;d[p+2]=Math.round(raw[p+2]*dk/17)*17;d[p+3]=255}
+  x.putImageData(im,0,0);PKR.d=d;const c=$('#pkcv').getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(PKR.src,IX,IY,W-2*IX,H-2*IY,0,0,720,480);pickAt(PKR.x,PKR.y,false)}
+const pickHex=()=>{const p=(PKR.y*W+PKR.x)*4;return toHex([PKR.d[p]/17,PKR.d[p+1]/17,PKR.d[p+2]/17])};
+function pickAt(x,y,lens=true){PKR.x=x=Math.max(IX,Math.min(W-IX-1,x));PKR.y=y=Math.max(IY,Math.min(H-IY-1,y));
+  const cv=$('#pkcv'),ln=$('#pklens'),hx=pickHex();$('#pksw').style.background=hx;$('#pktxt').textContent=hx.toUpperCase();ln.hidden=!lens;if(!lens)return;
+  const c=ln.getContext('2d');c.imageSmoothingEnabled=false;c.fillStyle='#000';c.fillRect(0,0,110,110);c.drawImage(PKR.src,x-5,y-5,11,11,0,0,110,110);
+  c.lineWidth=2;c.strokeStyle='#000';c.strokeRect(49,49,12,12);c.strokeStyle='#fff';c.strokeRect(51,51,8,8);
+  const w=cv.clientWidth,h=cv.clientHeight,px=(x-IX+.5)/(W-2*IX)*w,py=(y-IY+.5)/(H-2*IY)*h;
+  ln.style.left=Math.max(0,Math.min(w-116,px-58))+'px';ln.style.top=(py>140?py-136:py+24)+'px'}
+function pickDone(){const hx=pickHex();$('#pickdlg').close();pickOn=false;if(setLocks(hx)){imagesChanged();flash(`Added ${hx.toUpperCase()} to the image's colors and locked it.`)}else renderBudget()}
+{const cv=$('#pkcv'),at=e=>{const r=cv.getBoundingClientRect();pickAt(IX+Math.floor((e.clientX-r.left)/r.width*(W-2*IX)),IY+Math.floor((e.clientY-r.top)/r.height*(H-2*IY)))};
+  cv.addEventListener('pointermove',at);cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);at(e)});
+  cv.addEventListener('pointerup',e=>{at(e);pickDone()});cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')$('#pklens').hidden=true});
+  cv.addEventListener('keydown',e=>{const st=e.shiftKey?10:1,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+    if(m){e.preventDefault();pickAt(PKR.x+m[0],PKR.y+m[1])}else if(e.key==='Enter'||e.key===' '){e.preventDefault();pickDone()}});
+  $('#pksrc').addEventListener('change',e=>pickLoad(+e.target.value));$('#pkx').addEventListener('click',()=>$('#pickdlg').close());
+  // Keys typed in the popup must not reach the timing shortcuts behind it.
+  for(const ev of ['keydown','keyup'])$('#pickdlg').addEventListener(ev,e=>e.stopPropagation())}
 function changed(){TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}renderTiming();renderChecks();renderBudget();renderTL();stepTicks();renderPub();saveSoon()}
 function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
 function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
