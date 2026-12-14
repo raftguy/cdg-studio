@@ -26,28 +26,35 @@ It was built and tested in Chrome, and should work in current versions of Safari
 
 ## How to use it
 
-The editor has five tabs, used roughly in order. The preview on the left shows the karaoke screen as it will look on a TV. Each tab gets a pink tick when that step is done: a song is added, your own lyrics are in, every line is timed, you've looked at Look, and you've downloaded or burned the latest version.
+The top bar has **Songs**, the song you're editing, and **Project** (save or open your work as a `.json` file). Below it, the preview on the left shows the karaoke screen as it will look on a TV, and each song is made in four steps on the right: **Lyrics**, **Timing**, **Look** and **Finish**. A step gets a pink tick when it is done, and **Next** at the bottom of a step goes to the following one.
 
-### 1. Songs
-- Start here. **Add songs** takes one song or several, **Add album folder** takes a whole album, or drop folders, files or a Bandcamp `.zip` on the page. Click a song to edit it; ↑ / ↓ set the disc order.
+### Songs
+- A fresh page opens here. **Add songs** takes one song or several, **Add album folder** takes a whole album, or drop folders, files or a Bandcamp `.zip` on the page. Adding a single song takes you straight to its Lyrics step; **look around with the sample song** opens the editor without adding anything.
+- With one song you never need to come back: everything, including downloading and burning, is in the four steps.
+- With several songs this page is the disc. Each row shows its track number, what the song still needs (lyrics, timing) and a button that opens it at that step. Drag a row, or use ↑ / ↓, to change the disc order.
+- In the top bar, the song button shows which song you're editing (and "track 2 of 5" on a disc). Click it to switch to another song.
 - Tags fill in titles, artists and lyrics. A folder's cover image becomes the background and title screen and sets the colors; an image named `back` becomes the end screen. `.lrc` or `.txt` lyrics named like a song are added to it, with the `.lrc` timing.
 - MP3s are used as they are. FLAC, WAV, AIFF, AAC and Ogg are converted to MP3 320 (Apple Lossless only in Safari). The converter, [lamejs](https://github.com/zhuker/lamejs) (LGPL), is built into the page.
 - The disc total shows against 80:00, with a warning before it won't fit on a CD-R.
-- **Download all songs (.zip)** gives you every song's files, numbered for the Burn CD+G helper.
+- **Finish the disc** lists what isn't ready yet, and **Download all songs (.zip)** gives you every song's files, numbered for the Burn CD+G helper.
 - In Chrome and Edge, **Change** next to "Saves to" sends downloads to a folder you pick, such as the helper's **Songs to burn** folder, instead of Downloads.
+- **Copy a look to other songs** copies the colors, text settings and images of the song you're editing to the songs you tick. Songs that already look the same are greyed out.
+
+![The Songs page: numbered tracks with what each still needs, and the Finish the disc card](docs/screenshots/songs.png)
 
 #### From Bandcamp
-Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and add the `.zip`. For lyrics, drag the **CD+G lyrics** button to your bookmarks bar, click it on the album's Bandcamp page, and paste into the Songs tab. Lyrics you've already timed are never replaced.
+Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and add the `.zip`. For lyrics, drag the **CD+G lyrics** button to your bookmarks bar, click it on the album's Bandcamp page, and paste it under **Lyrics from Bandcamp** on the Songs page. Lyrics you've already timed are never replaced.
 
-### 2. Lyrics
+### 1. Lyrics
 - Paste the lyrics. Each line becomes one line on screen, and a **blank line starts a new screen**. A screen holds up to 5 lines; longer verses are split for you.
 - To time syllables separately, split a word with `/`, as in `beau/ti/ful`. The slash doesn't show on screen.
 - **Import .lrc** loads lyrics with timing from an LRC file.
 - **Find lyrics online** searches [LRCLIB](https://lrclib.net), a free, open lyrics database, by artist, title and (optionally) album. Results with word or line timing come in already timed; text-only results come in untimed. If LRCLIB has nothing, it asks lyrics.ovh for plain lyrics, and if that fails too, **Search the web** and **Search Genius** open a search. Copy the lyrics on that page and come back: CD+G Studio offers **Use copied lyrics** and cleans out extras such as "Source:" lines and [Chorus] labels. The **Grab lyrics** bookmark copies a Genius page's lyrics (or any selected text) in one click. If your MP3 is loaded, its length is used to pick the right version. Only the artist, title, album and song length are sent. See [docs/lyrics-sources.md](docs/lyrics-sources.md) for why LRCLIB and not Spotify or Musixmatch.
 
-### 3. Timing
+### 2. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
 - **Auto-time words** times the words for you, as a draft to check in the timeline editor. **Quick** needs the lines timed first. **Accurate** (46 MB download, once) and **Most accurate** (86 MB, about a minute per song) use a speech model and can time the lines too. Your song stays on your computer.
+- Auto-timed words the editor is unsure about are underlined: **solid red** for ones that are probably off, **dotted yellow** for ones worth a look. **Show next** jumps through them, **Looks right** clears a mark, and adjusting a word clears its mark too. The marks also show on the word boxes in the timeline editor. They are a guide, not a guarantee: a word with no mark can still be off.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
 - In **Tap words**, **Z** jumps to the next word and **X** stays in the same word. **C** marks the start and end of an instrumental break; **, / .** skip 5 seconds. Holding a key counts once.
 - Click any word to select it and jump there. **← / →** nudge it: move its timing a little earlier or later (0.05 s, or 0.25 s with Shift), **R** replays from just before it, and **Backspace** or **Undo** undoes.
@@ -74,33 +81,40 @@ Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and ad
 | P or K | Play or pause (so does clicking the preview) |
 | Esc | Close the timeline editor |
 
-All of these except Esc and Cmd/Ctrl+Z can be changed under **Change keys** in the Timing tab.
+All of these except Esc and Cmd/Ctrl+Z can be changed under **Change keys** in the Timing step.
 
-### 4. Look
-Settings are in seven groups. The first two are open; click any group's title to open or close it. Each title shows a one-line summary of its settings, so you can see them without opening it.
+### 3. Look
+Under the preview is a strip with every screen in the song, in order: the title screen, each lyrics screen, instrumental breaks and the end screen. Click one to jump the preview to it. At the top of the Look step, choose what to change:
+
+**Whole song**
 
 - **Text and colors:** font, outline and size (long lines shrink to fit). Pick a **Color preset** to start from, then adjust any color below it. **Black & white TV** reads well on black-and-white karaoke monitors.
-- **Title and end screens:** song title and artist, whether to show a title screen and its words (turn the words off if your title image has its own), and an end-screen message.
-- **Images:** a background, a title-screen image and an end-screen image. The title and end screens can use an animated GIF. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. The **color budget** shows how the 16 colors a CD+G screen can use are shared, and a bar under it shows how much of the image each color covers. Push **Image colors** past 11 (up to 16) and the image also shares the text colors, which shift slightly toward the image but stay readable. Click an image color in the budget to change, lock or remove it, or use **Pick from image** to lock a color you click on. **Border** fills the CD+G border (the strip around the picture area) to match the image's edges, so the picture seems to reach the edge of the TV; choose **Pick a color** to use your own color instead (the closest of the screen's colors).
-- **Use on other songs** (with more than one song) copies this song's colors, text settings and images to the songs you tick. Songs that already look the same are greyed out.
-- **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message.
-- **Screen by screen:** pick a screen to give it its own colors or image (the same options as **More** on that screen in Timing).
+- **Background image:** the picture behind every screen that has none of its own. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. The **color budget** shows how the 16 colors a CD+G screen can use are shared, and a bar under it shows how much of the image each color covers. Push **Image colors** past 11 (up to 16) and the image also shares the text colors, which shift slightly toward the image but stay readable. Click an image color in the budget to change, lock or remove it, or use **Pick from image** to lock a color you click on. **Border** fills the CD+G border (the strip around the picture area) to match the image's edges, so the picture seems to reach the edge of the TV; choose **Pick a color** to use your own color instead (the closest of the screen's colors).
 - **Second singer:** sung colors for singer 2 and for lines both singers share.
 - **Lyrics area and screen timing:** keep the lyrics inside a box you drag on the preview (for images with a blank area meant for text), and how early each screen appears before its first line.
   - **Smooth scroll:** instead of changing screens, the lyrics glide up one pixel at a time and each line reaches the middle of the screen as it starts.
   - **Replace sung lines:** as each line finishes, the next screen's line is drawn in its place, so the next screen builds up while you sing. Works with any colors and pictures.
   - **Instant screens:** each screen is drawn out of sight and appears all at once. Works on plain screens with up to 4 colors; screens with a picture draw in as usual.
 
+**This screen** (the one picked in the strip)
+
+- **A lyrics screen** can have its own colors and its own image.
+- **Title screen:** song title and artist, whether its words show (turn them off if your title image has its own), and its image, which can be an animated GIF.
+- **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message. The settings cover every break in the song. If the song has no long break yet, **Instrumental breaks** at the bottom of Whole song opens them.
+- **End screen:** a message after the last line, and its image (also an animated GIF if you like).
+- The title screen, the breaks and the end screen each have a **Show** switch, on by default. A screen you switch off stays in the strip, dimmed and marked **Hidden**, so you can pick it and switch it back on.
+- A strip label also tells you when a lyrics screen is **Not timed** yet, or when the title screen is **Not showing** (it needs 2 seconds before the first lyrics).
+
 On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on.
 
-![The Look tab in folding groups, with the Images group open showing a background image, the color budget and the image settings](docs/screenshots/look.png)
+![The Look step: the strip of screens under the preview, and This screen showing one screen's own colors](docs/screenshots/look.png)
 
 Under the preview, **Black & white** shows the screen as a mono monitor would, and **Draw like a real CD+G disc** plays the real encoded track instead of the fast preview, so slow screen changes show exactly as they will on the machine.
 
-Each tab keeps its help to a line or two. Click a **More about…** link under a setting for the details.
+Each step keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 
-### 5. Export
-Export is three numbered steps, then an optional lyrics file and sharing on LRCLIB. When a download or burn finishes, the preview says **Ready to sing!** for a moment.
+### 4. Finish
+Finish is three numbered parts, then an optional lyrics file and sharing on LRCLIB. When a download or burn finishes, the preview says **Ready to sing!** for a moment. With several songs, this step is for the song you're editing; the Songs page downloads the whole disc.
 
 - **1. Check** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
 - **2. Download:** **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
@@ -108,7 +122,7 @@ Export is three numbered steps, then an optional lyrics file and sharing on LRCL
 - **3. Burn to CD:** see the next section.
 - **Lyrics file (optional):** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
 - **Share on LRCLIB (optional, off until you turn it on):** **Publish to LRCLIB** shares the song's timed lyrics on LRCLIB, so **Find lyrics online**, music players and other karaoke makers can find them. It shows what will be sent, checks whether LRCLIB already has the song, and asks you to confirm the artist agreed. Publishing is public, anonymous and can't be deleted, so only publish released songs whose artist said yes.
-- **Save project** / **Open project** (top right) save and reopen your work as a `.json` file.
+- **Project** (top right) has **Save project** and **Open project**, which save and reopen your work as a `.json` file.
 
 ## Burning a CD+G disc (Mac)
 

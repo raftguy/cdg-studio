@@ -38,7 +38,7 @@ The timed lines are also the anchors an auto-timing pass can start from: line st
 
 ## Publishing to LRCLIB
 
-LRCLIB is filled by its users; nothing comes in from DistroKid or the stores, so a new independent release is usually missing until someone uploads it. **Publish to LRCLIB** (Export tab) does that from CD+G Studio:
+LRCLIB is filled by its users; nothing comes in from DistroKid or the stores, so a new independent release is usually missing until someone uploads it. **Publish to LRCLIB** (Finish step) does that from CD+G Studio:
 
 1. Checks the song has an MP3 loaded (for its exact length), a title, artist and album, and every line timed.
 2. Looks the song up first. If LRCLIB already has it, it says so and asks again, because publishing adds a newer version over it.

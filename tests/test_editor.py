@@ -32,7 +32,15 @@ def open_project(page, path=PROJECT):
 
 
 def tab(page, name):
+    # A fresh page opens on the Songs page; the steps live in the song editor.
+    if page.is_visible("#songspage"):
+        page.click("#navsongs")
     page.click(f'[role=tab][data-tab="{name}"]')
+
+
+def save_project(page):
+    page.click("#projmenu > summary")
+    page.click("#saveproj")
 
 
 def lyrics_file(page, fmt, detail):
@@ -189,7 +197,7 @@ def test_lrc_import_keeps_word_timing_and_applies_offset(editor):
 
 def test_save_and_reopen_project(editor):
     open_project(editor)
-    name, data = download(editor, lambda: editor.click("#saveproj"))
+    name, data = download(editor, lambda: save_project(editor))
     assert name == "Test Artist - Test Song (CD+G project).json"
     saved, original = json.loads(data), json.load(open(PROJECT))
     assert saved["lyrics"] == original["lyrics"]
