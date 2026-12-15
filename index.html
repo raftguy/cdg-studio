@@ -66,7 +66,7 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .card{background:var(--pan);border-radius:14px;padding:18px;display:grid;gap:10px}.card h3{margin:0;font-size:18px}
 .card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}.card li.bad::before{content:"! ";color:var(--warn);font-weight:700}.card li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
 .card>button,.card>.btn{justify-content:center} #pickdlg{border:1px solid var(--ln);border-radius:16px;padding:18px;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 30px 80px -20px #000a}#pickdlg::backdrop{background:#0009}
-#optdlg{border:1px solid var(--ln);border-radius:16px;padding:20px;background:var(--bg);color:var(--ink);width:min(480px,calc(100vw - 24px));box-shadow:0 30px 80px -20px #000a}#optdlg::backdrop{background:#0009}#optdlg h2{margin:0 0 8px;font-size:20px}#optdlg p{margin:0 0 10px}#optdlg .row{justify-content:flex-end;flex-wrap:wrap;margin-top:14px}#optmore:not([hidden]){display:contents}
+#optdlg{border:1px solid var(--ln);border-radius:16px;padding:20px;background:var(--bg);color:var(--ink);width:min(480px,calc(100vw - 24px));box-shadow:0 30px 80px -20px #000a}#optdlg::backdrop{background:#0009}#optdlg h2{margin:0 0 8px;font-size:20px}#optdlg p{margin:0 0 10px}#optdlg .row{justify-content:flex-end;flex-wrap:wrap;margin-top:14px}#optmore:not([hidden]){display:contents}.vpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vpick button{padding:0;border-radius:8px;overflow:hidden;min-height:0;aspect-ratio:16/9;background:#000}.vpick img{width:100%;height:100%;object-fit:cover;display:block}#optdlg:has(.vpick){width:min(640px,calc(100vw - 24px))}
 .pkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.pkhead h2{margin:0;font-size:20px}#pksrcw{max-width:280px;margin:0 0 10px}
 .pkwrap{position:relative;line-height:0}#pkcv{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;cursor:crosshair;touch-action:none;background:#000}
 #pklens{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000,0 8px 24px #0009;pointer-events:none;image-rendering:pixelated}
@@ -388,7 +388,7 @@ textarea.bcpaste{min-height:64px}
       <p>Split a long word with <b>/</b> (like <b>beau/ti/ful</b>) to time each syllable. The slash won't show on screen.</p>
       <p>Editing a line clears its timing. Lines you don't touch keep theirs.</p>
     </details>
-    <div class="row"><label class="btn" for="lrcin">Import lyrics file</label><input id="lrcin" type="file" accept=".lrc,.txt,.srt,.vtt,.ass,.ssa,text/plain"><button type="button" id="findbtn" aria-expanded="false" aria-controls="findpan">Find lyrics online</button><button type="button" id="guessbtn" aria-haspopup="dialog">Guess from the song</button><label class="btn" for="vidin">Read a lyric video</label><input id="vidin" type="file" multiple accept="video/*,.mp4,.m4v,.mov,.mkv,.webm,.srt,.vtt,.ass,.ssa"><button type="button" id="undoimp" hidden>Undo import</button>
+    <div class="row"><label class="btn" for="lrcin">Import lyrics file</label><input id="lrcin" type="file" accept=".lrc,.txt,.srt,.vtt,.ass,.ssa,text/plain"><button type="button" id="findbtn" aria-expanded="false" aria-controls="findpan">Find lyrics online</button><button type="button" id="guessbtn" aria-haspopup="dialog">Guess from the song</button><label class="btn" for="vidin" id="vidlab">Read a lyric video</label><button type="button" id="vidstop" hidden>Stop reading</button><input id="vidin" type="file" multiple accept="video/*,.mp4,.m4v,.mov,.mkv,.webm,.srt,.vtt,.ass,.ssa"><button type="button" id="undoimp" hidden>Undo import</button>
       <span class="mut">Replaces your lyrics and timing.</span><span class="mut" id="impst" role="status" aria-live="polite"></span></div>
     <div class="bstep" id="findpan" hidden>
       <b>Find lyrics online</b>
@@ -436,7 +436,8 @@ textarea.bcpaste{min-height:64px}
         <label class="f">Font<select id="font"></select></label>
         <label class="f">Outline<select id="outline"><option value="0">None</option><option value="1">Thin</option><option value="2">Thick</option></select></label>
       </div>
-      <label class="chk"><input type="checkbox" class="tg" role="switch" id="bold"> Bold</label>
+      <div class="row"><label class="chk"><input type="checkbox" class="tg" role="switch" id="bold"> Bold</label><label class="chk"><input type="checkbox" class="tg" role="switch" id="italic"> Italic</label><label class="chk"><input type="checkbox" class="tg" role="switch" id="under"> Underline</label></div>
+      <label class="chk" id="slantw" hidden><input type="checkbox" class="tg" role="switch" id="slant"> Italic English in Japanese, Chinese or Korean lines</label>
       <label class="f fr"><span class="rl"><span>Largest text size</span><span id="sizev"></span></span><input class="r" type="range" id="size" min="12" max="22" step="1"></label>
       <p class="help">Long lines shrink to fit the screen.</p>
       <p class="help note ov" id="ov-size" hidden></p>
@@ -1556,20 +1557,35 @@ function dilate(f,r){if(!r)return f;const o=new Uint8Array(f.length);
     for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(r>1&&Math.abs(dx)===r&&Math.abs(dy)===r)continue;
       const yy=y+dy,xx=x+dx;if(yy>=0&&yy<LH&&xx>=0&&xx<TW)o[yy*TW+xx]=1}
   return o}
+// Italic, bold and underline (Look). In lines with Japanese, Chinese or Korean, English words are set in
+// italics (or upright, when the whole song is italic) unless that's turned off.
+const CJK=/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af\uff66-\uff9f]/;
+function textRuns(text){const lk=S.look,it=!!lk.italic;
+  if(lk.slant===false||!CJK.test(text))return [{s:0,e:text.length,it}];
+  const out=[],re=/[A-Za-z][A-Za-z'’-]*(?:[ ,.!?]+[A-Za-z][A-Za-z'’-]*)*/g;let p=0,m;
+  while((m=re.exec(text))){if(m.index>p)out.push({s:p,e:m.index,it});out.push({s:m.index,e:m.index+m[0].length,it:!it});p=m.index+m[0].length}
+  if(p<text.length)out.push({s:p,e:text.length,it});return out}
+const fontFor=(sz,it)=>`${it?'italic ':''}${S.look.bold?'bold ':''}${sz}px ${fam()}`;
+// Where each character starts, measured run by run.
+function runPos(ctx,text,runs,sz){const pos=[0];let x=0;
+  for(const r of runs){ctx.font=fontFor(sz,r.it);for(let i=r.s+1;i<=r.e;i++)pos[i]=x+ctx.measureText(text.slice(r.s,i)).width;x=pos[r.e]??x}
+  pos.length=text.length+1;for(let i=1;i<pos.length;i++)if(pos[i]==null)pos[i]=pos[i-1];return pos}
+function drawRuns(ctx,text,runs,sz,x0,y,pos){for(const r of runs){ctx.font=fontFor(sz,r.it);ctx.fillText(text.slice(r.s,r.e),x0+pos[r.s],y)}
+  if(S.look.under&&text.trim())ctx.fillRect(Math.round(x0),Math.round(y+Math.max(2,sz*.12)),Math.round(pos[text.length]),Math.max(1,Math.round(sz/14)))}
+const styleKey=()=>[S.look.italic?1:0,S.look.under?1:0,S.look.slant===false?0:1].join('');
 function raster(text){
   const bx=lbox(),bw=(bx.c1-bx.c0+1)*6,bl=(bx.c0-1)*6;
-  const lk=S.look,key=[text,lk.font,lk.size,lk.bold,lk.outline,bl,bw].join('\u0001');let r=rcache.get(key);if(r)return r;
-  const ol=+lk.outline,maxW=bw-2*ol-2,maxH=LH-2*ol;let sz=lk.size,m,ref;
-  for(;;sz--){rx.font=`${lk.bold?'bold ':''}${sz}px ${fam()}`;m=rx.measureText(text);ref=rx.measureText('Hgjpy|');
+  const lk=S.look,key=[text,lk.font,lk.size,lk.bold,lk.outline,bl,bw,styleKey()].join('\u0001');let r=rcache.get(key);if(r)return r;
+  const ol=+lk.outline,maxW=bw-2*ol-2,maxH=LH-2*ol,runs=textRuns(text);let sz=lk.size,m,ref,pos;
+  for(;;sz--){pos=runPos(rx,text,runs,sz);m={width:pos[text.length]};rx.font=fontFor(sz,false);ref=rx.measureText('Hgjpy|');
     const hh=Math.ceil(ref.actualBoundingBoxAscent+ref.actualBoundingBoxDescent);
     if((m.width<=maxW&&hh<=maxH)||sz<=9)break}
   const asc=ref.actualBoundingBoxAscent,hh=asc+ref.actualBoundingBoxDescent;
   const x0=Math.round(bl+(bw-m.width)/2),y=Math.round((LH-hh)/2+asc);
-  rx.clearRect(0,0,TW,LH);rx.fillStyle='#fff';rx.fillText(text,x0,y);
+  rx.clearRect(0,0,TW,LH);rx.fillStyle='#fff';drawRuns(rx,text,runs,sz,x0,y,pos);
   const d=rx.getImageData(0,0,TW,LH).data,fill=new Uint8Array(TW*LH);
   for(let i=0;i<fill.length;i++)fill[i]=d[i*4+3]>110?1:0;
-  const pos=[];for(let i=0;i<=text.length;i++)pos.push(x0+rx.measureText(text.slice(0,i)).width);
-  r={fill,ou:dilate(fill,ol),pos,over:m.width>maxW,size:sz};
+  r={fill,ou:dilate(fill,ol),pos:pos.map(p=>x0+p),over:m.width>maxW,size:sz};
   if(rcache.size>3000)rcache.clear();rcache.set(key,r);return r;
 }
 function interp(a,x){if(x<=a[0][0])return a[0][1];
@@ -2047,15 +2063,14 @@ function scene(t,buf){
 const SC_F=7;
 const scrollOn=()=>!!S.look.scroll&&getTL().info.some(Boolean);
 const src=document.createElement('canvas');src.width=TW;src.height=36;const srx=src.getContext('2d',{willReadFrequently:true});
-function sraster(text,size,h){const ol=+S.look.outline,maxW=TW-2*ol-2,maxH=h-2*ol;let sz=size,m,ref;
-  for(;;sz--){srx.font=`${S.look.bold?'bold ':''}${sz}px ${fam()}`;m=srx.measureText(text);ref=srx.measureText('Hgjpy|');
+function sraster(text,size,h){const ol=+S.look.outline,maxW=TW-2*ol-2,maxH=h-2*ol,runs=textRuns(text);let sz=size,m,ref,pos;
+  for(;;sz--){pos=runPos(srx,text,runs,sz);m={width:pos[text.length]};srx.font=fontFor(sz,false);ref=srx.measureText('Hgjpy|');
     if((m.width<=maxW&&ref.actualBoundingBoxAscent+ref.actualBoundingBoxDescent<=maxH)||sz<=9)break}
   const asc=ref.actualBoundingBoxAscent,hh=asc+ref.actualBoundingBoxDescent,x0=Math.round((TW-m.width)/2),y=Math.round((h-hh)/2+asc);
-  srx.clearRect(0,0,TW,36);srx.fillStyle='#fff';srx.fillText(text,x0,y);
+  srx.clearRect(0,0,TW,36);srx.fillStyle='#fff';drawRuns(srx,text,runs,sz,x0,y,pos);
   const d=srx.getImageData(0,0,TW,h).data,fill=new Uint8Array(TW*h);for(let i=0;i<fill.length;i++)fill[i]=d[i*4+3]>110?1:0;
   const ou=new Uint8Array(fill.length);if(ol)for(let yy=0;yy<h;yy++)for(let xx=0;xx<TW;xx++)if(fill[yy*TW+xx])for(let dy=-ol;dy<=ol;dy++)for(let dx=-ol;dx<=ol;dx++){if(ol>1&&Math.abs(dx)===ol&&Math.abs(dy)===ol)continue;const a=yy+dy,b=xx+dx;if(a>=0&&a<h&&b>=0&&b<TW)ou[a*TW+b]=1}
-  const pos=[];for(let i=0;i<=text.length;i++)pos.push(x0+srx.measureText(text.slice(0,i)).width);
-  return {fill,ou,pos,h}}
+  return {fill,ou,pos:pos.map(p=>x0+p),h}}
 function scrollPlan(){const T=getTL();if(T._sc)return T._sc;
   const size=S.look.scrollSize||28,R=size>22?3:2,pitch=(R+1)*12,ls=[],st=[],ln={};
   S.lines.forEach((l,i)=>{const f=T.info[i];if(!f)return;ls.push(i);st.push(Math.max(f.s,st.length?st[st.length-1]+.05:0));
@@ -2434,7 +2449,7 @@ $('#pkbud').addEventListener('click',e=>{const u=e.target.closest('[data-pkun]')
   $('#pksrc').addEventListener('change',e=>pickLoad(+e.target.value));$('#pkx').addEventListener('click',()=>$('#pickdlg').close());
   // Keys typed in the popup must not reach the timing shortcuts behind it.
   for(const ev of ['keydown','keyup'])$('#pickdlg').addEventListener(ev,e=>e.stopPropagation())}
-function changed(){TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}else if(IMG.pal.length&&textKey()!==IMG.tkey)imgSoon();renderTiming();renderChecks();renderBudget();renderTL();stepTicks();renderPub();saveSoon()}
+function changed(){{const w=$('#slantw'),c=!CJK.test(S.lyrics||'');if(w.hidden!==c)w.hidden=c}TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}else if(IMG.pal.length&&textKey()!==IMG.tkey)imgSoon();renderTiming();renderChecks();renderBudget();renderTL();stepTicks();renderPub();saveSoon()}
 function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
 function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
 const nextLine=i=>i+1<S.lines.length?{l:i+1,k:0}:null;
@@ -2462,7 +2477,7 @@ let ft=0;function flash(m){$('#flash').textContent=m;clearTimeout(ft);ft=setTime
 /* ---------- look panel ---------- */
 function syncLook(){const k=S.look;
   $('#font').innerHTML=FONTS.map(f=>`<option${f===k.font?' selected':''}>${esc(f)}</option>`).join('');
-  $('#outline').value=k.outline;$('#size').value=k.size;$('#sizev').textContent=k.size+' px';$('#bold').checked=k.bold;
+  $('#outline').value=k.outline;$('#size').value=k.size;$('#sizev').textContent=k.size+' px';$('#bold').checked=k.bold;$('#italic').checked=!!k.italic;$('#under').checked=!!k.under;$('#slant').checked=k.slant!==false;
   $('#lead').value=k.lead;$('#leadv').textContent=k.lead+' s';$('#card').checked=k.card;$('#ttext').checked=k.titleText!==false;
   ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).value=k[c]);
   $('#title').value=S.title;$('#artist').value=S.artist;
@@ -3000,7 +3015,7 @@ async function loadOrt(){if(window.ort)return window.ort;
   o.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1;return o}
 async function session(key,label){if(AIS.sess[key])return AIS.sess[key];const o=await loadOrt(),b=await modelFile(key,label);
   aiStatus(`Starting ${label}…`);return AIS.sess[key]=await o.InferenceSession.create(b,{executionProviders:['wasm']})}
-const aiStatus=t=>{$('#autost').textContent=t};
+const aiStatus=t=>{if(AUTO.stop)throw new Error('stopped');$('#autost').textContent=t};
 async function toRate(ch,from,to){const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   try{const len=Math.ceil(ch.length*to/from),c=new AC(1,len,to),b=c.createBuffer(1,ch.length,from);b.copyToChannel(ch,0);
     const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();return (await c.startRendering()).getChannelData(0)}
@@ -3032,7 +3047,7 @@ async function autoTime(redo,fromImport){
   if(!S.song){if(!fromImport)flash('Load the song first: auto-timing listens to it.');return}
   if(!ai&&!S.lines.some(l=>l.toks[0].t!=null)){if(!fromImport)flash('Quick needs the lines timed first. Tap lines, import an .lrc, or choose Accurate.');return}
   if(!redo&&S.lines.every(l=>l.toks.every(k=>k.t!=null))){if(!fromImport)flash('Every word is timed. Tick "Redo timed words" to redo them.');return}
-  if(AUTO.running)return;AUTO.running=true;$('#autot').disabled=true;
+  if(AUTO.running)return;AUTO.running=true;AUTO.stop=false;if(ai)$('#autot').textContent='Stop auto-time';else $('#autot').disabled=true;
   try{
     if(ai){const n=await aiTime(redo,meth==='iso');AUTO.guessed=[];changed();
       if(!n){flash("Couldn't find the words. Check that the lyrics match the song.");return}}
@@ -3045,9 +3060,10 @@ async function autoTime(redo,fromImport){
       AUTO.guessed=D.guessed}
     S.mode='word';S.cur=null;changed();
     {const n=flagged().length;flash(n?`Words timed. ${n} ${n===1?'is':'are'} underlined in red to double-check.`:'Words timed. Check them in the Timeline editor.')}}
-  catch(e){flash('Auto-time stopped: '+String(e.message||e).replace(/([^.])$/,'$1.')+(ai?' Accurate needs internet the first time.':''))}
-  finally{AUTO.running=false;$('#autot').disabled=false;paintAuto()}}
-$('#autot').addEventListener('click',e=>{e.currentTarget.blur();autoTime($('#autoredo').checked)});
+  catch(e){if(AUTO.stop){flash('Stopped. Your timing is unchanged.');return}flash('Auto-time stopped: '+String(e.message||e).replace(/([^.])$/,'$1.')+(ai?' Accurate needs internet the first time.':''))}
+  finally{AUTO.running=false;AUTO.stop=false;$('#autot').disabled=false;$('#autot').textContent='Auto-time words';paintAuto()}}
+$('#autot').addEventListener('click',async e=>{e.currentTarget.blur();if(AUTO.running){if(await confirmStop('auto-time')&&AUTO.running){AUTO.stop=true;aiStatus2('Stopping…')}return}autoTime($('#autoredo').checked)});
+const aiStatus2=t=>{$('#autost').textContent=t};
 try{const m=localStorage.getItem('cdg-autotime-method');if(m&&$(`#autometh option[value="${m}"]`))$('#autometh').value=m}catch(e){}
 $('#autometh').addEventListener('change',e=>{try{localStorage.setItem('cdg-autotime-method',e.target.value)}catch(err){}});
 
@@ -3134,6 +3150,9 @@ $('#font').addEventListener('change',e=>{S.look.font=e.target.value;lookChanged(
 $('#outline').addEventListener('change',e=>{S.look.outline=+e.target.value;lookChanged()});
 $('#size').addEventListener('input',e=>{S.look.size=+e.target.value;lookChanged()});
 $('#bold').addEventListener('change',e=>{S.look.bold=e.target.checked;lookChanged()});
+$('#italic').addEventListener('change',e=>{S.look.italic=e.target.checked;lookChanged()});
+$('#under').addEventListener('change',e=>{S.look.under=e.target.checked;lookChanged()});
+$('#slant').addEventListener('change',e=>{S.look.slant=e.target.checked;lookChanged()});
 $('#lead').addEventListener('input',e=>{S.look.lead=+e.target.value;lookChanged()});
 ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).addEventListener('input',e=>{S.look[c]=e.target.value;changed()}));
 for(const k of ['bg','title','end']){
@@ -3574,11 +3593,14 @@ function optIn(key,{title,body,yes}){
     d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();$('#optyes').focus()})}
 const impSt=t=>{$('#impst').textContent=t};
 // The same popup with a few choices. Resolves with the chosen value, or null for Cancel.
-function askChoice({title,body,options}){const d=$('#optdlg'),more=$('#optmore');$('#opth').textContent=title;$('#optb').innerHTML=body;
+function askChoice({title,body,options,noCancel}){const d=$('#optdlg'),more=$('#optmore');$('#opth').textContent=title;$('#optb').innerHTML=body;$('#optno').hidden=!!noCancel;
   $('#optyes').hidden=true;more.hidden=false;more.innerHTML=options.map((o,i)=>`<button type="button" data-ch="${i}"${o.pri?' class="pri"':''}>${esc(o.label)}</button>`).join('');
-  return new Promise(res=>{const done=v=>{d.close();$('#optyes').hidden=false;more.hidden=true;more.innerHTML='';res(v)};
+  return new Promise(res=>{const done=v=>{d.close();$('#optyes').hidden=false;$('#optno').hidden=false;more.hidden=true;more.innerHTML='';res(v)};
     more.onclick=e=>{const b=e.target.closest('[data-ch]');if(b)done(options[+b.dataset.ch].value)};$('#optno').onclick=()=>done(null);
     d.oncancel=e=>{e.preventDefault();done(null)};d.showModal();more.querySelector('.pri')?.focus()})}
+// Stop buttons ask first, so a stray click doesn't throw work away.
+const confirmStop=what=>askChoice({title:`Stop ${what}?`,body:'<p>Your lyrics and timing stay as they were.</p>',noCancel:true,
+  options:[{label:'Keep going',value:false},{label:'Stop',value:true,pri:true}]});
 // Subtitle cues -> lines. When most cues are two lines, asks which to keep. null if cancelled.
 async function subLines(cues){if(!SUB.twoLine(cues))return SUB.toLines(cues);
   const c=cues.find(c=>c.lines.length===2),txt=l=>esc(l.map(p=>p.x).join('').trim());
@@ -3587,7 +3609,7 @@ async function subLines(cues){if(!SUB.twoLine(cues))return SUB.toLines(cues);
     options:[{label:'First line',value:'first'},{label:'Second line',value:'second'},{label:'Both lines',value:'pair',pri:true}]});
   return pick?SUB.toLines(cues,pick):null}
 async function guessLyrics(){
-  if(GUESS.running){GUESS.stop=true;impSt('Stopping…');return}
+  if(GUESS.running){if(await confirmStop('guessing')&&GUESS.running){GUESS.stop=true;impSt('Stopping…')}return}
   if(!S.song){flash('Load the song first: guessing listens to it.');return}
   const set=await whisperSetup();
   const ok=await optIn('guess',{title:'Guess the lyrics?',yes:'Download and guess',
@@ -3634,7 +3656,7 @@ async function ocrVideo(file){
   try{impSt('Opening the video…');
     await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error("this browser can't play that video file"))});
     const dur=v.duration;if(!isFinite(dur)||!v.videoWidth)throw new Error("this browser can't play that video file");
-    impSt('Loading the text reader…');w=await ocrWorker();
+    impSt('Loading the text reader…');w=await ocrWorker();vidCheck();
     const SW=96,SH=Math.max(16,Math.round(96*v.videoHeight/v.videoWidth)),sm=document.createElement('canvas');sm.width=SW;sm.height=SH;
     const sx=sm.getContext('2d',{willReadFrequently:true}),BW=Math.min(1280,Math.max(960,v.videoWidth)),BH=Math.round(BW*v.videoHeight/v.videoWidth),big=document.createElement('canvas');big.width=BW;big.height=BH;
     const bx=big.getContext('2d',{willReadFrequently:true});
@@ -3652,7 +3674,7 @@ async function ocrVideo(file){
       if(read&&diff(g,read)>5&&changeAt==null)changeAt=t-STEP/2;
       const still=prev&&diff(g,prev)<3;moving=still?0:moving+STEP;
       if(!read||(changeAt!=null&&(still||moving>=3))){frames.push({t:read?changeAt:t,lines:await ocr()});read=g;changeAt=null}
-      prev=g;impSt(`Reading the video… ${Math.round(t/dur*100)}%`);await new Promise(r=>setTimeout(r,0))}
+      vidCheck();prev=g;impSt(`Reading the video… ${Math.round(t/dur*100)}%`);await new Promise(r=>setTimeout(r,0))}
     const L=VR.toLines(frames);
     return L}
   finally{if(w)w.terminate();URL.revokeObjectURL(url)}}
@@ -3673,7 +3695,12 @@ async function matchToSong(L,file){if(!S.song)return '';impSt('Matching the vide
 const SUBEXT=/\.(srt|vtt|ass|ssa)$/i;
 // Read a lyric video: its subtitles when it has them (a subtitle file picked with it, or a track inside an MKV
 // or MP4), otherwise the words on screen. Either way the times are matched to the song.
-async function readVideo(files){files=[...files];
+const VID={running:false,stop:false};
+const vidCheck=()=>{if(VID.stop)throw new Error('stopped')};
+$('#vidstop').addEventListener('click',async()=>{if(await confirmStop('reading the video')&&VID.running){VID.stop=true;impSt('Stopping…')}});
+async function readVideo(files){if(VID.running)return;VID.running=true;VID.stop=false;$('#vidlab').hidden=true;$('#vidstop').hidden=false;
+  try{await readVideo1(files)}finally{VID.running=false;$('#vidlab').hidden=false;$('#vidstop').hidden=true}}
+async function readVideo1(files){files=[...files];
   const sub=files.find(f=>SUBEXT.test(f.name)),file=files.find(f=>!SUBEXT.test(f.name));
   try{let L=null,from='';
     if(sub){L=await subLines(SUB.parse(sub.name,await sub.text()));if(!L)return;from=sub.name;
@@ -3684,10 +3711,10 @@ async function readVideo(files){files=[...files];
 <p>The first time, it downloads a text reader (about 7 MB). Works best on lyric videos with clear, steady text.</p>`});
       if(!ok)return;L=await ocrVideo(file);from='the screen'}
     if(!L.lines.length){impSt('');flash(from==='the screen'?"Couldn't find any lyrics on screen in that video.":'No lyrics in those subtitles.');return}
-    const note=await matchToSong(L,file);
+    vidCheck();const note=await matchToSong(L,file);vidCheck();
     if(!L.lines.length){impSt('');flash("Couldn't find any lyrics in that video.");return}
     const msg=`Read ${L.lines.length} lines from ${from==='its subtitles'?"the video's subtitles":from==='the screen'?'the video':from}.${note} Check the words and screen breaks.`;applyLines(L,file.name,msg);impSt(msg)}
-  catch(e){impSt('');flash("Couldn't read the video: "+String(e.message||e).replace(/([^.])$/,'$1.'))}}
+  catch(e){impSt('');if(VID.stop){flash('Stopped. Your lyrics are unchanged.');return}flash("Couldn't read the video: "+String(e.message||e).replace(/([^.])$/,'$1.'))}}
 $('#vidin').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)readVideo(fs)});
 /* ---------- find lyrics online ---------- */
 // Looks up lyrics on LRCLIB (lrclib.net): free, open, no account or key, and it allows requests from web pages.
@@ -4330,17 +4357,26 @@ const AUDIO_RE=/\.(mp3|flac|wav|wave|aiff?|aifc|m4a|mp4|m4v|mov|mkv|aac|alac|ogg
 const isMP3=f=>/\.mp3$/i.test(f.name)||(!/\.[a-z0-9]{2,5}$/i.test(f.name)&&f.type==='audio/mpeg');
 const isAudio=f=>AUDIO_RE.test(f.name)||/^(audio|video)\//.test(f.type||''); // a video's sound track can be the song
 const isVideo=f=>/\.(mp4|m4v|mov|mkv|webm)$/i.test(f.name)||/^video\//.test(f.type||'');
-// A picture for a video with no cover art: the most detailed of a few frames from its middle. null for sound-only files.
-function videoFrame(f){return new Promise(res=>{const v=document.createElement('video'),url=URL.createObjectURL(f);let done=false;
-  const end=b=>{if(done)return;done=true;URL.revokeObjectURL(url);res(b)};setTimeout(()=>end(null),15000);
-  v.muted=true;v.preload='auto';v.onerror=()=>end(null);
-  v.onloadedmetadata=async()=>{if(!v.videoWidth||!isFinite(v.duration))return end(null);
+// Frames from a video, as JPEG blobs, leaving out flat ones (one color, fades). [] for sound-only files.
+function videoFrames(f,at=[.15,.3,.45,.6,.75]){return new Promise(res=>{const v=document.createElement('video'),url=URL.createObjectURL(f),out=[];let done=false;
+  const end=()=>{if(done)return;done=true;URL.revokeObjectURL(url);res(out)};setTimeout(end,20000);
+  v.muted=true;v.preload='auto';v.onerror=end;
+  v.onloadedmetadata=async()=>{if(!v.videoWidth||!isFinite(v.duration))return end();
     const W=Math.min(640,v.videoWidth),H=Math.round(W*v.videoHeight/v.videoWidth),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
-    let best=null,bv=-1;
-    for(const q of [.3,.45,.6]){await new Promise(r=>{v.onseeked=r;v.currentTime=v.duration*q});x.drawImage(v,0,0,W,H);
+    for(const q of at){if(done)return;await new Promise(r=>{v.onseeked=r;v.currentTime=v.duration*q});x.drawImage(v,0,0,W,H);
       const d=x.getImageData(0,0,W,H).data;let s=0,s2=0,n=0;for(let i=0;i<d.length;i+=16){const y=(d[i]*3+d[i+1]*6+d[i+2])/10;s+=y;s2+=y*y;n++}
-      const vr=s2/n-(s/n)**2;if(vr>bv){bv=vr;best=await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}}
-    end(bv>20?best:null)};v.src=url})}
+      const vr=s2/n-(s/n)**2;if(vr>20)out.push({blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.9)),vr})}
+    end()};v.src=url})}
+// With several videos at once: the most detailed frame, no questions.
+async function videoFrame(f){const fr=await videoFrames(f,[.3,.45,.6]);return fr.length?fr.reduce((a,b)=>b.vr>a.vr?b:a).blob:null}
+// With one video: let the person pick the cover or a frame for the background, or skip.
+async function pickVideoArt(f,cover){const pics=[...(cover?[cover]:[]),...(await videoFrames(f)).map(x=>x.blob)];if(!pics.length)return null;
+  const urls=pics.map(b=>URL.createObjectURL(b)),d=$('#optdlg');$('#opth').textContent='Pick a background';
+  $('#optb').innerHTML=`<p>From ${esc(f.name)}. It's also used for the colors.</p><div class="vpick">${urls.map((u,i)=>`<button type="button" data-ch="${i}" aria-label="${i===0&&cover?'Cover art':'Frame '+(i+1-(cover?1:0))}"><img src="${u}" alt=""></button>`).join('')}</div>`;
+  $('#optyes').hidden=true;$('#optno').textContent='Skip';
+  return new Promise(res=>{const done=v=>{d.close();$('#optyes').hidden=false;$('#optno').textContent='Cancel';setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),1000);res(v)};
+    $('#optb').onclick=e=>{const b=e.target.closest('[data-ch]');if(b)done(pics[+b.dataset.ch])};$('#optno').onclick=()=>done(null);
+    d.oncancel=e=>{e.preventDefault();done(null)};d.showModal();$('#optb [data-ch]')?.focus()}).finally(()=>{$('#optb').onclick=null})}
 // LAME (lamejs, LGPL) ships inside this page, unchanged, and starts only when a song needs converting.
 function loadLame(){if(!window.lamejs)(0,eval)($('#lamesrc').textContent);return Promise.resolve(window.lamejs)}
 // Browsers don't decode AIFF, so turn it into WAV first (same samples, little-endian).
@@ -4597,8 +4633,8 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
   // Anything that isn't an MP3 is converted to MP3 320 once, here.
   const failed=[];for(let i=0;i<audio.length;i++){const f=audio[i].file;if(isMP3(f))continue;
     // A video: keep its subtitles and cover art (or a frame from it) before only its sound is kept.
-    if(isVideo(f)){flash(`Reading ${f.name}…`);const v=SUB.videoInfo(new Uint8Array(await f.arrayBuffer()));
-      audio[i]={...audio[i],cues:v.cues,pic:v.art?new Blob([v.art.bytes],{type:v.art.type}):await videoFrame(f)}}
+    if(isVideo(f)){flash(`Reading ${f.name}…`);const v=SUB.videoInfo(new Uint8Array(await f.arrayBuffer())),cover=v.art?new Blob([v.art.bytes],{type:v.art.type}):null;
+      audio[i]={...audio[i],cues:v.cues,pic:audio.length===1?await pickVideoArt(f,cover):cover||await videoFrame(f)}}
     try{audio[i]={...audio[i],file:await toMP3(f,q=>flash(`Converting ${f.name} to MP3 (${i+1} of ${audio.length})… ${Math.round(q*100)}%`))}}
     catch(err){failed.push(`${f.name}: ${err.message}`);audio[i]=null}}
   const songs=audio.filter(Boolean);

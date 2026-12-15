@@ -305,9 +305,39 @@ def test_add_a_video_with_its_subtitles(editor, media, files):
 
 
 @pytest.mark.parametrize("name", ["cover.mp4", "picture.webm"])
-def test_a_video_brings_its_cover_or_a_frame(editor, media, name):
-    add_songs(editor, media / name)
+def test_pick_a_videos_cover_or_a_frame(editor, media, name):
+    editor.set_input_files("#addsongs", str(media / name))
+    editor.wait_for_selector("#optdlg[open] .vpick button")
+    assert editor.text_content("#opth") == "Pick a background"
+    editor.click("#optdlg .vpick button >> nth=0")
+    editor.wait_for_function("/^Added/.test(document.querySelector('#flash').textContent)", timeout=60000)
     assert "Found the album cover" in editor.text_content("#flash")
+
+
+def test_skip_the_video_background(editor, media):
+    editor.set_input_files("#addsongs", str(media / "picture.webm"))
+    editor.wait_for_selector("#optdlg[open] .vpick button")
+    editor.click("#optno")
+    editor.wait_for_function("/^Added/.test(document.querySelector('#flash').textContent)", timeout=60000)
+    assert "album cover" not in editor.text_content("#flash")
+
+
+def test_stop_reading_a_video_asks_first(editor, media):
+    slow = FAKE_TS.replace("async recognize(cv) {", "async recognize(cv) { await new Promise(r => setTimeout(r, 400));")
+    editor.route(TS_URL, lambda r: r.fulfill(body=slow, content_type="text/javascript"))
+    open_editor(editor, media)
+    before = editor.input_value("#lyr")
+    editor.set_input_files("#vidin", str(media / "lyrics.webm"))
+    editor.click("#optyes")
+    editor.wait_for_function("/Reading the video/.test(document.querySelector('#impst').textContent)")
+    editor.click("#vidstop")
+    editor.wait_for_selector("#optdlg[open]")
+    editor.click("#optmore button:text-is('Keep going')")
+    editor.click("#vidstop")
+    editor.click("#optmore button:text-is('Stop')")
+    editor.wait_for_function("document.querySelector('#flash').textContent.startsWith('Stopped')", timeout=30000)
+    assert editor.input_value("#lyr") == before
+    assert editor.is_visible("#vidlab") and not editor.is_visible("#vidstop")
 
 
 def test_a_plain_video_frame_is_not_a_cover(editor, media):
