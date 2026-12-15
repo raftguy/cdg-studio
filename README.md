@@ -134,7 +134,7 @@ The check also looks at the start of the song. If the title screen has no room b
 - **3. Burn to CD:** see the next section.
 - **Lyrics file (optional):** LRC (music players, LRCLIB), SRT (subtitles) or TTML (the timed-lyrics format Apple Music uses), with line or word timing.
 - **Share on LRCLIB (optional, off until you turn it on):** **Publish to LRCLIB** shares the song's timed lyrics on LRCLIB, so **Find lyrics online**, music players and other karaoke makers can find them. It shows what will be sent, checks whether LRCLIB already has the song, and asks you to confirm the artist agreed. Publishing is public, anonymous and can't be deleted, so only publish released songs whose artist said yes.
-- **Project** (top right) has **Save project** and **Open project**, which save and reopen your work as a `.json` file.
+- **Project** (top right) has **Save everything…**, **Save this song**, **Open project** and **Rename project…**. The project's name shows beside the logo; click it to rename.
 
 ## Burning a CD+G disc (Mac)
 
@@ -179,9 +179,9 @@ It uses `windows\cdrdao.exe`, a Windows build of the same `cdrdao` the Mac helpe
 - **Everything stays on your computer.** The editor runs entirely in your browser. There's no account and no server, it doesn't upload anything, and it makes no outside connections (it uses your system's own fonts).
 - **Songs and pictures** you load are read in the browser and never sent anywhere.
 - **Guess from the song** and **Read a lyric video** run on your computer too. They download their models only after you agree, and send nothing about your song or video.
-- **Autosave:** your lyrics, timing, settings and pictures are saved automatically in the browser's local storage on that computer. They stay in that browser only: another browser or computer won't see them, and clearing the browser's site data deletes them. Private or incognito windows may not keep them. Large pictures or GIFs can be too big to autosave; the editor tells you when that happens.
-- **The MP3 isn't autosaved.** When you come back, your lyrics and timing are there, but you need to load the MP3 again.
-- **Save project** downloads a `.json` file with your lyrics, timing, settings and pictures (but not the MP3). Use it to back up a song, move it to another computer, or keep work that's too big to autosave.
+- **Autosave:** your songs (including their audio), lyrics, timing, looks, pictures and discs are kept automatically in the browser's own storage on that computer. They stay in that browser only: another browser or computer won't see them, and clearing the browser's site data deletes them. Private or incognito windows may not keep them.
+- **Save everything…** asks for a project name and downloads one `.zip` with every song, its audio, its lyrics, timing, look and pictures, and your discs. It is about the size of your MP3s together. Use it to back up your work or move it to another computer. **Open project** reopens it, and asks whether to replace the songs and discs already there or add to them.
+- **Save this song** downloads a small `.json` file for the song you're editing: lyrics, timing, look and pictures, but not the audio. Opening it adds the song to your list.
 - **The burn helper** downloads and installs Homebrew (only if you agree), `cdrdao`, and `ffmpeg` if your Mac can't read MP3s without it. It builds the disc image in a temporary folder and deletes it afterwards. It only uses your Mac password if you choose to.
 - **On Windows**, the helper installs `ffmpeg` with `winget` only if you agree, and downloads `cdrdao.exe` from this repository only if it's missing from the `windows` folder. It runs as administrator so it can reach the burner.
 
