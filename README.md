@@ -106,7 +106,7 @@ Under the preview is a strip with every screen in the song, in order: the title 
 - The title screen, the breaks and the end screen each have a **Show** switch, on by default. A screen you switch off stays in the strip, dimmed and marked **Hidden**, so you can pick it and switch it back on.
 - A strip label also tells you when a lyrics screen is **Not timed** yet, or when the title screen is **Not showing** (it needs 2 seconds before the first lyrics).
 
-On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on.
+On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on. When Smooth scroll or Instant screens overrides another setting, a note in that setting's own box says so.
 
 ![The Look step: the strip of screens under the preview, and This screen showing one screen's own colors](docs/screenshots/look.png)
 
@@ -116,6 +116,8 @@ Each step keeps its help to a line or two. Click a **More about…** link under 
 
 ### 4. Finish
 Finish is three numbered parts, then an optional lyrics file and sharing on LRCLIB. When a download or burn finishes, the preview says **Ready to sing!** for a moment. With several songs, this step is for the song you're editing; the Songs page downloads the whole disc.
+
+The check also looks at the start of the song. If the title screen has no room before the first lyrics (it needs about 2 seconds, more with a picture), it offers **Add silence at the start**. If the song opens with a long silence, it offers to **Trim** it. Either one re-saves the audio as a 320 kbps MP3 and moves all your timing with it, and **Undo** puts the original back. The same offer appears on the Title screen in Look.
 
 - **1. Check** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
 - **2. Download:** **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
