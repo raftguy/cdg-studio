@@ -499,7 +499,7 @@ textarea.bcpaste{min-height:64px}
       <h3>Background</h3>
       <div class="cols list" id="bgcolrow"><label class="sw"><input type="color" id="c-bg"> Background color</label></div>
       <div class="bgimg" id="bgimg"><div class="th" id="th-bg" hidden>No background image</div>
-        <div class="bgside"><div class="row"><label class="btn" for="f-bg" id="bgpick">Use an image instead</label><input id="f-bg" type="file" accept="image/*"><button type="button" id="x-bg" hidden>Use a color instead</button></div>
+        <div class="bgside"><div class="row"><label class="btn" for="f-bg" id="bgpick">Use an image instead</label><input id="f-bg" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.mkv,.webm"><button type="button" id="x-bg" hidden>Use a color instead</button></div>
         <p class="help" id="bghelp"></p></div></div>
       <p class="help note ov" id="ov-bg" hidden></p>
       <div id="imgset" class="setcard" hidden>
@@ -623,7 +623,7 @@ textarea.bcpaste{min-height:64px}
           <label class="chk"><input type="checkbox" class="tg" role="switch" id="ttext"> Show the song title and artist on it</label>
           <div class="imgs one">
         <div><div class="th" id="th-title">No title image (uses the background)</div>
-          <div class="row"><label class="btn" for="f-title">Title screen image</label><input id="f-title" type="file" accept="image/*"><button type="button" id="x-title" hidden>Remove</button></div></div>
+          <div class="row"><label class="btn" for="f-title">Title screen image</label><input id="f-title" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.mkv,.webm"><button type="button" id="x-title" hidden>Remove</button></div></div>
           </div>
           <p class="help">Can be an animated GIF. With no image, it uses the background.</p>
           <div class="imgown" data-own="title" hidden>
@@ -657,7 +657,7 @@ textarea.bcpaste{min-height:64px}
           <label class="f">Message (after the last line)<input type="text" id="end-text" autocomplete="off" placeholder="For example: Thanks for singing!"></label>
           <div class="imgs one">
         <div><div class="th" id="th-end">No end image (uses the background)</div>
-          <div class="row"><label class="btn" for="f-end">End screen image</label><input id="f-end" type="file" accept="image/*"><button type="button" id="x-end" hidden>Remove</button></div></div>
+          <div class="row"><label class="btn" for="f-end">End screen image</label><input id="f-end" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.mkv,.webm"><button type="button" id="x-end" hidden>Remove</button></div></div>
           </div>
           <p class="help">Can be an animated GIF. With no message or image, the song ends on the plain background.</p>
           <div class="imgown" data-own="end" hidden>
@@ -3153,7 +3153,7 @@ $('#proj').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)r
   try{const o=JSON.parse(await f.text());if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');
     // With several songs on the list, an opened project joins it instead of replacing the current song.
     if(DISC.songs.length){await stashCur();const s={id:newId(),title:String(o.title||''),artist:String(o.artist||''),dur:0,trk:0,album:''};DISC.songs.push(s);DISC.cur=s.id;setSong(null)}
-    loadProj(o);if(DISC.cur)discSoon();showSongs(false)}catch(err){flash('Could not open that file: '+err.message)}e.target.value=''});
+    loadProj(o);showSongs(false);if(DISC.cur)discSoon();else await ensureCur();renderSongs()}catch(err){flash('Could not open that file: '+err.message)}e.target.value=''});
 $('#saveproj').addEventListener('click',()=>saveFile(baseName()+' (CD+G project).json',JSON.stringify(proj(),null,1)));
 let lt=0;$('#lyr').addEventListener('input',e=>{clearTimeout(lt);lt=setTimeout(()=>{$('#sampnote').hidden=true;setLyrics(e.target.value,true)},400)});
 $('#play').addEventListener('click',e=>{clk.playing?clk.pause():clk.play();e.currentTarget.blur()});
@@ -3220,7 +3220,11 @@ $('#slant').addEventListener('change',e=>{S.look.slant=e.target.checked;lookChan
 $('#lead').addEventListener('input',e=>{S.look.lead=+e.target.value;lookChanged()});
 ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).addEventListener('input',e=>{S.look[c]=e.target.value;changed()}));
 for(const k of ['bg','title','end']){
-  $('#f-'+k).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;imgFromFile(f,u=>{S.img[k]=u;imagesChanged()},k!=='bg');e.target.value=''});
+  $('#f-'+k).addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;
+    // A video: pick its cover art or one of its frames.
+    if(isVideo(f)){flash(`Reading ${f.name}…`);let cover=null;try{const a=SUB.videoInfo(new Uint8Array(await f.arrayBuffer())).art;if(a)cover=new Blob([a.bytes],{type:a.type})}catch(err){}
+      f=await pickVideoArt(f,cover);flash('');if(!f)return}
+    imgFromFile(f,u=>{S.img[k]=u;imagesChanged()},k!=='bg')});
   $('#x-'+k).addEventListener('click',()=>{S.img[k]=null;imagesChanged()})}
 let scrFor=null;
 $('#f-scr').addEventListener('change',e=>{const f=e.target.files[0];if(!f||scrFor==null)return;const i=scrFor;
@@ -4709,18 +4713,23 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
     lyrs=items.filter(i=>/\.(lrc|txt|srt|vtt|ass|ssa)$/i.test(i.file.name)),pages=items.filter(i=>/\.(html?|json)$/i.test(i.file.name));
   if(!audio.length&&!pages.length&&!lyrs.length){flash('Add songs (MP3, FLAC, WAV, AIFF, AAC, Ogg, or a video), a folder or .zip of them, or a saved Bandcamp page.');return}
   // Anything that isn't an MP3 is converted to MP3 320 once, here.
-  // The audio a reopened project is missing: it goes back on that song instead of becoming a new one.
-  const relink=audio.length===1&&!pages.length&&!lyrs.length&&!S.song&&S.want&&[S.want,S.songName].some(n=>n&&stemOf(n).toLowerCase()===stemOf(audio[0].file.name).toLowerCase());
-  const failed=[];for(let i=0;i<audio.length;i++){const f=audio[i].file;audio[i]={...audio[i],src:f.name};if(isMP3(f))continue;
+  // Songs on the list without their audio (a reopened project): a file with the same name goes back on that song.
+  if(!DISC.cur&&!S.song&&S.want)await ensureCur();
+  const wants=new Map();for(const s of DISC.songs){const cur=s.id===DISC.cur;if(cur?S.song:s.mp3)continue;
+    const o=cur?{songSrc:S.want,songName:S.songName}:await dbGet('proj',s.id);for(const n of [o?.songSrc,o?.songName])if(n)wants.set(stemOf(n).toLowerCase(),s.id)}
+  const failed=[];for(let i=0;i<audio.length;i++){const f=audio[i].file,k=stemOf(f.name).toLowerCase(),relink=wants.get(k);wants.delete(k);
+    audio[i]={...audio[i],src:f.name,relink};if(isMP3(f))continue;
     // A video: keep its subtitles and cover art (or a frame from it) before only its sound is kept.
     if(isVideo(f)&&!relink){flash(`Reading ${f.name}…`);const v=SUB.videoInfo(new Uint8Array(await f.arrayBuffer())),cover=v.art?new Blob([v.art.bytes],{type:v.art.type}):null;
-      audio[i]={...audio[i],cues:v.cues,pic:audio.length===1?await pickVideoArt(f,cover):cover||await videoFrame(f)}}
+      const chose=audio.length===1?await pickVideoArt(f,cover):null;audio[i]={...audio[i],cues:v.cues,chose,pic:audio.length===1?chose:cover||await videoFrame(f)}}
     try{audio[i]={...audio[i],file:await toMP3(f,q=>flash(`Converting ${f.name} to MP3 (${i+1} of ${audio.length})… ${Math.round(q*100)}%`))}}
     catch(err){failed.push(`${f.name}: ${err.message}`);audio[i]=null}}
-  const songs=audio.filter(Boolean);
-  if(relink&&songs.length){
-    const{file:f,src}=songs[0];await ensureCur();setSong(f,src);await dbPut('audio',DISC.cur,f);await metaReady();syncCur();saveDisc();renderSongs();changed();
-    flash(`Added the audio back to ${S.title||'this song'}.`);analyzeSong();return}
+  let songs=audio.filter(Boolean);
+  const back=songs.filter(r=>r.relink);songs=songs.filter(r=>!r.relink);
+  for(const{file:f,src,relink:id}of back){await dbPut('audio',id,f);const s=DISC.songs.find(x=>x.id===id);s.mp3=true;s.dur=await audioDur(f);
+    if(id===DISC.cur){setSong(f,src);analyzeSong()}else{const p=await dbGet('proj',id);if(p){p.songSrc=src;p.songName=f.name;await dbPut('proj',id,p)}}}
+  if(back.length){saveDisc();renderSongs();changed();const t=DISC.songs.find(x=>x.id===back[0].relink)?.title;
+    flash(back.length>1?`Added the audio back to ${back.length} songs.`:`Added the audio back to ${t||'this song'}.`);if(!songs.length&&!pages.length&&!lyrs.length)return}
   if(failed.length){$('#bcres').textContent='Could not add '+failed.join('; ')+'.';if(!songs.length&&!pages.length){flash('Could not add '+failed[0]+'.');return}}
   let added=0;const usedLy=new Set(),tgt=VIEW==='songs'?discOf(DISC.view):ctxDisc();
   if(songs.length){
@@ -4728,11 +4737,11 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
     if(!blank)await ensureCur();else await stashCur();
     // One song and one lyrics or subtitle file picked together belong together, whatever their names.
     const alone=songs.length===1&&lyrs.length===1?lyrs[0]:null;
-    const rows=[];for(const{file:f,path,cues,pic,src}of songs){const t=await readTags(f);if(!t.pic&&pic)t.pic=pic;const stem=stemOf(f.name),parts=stem.split(' - ');
+    const rows=[];for(const{file:f,path,cues,pic,src,chose}of songs){const t=await readTags(f);if(!t.pic&&pic)t.pic=pic;const stem=stemOf(f.name),parts=stem.split(' - ');
       // Bandcamp names files "Artist - Album - 01 Title.mp3"; folders often use "01 Title.mp3".
       const m=parts[parts.length-1].match(/^(\d{1,3})[\s._-]+(.*)$/);
       const r={file:f,dir:dirOf(path),stem,title:t.title||(m?m[2]:parts[parts.length-1]).trim(),artist:t.artist||(parts.length>1?parts[0].trim():''),album:t.album||(parts.length>2?parts[1].trim():'')||(dirOf(path).split('/').pop()||'').replace(/\s*\[[^\]]*\]$/,'').trim(),
-        src,trk:t.trk||(m?+m[1]:0),lyrics:cleanLyrics(t.lyrics),dur:await audioDur(f),pic:t.pic};
+        src,chose:!!chose,trk:t.trk||(m?+m[1]:0),lyrics:cleanLyrics(t.lyrics),dur:await audioDur(f),pic:t.pic};
       // A lyrics file next to the song: same name, or named after its title. .lrc brings timing too.
       // Subtitle files are often named like Song.en.srt.
       const ls=l=>SUBEXT.test(l.path)?stemOf(l.path).replace(/\.[a-z]{2,3}(-[a-z0-9]+)?$/i,''):stemOf(l.path);
@@ -4755,7 +4764,12 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
     let dup=0,first=null;
     // A song that's already in the list is added again as a copy: that's how one song gets two looks.
     for(const r of rows){if(DISC.songs.some(s=>normT(s.title)===normT(r.title)&&normT(s.artist)===normT(r.artist)&&Math.abs((s.dur||0)-r.dur)<1))dup++;
-      const p=freshProj(r,r.img,r.cols);p.songSrc=r.src||'';if(r.lrc){const{pairs,...lr}=r.lrc;Object.assign(p,lr);if(pairs&&(+p.look?.lines||5)%2)p.look={...p.look,lines:4}}
+      const p=freshProj(r,r.img,r.cols);p.songSrc=r.src||'';
+      // A picture picked from the video, while the current look already has a background: ask before replacing it.
+      if(r.chose&&r.img.front&&p.img.bg&&p.img.bg!==r.img.front&&await askChoice({title:'Replace the background?',noCancel:true,
+        body:'<p>This song already has a background from the current look. The picture you picked would replace it, and set the colors.</p>',
+        options:[{label:'Keep current',value:false},{label:'Replace it',value:true,pri:true}]})){p.img.bg=p.img.title=r.img.front;Object.assign(p.look,await artColors(r.img.front)||{})}
+      if(r.lrc){const{pairs,...lr}=r.lrc;Object.assign(p,lr);if(pairs&&(+p.look?.lines||5)%2)p.look={...p.look,lines:4}}
       const s={id:newId(),title:r.title,artist:r.artist,album:r.album,trk:r.trk,dur:r.dur,mp3:true,lyr:!!r.lyrics,lines:r.lyrics?r.lyrics.split('\n').filter(l=>l.trim()).length:0,
         timed:r.lrc?r.lrc.times.filter(t=>t&&t[0]!=null).length:0};
       await dbPut('audio',s.id,r.file);await dbPut('proj',s.id,p);DISC.songs.push(s);if(tgt)tgt.tracks.push(s.id);added++;first=first||s.id}

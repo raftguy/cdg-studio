@@ -435,8 +435,10 @@ def test_reopened_project_gets_its_video_audio_back(editor, browser, media, tmp_
     b.wait_for_function("document.querySelector('#lyr').value !== ''")
     open_project(b, str(proj))
     assert 'pick "subs.mkv"' in b.text_content("#flash")
-    tab(b, "lyrics")
-    assert b.is_visible("#addaudio")
+    # The song is on the list right away, waiting for its audio.
+    b.click("#navsongs")
+    b.wait_for_selector("#songspage label[data-sfor]")
+    assert b.locator("#songspage label[data-sfor]").count() == 1
     b.set_input_files("#addsongs", str(media / "subs.mkv"))
     b.wait_for_function("document.querySelector('#flash').textContent.startsWith('Added the audio back')", timeout=60000)
     assert b.text_content("#songname").endswith(".mp3")
@@ -445,3 +447,29 @@ def test_reopened_project_gets_its_video_audio_back(editor, browser, media, tmp_
     assert "Last screen" in b.input_value("#lyr")
     ctx.close()
     assert not errors, errors
+
+
+def test_picked_frame_can_replace_the_current_background(editor, media):
+    add_songs(editor, media / "subs.mkv")
+    before = editor.evaluate("JSON.parse(localStorage.getItem('cdg-studio-disc')).songs.length")
+    # Give the current look a background, then add a video and pick one of its frames.
+    tab(editor, "look")
+    editor.set_input_files("#f-bg", str(media / "cover.jpg"))
+    editor.wait_for_selector("#bgimg.has", state="attached")
+    editor.set_input_files("#addsongs", str(media / "picture.webm"))
+    editor.wait_for_selector("#optdlg[open] .vpick button")
+    editor.click("#optdlg .vpick button >> nth=0")
+    editor.wait_for_selector("#optdlg[open] #optmore button")
+    assert editor.text_content("#opth") == "Replace the background?"
+    editor.click("#optmore button.pri")
+    editor.wait_for_function("/^Added/.test(document.querySelector('#flash').textContent)", timeout=60000)
+    assert editor.evaluate("JSON.parse(localStorage.getItem('cdg-studio-disc')).songs.length") == before + 1
+
+
+def test_look_background_from_a_video(editor, media):
+    tab(editor, "look")
+    editor.set_input_files("#f-bg", str(media / "picture.webm"))
+    editor.wait_for_selector("#optdlg[open] .vpick button")
+    editor.click("#optdlg .vpick button >> nth=1")
+    editor.wait_for_selector("#bgimg.has", state="attached")
+    assert editor.text_content("#bgpick") == "Change image"
