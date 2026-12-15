@@ -39,6 +39,7 @@ input.tg:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <style>
 header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px max(16px,3vw);border-bottom:1px solid var(--ln)}
 header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:center;gap:10px}
+#pname{border-color:transparent;background:none;color:var(--mut);font-weight:500;padding:0 8px;max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:44px}#pname:hover{color:var(--ink);background:var(--pan)}
 .logo{flex:none;display:block}.plus{color:var(--acc)}
 .hsp{flex:1}
 #navsongs{border-color:transparent;background:none}#navsongs:hover{background:var(--pan)}#navsongs[aria-pressed=true]{background:var(--pan);font-weight:700}
@@ -58,7 +59,7 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .lnk{border:0;background:none;color:var(--acc);padding:0 8px;gap:4px}.lnk:hover{text-decoration:underline}
 #projmenu{position:relative}#projmenu>summary{list-style:none}#projmenu>summary::-webkit-details-marker{display:none}#projmenu[open]>summary{border-color:var(--ink)}#projmenu[open] .chev{transform:rotate(180deg)}
 .pmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;display:grid;gap:2px;min-width:190px;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:8px;box-shadow:0 18px 40px -18px #0008}
-.pmenu button,.pmenu .btn{border-color:transparent;justify-content:flex-start}.pmenu button:hover,.pmenu .btn:hover{background:var(--pan);border-color:transparent}
+.pmenu button,.pmenu .btn{border-color:transparent;justify-content:flex-start;text-align:left;white-space:nowrap}.pmenu{min-width:220px}.pmh{display:none;margin:2px 10px 6px;font-size:13px;color:var(--mut);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmenu button:hover,.pmenu .btn:hover{background:var(--pan);border-color:transparent}
 #songspage{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);grid-template-areas:'nav nav' 'main side';gap:20px 28px;padding:24px max(16px,3vw);max-width:1400px;margin:0 auto;align-items:start}
 @media(max-width:900px){#songspage{grid-template-columns:minmax(0,1fr);grid-template-areas:'nav' 'main' 'side'}}
 #songspage h2{font-size:26px;margin:0 0 10px;line-height:1.2}
@@ -103,7 +104,7 @@ details.card.grp{border:0;padding:4px 18px}details.card .gt{font-size:16px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:20px max(16px,3vw);max-width:1400px;margin:0 auto}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){header{padding:10px 16px;gap:8px 10px}header h1{font-size:18px;flex:1;margin:0}.logo{width:24px;height:24px}
+@media(max-width:600px){header{padding:10px 16px;gap:8px 10px}header h1{font-size:18px;flex:0 1 auto;margin:0}#pname{display:none!important}.pmenu .pmh:not([hidden]){display:block!important}#navsongs{padding:0 8px}#projmenu{order:3}#projmenu>summary{padding:0 10px}.logo{width:24px;height:24px}
   .hsp{display:none}.swrap{order:5;flex:1 1 100%}#songsw{width:100%}#swof,#swartist{display:none}#songsw b{flex:1;text-align:left}#songspage{padding:14px 12px;gap:16px}#songspage h2{font-size:22px}
   header .btn,header button{min-height:40px;padding:0 12px}.wide{display:none}
   main{padding:12px 12px;gap:14px}.tv{border-radius:16px}
@@ -112,13 +113,17 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 </style>
 <header>
   <h1><svg class="logo" viewBox="0 0 12 12" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--acc)" d="M4 0h4v1h-4zM2 1h8v1h-8zM1 2h2v1h-2zM5 2h6v1h-6zM1 3h1v1h-1zM3 3h8v1h-8zM0 4h2v1h-2zM3 4h9v1h-9zM0 5h5v1h-5zM7 5h5v1h-5zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h12v1h-12zM1 8h10v1h-10zM1 9h10v1h-10zM2 10h8v1h-8zM4 11h4v1h-4z"/><path fill="#ffd23f" d="M3 2h2v1h-2zM2 3h1v1h-1zM2 4h1v1h-1z"/><path fill="var(--bg)" d="M5 5h2v1h-2zM5 6h2v1h-2z"/></svg><span>CD<span class="plus">+</span>G Studio</span></h1>
+  <button type="button" id="pname" title="Rename this project" hidden></button>
   <button id="navsongs" type="button" aria-pressed="false">Songs</button>
   <div class="swrap"><button id="songsw" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="songmenu"><span class="trk" id="swnum" hidden></span><b id="swtitle"></b><span id="swartist"></span><span id="swof"></span><svg class="ic chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div id="songmenu" hidden></div></div>
   <span class="hsp"></span><span id="songname" hidden>No song loaded</span>
   <details id="projmenu"><summary class="btn">Project<svg class="ic chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pmenu">
-    <button id="saveproj" type="button">Save project</button>
-    <label class="btn" for="proj">Open project</label><input id="proj" type="file" accept=".json,application/json"></div></details>
+    <p class="pmh" id="pmname" hidden></p>
+    <button id="saveall" type="button">Save everything…</button>
+    <button id="saveproj" type="button">Save this song</button>
+    <label class="btn" for="proj">Open project</label><input id="proj" type="file" accept=".zip,.json,application/zip,application/json">
+    <button id="renproj" type="button">Rename project…</button></div></details>
 </header>
 <dialog id="pickdlg" aria-labelledby="pkh">
   <div class="pkhead"><h2 id="pkh">Pick a color from the image</h2><button type="button" class="pri" id="pkx">Done</button></div>
@@ -3087,11 +3092,52 @@ $('#song').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)ret
 au.addEventListener('loadedmetadata',()=>{need=true;TL=null;ENC=null;renderPub();discSoon()});
 au.addEventListener('play',()=>need=true);au.addEventListener('pause',()=>need=true);
 $('#proj').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  if(/\.zip$/i.test(f.name)||f.type==='application/zip'){e.target.value='';$('#projmenu').open=false;await openAll(f);return}
   try{const o=JSON.parse(await f.text());if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');
     // With several songs on the list, an opened project joins it instead of replacing the current song.
     if(DISC.songs.length){await stashCur();const s={id:newId(),title:String(o.title||''),artist:String(o.artist||''),dur:0,trk:0,album:''};DISC.songs.push(s);DISC.cur=s.id;setSong(null)}
     loadProj(o);if(DISC.cur)discSoon();showSongs(false)}catch(err){flash('Could not open that file: '+err.message)}e.target.value=''});
 $('#saveproj').addEventListener('click',()=>saveFile(baseName()+' (CD+G project).json',JSON.stringify(proj(),null,1)));
+/* ---------- the whole project: every song, its audio, and the discs, in one named .zip ---------- */
+const PDEF='My CD+G songs',pName=()=>DISC.name||PDEF;
+function paintPName(){const b=$('#pname');b.hidden=!DISC.songs.length;$('#pmname').hidden=b.hidden;$('#pmname').textContent='Project: '+pName();b.textContent=pName();b.setAttribute('aria-label',`Project: ${pName()}. Rename`)}
+function renameProj(){dlg(`<h2 id="sdlgh">Name this project</h2><label class="f">Project name<input type="text" id="pnin" value="${esc(pName())}" autocomplete="off"></label><p class="help">It names the file when you use Save everything.</p><div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Save</button></div>`,
+  (v,g)=>{const t=g.querySelector('#pnin').value.trim();if(v==='yes'&&t){DISC.name=t;saveDisc();paintPName()}},g=>{const i=g.querySelector('#pnin');i.select();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();g.querySelector('button.pri').click()}})})}
+$('#pname').addEventListener('click',renameProj);$('#renproj').addEventListener('click',renameProj);
+async function saveAll(name){await stashCur();const files=[],songs=DISC.songs;
+  const meta={app:'CD+G Studio',kind:'library',v:1,name,songs:songs.map(s=>({...s})),discs:DISC.discs,view:DISC.view,cur:DISC.cur};
+  for(const[i,s]of songs.entries()){flash(`Packing ${i+1} of ${songs.length}: ${s.title||'Untitled'}…`);
+    const p=s.id===DISC.cur?proj():((await dbGet('proj',s.id))||freshProj(s)),a=await dbGet('audio',s.id);
+    files.push({name:s.id+'.json',data:new TextEncoder().encode(JSON.stringify(p))});if(a)files.push({name:s.id+'.mp3',data:new Uint8Array(await a.arrayBuffer())})}
+  files.unshift({name:'project.json',data:new TextEncoder().encode(JSON.stringify(meta,null,1))});
+  await saveFile(cleanName(name).trim()+' (CD+G Studio).zip',zip(files))}
+$('#saveall').addEventListener('click',async()=>{if(!DISC.songs.length){await ensureCur()}
+  let mb=0;for(const s of DISC.songs){const a=await dbGet('audio',s.id);if(a)mb+=a.size/1048576}
+  const n=DISC.songs.length,dn=DISC.discs.length;
+  dlg(`<h2 id="sdlgh">Save everything</h2><label class="f">Project name<input type="text" id="pnin" value="${esc(pName())}" autocomplete="off"></label>
+    <p class="help">One file with ${n} song${n===1?'':'s'}${dn?` and ${dn} disc${dn===1?'':'s'}`:''}: lyrics, timing, looks, pictures and the audio. About ${Math.max(1,Math.round(mb))} MB. Open it with Open project, on this computer or another.</p>
+    <div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Save</button></div>`,
+    async(v,g)=>{if(v!=='yes')return;const t=g.querySelector('#pnin').value.trim()||PDEF;DISC.name=t;saveDisc();paintPName();
+      try{await saveAll(t)}catch(e){flash('Could not save everything: '+e.message)}},
+    g=>{const i=g.querySelector('#pnin');i.select();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();g.querySelector('button.pri').click()}})})});
+// Open a saved project: replace what's here, or add its songs and discs to it.
+async function openAll(f){let ents;try{ents=await unzip(f)}catch(e){flash('Could not open that file: '+e.message);return}
+  const by=new Map(ents.map(e=>[e.name,e])),pj=by.get('project.json');
+  if(!pj){flash("That .zip isn't a saved CD+G Studio project. To add songs from it, use Add songs.");return}
+  let meta;try{meta=JSON.parse(await (await pj.file('application/json')).text());if(meta.kind!=='library'||!Array.isArray(meta.songs))throw 0}catch(e){flash("That project file looks damaged.");return}
+  const n=meta.songs.length,dn=(meta.discs||[]).length,here=DISC.songs.length;
+  const go=async mode=>{const idm=new Map();if(mode==='replace'){for(const s of DISC.songs)await dbDel(s.id);DISC.songs=[];DISC.discs=[];DISC.cur=null;DISC.ctx=null;DISC.name=meta.name||PDEF}
+    for(const[i,s0]of meta.songs.entries()){if(!s0||typeof s0.id!=='string')continue;flash(`Opening ${i+1} of ${n}: ${s0.title||'Untitled'}…`);
+      const id=mode==='replace'?s0.id:newId();idm.set(s0.id,id);let p=null;try{p=JSON.parse(await (await by.get(s0.id+'.json').file('application/json')).text())}catch(e){}
+      const am=by.get(s0.id+'.mp3');if(am)await dbPut('audio',id,await am.file('audio/mpeg').then(x=>new File([x],(p&&p.songName)||((s0.title||'song')+'.mp3'),{type:'audio/mpeg'})));
+      if(p)await dbPut('proj',id,p);DISC.songs.push({...s0,id,mp3:!!am})}
+    for(const d of meta.discs||[]){if(!d||!Array.isArray(d.tracks))continue;const nd={id:mode==='replace'&&typeof d.id==='string'?d.id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:mode==='replace'?String(d.name||'Disc'):discName(String(d.name||'Disc')),tracks:d.tracks.map(t=>idm.get(t)).filter(Boolean)};DISC.discs.push(nd)}
+    DISC.view=mode==='replace'&&discOf(meta.view)?meta.view:'all';saveDisc();paintPName();
+    const first=mode==='replace'?(idm.get(meta.cur)||DISC.songs[0]?.id):null;if(first){DISC.cur=null;await openSong(first)}
+    showSongs(true);flash(mode==='replace'?`Opened ${pName()}: ${n} song${n===1?'':'s'}${dn?`, ${dn} disc${dn===1?'':'s'}`:''}.`:`Added ${n} song${n===1?'':'s'}${dn?` and ${dn} disc${dn===1?'':'s'}`:''} from ${meta.name||'that project'}.`)};
+  if(!here){await go('replace');return}
+  dlg(`<h2 id="sdlgh">Open “${esc(meta.name||'project')}”?</h2><p>It has ${n} song${n===1?'':'s'}${dn?` and ${dn} disc${dn===1?'':'s'}`:''}. You have ${here} song${here===1?'':'s'} here now.</p><p><b>Replace</b> deletes the songs and discs here first; save them with Save everything if you want to keep them. <b>Add to mine</b> keeps them and adds these.</p>
+    <div class="row"><button type="button" value="no">Cancel</button><button type="button" value="add">Add to mine</button><button type="button" class="pri" value="replace">Replace</button></div>`,v=>{if(v==='add'||v==='replace')go(v)})}
 let lt=0;$('#lyr').addEventListener('input',e=>{clearTimeout(lt);lt=setTimeout(()=>{$('#sampnote').hidden=true;setLyrics(e.target.value,true)},400)});
 $('#play').addEventListener('click',e=>{clk.playing?clk.pause():clk.play();e.currentTarget.blur()});
 $('#back').addEventListener('click',e=>{clk.seek(clk.t-5);e.currentTarget.blur()});
@@ -4306,7 +4352,7 @@ function discChips(list,lead=''){if(!list.length)return '';const nm=x=>esc(x.d.n
 function renderNav(){const nav=$('#dnav'),n=DISC.songs.length;nav.hidden=!(n>1||DISC.discs.length);if(nav.hidden)return;
   const p=(id,lab,cnt,ic='')=>`<button type="button" class="dpill" data-dview="${id}"${DISC.view===id?' aria-current="true"':''}>${ic}${esc(lab)}<span class="n">${cnt}</span></button>`;
   nav.innerHTML=p('all','All songs',n)+(DISC.discs.length?'<span class="dsep" aria-hidden="true"></span>':'')+DISC.discs.map(d=>p(d.id,d.name,d.tracks.length,'<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>')).join('')+`<button type="button" class="dpill new" id="newdisc"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> New disc</button>`}
-function renderSongs(){const box=$('#songs');if(!box)return;syncCur();if(DISC.view!=='all'&&!discOf(DISC.view))DISC.view='all';
+function renderSongs(){const box=$('#songs');if(!box)return;syncCur();paintPName();if(DISC.view!=='all'&&!discOf(DISC.view))DISC.view='all';
   const d=discOf(DISC.view),n=DISC.songs.length;renderNav();closeMore();
   $('#sph').textContent=d?d.name:n>1||DISC.discs.length?'All songs':n?'Your song':'Songs';$('#drename').hidden=!d;
   $('#sphsub').textContent=d?`${d.tracks.length} track${d.tracks.length===1?'':'s'} · ${mmss(discSecs(d))} of about 79:30`:n>1?`${n} songs · set up once, used on any disc`:'';
