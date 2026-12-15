@@ -65,7 +65,10 @@ def cdg(editor):
     assert name == "Test Artist - Test Song.zip"
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         assert z.testzip() is None                      # the editor's own zip writer, CRCs included
-        assert z.namelist() == ["Test Artist - Test Song.cdg"]   # no MP3 loaded
+        # No MP3 loaded; the song's own .json rides along so the download can be opened again.
+        assert z.namelist() == ["Test Artist - Test Song.cdg", "Test Artist - Test Song (CD+G Studio).json"]
+        song = json.loads(z.read("Test Artist - Test Song (CD+G Studio).json"))
+        assert song["title"] == "Test Song" and song["times"]
         return z.read("Test Artist - Test Song.cdg")
 
 

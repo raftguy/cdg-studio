@@ -3257,10 +3257,11 @@ au.addEventListener('loadedmetadata',()=>{need=true;TL=null;ENC=null;renderPub()
 au.addEventListener('play',()=>need=true);au.addEventListener('pause',()=>need=true);
 $('#proj').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
   if(/\.zip$/i.test(f.name)||f.type==='application/zip'){e.target.value='';$('#projmenu').open=false;await openAll(f);return}
-  try{const o=JSON.parse(await f.text());if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');
-    // With several songs on the list, an opened project joins it instead of replacing the current song.
-    if(DISC.songs.length){await stashCur();const s={id:newId(),title:String(o.title||''),artist:String(o.artist||''),dur:0,trk:0,album:''};DISC.songs.push(s);DISC.cur=s.id;setSong(null)}
-    loadProj(o);showSongs(false);if(DISC.cur)discSoon();else await ensureCur();renderSongs()}catch(err){flash('Could not open that file: '+err.message)}e.target.value=''});
+  try{const o=JSON.parse(await f.text());if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');await openSongJSON(o)}catch(err){flash('Could not open that file: '+err.message)}e.target.value=''});
+// One song's saved .json (no audio in it). With songs on the list it joins them as a new song; either way it's on the list right away.
+async function openSongJSON(o){
+  if(DISC.songs.length){await stashCur();const s={id:newId(),title:String(o.title||''),artist:String(o.artist||''),dur:0,trk:0,album:''};DISC.songs.push(s);DISC.cur=s.id;setSong(null)}
+  loadProj(o);showSongs(false);if(DISC.cur)discSoon();else await ensureCur();renderSongs()}
 $('#saveproj').addEventListener('click',()=>saveFile(baseName()+' (CD+G project).json',JSON.stringify(proj(),null,1)));
 /* ---------- the whole project: every song, its audio, and the discs, in one named .zip ---------- */
 const PDEF='My CD+G songs',pName=()=>DISC.name||PDEF;
@@ -3287,7 +3288,8 @@ $('#saveall').addEventListener('click',async()=>{if(!DISC.songs.length){await en
 // Open a saved project: replace what's here, or add its songs and discs to it.
 async function openAll(f){let ents;try{ents=await unzip(f)}catch(e){flash('Could not open that file: '+e.message);return}
   const by=new Map(ents.map(e=>[e.name,e])),pj=by.get('project.json');
-  if(!pj){flash("That .zip isn't a saved CD+G Studio project. To add songs from it, use Add songs.");return}
+  // A song download (or any .zip of songs) is added to your songs, with its timing if it has it.
+  if(!pj){if(ents.some(e=>AUDIO_RE.test(e.name)))return addFiles([f]);flash("That .zip isn't a saved CD+G Studio project or a song download.");return}
   let meta;try{meta=JSON.parse(await (await pj.file('application/json')).text());if(meta.kind!=='library'||!Array.isArray(meta.songs))throw 0}catch(e){flash("That project file looks damaged.");return}
   const n=meta.songs.length,dn=(meta.discs||[]).length,here=DISC.songs.length;
   const go=async mode=>{const idm=new Map();if(mode==='replace'){for(const s of DISC.songs)await dbDel(s.id);DISC.songs=[];DISC.discs=[];DISC.cur=null;DISC.ctx=null;DISC.name=meta.name||PDEF}
@@ -3440,11 +3442,15 @@ $('#preslist').addEventListener('keydown',e=>{const o=[...$$('#preslist [data-p]
 document.addEventListener('click',e=>{if(!$('#preslist').hidden&&!e.target.closest('.pdd'))presetMenu(false)});
 $('#artcol').addEventListener('click',async()=>{const u=S.img.title||S.img.bg;if(!u){flash('Add a background or title image first.');return}
   const k=await artColors(u);if(k){Object.assign(S.look,k);lookChanged();flash('Colors picked from your '+(S.img.title?'title':'background')+' image.')}});
+// Song downloads carry the song's lyrics, timing and look too, so Add songs or Open project can
+// bring the song back with its timing. Karaoke players and the burn helpers only read the .mp3 and .cdg.
+const PJSUF=' (CD+G Studio).json',songJSON=stem=>({name:stem+PJSUF,data:new TextEncoder().encode(JSON.stringify(proj()))});
+const isSongProj=o=>!!o&&typeof o.lyrics==='string'&&Array.isArray(o.times)&&o.kind!=='library';
 async function outFiles(){const E=getENC(),files=[{name:baseName()+'.cdg',data:E.bytes}];
   if(S.song)files.push({name:baseName()+'.mp3',data:new Uint8Array(await S.song.arrayBuffer())});
   renderChecks();$('#outinfo').textContent=`CD+G track: ${fmt(E.dur)}, ${(E.bytes.length/1048576).toFixed(1)} MB.`;return files}
 $('#dlzip').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;
-  try{const dest=await pickDest(baseName()+'.zip');if(dest!==false&&await saveFile(baseName()+'.zip',zip(await outFiles()),dest)){exported=true;stepTicks();celebrate()}}catch(err){flash('Could not build the file: '+err.message)}
+  try{const dest=await pickDest(baseName()+'.zip');if(dest!==false&&await saveFile(baseName()+'.zip',zip([...await outFiles(),songJSON(baseName())]),dest)){exported=true;stepTicks();celebrate()}}catch(err){flash('Could not build the file: '+err.message)}
   btn.disabled=false});
 $('#dlsep').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;
   try{let dir=null;if(standalone()&&window.showDirectoryPicker){try{dir=await window.showDirectoryPicker({id:'cdg-downloads',mode:'readwrite'})}catch(e){if(e&&e.name==='AbortError'){flash('Save cancelled.');btn.disabled=false;return}}}
@@ -4885,7 +4891,10 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
   if(back.length){saveDisc();renderSongs();changed();const t=DISC.songs.find(x=>x.id===back[0].relink)?.title;
     flash(back.length>1?`Added the audio back to ${back.length} songs.`:`Added the audio back to ${t||'this song'}.`);if(!songs.length&&!pages.length&&!lyrs.length)return}
   if(failed.length){$('#bcres').textContent='Could not add '+failed.join('; ')+'.';if(!songs.length&&!pages.length){flash('Could not add '+failed[0]+'.');return}}
-  let added=0;const usedLy=new Set(),tgt=VIEW==='songs'?discOf(DISC.view):ctxDisc();
+  // Saved songs (.json from a song download or Save this song) bring their lyrics, timing and look.
+  const projs=[];for(const p of pages)if(/\.json$/i.test(p.file.name)){try{const o=JSON.parse(await p.file.text());if(isSongProj(o))projs.push({...p,o})}catch(e){}}
+  const pstem=x=>stemOf(x.path).replace(/ \((CD\+G Studio|CD\+G project)\)$/i,'').toLowerCase();
+  let added=0,withPj=0;const usedLy=new Set(),tgt=VIEW==='songs'?discOf(DISC.view):ctxDisc();
   if(songs.length){
     const blank=!DISC.cur&&!S.song&&(S.lyrics===SAMPLE||!S.lyrics.trim());
     if(!blank)await ensureCur();else await stashCur();
@@ -4896,17 +4905,20 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
       const m=parts[parts.length-1].match(/^(\d{1,3})[\s._-]+(.*)$/);
       const r={file:f,dir:dirOf(path),stem,title:t.title||(m?m[2]:parts[parts.length-1]).trim(),artist:t.artist||(parts.length>1?parts[0].trim():''),album:t.album||(parts.length>2?parts[1].trim():'')||(dirOf(path).split('/').pop()||'').replace(/\s*\[[^\]]*\]$/,'').trim(),
         src,chose:!!chose,trk:t.trk||(m?+m[1]:0),lyrics:cleanLyrics(t.lyrics),dur:await audioDur(f),pic:t.pic};
+      // A saved song with the same name (or the same title and artist) next to it.
+      const pj=projs.find(x=>!x.used&&dirOf(x.path)===r.dir&&pstem(x)===stem.toLowerCase())||projs.find(x=>!x.used&&dirOf(x.path)===r.dir&&x.o.title&&normT(x.o.title)===normT(r.title)&&normT(x.o.artist||'')===normT(r.artist));
+      if(pj){pj.used=true;r.pj=pj.o;r.lyrics=pj.o.lyrics;if(pj.o.title)r.title=String(pj.o.title);if(pj.o.artist)r.artist=String(pj.o.artist)}
       // A lyrics file next to the song: same name, or named after its title. .lrc brings timing too.
       // Subtitle files are often named like Song.en.srt.
       const ls=l=>SUBEXT.test(l.path)?stemOf(l.path).replace(/\.[a-z]{2,3}(-[a-z0-9]+)?$/i,''):stemOf(l.path);
       const mine=lyrs.filter(l=>l===alone||dirOf(l.path)===r.dir&&(ls(l).toLowerCase()===stem.toLowerCase()||normT(ls(l).replace(/^\d{1,3}[\s._-]+/,''))===normT(r.title)))
         .sort((a,b)=>(/\.lrc$/i.test(b.path)||SUBEXT.test(b.path)?1:0)-(/\.lrc$/i.test(a.path)||SUBEXT.test(a.path)?1:0));
-      for(const l of mine){const txt=await l.file.text();
+      if(!r.pj)for(const l of mine){const txt=await l.file.text();
         if(/\.lrc$/i.test(l.path)){const p=lrcProj(txt);if(p){r.lrc=p;r.lyrics=p.lyrics;usedLy.add(l);break}}
         else if(SUBEXT.test(l.path)){const SL=await subLines(SUB.parse(l.path,txt),false),p=SL&&linesProj(SL);if(p){r.lrc=p;r.lyrics=p.lyrics;usedLy.add(l);break}}
         else if(txt.trim()){r.lyrics=cleanLyrics(txt);usedLy.add(l);break}}
       // A video's own subtitle track, when nothing better came with it.
-      if(!r.lrc&&cues){const SL=await subLines(cues,false),p=SL&&linesProj(SL);if(p){r.lrc=p;r.lyrics=p.lyrics}}
+      if(!r.lrc&&!r.pj&&cues){const SL=await subLines(cues,false),p=SL&&linesProj(SL);if(p){r.lrc=p;r.lyrics=p.lyrics}}
       rows.push(r)}
     // Pictures: each folder's own cover (and back), else the picture inside the song file.
     const art=new Map(),urls=new Map(),url=b=>b?(urls.get(b)||urls.set(b,new Promise(r=>{imgFromFile(b,r,false);setTimeout(()=>r(null),5000)})).get(b)):null;
@@ -4918,18 +4930,21 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
     let dup=0,first=null;
     // A song that's already in the list is added again as a copy: that's how one song gets two looks.
     for(const r of rows){if(DISC.songs.some(s=>normT(s.title)===normT(r.title)&&normT(s.artist)===normT(r.artist)&&Math.abs((s.dur||0)-r.dur)<1))dup++;
-      const p=freshProj(r,r.img,r.cols);p.songSrc=r.src||'';
-      if(r.lrc){const{pairs,...lr}=r.lrc;Object.assign(p,lr);if(pairs&&(+p.look?.lines||5)%2)p.look={...p.look,lines:4}}
+      const p=r.pj?{...r.pj,songName:r.file.name,songSrc:r.src||''}:freshProj(r,r.img,r.cols);if(!r.pj)p.songSrc=r.src||'';
+      if(r.lrc&&!r.pj){const{pairs,...lr}=r.lrc;Object.assign(p,lr);if(pairs&&(+p.look?.lines||5)%2)p.look={...p.look,lines:4}}if(r.pj)withPj++;
+      const tm=r.pj?r.pj.times:r.lrc?r.lrc.times:[];
       const s={id:newId(),title:r.title,artist:r.artist,album:r.album,trk:r.trk,dur:r.dur,mp3:true,lyr:!!r.lyrics,lines:r.lyrics?r.lyrics.split('\n').filter(l=>l.trim()).length:0,
-        timed:r.lrc?r.lrc.times.filter(t=>t&&t[0]!=null).length:0};
+        timed:tm.filter(t=>t&&t[0]!=null).length};
       await dbPut('audio',s.id,r.file);await dbPut('proj',s.id,p);DISC.songs.push(s);if(tgt)tgt.tracks.push(s.id);added++;first=first||s.id}
     saveDisc();
     if(blank&&first)await openSong(first);
     if(blank&&first&&added===1&&VIEW==='songs')goStep(S.lyrics.trim()&&S.lyrics!==SAMPLE?'timing':'lyrics');
     renderSongs();
-    const withLy=rows.filter(r=>r.lyrics).length,timed=rows.filter(r=>r.lrc).length,pics=new Set(rows.map(r=>r.img.front).filter(Boolean)).size;
-    flash(`Added ${added} song${added===1?'':'s'}${tgt?' to '+tgt.name:''}${dup?` (${dup} ${dup===1?'was':'were'} already in your songs, so ${dup===1?'it is a copy':'they are copies'})`:''}.${withLy?` ${withLy} came with lyrics${timed?` (${timed} already timed)`:''}.`:''}${pics?` Found ${pics>1?pics+' album covers':'the album cover'}.`:''}`)}
-  for(const{file:f}of pages){const info=parseBC(await f.text());if(info)await applyBC(info);else if(!songs.length)flash(`${f.name} doesn't look like a Bandcamp album or track page.`)}
+    const withLy=rows.filter(r=>r.lyrics&&!r.pj).length,timed=rows.filter(r=>r.lrc&&!r.pj).length,pics=new Set(rows.filter(r=>!r.pj).map(r=>r.img.front).filter(Boolean)).size;
+    flash(`Added ${added} song${added===1?'':'s'}${tgt?' to '+tgt.name:''}${dup?` (${dup} ${dup===1?'was':'were'} already in your songs, so ${dup===1?'it is a copy':'they are copies'})`:''}.${withLy?` ${withLy} came with lyrics${timed?` (${timed} already timed)`:''}.`:''}${withPj?` ${withPj===added?(added===1?'It':'They'):withPj} came with ${withPj===1?'its':'their'} lyrics, timing and look.`:''}${pics?` Found ${pics>1?pics+' album covers':'the album cover'}.`:''}`)}
+  // A saved song with no audio beside it opens on its own, as Open project would.
+  for(const x of projs)if(!x.used){await openSongJSON(x.o);added++}
+  for(const{file:f}of pages){if(projs.some(x=>x.file===f))continue;const info=parseBC(await f.text());if(info)await applyBC(info);else if(!songs.length)flash(`${f.name} doesn't look like a Bandcamp album or track page.`)}
   // Leftover .txt/.json files may be what the lyrics bookmark copied.
   for(const l of lyrs)if(!usedLy.has(l)&&/\.txt$/i.test(l.path)){const info=parseBC(await l.file.text());if(info)await applyBC(info)}
   const bad=discIssues(tgt).find(i=>i[0]==='bad');if(added&&bad)setTimeout(()=>flash(bad[1]),3600)}
@@ -4945,7 +4960,7 @@ async function buildZip(ids,name,numbered,info,btn){if(!ids.length)return;
       await openSong(id);await metaReady();if(!S.song){skip.push(s.title);continue}
       if(!getTL().info.some(Boolean))skip.push(s.title+' (no timed lyrics)');
       let stem=(numbered?p2(i+1)+' ':'')+baseName();if(!numbered){let k=2,b=stem;while(used.has(stem.toLowerCase()))stem=`${b} (${k++})`;used.add(stem.toLowerCase())}
-      files.push({name:stem+'.cdg',data:getENC().bytes},{name:stem+'.mp3',data:new Uint8Array(await S.song.arrayBuffer())});
+      files.push({name:stem+'.cdg',data:getENC().bytes},{name:stem+'.mp3',data:new Uint8Array(await S.song.arrayBuffer())},songJSON(stem));
       await new Promise(r=>setTimeout(r,0))}
     if(back)await openSong(back);[DISC.ctx,DISC.ctxPos]=bctx;saveDisc();paintSw();
     if(files.length)await saveFile(name+'.zip',zip(files),dest);
