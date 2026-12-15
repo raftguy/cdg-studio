@@ -563,7 +563,9 @@ textarea.bcpaste{min-height:64px}
       <label class="f">Lines per screen<select id="nlines" class="sel"><option value="5">Up to 5</option><option value="4">Up to 4</option><option value="3">Up to 3</option><option value="2">Up to 2</option><option value="6">6, in close pairs</option></select></label>
       <p class="help">Even numbers keep paired lines (like Japanese over romaji) together.</p>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="roll"> Replace sung lines</label>
-      <p class="help">Each sung line is swapped for the next screen's line.</p>
+      <p class="help">Each sung line is swapped for the next screen's line. Paired lines are swapped together.</p>
+      <label class="f" id="dep-roll">Start replacing: <span id="rollwv"></span>
+        <input class="r" type="range" id="rollwait" min="0" max="100" step="10"></label>
       <p class="help note ov" id="ov-roll" hidden></p>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="instant"> Instant screens</label>
       <p class="help">Screens appear all at once instead of drawing in. A screen can have 4 colors in all, so pictures need the two-color switch that appears below.</p>
@@ -2101,7 +2103,15 @@ function rollNext(g){if(g._roll!==undefined)return g._roll;g._roll=null;
   if(S.look.instant&&!segBase(g)&&!segBase(n)&&cs(g.p)<=3&&cs(n.p)<=3)return null;
   return g._roll=n}
 // Times at which each line of a rolling screen is swapped (null: not swapped before the screen ends).
-const rollAt=(g,k)=>{const inf=getTL().info[g.p.lines[k]];if(!inf)return null;const t=inf.e+.05;return t<g.e-.05?t:null};
+// Paired lines (two lines of an even screen that start together, like Japanese over romaji) swap together,
+// once both are sung. Start replacing moves the swap from right away to just before the next screen is due.
+// A sung line (or pair) is cleared away first; its replacement is drawn then (right away) or later.
+const rollWord=v=>v<=0?'right away':v>=100?'as late as possible':v<50?'soon':v>50?'late':'halfway';
+const rollW=()=>Math.min(100,Math.max(0,+(S.look.rollWait??50)||0))/100;
+const rollOut=(g,k)=>{const T=getTL(),L=g.p.lines,inf=T.info[L[k]];if(!inf)return null;let e=inf.e;
+  if(L.length%2===0){const o=T.info[L[k^1]];if(o&&Math.abs(o.s-inf.s)<1)e=Math.max(e,o.e)}
+  e+=.05;return e<g.e-.05?e:null};
+const rollAt=(g,k)=>{const e=rollOut(g,k);if(e==null)return null;const t=e+Math.max(0,g.e-1.2-e)*rollW();return t<g.e-.05?t:null};
 function drawSeg(g,t,buf,wipe){
   if(g.kind==='title'||g.kind==='end'){const A=animPlan(g);
     if(A){let i=0;for(const f of A.plan){if(f.t<=t)i=f.i;else break}buf.set(A.bufs[i]);return}}
@@ -2110,8 +2120,8 @@ function drawSeg(g,t,buf,wipe){
   const T=getTL(),p=g.p,r0=rowStart(p.lines.length);
   p.lines.forEach((i,k)=>{const inf=T.info[i];paint(buf,inf?inf.rs:raster(S.lines[i].text),lineRow(r0,k,p.lines.length),TXT,wipe?inf:null,t,sungIdx(S.lines[i]),patOf(S.lines[i]),pcOf(S.lines[i]))});
   const nx=rollNext(g);
-  if(nx){const base=segBase(g);p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null||t<at)return;const row=lineRow(r0,k,p.lines.length),a=row*12*W,b=(row+2)*12*W;
-    if(base)buf.set(base.subarray(a,b),a);else buf.fill(BG,a,b);
+  if(nx){const base=segBase(g);p.lines.forEach((i,k)=>{const out=rollOut(g,k);if(out==null||t<out)return;const row=lineRow(r0,k,p.lines.length),a=row*12*W,b=(row+2)*12*W;
+    if(base)buf.set(base.subarray(a,b),a);else buf.fill(BG,a,b);const at=rollAt(g,k);if(at==null||t<at)return;
     const j=nx.p.lines[k],inf=T.info[j];paint(buf,inf?inf.rs:raster(S.lines[j].text),row,TXT,wipe?inf:null,t,sungIdx(S.lines[j]),patOf(S.lines[j]),pcOf(S.lines[j]))})}
   if(p.dots)drawDots(buf,dotsLeft(g,t),dotRow(g))}
 let scenePi=null;
@@ -2243,6 +2253,9 @@ function encode(){
       hp=hide?np.map((c,i)=>i<8&&i!==BG&&i!==TTL&&i<slots().base?np[BG]:c):np;
     if(!pal||hp.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,hp,0),r);add(g.s,'pre',palPk(31,hp,8),r);if(EG)for(const p of egPalPk(pal256(hp)))add(g.s,'pre',p,r);pal=hp}
     if(!segBase(g)&&!A&&!g._rolledIn){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG);smodel.fill(0)}
+    // After an instrumental break, its message goes first, so the new screen doesn't draw in around it.
+    {const pv=T.segs[r-1];if(g.kind==='page'&&pv?.kind==='inst'&&!g._rolledIn){const r0=rowStart(2),cl=new Uint8Array(W*H);setBase(cl,segBase(g));
+      for(const[a,b]of[[r0,r0+2],...(S.look.instStyle==='bar'?[[BARROW(),BARROW()+1]]:[])])diff(g.s,cl,r,null,a,b)}}
     diff(g.s,tg,r,rk);sdiff(g.s,A?null:segS(g),r,rk);
     if(hide){const key='rv'+r,rv=[palPk(30,np,0),...(EG?egPalPk(pal256(np)):[])];revealKey[g.p.pi]=key;cnt[key]=rv.length;for(const p of rv)add(g.s,'draw',p,r,key);pal=np}
     if(g.kind==='page'){
@@ -2253,7 +2266,8 @@ function encode(){
       if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,dotRow(g),dotRow(g)+1)}
       // Replace sung lines: draw the next screen's lines into place as these ones finish.
       const nx=rollNext(g);if(nx){nx._rolledIn=true;g.p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null)return;const row=lineRow(r0,k,g.p.lines.length),j=nx.p.lines[k];
-        drawSeg(g,at+1e-4,tg,false);diff(at,tg,r,{[row]:j,[row+1]:j},row,row+3)})}}
+        const out=rollOut(g,k),rr={[row]:j,[row+1]:j};
+        if(at>out+.02){drawSeg(g,out+1e-4,tg,false);diff(out,tg,r,rr,row,row+2)}drawSeg(g,at+1e-4,tg,false);diff(at,tg,r,rr,row,row+2)})}}
     if(g.kind==='inst'&&S.look.instStyle==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,BARROW(),BARROW()+1)}
     if(A)for(const f of A.plan.slice(1))diff(f.t,A.bufs[f.i],r,null)});
   jobs.sort((a,b)=>a.t-b.t||a.seq-b.seq);
@@ -2562,7 +2576,7 @@ function syncLook(){const k=S.look;
   ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).value=k[c]);
   $('#title').value=S.title;$('#artist').value=S.artist;
   $('#offset').value=S.offset;$('#offv').textContent=S.offset.toFixed(2)+' s';
-  $('#box-on').checked=k.boxOn;$('#nlines').value=String(k.lines||5);placeBox();$('#instant').checked=!!k.instant;$('#ssize').value=k.scrollSize||28;$('#ssizev').textContent=(k.scrollSize||28)+' px';$('#dep-scroll').hidden=!k.scroll;$('#roll').checked=!!k.roll;$('#roll').disabled=!!k.scroll;$('#fmt').value=k.eg?'cdeg':'cdg';$('#fmthelp').textContent=k.eg?'Few machines show CD+EG (Sega Saturn); the rest show 16 colors.':'Plays on every karaoke machine.';$('#scroll').checked=!!k.scroll;$('#instant').disabled=!!k.scroll;$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idith').checked=!!k.imgDither;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
+  $('#box-on').checked=k.boxOn;$('#nlines').value=String(k.lines||5);placeBox();$('#instant').checked=!!k.instant;$('#ssize').value=k.scrollSize||28;$('#ssizev').textContent=(k.scrollSize||28)+' px';$('#dep-scroll').hidden=!k.scroll;$('#roll').checked=!!k.roll;$('#dep-roll').hidden=!k.roll||!!k.scroll;$('#rollwait').value=k.rollWait||0;$('#rollwv').textContent=rollWord(k.rollWait||0);$('#roll').disabled=!!k.scroll;$('#fmt').value=k.eg?'cdeg':'cdg';$('#fmthelp').textContent=k.eg?'Few machines show CD+EG (Sega Saturn); the rest show 16 colors.':'Plays on every karaoke machine.';$('#scroll').checked=!!k.scroll;$('#instant').disabled=!!k.scroll;$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idith').checked=!!k.imgDither;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
   $('#c-sung2').value=k.sung2;$('#c-sungb').value=k.sungb;$('#p-sung2').value=k.pat2||'';$('#p-sungb').value=k.patb||'';$('#inst-on').checked=k.instOn;$('#inst-style').value=k.instStyle;
   $('#end-on').checked=k.endOn!==false;$('#inst-text').value=k.instText;$('#inst-min').value=k.instMin;$('#instv').textContent=k.instMin+' s';$('#end-text').value=k.endText;
   $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
@@ -3275,7 +3289,8 @@ $('#ip-auto').addEventListener('click',()=>{S.look.instTones=[];IMG.warm=null;im
 $('#ip-noout').addEventListener('click',()=>{S.look.outline=0;rcache.clear();lookChanged()});
 $('#fmt').addEventListener('change',e=>{S.look.eg=e.target.value==='cdeg';syncLook();imagesChanged()});
 $('#ssize').addEventListener('input',e=>{S.look.scrollSize=+e.target.value;lookChanged()});
-$('#roll').addEventListener('change',e=>{S.look.roll=e.target.checked;lookChanged()});
+$('#roll').addEventListener('change',e=>{S.look.roll=e.target.checked;$('#dep-roll').hidden=!e.target.checked;lookChanged()});
+$('#rollwait').addEventListener('input',e=>{S.look.rollWait=+e.target.value;$('#rollwv').textContent=rollWord(S.look.rollWait);lookChanged()});
 $('#nlines').addEventListener('change',e=>{S.look.lines=+e.target.value;relayout()});
 $('#scroll').addEventListener('change',e=>{S.look.scroll=e.target.checked;lookChanged()});
 $('#inst-style').addEventListener('change',e=>{S.look.instStyle=e.target.value;e.target.blur();lookChanged()});

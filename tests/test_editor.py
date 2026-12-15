@@ -266,3 +266,60 @@ def test_second_singer_pattern_color(editor, tmp_path):
     after = screen_at(cdg, 7.5)
     assert after.count([SUNG2], a0, a1) == pytest.approx(line * 2 / 3, rel=0.08)
     assert after.count([SUNG2, TITLE], a0, a1) == line
+
+
+def _roll_project(tmp_path, pair_gap, wait=0):
+    o = json.load(open(PROJECT))
+    lines, times = [], []
+    for p in range(6):
+        s = 3 + 4 * p
+        lines += [f"Top/line num/ber {p}", f"Bot/tom line num/ber {p}"]
+        times += [[s, s + .4, s + .8, s + 1.2], [s + pair_gap + .5 * k for k in range(6)]]
+    o.update(lyrics="\n".join(lines), times=times, shows=[None] * 12)
+    o["look"] = dict(o["look"], lines=6, roll=True, rollWait=wait)
+    path = tmp_path / "roll.json"
+    path.write_text(json.dumps(o))
+    return str(path)
+
+
+def _frames(editor, path, both=False):
+    from cdg import Screen, PACKET, PER_SECOND
+    open_project(editor, path)
+    tab(editor, "export")
+    _, data = download(editor, lambda: editor.click("#dlzip"))
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        cdg = z.read(z.namelist()[0])
+    s, out, text, every = Screen(), {}, {}, PER_SECOND // 10
+    for i in range(0, len(cdg), PACKET):
+        s.apply(cdg[i:i + PACKET])
+        if (i // PACKET) % every == 0:
+            out[round(i // PACKET / PER_SECOND, 1)] = Screen.count(s, [SUNG], 48, 72)  # the first bottom line
+            text[round(i // PACKET / PER_SECOND, 1)] = Screen.count(s, [TEXT], 48, 72)
+    return (out, text) if both else out
+
+
+@pytest.mark.parametrize("pair_gap", [0, 1.5])
+def test_replace_sung_lines_never_unsings_the_line_below(editor, tmp_path, pair_gap):
+    # On a 6-line screen of close pairs, swapping the top line must not redraw the line under it.
+    sung = _frames(editor, _roll_project(tmp_path, pair_gap))
+    end = 3 + pair_gap + 2.5
+    seq = [sung[t] for t in sorted(sung) if 3 <= t <= end + .3]
+    assert seq[-1] > 0
+    assert all(b >= a for a, b in zip(seq, seq[1:])), seq
+
+
+def test_paired_lines_swap_together_and_start_replacing_waits(editor, tmp_path):
+    # A pair (same start) is cleared once both lines are sung; its replacement is drawn
+    # right away, or later when Start replacing says to wait.
+    def times(wait):
+        sung, text = _frames(editor, _roll_project(tmp_path, 0, wait), both=True)
+        ts = sorted(sung)
+        cleared = min(t for t in ts if t > 5 and sung[t] == 0)
+        drawn = min(t for t in ts if t >= cleared and text[t] > 0)
+        return cleared, drawn
+    c0, d0 = times(0)
+    assert c0 > 5.5                      # not before the bottom line is sung (ends 5.5)
+    assert d0 - c0 < 0.5                 # right away
+    c1, d1 = times(100)
+    assert abs(c1 - c0) < 0.3            # cleared at about the same time
+    assert d1 > c1 + 0.8                 # drawn later
