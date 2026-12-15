@@ -17,7 +17,7 @@ import re
 import pytest
 
 from conftest import ROOT
-from test_editor import lyrics_file
+from test_editor import lyrics_file, tab
 
 TF_URL = "**/npm/@huggingface/transformers@*/dist/transformers.min.js"
 TS_URL = "**/npm/tesseract.js@*/dist/tesseract.esm.min.js"
@@ -367,3 +367,36 @@ def test_two_line_subtitles_ask_what_to_keep(editor, tmp_path, pick, lyrics):
         # Both lines of a pair start together and wipe over the same span.
         assert starts["星が光る"] == starts["Hoshi ga hikaru"] == 1
         assert any(l.startswith("[00:01.00]<00:01.00>Hoshi <00:01.") for l in text.splitlines())
+
+
+def screens(page):
+    return page.locator("#list .pg").count()
+
+
+def test_pairs_stay_together_with_4_or_6_lines_per_screen(editor, tmp_path):
+    cues = "".join(f"00:00:{2*i+1:02d}.000 --> 00:00:{2*i+2:02d}.000\n行{i}\nLine {i}\n\n" for i in range(6))
+    (tmp_path / "pairs.vtt").write_text("WEBVTT\n\n" + cues, encoding="utf-8")
+    editor.set_input_files("#lrcin", str(tmp_path / "pairs.vtt"))
+    editor.click("#optmore button:text-is('Both lines')")
+    editor.wait_for_function("document.querySelector('#lyr').value.includes('Line 5')")
+    tab(editor, "look")
+    assert editor.input_value("#nlines") == "4"  # set for pairs
+    tab(editor, "timing")
+    assert screens(editor) == 3  # 12 lines: three screens of two pairs
+    tab(editor, "look")
+    editor.evaluate("document.querySelector('#g-adv').open = true")
+    editor.select_option("#nlines", "6")
+    tab(editor, "timing")
+    assert screens(editor) == 2  # two screens of three close pairs
+    first = editor.locator("#list .pg").first.locator(".ln").all_inner_texts()
+    assert [t.split()[-1] for t in first[:2]] == ["行0", "0"]
+
+
+def test_instrumental_breaks_show_between_screens(editor, tmp_path):
+    (tmp_path / "gap.srt").write_text("1\n00:00:01,000 --> 00:00:03,000\nHello there\n\n"
+                                      "2\n00:00:22,500 --> 00:00:24,000\nNew screen\n", encoding="utf-8")
+    editor.set_input_files("#lrcin", str(tmp_path / "gap.srt"))
+    editor.wait_for_function("document.querySelector('#lyr').value.includes('New screen')")
+    tab(editor, "timing")
+    rows = editor.locator("#list .instr").all_inner_texts()
+    assert len(rows) == 1 and rows[0].startswith("Instrumental") and "0:22.5" in rows[0]
