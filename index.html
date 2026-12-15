@@ -1547,6 +1547,8 @@ Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
   look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',img:{bg:null,title:null,end:null}};
+// The look every new song starts with. A song's saved look is laid over this, never over another song's.
+const LOOK0=(()=>{const j=JSON.stringify(S.look);return()=>JSON.parse(j)})();
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],slot:new Map(),shared:[],locked:new Set(),cover:new Map(),moved:new Map(),base:5,key:''};
 let TL=null,ENC=null,DEC=null,undoStack=[],lastNudge=0,need=true,openCol=null;
 let openMenu=null;
@@ -2702,7 +2704,7 @@ let warnedSave=false;
 function saveSoon(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(proj()))}catch(e){if(!warnedSave&&!DISC.cur){warnedSave=true;flash('Too big to keep automatically. Use Save project to keep your work.')}}discSoon()},500)}
 function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');SEL=null;PEEK=null;lookBack=null;undoShow(false);csFor='';
   S.title=String(o.title??'');S.artist=String(o.artist??'');S.mode=o.mode==='word'?'word':'line';
-  S.offset=Number.isFinite(+o.offset)?+o.offset:0.08;S.look={...S.look,...(o.look||{})};
+  S.offset=Number.isFinite(+o.offset)?+o.offset:0.08;S.look={...LOOK0(),...(o.look||{})};
   if(!FONTS.includes(S.look.font))S.look.font='Arial';
   {const b=S.look.box||{},c=(v,lo,hi,d)=>Number.isInteger(v)?Math.max(lo,Math.min(hi,v)):d;const c0=c(b.c0,1,41,1),r0=c(b.r0,1,15,1);S.look.box={c0,c1:c(b.c1,c0+7,48,48),r0,r1:c(b.r1,r0+1,16,16)}}
   const okImg=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(u)?u:null;
@@ -4690,7 +4692,7 @@ const audioDur=f=>new Promise(res=>{const a=new Audio(),u=URL.createObjectURL(f)
 // New songs take the current song's look; an album cover becomes their background and title
 // picture (where those are empty) and sets their colors.
 const freshProj=(o,art,cols)=>({v:1,lyrics:o.lyrics||'',title:o.title||'',artist:o.artist||'',mode:'line',offset:S.offset,
-  look:{...JSON.parse(JSON.stringify(S.look)),...(cols||{})},img:{...S.img,bg:S.img.bg||art?.front||null,title:S.img.title||art?.front||null,end:S.img.end||art?.back||null},songName:o.file?.name||''});
+  look:{...LOOK0(),...(cols||{})},img:{bg:art?.front||null,title:art?.front||null,end:art?.back||null},songName:o.file?.name||''});
 // Make sure the song being edited is on the list (it isn't the first time an MP3 is loaded).
 async function ensureCur(){if(DISC.cur)return;const s={id:newId(),title:S.title,artist:S.artist,dur:0,trk:0,album:''};
   DISC.songs.push(s);DISC.cur=s.id;if(S.song){await dbPut('audio',s.id,S.song);s.dur=await audioDur(S.song)}await stashCur();renderSongs()}
@@ -4861,10 +4863,6 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
     // A song that's already in the list is added again as a copy: that's how one song gets two looks.
     for(const r of rows){if(DISC.songs.some(s=>normT(s.title)===normT(r.title)&&normT(s.artist)===normT(r.artist)&&Math.abs((s.dur||0)-r.dur)<1))dup++;
       const p=freshProj(r,r.img,r.cols);p.songSrc=r.src||'';
-      // A picture picked from the video, while the current look already has a background: ask before replacing it.
-      if(r.chose&&r.img.front&&p.img.bg&&p.img.bg!==r.img.front&&await askChoice({title:'Replace the background?',noCancel:true,
-        body:'<p>This song already has a background from the current look. The picture you picked would replace it, and set the colors.</p>',
-        options:[{label:'Keep current',value:false},{label:'Replace it',value:true,pri:true}]})){p.img.bg=p.img.title=r.img.front;Object.assign(p.look,await artColors(r.img.front)||{})}
       if(r.lrc){const{pairs,...lr}=r.lrc;Object.assign(p,lr);if(pairs&&(+p.look?.lines||5)%2)p.look={...p.look,lines:4}}
       const s={id:newId(),title:r.title,artist:r.artist,album:r.album,trk:r.trk,dur:r.dur,mp3:true,lyr:!!r.lyrics,lines:r.lyrics?r.lyrics.split('\n').filter(l=>l.trim()).length:0,
         timed:r.lrc?r.lrc.times.filter(t=>t&&t[0]!=null).length:0};

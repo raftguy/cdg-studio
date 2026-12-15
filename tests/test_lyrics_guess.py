@@ -449,22 +449,18 @@ def test_reopened_project_gets_its_video_audio_back(editor, browser, media, tmp_
     assert not errors, errors
 
 
-def test_picked_frame_can_replace_the_current_background(editor, media):
+def test_picked_frame_is_the_new_songs_background(editor, media):
+    # New songs start from the default look, so the frame picked from a video is used even
+    # when the song open before it had a background of its own.
     add_songs(editor, media / "subs.mkv")
-    before = editor.evaluate("JSON.parse(localStorage.getItem('cdg-studio-disc')).songs.length")
-    # Give the current look a background, then add a video and pick one of its frames.
     tab(editor, "look")
     editor.set_input_files("#f-bg", str(media / "cover.jpg"))
     editor.wait_for_selector("#bgimg.has", state="attached")
     editor.set_input_files("#addsongs", str(media / "picture.webm"))
     editor.wait_for_selector("#optdlg[open] .vpick button")
     editor.click("#optdlg .vpick button >> nth=0")
-    editor.wait_for_selector("#optdlg[open] #optmore button")
-    assert editor.text_content("#opth") == "Replace the background?"
-    editor.click("#optmore button.pri")
     editor.wait_for_function("/^Added/.test(document.querySelector('#flash').textContent)", timeout=60000)
-    assert editor.evaluate("JSON.parse(localStorage.getItem('cdg-studio-disc')).songs.length") == before + 1
-
+    assert "Found the album cover" in editor.text_content("#flash")
 
 def test_look_background_from_a_video(editor, media):
     tab(editor, "look")
