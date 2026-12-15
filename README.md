@@ -99,6 +99,7 @@ Under the preview is a strip with every screen in the song, in order: the title 
 - **Lyrics area and screen timing:** keep the lyrics inside a box you drag on the preview (for images with a blank area meant for text), and how early each screen appears before its first line.
   - **Smooth scroll:** instead of changing screens, the lyrics glide up one pixel at a time and each line reaches the middle of the screen as it starts.
   - **Replace sung lines:** as each line finishes, the next screen's line is drawn in its place, so the next screen builds up while you sing. Works with any colors and pictures.
+  - Without these, a screen on a plain background is still drawn out of sight and appears whole once it's ready (so on the disc you see the background for a moment, then the lyrics). Over a picture that can't be hidden, so you watch the screen draw in.
   - **Instant screens:** each screen is drawn out of sight and appears all at once. A screen can have 4 colors in all, so it works as it is on plain screens. For songs with pictures, turn on **Make pictures two-color** under it: every picture is redrawn with two colors, which with Lyrics and Sung makes the four. A small panel shows those four colors; change the picture colors there, pick them from the image, or let the app pick. The outline is a fifth color, so the panel offers to turn it off. A note under the switch says how many screens are instant and why not the others. On picture screens it doesn't combine with Replace sung lines.
 - **Copy this look to other songs** (at the bottom, shown when the disc has more than one song) copies the parts you tick from this song onto the songs you tick. **Undo copy** puts them back.
 
@@ -183,6 +184,7 @@ It uses `windows\cdrdao.exe`, a Windows build of the same `cdrdao` the Mac helpe
 ## Limitations
 
 - **CD+G itself is limited.** A screen has 16 colors in total, pictures show in a 288 × 192 area inside a one-color border, and drawing is slow: a full screen change can take 1 to 3 seconds. That's why animated GIFs only play on the title and end screens, and why busy pictures are simplified into flat colors.
+- **Players sometimes misread a packet of lyric data**, especially from burned discs. Discs from this editor mend themselves: whenever nothing else is being drawn, they repeat what should be on the screen, so a misread spot is put right within a few seconds instead of staying until the next screen (or, with Instant screens, for the rest of the song). A player that reads everything correctly shows no difference.
 - **One disc holds about 80 minutes** (roughly 15 to 20 songs).
 - **Burning has been tested on one Mac with one drive** (a slim USB DVD writer). Some drives, especially slim USB ones, don't write the lyric data reliably; full-size external burners are the safest choice.
 - Old TVs crop a little off every edge of the picture, so keep important parts of pictures away from the edges.
