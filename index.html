@@ -66,7 +66,7 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .card{background:var(--pan);border-radius:14px;padding:18px;display:grid;gap:10px}.card h3{margin:0;font-size:18px}
 .card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}.card li.bad::before{content:"! ";color:var(--warn);font-weight:700}.card li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
 .card>button,.card>.btn{justify-content:center} #pickdlg{border:1px solid var(--ln);border-radius:16px;padding:18px;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 30px 80px -20px #000a}#pickdlg::backdrop{background:#0009}
-#optdlg{border:1px solid var(--ln);border-radius:16px;padding:20px;background:var(--bg);color:var(--ink);width:min(480px,calc(100vw - 24px));box-shadow:0 30px 80px -20px #000a}#optdlg::backdrop{background:#0009}#optdlg h2{margin:0 0 8px;font-size:20px}#optdlg p{margin:0 0 10px}#optdlg .row{justify-content:flex-end;margin-top:14px}
+#optdlg{border:1px solid var(--ln);border-radius:16px;padding:20px;background:var(--bg);color:var(--ink);width:min(480px,calc(100vw - 24px));box-shadow:0 30px 80px -20px #000a}#optdlg::backdrop{background:#0009}#optdlg h2{margin:0 0 8px;font-size:20px}#optdlg p{margin:0 0 10px}#optdlg .row{justify-content:flex-end;flex-wrap:wrap;margin-top:14px}#optmore:not([hidden]){display:contents}
 .pkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.pkhead h2{margin:0;font-size:20px}#pksrcw{max-width:280px;margin:0 0 10px}
 .pkwrap{position:relative;line-height:0}#pkcv{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;cursor:crosshair;touch-action:none;background:#000}
 #pklens{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000,0 8px 24px #0009;pointer-events:none;image-rendering:pixelated}
@@ -111,13 +111,13 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 <dialog id="optdlg" aria-labelledby="opth" aria-describedby="optb">
   <h2 id="opth"></h2>
   <div id="optb"></div>
-  <div class="row"><button type="button" id="optno">Cancel</button><button type="button" class="pri" id="optyes"></button></div>
+  <div class="row"><button type="button" id="optno">Cancel</button><span id="optmore" hidden></span><button type="button" class="pri" id="optyes"></button></div>
 </dialog>
 <section id="songspage" hidden>
   <div class="spmain">
     <h2 id="sph">Songs</h2>
     <div id="discsum"></div>
-    <div class="empty" id="nosongs"><b>Add a song to start</b><p>Pick the song's audio file, or drop it anywhere on this page. Add several, or a whole album folder, to fill a disc.</p></div>
+    <div class="empty" id="nosongs"><b>Add a song to start</b><p>Pick the song's audio or video file, or drop it anywhere on this page. Pick a subtitle or .lrc file with it to bring the lyrics. Add several, or a whole album folder, to fill a disc.</p></div>
     <ol id="songs"></ol>
     <div class="row"><label class="btn pri" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,video/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.mp4,.m4v,.mov,.mkv,.webm,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><label class="btn" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><input id="song" type="file" accept="audio/*,video/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.mp4,.m4v,.mov,.mkv,.webm"></div>
     <div class="row" id="samprow"><button type="button" class="lnk" id="trysample">Or look around with the sample song<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
@@ -3302,7 +3302,7 @@ function applyLines(L,from,note){
   const text=L.lines.map((l,i)=>(i&&l.brk?'\n':'')+l.raw).join('\n');
   if(L.meta.ti)S.title=L.meta.ti;if(L.meta.ar)S.artist=L.meta.ar;
   S.lines=[];setLyrics(text,false);
-  S.lines.forEach((l,i)=>{const src=L.lines[i];if(src&&src.ts.length===l.toks.length)l.toks.forEach((k,j)=>k.t=src.ts[j]);else if(src)l.toks[0].t=src.ts[0]});
+  S.lines.forEach((l,i)=>{const src=L.lines[i];if(src&&src.ts.length===l.toks.length)l.toks.forEach((k,j)=>k.t=src.ts[j]);else if(src)l.toks[0].t=src.ts[0];if(src?.end!=null)l.end=src.end});
   if(L.lines.some(l=>l.ts.slice(1).some(t=>t!=null)))S.mode='word';
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
   S.cur=null;syncLook();changed();
@@ -3314,7 +3314,7 @@ function applyPlain(txt,from){const text=txt.replace(/\r/g,'').replace(/\n{3,}/g
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
   S.cur=null;syncLook();changed();flash(`Added the lyrics from ${from}. Time them in the Timing tab.`);return true}
 $('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let ok;try{const t=await f.text();ok=SUBEXT.test(f.name)||/^\uFEFF?(WEBVTT|\[Script Info\])/i.test(t)?applyLines(SUB.toLines(SUB.parse(f.name,t)),f.name):applyLRC(t,f.name)}catch(err){flash('Could not read that file.');return}
+  let ok;try{const t=await f.text();if(SUBEXT.test(f.name)||/^\uFEFF?(WEBVTT|\[Script Info\])/i.test(t)){const L=await subLines(SUB.parse(f.name,t));if(!L)return;ok=applyLines(L,f.name)}else ok=applyLRC(t,f.name)}catch(err){flash('Could not read that file.');return}
   if(!ok)flash('No timed lines found in that file.')});
 $('#undoimp').addEventListener('click',()=>{AUTO.pendingImport=false;if(preImport){loadProj(preImport);preImport=null}$('#undoimp').hidden=true;flash('Import undone.')});
 // Auto-time words after a file or online import that has no word timing yet.
@@ -3370,7 +3370,7 @@ function parse(name,txt){return /\.vtt$/i.test(name)||/^﻿?WEBVTT/.test(txt)?vt
 function mkv(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
   const vint=(p,keep)=>{const b=u8[p];let w=1;while(w<=8&&!(b&(0x80>>(w-1))))w++;if(w>8)return null;
     let v=keep?b:b&(0xff>>w);for(let i=1;i<w;i++)v=v*256+u8[p+i];return {v,w,unknown:!keep&&v===2**(7*w)-1}};
-  const MASTER=new Set([0x18538067,0x1549A966,0x1654AE6B,0xAE,0x1F43B675,0xA0]),tracks=new Map(),blocks=[];let scale=1e6,cluster=0;
+  const MASTER=new Set([0x18538067,0x1549A966,0x1654AE6B,0xAE,0x1F43B675,0xA0,0x1941A469]),tracks=new Map(),blocks=[],files=[];let scale=1e6,cluster=0;
   const uint=(p,n)=>{let v=0;for(let i=0;i<n;i++)v=v*256+u8[p+i];return v};
   const str=(p,n)=>new TextDecoder().decode(u8.subarray(p,p+n)).replace(/\0+$/,'');
   function walk(p,end,ctx){
@@ -3381,6 +3381,8 @@ function mkv(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
         case 0xD7:ctx.num=uint(d,sz.v);break;case 0x83:ctx.type=uint(d,sz.v);break;
         case 0x86:ctx.codec=str(d,sz.v);break;case 0x63A2:ctx.priv=str(d,sz.v);break;
         case 0xE7:cluster=uint(d,sz.v);break;
+        case 0x61A7:{const a={};walk(d,e,a);files.push(a);break}
+        case 0x466E:ctx.name=str(d,sz.v);break;case 0x4660:ctx.mime=str(d,sz.v);break;case 0x465C:ctx.data=u8.subarray(d,e);break;
         case 0xA0:{const g={};walk(d,e,g);if(g.blk)blocks.push({...g.blk,dur:g.dur});break}
         case 0x9B:ctx.dur=uint(d,sz.v);break;
         case 0xA3:case 0xA1:{const tn=vint(d);const rel=dv.getInt16(d+tn.w),blk={track:tn.v,t:cluster+rel,data:u8.subarray(d+tn.w+3,e)};
@@ -3388,18 +3390,24 @@ function mkv(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
         default:if(MASTER.has(id.v))walk(d,e,ctx)}
       p=e}}
   try{walk(0,u8.length,{})}catch(e){}
-  const subs=[...tracks.values()].filter(t=>t.type===0x11&&/^S_TEXT\/(UTF8|ASS|SSA|WEBVTT)/.test(t.codec||''));if(!subs.length)return null;
+  // Cover art: an attached picture, preferably one named cover.
+  const pics=files.filter(a=>a.data&&/^image\/(jpe?g|png)/.test(a.mime||'')).sort((a,b)=>(/cover/i.test(b.name)?1:0)-(/cover/i.test(a.name)?1:0));
+  const art=pics[0]?{bytes:pics[0].data,type:pics[0].mime}:null;
+  const subs=[...tracks.values()].filter(t=>t.type===0x11&&/^S_TEXT\/(UTF8|ASS|SSA|WEBVTT)/.test(t.codec||''));if(!subs.length)return {cues:null,art};
   const tr=subs[0],sec=x=>x*scale/1e9,out=[];
   for(const b of blocks){if(b.track!==tr.num)continue;let x=new TextDecoder().decode(b.data);const s=sec(b.t),e=sec(b.t+(b.dur||0));
     if(/ASS|SSA/.test(tr.codec)){x=x.split(',').slice(8).join(',');out.push({s,e,lines:assText(x,s)})}
     else out.push({s,e,lines:plain(x.replace(/\r/g,''),s)})}
-  return out.sort((a,b)=>a.s-b.s)}
+  return {cues:out.sort((a,b)=>a.s-b.s),art}}
 
 // MP4 / MOV: the first text track (3GPP timed text, "tx3g"), from its sample tables.
 function mp4(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),u32=p=>dv.getUint32(p),typ=p=>String.fromCharCode(...u8.subarray(p,p+4));
   const boxes=(p,end)=>{const out=[];while(p+8<=end){let sz=u32(p),h=8;if(sz===1){sz=Number(dv.getBigUint64(p+8));h=16}else if(sz===0)sz=end-p;if(sz<h)break;out.push({t:typ(p+4),d:p+h,e:Math.min(end,p+sz)});p+=sz}return out};
   const kid=(b,t)=>b&&boxes(b.d,b.e).find(x=>x.t===t);
   const moov=boxes(0,u8.length).find(b=>b.t==='moov');if(!moov)return null;
+  // Cover art (iTunes-style tags): moov/udta/meta/ilst/covr/data. meta has 4 bytes of version and flags first.
+  let art=null;try{const meta=kid(kid(moov,'udta'),'meta'),ilst=meta&&boxes(meta.d+4,meta.e).find(b=>b.t==='ilst'),data=kid(kid(ilst,'covr'),'data');
+    if(data){const k=u32(data.d)&0xffffff;art={bytes:u8.subarray(data.d+8,data.e),type:k===14?'image/png':'image/jpeg'}}}catch(e){}
   // Subtitle tracks first; QuickTime "text" tracks are often chapter titles, so they come last.
   const rank=b=>{const h=kid(kid(b,'mdia'),'hdlr');const t=h&&typ(h.d+8);return t==='sbtl'||t==='subt'?0:t==='text'?1:9};
   for(const trak of boxes(moov.d,moov.e).filter(b=>b.t==='trak'&&rank(b)<9).sort((a,b)=>rank(a)-rank(b))){const mdia=kid(trak,'mdia');
@@ -3414,25 +3422,39 @@ function mp4(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),u3
     const out=[];let t=0;
     for(let i=0;i<n;i++){const o=offs[i],len=o+2<=u8.length?dv.getUint16(o):0,s=t/ts,e=(t+(durs[i]||0))/ts;t+=durs[i]||0;
       if(len)out.push({s,e,lines:plain(new TextDecoder().decode(u8.subarray(o+2,o+2+len)).replace(/\r/g,''),s)})}
-    return out}
-  return null}
-function fromVideo(u8){if(u8[0]===0x1A&&u8[1]===0x45&&u8[2]===0xDF&&u8[3]===0xA3)return mkv(u8);return mp4(u8)}
+    return {cues:out,art}}
+  return {cues:null,art}}
+// A video's subtitles and cover art: {cues, art:{bytes, type}}, either may be null.
+function videoInfo(u8){let r=null;try{r=u8[0]===0x1A&&u8[1]===0x45&&u8[2]===0xDF&&u8[3]===0xA3?mkv(u8):mp4(u8)}catch(e){}return {cues:r?.cues?.length?r.cues:null,art:r?.art||null}}
+const fromVideo=u8=>videoInfo(u8).cues;
 
 // Cues -> lines for applyLines. Captions like [Music] and ♪ are dropped; a long pause starts a new screen.
-function toLines(cues){const lines=[];let prevE=null;
-  for(const c of cues){let first=true;
-    for(const ps of c.lines){let raw='',ts=[],gap=false;
-      for(const p of ps){const x=p.x.replace(/[♪♫]/g,'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').replace(/\//g,'-');if(!x.trim())continue;
+// Cues -> lines for applyLines. Captions like [Music] and ♪ are dropped; a long pause starts a new screen.
+// pick, for cues of two lines (like Japanese over romaji): 'first' or 'second' keeps that line only;
+// 'pair' keeps both, sung together: both start at the cue, end with it and wipe at the same pace,
+// and each screen holds whole pairs.
+function toLines(cues,pick){const lines=[];let prevE=null,pairs=0;
+  for(const c of cues){let first=true;const two=c.lines.length===2&&pick;
+    const cl=two&&pick==='first'?[c.lines[0]]:two&&pick==='second'?[c.lines[1]]:c.lines;
+    const pair=two&&pick==='pair';if(pair&&pairs===2){pairs=0}
+    for(const ps of cl){let raw='',ts=[],offs=[],gap=false;
+      for(const p of ps){let pt=p.t;const x=p.x.replace(/[♪♫]/g,'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').replace(/\//g,'-');if(!x.trim())continue;
         const words=x.split(/(\s+)/);let lead=/^\s/.test(x)||!raw||gap;gap=/\s$/.test(x);
         for(const w of words){if(!w)continue;if(/^\s+$/.test(w)){lead=true;continue}
-          raw+=raw?(lead?' ':'/'):'';raw+=w;ts.push(p.t);lead=false;p.t=null}}
+          raw+=raw?(lead?' ':'/'):'';offs.push(raw.replace(/[ /]/g,'').length);raw+=w;ts.push(pt);lead=false;pt=null}}
       raw=raw.trim();if(!raw)continue;raw=raw.charAt(0).toUpperCase()+raw.slice(1);
-      if(ts[0]==null&&first)ts[0]=c.s;
-      lines.push({raw,ts,brk:first&&prevE!=null&&c.s-prevE>4});first=false}
-    if(!first)prevE=c.e}
+      const ln={raw,ts,brk:first&&((prevE!=null&&c.s-prevE>4)||(pair&&pairs===0&&lines.length>0))};
+      if(pair){ln.ts[0]=c.s;ln.end=c.e;const n=raw.replace(/[ /]/g,'').length||1;
+        // Untimed words are spread over the cue by their length, so both lines wipe together.
+        ln.ts=ln.ts.map((t,i)=>t??Math.round((c.s+(c.e-c.s)*offs[i]/n)*1000)/1000)}
+      else if(ts[0]==null&&first)ln.ts[0]=c.s;
+      lines.push(ln);first=false}
+    if(!first){prevE=c.e;if(pair)pairs++;else pairs=0}}
   if(lines.length)lines[0].brk=false;
   return {meta:{},lines}}
-return {parse,fromVideo,toLines,srt,vtt,ass};
+// Most cues are two lines (two languages, or words over their reading): worth asking what to keep.
+const twoLine=cues=>cues.length>=3&&cues.filter(c=>c.lines.length===2).length>=.6*cues.length;
+return {parse,fromVideo,videoInfo,toLines,twoLine,srt,vtt,ass};
 })();
 
 /* ---------- guess lyrics from the song, read lyrics from a video ---------- */
@@ -3551,6 +3573,19 @@ function optIn(key,{title,body,yes}){
     $('#optyes').onclick=()=>{try{localStorage.setItem('cdg-optin-'+key,'1')}catch(e){}done(true)};$('#optno').onclick=()=>done(false);
     d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();$('#optyes').focus()})}
 const impSt=t=>{$('#impst').textContent=t};
+// The same popup with a few choices. Resolves with the chosen value, or null for Cancel.
+function askChoice({title,body,options}){const d=$('#optdlg'),more=$('#optmore');$('#opth').textContent=title;$('#optb').innerHTML=body;
+  $('#optyes').hidden=true;more.hidden=false;more.innerHTML=options.map((o,i)=>`<button type="button" data-ch="${i}"${o.pri?' class="pri"':''}>${esc(o.label)}</button>`).join('');
+  return new Promise(res=>{const done=v=>{d.close();$('#optyes').hidden=false;more.hidden=true;more.innerHTML='';res(v)};
+    more.onclick=e=>{const b=e.target.closest('[data-ch]');if(b)done(options[+b.dataset.ch].value)};$('#optno').onclick=()=>done(null);
+    d.oncancel=e=>{e.preventDefault();done(null)};d.showModal();more.querySelector('.pri')?.focus()})}
+// Subtitle cues -> lines. When most cues are two lines, asks which to keep. null if cancelled.
+async function subLines(cues){if(!SUB.twoLine(cues))return SUB.toLines(cues);
+  const c=cues.find(c=>c.lines.length===2),txt=l=>esc(l.map(p=>p.x).join('').trim());
+  const pick=await askChoice({title:'Two lines per subtitle',
+    body:`<p>Each subtitle has two lines, like:</p><p><b>${txt(c.lines[0])}</b><br><b>${txt(c.lines[1])}</b></p><p>Keep both, sung together, or just one?</p>`,
+    options:[{label:'First line',value:'first'},{label:'Second line',value:'second'},{label:'Both lines',value:'pair',pri:true}]});
+  return pick?SUB.toLines(cues,pick):null}
 async function guessLyrics(){
   if(GUESS.running){GUESS.stop=true;impSt('Stopping…');return}
   if(!S.song){flash('Load the song first: guessing listens to it.');return}
@@ -3641,9 +3676,9 @@ const SUBEXT=/\.(srt|vtt|ass|ssa)$/i;
 async function readVideo(files){files=[...files];
   const sub=files.find(f=>SUBEXT.test(f.name)),file=files.find(f=>!SUBEXT.test(f.name));
   try{let L=null,from='';
-    if(sub){L=SUB.toLines(SUB.parse(sub.name,await sub.text()));from=sub.name;
+    if(sub){L=await subLines(SUB.parse(sub.name,await sub.text()));if(!L)return;from=sub.name;
       if(!file){if(!applyLines(L,sub.name,`Imported ${L.lines.length} lines from ${sub.name}. If the times are off, pick the video with it.`))flash('No subtitles found in that file.');return}}
-    else{impSt('Looking for subtitles…');try{const c=SUB.fromVideo(new Uint8Array(await file.arrayBuffer()));if(c&&c.length){L=SUB.toLines(c);from='its subtitles'}}catch(e){}impSt('')}
+    else{impSt('Looking for subtitles…');try{const c=SUB.fromVideo(new Uint8Array(await file.arrayBuffer()));if(c&&c.length){impSt('');L=await subLines(c);if(!L)return;from='its subtitles'}}catch(e){}impSt('')}
     if(!L){const ok=await optIn('video',{title:'Read lyrics from a video?',yes:'Read the video',
       body:`<p>CD+G Studio skims the video on this computer and reads the words on screen, with when each line shows. Nothing is uploaded, and only the text is kept.</p>
 <p>The first time, it downloads a text reader (about 7 MB). Works best on lyric videos with clear, steady text.</p>`});
@@ -4294,6 +4329,18 @@ function hue([r,g,b]){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)
 const AUDIO_RE=/\.(mp3|flac|wav|wave|aiff?|aifc|m4a|mp4|m4v|mov|mkv|aac|alac|ogg|oga|opus|webm)$/i;
 const isMP3=f=>/\.mp3$/i.test(f.name)||(!/\.[a-z0-9]{2,5}$/i.test(f.name)&&f.type==='audio/mpeg');
 const isAudio=f=>AUDIO_RE.test(f.name)||/^(audio|video)\//.test(f.type||''); // a video's sound track can be the song
+const isVideo=f=>/\.(mp4|m4v|mov|mkv|webm)$/i.test(f.name)||/^video\//.test(f.type||'');
+// A picture for a video with no cover art: the most detailed of a few frames from its middle. null for sound-only files.
+function videoFrame(f){return new Promise(res=>{const v=document.createElement('video'),url=URL.createObjectURL(f);let done=false;
+  const end=b=>{if(done)return;done=true;URL.revokeObjectURL(url);res(b)};setTimeout(()=>end(null),15000);
+  v.muted=true;v.preload='auto';v.onerror=()=>end(null);
+  v.onloadedmetadata=async()=>{if(!v.videoWidth||!isFinite(v.duration))return end(null);
+    const W=Math.min(640,v.videoWidth),H=Math.round(W*v.videoHeight/v.videoWidth),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+    let best=null,bv=-1;
+    for(const q of [.3,.45,.6]){await new Promise(r=>{v.onseeked=r;v.currentTime=v.duration*q});x.drawImage(v,0,0,W,H);
+      const d=x.getImageData(0,0,W,H).data;let s=0,s2=0,n=0;for(let i=0;i<d.length;i+=16){const y=(d[i]*3+d[i+1]*6+d[i+2])/10;s+=y;s2+=y*y;n++}
+      const vr=s2/n-(s/n)**2;if(vr>bv){bv=vr;best=await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}}
+    end(bv>20?best:null)};v.src=url})}
 // LAME (lamejs, LGPL) ships inside this page, unchanged, and starts only when a song needs converting.
 function loadLame(){if(!window.lamejs)(0,eval)($('#lamesrc').textContent);return Promise.resolve(window.lamejs)}
 // Browsers don't decode AIFF, so turn it into WAV first (same samples, little-endian).
@@ -4315,7 +4362,7 @@ function aiffToWav(buf){const v=new DataView(buf),u=new Uint8Array(buf);if(Strin
 async function decodeAudio(f){let buf=await f.arrayBuffer();if(/\.(aiff?|aifc)$/i.test(f.name))buf=aiffToWav(buf)||buf;
   const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   try{return await new AC(2,1,44100).decodeAudioData(buf)}
-  catch(e){throw new Error(/\.(m4a|mp4|alac)$/i.test(f.name)?"this browser can't read Apple Lossless. Use FLAC or MP3 320, or Safari":"this browser can't read that kind of audio file")}}
+  catch(e){throw new Error(/\.(m4a|alac)$/i.test(f.name)?"this browser can't read Apple Lossless. Use FLAC or MP3 320, or Safari":isVideo(f)?"this browser can't read the sound in that video. Try Chrome or Edge":"this browser can't read that kind of audio file")}}
 // Title, artist, album, track number, lyrics and cover from a FLAC file's Vorbis comments and picture.
 async function readFlacTags(f){const t={};try{const u=new Uint8Array(await f.slice(0,Math.min(f.size,16<<20)).arrayBuffer()),v=new DataView(u.buffer);
   if(String.fromCharCode(...u.subarray(0,4))!=='fLaC')return t;let p=4,last=false;
@@ -4536,17 +4583,22 @@ function folderArt(imgs){const named=re=>imgs.find(i=>re.test(stemOf(i.path)));
   const front=named(/^(cover|folder|front|album ?art\w*|albumart\w*|artwork|album|.*\bfront\b.*)$/i)||imgs.filter(i=>!/back|inlay|disc|cd\b|tray|booklet/i.test(stemOf(i.path))).sort((a,b)=>b.file.size-a.file.size)[0]||null;
   return {front:front?.file||null,back:named(/^(back|back ?cover|.*\bback\b.*)$/i)?.file||null}}
 // An .lrc file as a project's lyrics and timing, the same way Import .lrc file reads it.
-function lrcProj(txt){const L=importLRC(txt);if(!L.lines.length)return null;
+function lrcProj(txt){return linesProj(importLRC(txt))}
+// Same, from lines already split up (subtitles use this).
+function linesProj(L){if(!L.lines.length)return null;
   const text=L.lines.map((l,i)=>(i&&l.brk?'\n':'')+l.raw).join('\n'),{lines}=build(text);
   const times=lines.map((ln,i)=>{const src=L.lines[i];if(!src)return null;return src.ts.length===ln.toks.length?src.ts:ln.toks.map((k,j)=>j?null:src.ts[0])});
-  return {lyrics:text,times,mode:L.lines.some(l=>l.ts.slice(1).some(t=>t!=null))?'word':'line'}}
+  return {lyrics:text,times,ends:L.lines.some(l=>l.end!=null)?lines.map((_,i)=>L.lines[i]?.end??null):null,mode:L.lines.some(l=>l.ts.slice(1).some(t=>t!=null))?'word':'line'}}
 async function addFiles(list){let items=list;if(!items.length)return;flash('Reading '+(items.length>1?items.length+' files':(items[0].file||items[0]).name)+'…');
   items=await expandItems(items);
   const audio=items.filter(i=>isAudio(i.file)),imgs=items.filter(i=>/\.(jpe?g|png|gif|webp)$/i.test(i.file.name)),
-    lyrs=items.filter(i=>/\.(lrc|txt)$/i.test(i.file.name)),pages=items.filter(i=>/\.(html?|json)$/i.test(i.file.name));
+    lyrs=items.filter(i=>/\.(lrc|txt|srt|vtt|ass|ssa)$/i.test(i.file.name)),pages=items.filter(i=>/\.(html?|json)$/i.test(i.file.name));
   if(!audio.length&&!pages.length&&!lyrs.length){flash('Add songs (MP3, FLAC, WAV, AIFF, AAC, Ogg, or a video), a folder or .zip of them, or a saved Bandcamp page.');return}
   // Anything that isn't an MP3 is converted to MP3 320 once, here.
   const failed=[];for(let i=0;i<audio.length;i++){const f=audio[i].file;if(isMP3(f))continue;
+    // A video: keep its subtitles and cover art (or a frame from it) before only its sound is kept.
+    if(isVideo(f)){flash(`Reading ${f.name}…`);const v=SUB.videoInfo(new Uint8Array(await f.arrayBuffer()));
+      audio[i]={...audio[i],cues:v.cues,pic:v.art?new Blob([v.art.bytes],{type:v.art.type}):await videoFrame(f)}}
     try{audio[i]={...audio[i],file:await toMP3(f,q=>flash(`Converting ${f.name} to MP3 (${i+1} of ${audio.length})… ${Math.round(q*100)}%`))}}
     catch(err){failed.push(`${f.name}: ${err.message}`);audio[i]=null}}
   const songs=audio.filter(Boolean);
@@ -4555,17 +4607,24 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
   if(songs.length){
     const blank=!DISC.cur&&!S.song&&(S.lyrics===SAMPLE||!S.lyrics.trim());
     if(!blank)await ensureCur();else await stashCur();
-    const rows=[];for(const{file:f,path}of songs){const t=await readTags(f),stem=stemOf(f.name),parts=stem.split(' - ');
+    // One song and one lyrics or subtitle file picked together belong together, whatever their names.
+    const alone=songs.length===1&&lyrs.length===1?lyrs[0]:null;
+    const rows=[];for(const{file:f,path,cues,pic}of songs){const t=await readTags(f);if(!t.pic&&pic)t.pic=pic;const stem=stemOf(f.name),parts=stem.split(' - ');
       // Bandcamp names files "Artist - Album - 01 Title.mp3"; folders often use "01 Title.mp3".
       const m=parts[parts.length-1].match(/^(\d{1,3})[\s._-]+(.*)$/);
       const r={file:f,dir:dirOf(path),stem,title:t.title||(m?m[2]:parts[parts.length-1]).trim(),artist:t.artist||(parts.length>1?parts[0].trim():''),album:t.album||(parts.length>2?parts[1].trim():'')||(dirOf(path).split('/').pop()||'').replace(/\s*\[[^\]]*\]$/,'').trim(),
         trk:t.trk||(m?+m[1]:0),lyrics:cleanLyrics(t.lyrics),dur:await audioDur(f),pic:t.pic};
       // A lyrics file next to the song: same name, or named after its title. .lrc brings timing too.
-      const mine=lyrs.filter(l=>dirOf(l.path)===r.dir&&(stemOf(l.path).toLowerCase()===stem.toLowerCase()||normT(stemOf(l.path).replace(/^\d{1,3}[\s._-]+/,''))===normT(r.title)))
-        .sort((a,b)=>(/\.lrc$/i.test(b.path)?1:0)-(/\.lrc$/i.test(a.path)?1:0));
+      // Subtitle files are often named like Song.en.srt.
+      const ls=l=>SUBEXT.test(l.path)?stemOf(l.path).replace(/\.[a-z]{2,3}(-[a-z0-9]+)?$/i,''):stemOf(l.path);
+      const mine=lyrs.filter(l=>l===alone||dirOf(l.path)===r.dir&&(ls(l).toLowerCase()===stem.toLowerCase()||normT(ls(l).replace(/^\d{1,3}[\s._-]+/,''))===normT(r.title)))
+        .sort((a,b)=>(/\.lrc$/i.test(b.path)||SUBEXT.test(b.path)?1:0)-(/\.lrc$/i.test(a.path)||SUBEXT.test(a.path)?1:0));
       for(const l of mine){const txt=await l.file.text();
         if(/\.lrc$/i.test(l.path)){const p=lrcProj(txt);if(p){r.lrc=p;r.lyrics=p.lyrics;usedLy.add(l);break}}
+        else if(SUBEXT.test(l.path)){const SL=await subLines(SUB.parse(l.path,txt)),p=SL&&linesProj(SL);if(p){r.lrc=p;r.lyrics=p.lyrics;usedLy.add(l);break}}
         else if(txt.trim()){r.lyrics=cleanLyrics(txt);usedLy.add(l);break}}
+      // A video's own subtitle track, when nothing better came with it.
+      if(!r.lrc&&cues){const SL=await subLines(cues),p=SL&&linesProj(SL);if(p){r.lrc=p;r.lyrics=p.lyrics}}
       rows.push(r)}
     // Pictures: each folder's own cover (and back), else the picture inside the song file.
     const art=new Map(),urls=new Map(),url=b=>b?(urls.get(b)||urls.set(b,new Promise(r=>{imgFromFile(b,r,false);setTimeout(()=>r(null),5000)})).get(b)):null;

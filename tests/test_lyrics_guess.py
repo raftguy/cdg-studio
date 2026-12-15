@@ -106,6 +106,12 @@ def media(tmp_path_factory):
     ffmpeg("-i", str(d / "lyrics.webm"), "-i", str(d / "subs.srt"), "-map", "0", "-map", "1", "-c", "copy", "-c:s", "srt", str(d / "subs.mkv"))
     ffmpeg("-i", str(d / "lyrics.webm"), "-i", str(d / "subs.srt"), "-map", "0:a", "-map", "1", "-c:a", "copy", "-c:s", "mov_text",
            "-strict", "-2", str(d / "subs.mp4"))
+    # Cover art inside an MP4, and a video with no cover but a detailed picture.
+    ffmpeg("-f", "lavfi", "-i", "color=c=red:s=64x64:d=1", "-frames:v", "1", str(d / "cover.jpg"))
+    ffmpeg("-i", str(d / "subs.mp4"), "-i", str(d / "cover.jpg"), "-map", "0", "-map", "1", "-c", "copy", "-c:v:0", "mjpeg",
+           "-disposition:v:0", "attached_pic", str(d / "cover.mp4"))
+    ffmpeg("-f", "lavfi", "-i", "testsrc=s=320x180:d=15:r=10", "-i", str(d / "song.wav"), "-shortest",
+           "-pix_fmt", "yuv420p", "-c:v", "libvpx", "-b:v", "300k", "-c:a", "libopus", str(d / "picture.webm"))
     return d
 
 
@@ -281,3 +287,53 @@ def test_a_video_can_be_the_song(editor, media, name):
     editor.set_input_files("#song", str(media / name))
     editor.wait_for_function("document.querySelector('#flash').textContent.startsWith('Loaded')", timeout=60000)
     assert ".mp3" in editor.text_content("#flash")
+
+
+def add_songs(page, *paths):
+    page.set_input_files("#addsongs", [str(p) for p in paths])
+    page.wait_for_function("/^Added/.test(document.querySelector('#flash').textContent)", timeout=60000)
+
+
+@pytest.mark.parametrize("files", [("lyrics.webm", "subs.srt"), ("subs.mkv",)])
+def test_add_a_video_with_its_subtitles(editor, media, files):
+    # Different names on purpose: one song and one subtitle file picked together belong together.
+    add_songs(editor, *[media / f for f in files])
+    assert "came with lyrics (1 already timed)" in editor.text_content("#flash")
+    editor.wait_for_function("document.querySelector('#lyr').value.includes('Last screen')")
+    _, starts = line_starts(editor)
+    assert starts["Hello there"] == pytest.approx(4, abs=0.01)  # the video is the song: its own times
+
+
+@pytest.mark.parametrize("name", ["cover.mp4", "picture.webm"])
+def test_a_video_brings_its_cover_or_a_frame(editor, media, name):
+    add_songs(editor, media / name)
+    assert "Found the album cover" in editor.text_content("#flash")
+
+
+def test_a_plain_video_frame_is_not_a_cover(editor, media):
+    add_songs(editor, media / "lyrics.webm")  # one flat color at a time: no picture worth using
+    assert "album cover" not in editor.text_content("#flash")
+
+
+TWO_LINE_VTT = ("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n星が光る\nHoshi ga hikaru\n\n"
+                "00:00:04.000 --> 00:00:06.000\n空の下\nSora no shita\n\n"
+                "00:00:07.000 --> 00:00:09.000\n歌おう\nUtaou\n")
+
+
+@pytest.mark.parametrize("pick,lyrics", [
+    ("Both lines", "星が光る\nHoshi ga hikaru\n空の下\nSora no shita\n\n歌おう\nUtaou"),
+    ("Second line", "Hoshi ga hikaru\nSora no shita\nUtaou"),
+])
+def test_two_line_subtitles_ask_what_to_keep(editor, tmp_path, pick, lyrics):
+    (tmp_path / "two.vtt").write_text(TWO_LINE_VTT, encoding="utf-8")
+    editor.set_input_files("#lrcin", str(tmp_path / "two.vtt"))
+    editor.wait_for_selector("#optdlg[open]")
+    assert "Hoshi ga hikaru" in editor.inner_text("#optdlg")
+    editor.click(f"#optmore button:text-is('{pick}')")
+    editor.wait_for_function(f"document.querySelector('#lyr').value === {lyrics!r}")
+    if pick == "Both lines":
+        _, starts = line_starts(editor)
+        text, _ = line_starts(editor, "word")
+        # Both lines of a pair start together and wipe over the same span.
+        assert starts["星が光る"] == starts["Hoshi ga hikaru"] == 1
+        assert any(l.startswith("[00:01.00]<00:01.00>Hoshi <00:01.") for l in text.splitlines())
