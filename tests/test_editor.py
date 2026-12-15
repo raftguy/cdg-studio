@@ -323,3 +323,26 @@ def test_paired_lines_swap_together_and_start_replacing_waits(editor, tmp_path):
     c1, d1 = times(100)
     assert abs(c1 - c0) < 0.3            # cleared at about the same time
     assert d1 > c1 + 0.8                 # drawn later
+
+
+def test_instant_screens_leave_no_ghost_words(editor, tmp_path):
+    # Instant screens hold two screens in one, half of each pixel each. A wipe that was still
+    # waiting when the next screen showed used to be dropped, and came back later as ghost text.
+    lines = ["Short one", "A much much longer line of words here", "Mid size line", "Tiny",
+             "Another long long long line to show", "x y"]
+    o = json.load(open(PROJECT))
+    o.update(lyrics="\n".join(lines), shows=[None] * 6,
+             times=[[2 + 2 * i + .3 * k for k in range(len(l.split()))] for i, l in enumerate(lines)])
+    o["look"] = dict(o["look"], lines=2, instant=True)
+    path = tmp_path / "instant.json"
+    path.write_text(json.dumps(o))
+    open_project(editor, str(path))
+    tab(editor, "export")
+    _, data = download(editor, lambda: editor.click("#dlzip"))
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        cdg = z.read(z.namelist()[0])
+    s = screen_at(cdg, 10.5)  # third screen: a long line over "x y"
+    bg = s.palette[s.px[150 * 300 + 150]]
+    (_, _), (b0, b1) = s.bands(LYRICS)
+    stray = sum(1 for y in range(b0 - 4, b1 + 4) for x in range(210, 290) if s.palette[s.px[y * 300 + x]] != bg)
+    assert stray == 0

@@ -587,13 +587,14 @@ textarea.bcpaste{min-height:64px}
             <label class="sw"><input type="color" id="ip-sung"> Sung</label>
           </div>
           <div class="row"><button type="button" id="ip-pick">Pick picture colors from the image</button><button type="button" id="ip-auto">Let the app pick</button></div>
-          <p class="help note" id="ip-warn" hidden>The outline is a fifth color, so picture screens still draw in. <button type="button" class="lnk" id="ip-noout">Turn the outline off</button></p>
+          <label class="f" id="ip-outw">Outline<select id="ip-out" class="sel"><option value="">Its own color (a fifth color)</option><option value="a">Picture color 1</option><option value="b">Picture color 2</option><option value="off">None</option></select></label>
+          <p class="help note" id="ip-warn" hidden>The outline's own color is a fifth color, so picture screens still draw in. Use a picture color for it, or none.</p>
           <p class="help">Every picture in the song is redrawn with the two picture colors. The title screen uses the Title color where lyrics screens use Sung, and countdown dots take the Lyrics color.</p>
         </div>
       </div>
       <details class="more"><summary>More about these options</summary>
         <p>Smooth scroll needs a plain background, so screen images, instrumental screens and the end screen are left out.</p>
-        <p>Instant screens works on screens with up to 4 colors in all, because each pixel has to hold two screens at once. The lyrics, sung and outline colors count, so a picture only fits if it has two tones and the outline is off. Other screens draw in as usual.</p>
+        <p>Instant screens works on screens with up to 4 colors in all, because each pixel has to hold two screens at once. The lyrics, sung and outline colors count, so a picture only fits if it has two tones and the outline uses one of them or is off. Other screens draw in as usual.</p>
         <p>Replace sung lines works with any colors and images, when the next screen has the same number of lines.</p></details>
     </div></details>
     <button type="button" class="grow" id="lk-inst"><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></span><span class="gt">Instrumental breaks</span><span class="gs" id="gs-inst"></span></button>
@@ -1530,6 +1531,8 @@ const span=n=>n===6?14:3*n-1;
 // The tile row of line k on a screen of n lines that starts at row r0.
 const lineRow=(r0,k,n)=>n===6?r0+5*Math.floor(k/2)+2*(k%2):r0+3*k;
 const BG=0,OUT=1,TXT=2,SUNG=3,TTL=4;
+// The outline's color slot: its own, or with two-color pictures one of the picture colors, so instant screens keep to 4 colors.
+const outIdx=()=>{const v=S.look.ipOut;if(!v||!ipOn()||!IMG.pal.length)return OUT;return slots().base+(v==='b'&&IMG.pal.length>1?1:0)};
 const FONTS=['Arial Black','Arial','Helvetica Neue','Verdana','Trebuchet MS','Futura','Avenir Next','Georgia','Courier New','Marker Felt','Chalkboard SE','Comic Sans MS'];
 const PRESETS={'Classic blue':{bg:'#0000aa',text:'#ffffff',sung:'#ffdd00',out:'#000000',title:'#66ddff'},'Black & gold':{bg:'#000000',text:'#ffffff',sung:'#ffaa00',out:'#444444',title:'#ffcc44'},'Deep red':{bg:'#440011',text:'#ffeeee',sung:'#ff5588',out:'#000000',title:'#ffaacc'},'Green room':{bg:'#003322',text:'#ffffff',sung:'#66ff99',out:'#000000',title:'#aaffdd'},'Black & white TV':{bg:'#000000',text:'#ffffff',sung:'#ff6600',out:'#000000',title:'#ffcc00'}};
 const SAMPLE=`Twin/kle, twin/kle, lit/tle star,
@@ -2058,10 +2061,10 @@ function renderImgUI(){
 function paint(buf,rs,row,col,inf,t,sung=SUNG,pf=null,pc=col){paintAt(buf,rs,row*12,col,inf,t,sung,pf,pc)}
 // Draws a line with its top at pixel row y0, clipped to the visible area (smooth scroll moves lines a pixel at a time).
 function paintAt(buf,rs,y0,col,inf,t,sung=SUNG,pf=null,pc=col){
-  const ol=S.look.outline>0;let sx=-1;
+  const ol=S.look.outline>0,OC=outIdx();let sx=-1;
   if(inf&&inf.xs>=0){let k=0;while(k<inf.strips.length&&inf.strips[k]<=t)k++;sx=inf.xs+k*STEP}
   for(let y=0;y<(rs.h||LH);y++){if(y0+y<IY||y0+y>=H-IY)continue;const o=(y0+y)*W+6,ro=y*TW;
-    for(let x=0;x<TW;x++){if(rs.fill[ro+x])buf[o+x]=inf&&x>=inf.xs&&x<sx?(!pf||pf(x,y)?sung:pc):col;else if(ol&&rs.ou[ro+x])buf[o+x]=OUT}}}
+    for(let x=0;x<TW;x++){if(rs.fill[ro+x])buf[o+x]=inf&&x>=inf.xs&&x<sx?(!pf||pf(x,y)?sung:pc):col;else if(ol&&rs.ou[ro+x])buf[o+x]=OC}}}
 const setBase=(buf,q)=>q?buf.set(q):buf.fill(BG);
 // The song is a run of segments: title, lyric screens, instrumental breaks and the end screen.
 // The preview and the encoder both draw from these, so they always agree.
@@ -2104,7 +2107,7 @@ function rollNext(g){if(g._roll!==undefined)return g._roll;g._roll=null;
   if(!n||n.kind!=='page'||n.s>g.e+.01||n.p.lines.length!==g.p.lines.length||segBase(n)!==segBase(g))return null;
   if(palette(g.p.pi).join()!==palette(n.p.pi).join())return null;
   // Plain 4-color screens already appear whole when Instant screens is on.
-  const cs=p=>new Set([...(S.look.outline>0?[OUT]:[]),TXT,...p.lines.flatMap(i=>[sungIdx(S.lines[i]),pcOf(S.lines[i])])]).size;
+  const cs=p=>new Set([...(S.look.outline>0?[outIdx()]:[]),TXT,...p.lines.flatMap(i=>[sungIdx(S.lines[i]),pcOf(S.lines[i])])]).size;
   if(S.look.instant&&!segBase(g)&&!segBase(n)&&cs(g.p)<=3&&cs(n.p)<=3)return null;
   return g._roll=n}
 // Times at which each line of a rolling screen is swapped (null: not swapped before the screen ends).
@@ -2186,7 +2189,9 @@ class Heap{constructor(){this.a=[]}get size(){return this.a.length}get top(){ret
     if(L<a.length&&this.lt(a[L],a[m]))m=L;if(R<a.length&&this.lt(a[R],a[m]))m=R;if(m===i)break;[a[i],a[m]]=[a[m],a[i]];i=m}}return top}}
 function encode(){
   const T=getTL(),dur=Math.max(S.song?(au.duration||0):0,T.end+1),jobs=[],cnt={},revealKey={};let seq=0;
-  const add=(t,kind,pkt,page,key)=>jobs.push({t:Math.max(0,t),kind,pkt,page,key,seq:seq++});
+  // keep: an instant screen's wipe, which only touches its own half of each pixel. It still goes out after
+  // the next screen shows, or the next screen drawn into that half (by XOR) would inherit the missed wipe as ghost text.
+  const add=(t,kind,pkt,page,key,keep)=>jobs.push({t:Math.max(0,t),kind,pkt,page,key,keep,seq:seq++});
   const EG=!!S.look.eg,smodel=new Uint8Array(W*H);
   if(EG)for(let k=0;k<4;k++)add(0,'set',egMem(),-1);
   let pal=palette(null);add(0,'set',palPk(30,pal,0),-1);add(0,'set',palPk(31,pal,8),-1);
@@ -2240,7 +2245,7 @@ function encode(){
         g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0,pf=patOf(S.lines[i]),pc=fm.get(pcOf(S.lines[i]))??tx;
           for(let y=0;y<LH;y++)for(let x=inf.xs;x<TW;x++)if(rs.fill[y*TW+x]){const k=(row*12+y)*W+6+x;model[k]=(model[k]&keep)|((!pf||pf(x,y)?sg:pc)<<sh)}
           inf.strips.forEach((st,k)=>{const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
-            for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==tx&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,(tx^sg)<<sh,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,(tx^pc)<<sh,row+tr,c+1,o),r,i)}})});
+            for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==tx&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,(tx^sg)<<sh,row+tr,c+1,b),r,i,true);if(o)add(st,'wipe',tile(38,0,(tx^pc)<<sh,row+tr,c+1,o),r,i,true)}})});
         if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,dotRow(g),dotRow(g)+1)}}
       if(g.kind==='inst'&&S.look.instStyle==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,BARROW(),BARROW()+1)}
       return}
@@ -2280,7 +2285,7 @@ function encode(){
   for(let s=0;s<total;s++){const now=s/PPS;
     while(ji<jobs.length&&jobs[ji].t<=now){const j=jobs[ji++];(j.kind==='wipe'?Wq:j.kind==='eg'?Eq:Oq).push(j)}
     let pick=null;
-    for(;;){while(Wq.size&&Wq.top.page<cur)Wq.pop();
+    for(;;){while(Wq.size&&Wq.top.page<cur&&!Wq.top.keep)Wq.pop();
       if(Wq.size&&!cnt[Wq.top.key]){pick=Wq.pop();break}
       if(Oq.size)pick=Oq.pop();else if(Eq.size)pick=Eq.pop();
       break}
@@ -2668,12 +2673,12 @@ function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
       const v=O||{dark:k.imgDark,detail:k.imgDetail,dither:k.imgDither};el.querySelector('[data-owndark]').value=v.dark;el.querySelector('[data-ownv]').textContent=v.dark+'%';el.querySelector('[data-owndetail]').value=v.detail;el.querySelector('[data-owndither]').checked=!!v.dither;
       el.querySelector('[data-ownhelp]').textContent=on?'Image colors and Image fit are still shared by the whole song.':"It uses the song's image settings (Look, Whole song)."}
     {const ip=ipOn(),p=palette(),hx=i=>IMG.pal[i]?toHex(IMG.pal[i]):'#000000';$('#ipwrap').hidden=!k.instant||!!k.scroll||!any;$('#instpic').checked=!!k.instPic;$('#ipbox').hidden=!ip;
-      if(ip){$('#ip-a').value=hx(0);$('#ip-b').value=hx(1);$('#ip-b').closest('label').hidden=IMG.pal.length<2;$('#ip-text').value=k.text;$('#ip-sung').value=k.sung;$('#ip-warn').hidden=!(k.outline>0)}
+      if(ip){$('#ip-a').value=hx(0);$('#ip-b').value=hx(1);$('#ip-b').closest('label').hidden=IMG.pal.length<2;$('#ip-text').value=k.text;$('#ip-sung').value=k.sung;$('#ip-out').value=k.outline>0?(k.ipOut==='b'&&IMG.pal.length<2?'a':k.ipOut||''):'off';$('#ip-out').querySelector('[value=b]').hidden=IMG.pal.length<2;$('#ip-warn').hidden=!(k.outline>0&&!k.ipOut)}
       $('#icol').disabled=ip;$('#icv').textContent=icvText()}
     // Say, in each setting's own box, when Smooth scroll or Instant screens is overriding it.
     {const sc=!!k.scroll,ip=ipOn(),ins=!!k.instant&&!sc,on='Smooth scroll is on',set=(id,t)=>{const e=$('#ov-'+id);e.textContent=t||'';e.hidden=!t};
       set('size',sc&&`${on}: it uses its own text size, set under Lyrics area and screen timing.`);
-      set('out',ip&&k.outline>0&&'Instant screens is making pictures two-color. An outline is a fifth color, so picture screens will draw in as usual.');
+      set('out',ip&&k.outline>0&&!k.ipOut&&'Instant screens is making pictures two-color. An outline is a fifth color, so picture screens will draw in as usual.');
       set('bg',sc&&bg?`${on}: pictures aren't shown, and the background is the Background color.`:ip&&`Instant screens is on: this picture is drawn with two colors.`);
       set('icol',ip&&'Set to 2 by Instant screens (two-color pictures). Your own number and your locked colors come back when you turn that off.');
       set('roll',sc?`${on}, so this is off.`:ins&&k.roll&&'With Instant screens also on, plain screens are instant and this is used on picture screens.');
@@ -3332,7 +3337,7 @@ $('#ip-text').addEventListener('input',e=>{S.look.text=e.target.value;changed()}
 $('#ip-sung').addEventListener('input',e=>{S.look.sung=e.target.value;changed()});
 $('#ip-pick').addEventListener('click',()=>pickOpen());
 $('#ip-auto').addEventListener('click',()=>{S.look.instTones=[];IMG.warm=null;imagesChanged()});
-$('#ip-noout').addEventListener('click',()=>{S.look.outline=0;rcache.clear();lookChanged()});
+$('#ip-out').addEventListener('change',e=>{const v=e.target.value;if(v==='off'){S.look.outline=0}else{S.look.ipOut=v;if(!(S.look.outline>0))S.look.outline=1}rcache.clear();lookChanged()});
 $('#fmt').addEventListener('change',e=>{S.look.eg=e.target.value==='cdeg';syncLook();imagesChanged()});
 $('#ssize').addEventListener('input',e=>{S.look.scrollSize=+e.target.value;lookChanged()});
 $('#roll').addEventListener('change',e=>{S.look.roll=e.target.checked;$('#dep-roll').hidden=!e.target.checked;lookChanged()});

@@ -490,3 +490,21 @@ def test_follow_playback_and_jump(editor):
     editor.evaluate("document.querySelector('#list').scrollTop=0")
     editor.click("#jumpnow")
     assert editor.evaluate("document.querySelector('#list').scrollTop") > 0
+
+
+def test_instant_screens_outline_can_use_a_picture_color(editor, media):
+    if editor.is_visible("#songspage"):
+        editor.click("#trysample")
+    tab(editor, "look")
+    editor.set_input_files("#f-bg", str(media / "cover.jpg"))
+    editor.wait_for_selector("#bgimg.has", state="attached")
+    editor.evaluate("document.querySelector('#g-adv').open = true")
+    editor.check("#instant")
+    editor.check("#instpic")
+    editor.wait_for_selector("#ip-out", state="visible")
+    assert editor.is_visible("#ip-warn")  # its own outline color is a fifth color
+    editor.select_option("#ip-out", "a")
+    editor.wait_for_selector("#ip-warn", state="hidden")
+    assert editor.input_value("#ip-out") == "a"
+    editor.select_option("#ip-out", "off")
+    assert editor.input_value("#outline") == "0"
