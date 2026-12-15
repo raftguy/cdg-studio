@@ -415,3 +415,33 @@ def test_singer_buttons_keep_scroll_and_shift_click_a_range(editor):
     editor.locator("#list [data-sing]").nth(6).click()
     assert editor.evaluate("document.querySelector('#list').scrollTop") == top
     assert editor.evaluate("window.scrollY") == y
+
+
+def test_reopened_project_gets_its_video_audio_back(editor, browser, media, tmp_path):
+    # A project file keeps the lyrics and look, not the audio. Opened in another copy of the app,
+    # it names the video to pick, and picking it puts the sound back on that song.
+    from conftest import ROOT
+    from test_editor import download, save_project, open_project
+    add_songs(editor, media / "subs.mkv")
+    editor.wait_for_function("document.querySelector('#lyr').value.includes('Last screen')")
+    name, data = download(editor, lambda: save_project(editor))
+    proj = tmp_path / name
+    proj.write_bytes(data)
+    ctx = browser.new_context()
+    b = ctx.new_page()
+    errors = []
+    b.on("pageerror", lambda e: errors.append(str(e)))
+    b.goto("file://" + ROOT + "/index.html")
+    b.wait_for_function("document.querySelector('#lyr').value !== ''")
+    open_project(b, str(proj))
+    assert 'pick "subs.mkv"' in b.text_content("#flash")
+    tab(b, "lyrics")
+    assert b.is_visible("#addaudio")
+    b.set_input_files("#addsongs", str(media / "subs.mkv"))
+    b.wait_for_function("document.querySelector('#flash').textContent.startsWith('Added the audio back')", timeout=60000)
+    assert b.text_content("#songname").endswith(".mp3")
+    assert not b.is_visible("#addaudio")
+    assert b.evaluate("JSON.parse(localStorage.getItem('cdg-studio-disc')).songs.length") == 1
+    assert "Last screen" in b.input_value("#lyr")
+    ctx.close()
+    assert not errors, errors
