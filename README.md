@@ -42,6 +42,7 @@ The top bar has **Songs**, the song you're editing, and **Project** (save or ope
 - Tags fill in titles, artists and lyrics. A folder's cover image becomes the background and title screen and sets the colors; an image named `back` becomes the end screen. `.lrc` or `.txt` lyrics named like a song are added to it, with the `.lrc` timing.
 - MP3s are used as they are. FLAC, WAV, AIFF, AAC and Ogg are converted to MP3 320 (Apple Lossless only in Safari). The converter, [lamejs](https://github.com/zhuker/lamejs) (LGPL), is built into the page.
 - In Chrome and Edge, every download asks where to save the file, so you can put songs straight into the helper's **Songs to burn** folder. Other browsers save to your Downloads folder.
+- Every new song starts with the default look (Classic blue, no pictures), not the look of the song you had open. An album folder's own cover art and colors still apply. To reuse a look, copy it.
 - **Copy a look to other songs** has three choices: the song to copy from, the songs to copy onto, and what to copy (text style, colors, background image, title screen, instrumental breaks, end screen, lyrics area and screen timing). Lyrics, timing and single-screen colors or images are never changed.
 
 ![The Songs page: All songs with the discs each song is on, disc tabs, and Download songs](docs/screenshots/songs.png)
