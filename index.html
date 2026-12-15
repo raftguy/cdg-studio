@@ -2321,6 +2321,7 @@ function stripFollow(){if(!$('#t-timing').classList.contains('on'))return;const 
   $$('#strip .st').forEach(b=>{const on=b.dataset.key===SEL;b.classList.toggle('sel',on);b.setAttribute('aria-selected',on)});
   const box=$('#strip'),el=$('#strip .sel');if(el){const l=el.offsetLeft-box.offsetLeft;if(l<box.scrollLeft)box.scrollLeft=l-8;else if(l+el.offsetWidth>box.scrollLeft+box.clientWidth)box.scrollLeft=l+el.offsetWidth-box.clientWidth+8}
   renderScrPanel()}
+let lastSing=null,keepList=false;
 function renderTiming(){
   stripFollow();const T=getTL();let h='';const c=S.cur,sl=S.sel;
   // Instrumental breaks: long gaps before a screen's first line (the same rule as instrumental screens).
@@ -2336,7 +2337,7 @@ function renderTiming(){
         l.toks.map((k,j)=>`<span class="tk${k.t!=null?' on':''}${!k.sp&&j<l.toks.length-1?' mid':''}${j&&!l.toks[j-1].sp?' cont':''}${c&&S.mode==='word'&&c.l===i&&c.k===j?' cur':''}${sl&&sl.l===i&&sl.k===j?' sel':''}${popTok&&popTok.l===i&&popTok.k===j?' pop':''}${doubtful(k)?' doubt':''}" data-l="${i}" data-k="${j}"${doubtful(k)?` title="${DOUBT_TIP}"`:''}>${esc(k.s)}</span>${k.sp?' ':''}`).join('')+'</span></div>'}
     h+='</div>'});
   popTok=null;const list=$('#list'),top=list.scrollTop;list.innerHTML=h;list.scrollTop=top;
-  const ce=list.querySelector('.cur,.curl');if(ce){const lr=list.getBoundingClientRect(),er=ce.getBoundingClientRect();
+  const ce=!keepList&&list.querySelector('.cur,.curl');if(ce){const lr=list.getBoundingClientRect(),er=ce.getBoundingClientRect();
     if(er.top<lr.top||er.bottom>lr.bottom)list.scrollTop+=er.top-lr.top-lr.height/3}
   const tgt=c?(S.mode==='line'?S.lines[c.l].text:S.lines[c.l].toks[c.k].s):null;
   $('#next').innerHTML=!S.lines.length?'No lyrics yet. Add them in the <b>Lyrics</b> tab, then come back to tap along.':tgt?`Next tap: <b>${esc(tgt)}</b>`:'Every line is tapped. Click any word to retime from there.';
@@ -3130,7 +3131,13 @@ $('#list').addEventListener('click',e=>{const cp=e.target.closest('[data-clrpg]'
   const pm=e.target.closest('[data-pmenu]');
   if(pm){const k=+pm.dataset.pmenu;openMenu=openMenu===k?null:k;if(openMenu!==k&&openCol===k)openCol=null;renderTiming();return}
   const sg=e.target.closest('[data-sing]');
-  if(sg){const l=S.lines[+sg.dataset.sing];snap();l.singer=l.singer%3+1;changed();return}
+  // Singer button: 1, 2, both. Shift-click sets every line from the last one clicked to this one to this one's next singer.
+  if(sg){const i=+sg.dataset.sing,v=S.lines[i].singer%3+1;snap();
+    const[a,b]=e.shiftKey&&lastSing!=null&&lastSing<S.lines.length?[Math.min(lastSing,i),Math.max(lastSing,i)]:[i,i];
+    for(let j=a;j<=b;j++)S.lines[j].singer=v;lastSing=i;
+    // Keep the list and the page where they are, and the focus on this button.
+    const y=window.scrollY;keepList=true;changed();keepList=false;window.scrollTo(window.scrollX,y);
+    $(`#list [data-sing="${i}"]`)?.focus({preventScroll:true});if(b>a)flash(`Lines ${a+1} to ${b+1}: singer ${['','1','2','both'][v]}.`);return}
   const pc=e.target.closest('[data-pcol]');
   if(pc){openCol=openCol===+pc.dataset.pcol?null:+pc.dataset.pcol;renderTiming();return}
   const pr=e.target.closest('[data-pcreset]');

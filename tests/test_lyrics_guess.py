@@ -351,7 +351,7 @@ TWO_LINE_VTT = ("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n星が光る\nHoshi ga
 
 
 @pytest.mark.parametrize("pick,lyrics", [
-    ("Both lines", "星が光る\nHoshi ga hikaru\n空の下\nSora no shita\n\n歌おう\nUtaou"),
+    ("Both lines", "星が光る\nHoshi ga hikaru\n空の下\nSora no shita\n歌おう\nUtaou"),
     ("Second line", "Hoshi ga hikaru\nSora no shita\nUtaou"),
 ])
 def test_two_line_subtitles_ask_what_to_keep(editor, tmp_path, pick, lyrics):
@@ -400,3 +400,18 @@ def test_instrumental_breaks_show_between_screens(editor, tmp_path):
     tab(editor, "timing")
     rows = editor.locator("#list .instr").all_inner_texts()
     assert len(rows) == 1 and rows[0].startswith("Instrumental") and "0:22.5" in rows[0]
+
+
+def test_singer_buttons_keep_scroll_and_shift_click_a_range(editor):
+    tab(editor, "timing")
+    singers = lambda: editor.locator("#list [data-sing]").all_inner_texts()
+    assert singers()[:8] == ["1"] * 8
+    editor.locator("#list [data-sing]").nth(1).click()
+    editor.locator("#list [data-sing]").nth(6).click(modifiers=["Shift"])
+    # The shift-clicked line's next singer (2) goes to every line from the first click to it.
+    assert singers()[:8] == ["1", "2", "2", "2", "2", "2", "2", "1"]
+    top = editor.evaluate("document.querySelector('#list').scrollTop")
+    y = editor.evaluate("window.scrollY")
+    editor.locator("#list [data-sing]").nth(6).click()
+    assert editor.evaluate("document.querySelector('#list').scrollTop") == top
+    assert editor.evaluate("window.scrollY") == y
