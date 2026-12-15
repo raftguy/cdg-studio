@@ -345,7 +345,9 @@ label.f input[type=text],label.f select{min-height:44px;border:1px solid var(--f
 .sw input{width:40px;height:32px;border:0;padding:0;background:none;cursor:pointer}
 .cols.list{grid-template-columns:minmax(0,1fr);gap:0;background:var(--bg);border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin:0 0 10px}
 .cols.list .sw{flex-direction:row-reverse;justify-content:space-between;min-height:48px;padding:6px 12px;font-size:15px;border:0;border-top:1px solid var(--ln);border-radius:0}.cols.list .sw:first-child{border-top:0}
-.sw .pat{margin:0 10px 0 auto;width:auto;min-height:36px}
+.sw .pat{margin:0 8px 0 auto;width:auto;min-height:36px}
+.sw .pcb{width:28px;height:28px;min-height:0;padding:0;border-radius:6px;border:2px solid var(--ln);margin-right:10px}
+.pcgrid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-top:1px solid var(--ln)}.pcgrid button{width:30px;height:30px;min-height:0;padding:0;border-radius:6px;border:2px solid var(--ln)}.pcgrid button[aria-pressed=true]{outline:3px solid var(--acc,#e46);outline-offset:1px}.pcgrid span{font-size:13px;margin-right:4px}
 .grid2.two{grid-template-columns:repeat(2,minmax(0,1fr))}.rl{display:flex;justify-content:space-between;gap:12px}.rl>span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
 .psel{display:grid;gap:4px;font-size:14px;color:var(--mut)}.pdd{position:relative}
 #presets{width:100%;justify-content:flex-start;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--fld);border-radius:10px;background:var(--bg);font-size:16px;font-weight:400;color:var(--ink)}#presets[aria-expanded=true]{border-color:var(--ink)}#presets[aria-expanded=true] .chev{transform:rotate(180deg)}
@@ -536,8 +538,8 @@ textarea.bcpaste{min-height:64px}
     </div></details>
     <details class="grp" id="g-duet"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17" cy="9" r="2.500"/><path d="M16 14.200c2.900.300 5 2.700 5 5.800"/></svg></span><h2 class="gt">Second singer</h2><span class="gs" id="gs-duet"></span></summary><div class="gb">
       <div class="cols list">
-        <label class="sw"><input type="color" id="c-sung2"><select class="pat" id="p-sung2" aria-label="Singer 2 fill"><option value="">Solid</option><option value="stripes">Stripes</option><option value="diag">Diagonal</option><option value="checks">Checks</option></select> Singer 2 sung</label>
-        <label class="sw"><input type="color" id="c-sungb"><select class="pat" id="p-sungb" aria-label="Both singers fill"><option value="">Solid</option><option value="stripes">Stripes</option><option value="diag">Diagonal</option><option value="checks">Checks</option></select> Both singers sung</label>
+        <label class="sw"><input type="color" id="c-sung2"><button type="button" class="pcb" id="pc-sung2" data-pc="sung2" aria-label="Singer 2 pattern color" aria-expanded="false" hidden></button><select class="pat" id="p-sung2" aria-label="Singer 2 fill"><option value="">Solid</option><option value="stripes">Stripes</option><option value="diag">Diagonal</option><option value="checks">Checks</option></select> Singer 2 sung</label><div class="pcgrid" id="pg-sung2" hidden></div>
+        <label class="sw"><input type="color" id="c-sungb"><button type="button" class="pcb" id="pc-sungb" data-pc="sungb" aria-label="Both singers pattern color" aria-expanded="false" hidden></button><select class="pat" id="p-sungb" aria-label="Both singers fill"><option value="">Solid</option><option value="stripes">Stripes</option><option value="diag">Diagonal</option><option value="checks">Checks</option></select> Both singers sung</label><div class="pcgrid" id="pg-sungb" hidden></div>
       </div>
       <p class="help">Choose who sings each line with its <b>1</b> / <b>2</b> / <b>1+2</b> button in the Timing tab.</p>
       <details class="more"><summary>More about duets</summary>
@@ -1707,7 +1709,11 @@ function slots(){const u=new Set(S.lines.map(l=>l.singer||1)),o={};let i=5;if(u.
 // x and y are pixels in the line; the rest of each word stays its unsung color.
 const PATS={stripes:(x,y)=>y%3<2,diag:(x,y)=>(x+y)%4<2,checks:(x,y)=>((x>>1)+(y>>1))%2<1};
 const patOf=l=>PATS[l.singer===2?S.look.pat2:l.singer===3?S.look.patb:'']||null;
-function patBits(b,f,tr,c){if(!f||!b)return b;const o=b.map((v,y)=>{let m=0;for(let x=0;x<6;x++)m=(m<<1)|(f(c*6+x,tr*12+y)?1:0);return v&m});return o.some(v=>v)?o:null}
+// The pattern's other color: the unsung lyrics color unless one of the song's colors is picked.
+const PCK={bg:()=>BG,out:()=>OUT,sung:()=>SUNG,title:()=>TTL,sung2:()=>slots().S2,sungb:()=>slots().SB};
+function pcOf(l){const k=l.singer===2?S.look.pat2c:l.singer===3?S.look.patbc:'';if(!k||!patOf(l))return TXT;
+  if(PCK[k])return PCK[k]()??TXT;const m=/^i(\d+)$/.exec(k);if(m){const i=slots().base+ +m[1];return +m[1]<IMG.pal.length?i:TXT}return TXT}
+function patBits(b,f,tr,c,inv){if(!f||!b)return inv?null:b;const o=b.map((v,y)=>{let m=0;for(let x=0;x<6;x++)m=(m<<1)|(!f(c*6+x,tr*12+y)===!!inv?1:0);return v&m});return o.some(v=>v)?o:null}
 const sungIdx=l=>{const s=slots();return l.singer===2?s.S2:l.singer===3?s.SB:SUNG};
 const colorsFor=pi=>{const o=pi!=null&&pi>=0?S.lines[S.pages[pi]?.[0]]?.colors:null;return o?{...S.look,...o}:S.look};
 function palette(pi){const k=colorsFor(pi),sl=slots(),p=Array(16).fill(q4(k.bg));
@@ -2018,7 +2024,7 @@ function xorPk(tg,md,row,col){const m=new Map();
 // picture with no outline fits. Code 0 is the color in the border, so the border shows it too.
 function flatMap(g,buf){if(!S.look.instant)return null;const pic=segBase(g);if(pic&&S.look.roll)return null;
   const used=new Set(buf);
-  if(g.kind==='page')for(const i of g.p.lines)if(getTL().info[i])used.add(sungIdx(S.lines[i]));
+  if(g.kind==='page')for(const i of g.p.lines)if(getTL().info[i]){used.add(sungIdx(S.lines[i]));used.add(pcOf(S.lines[i]))}
   if(g.kind==='inst'&&S.look.instStyle==='bar')used.add(SUNG);
   if(g.kind==='page'&&g.p.dots)used.add(ipOn()?TXT:TTL);
   const z=pic?buf[0]:BG;used.delete(z);if(used.size>3)return null;
@@ -2042,13 +2048,13 @@ function renderImgUI(){
   $('#icv').textContent=icvText();$('#icol-free').innerHTML=`<option value="${16-slots().base}"></option>`;$('#idv').textContent=S.look.imgDark+'%';if($('#budget'))renderBudget()}
 
 /* ---------- preview from the timeline ---------- */
-function paint(buf,rs,row,col,inf,t,sung=SUNG,pf=null){paintAt(buf,rs,row*12,col,inf,t,sung,pf)}
+function paint(buf,rs,row,col,inf,t,sung=SUNG,pf=null,pc=col){paintAt(buf,rs,row*12,col,inf,t,sung,pf,pc)}
 // Draws a line with its top at pixel row y0, clipped to the visible area (smooth scroll moves lines a pixel at a time).
-function paintAt(buf,rs,y0,col,inf,t,sung=SUNG,pf=null){
+function paintAt(buf,rs,y0,col,inf,t,sung=SUNG,pf=null,pc=col){
   const ol=S.look.outline>0;let sx=-1;
   if(inf&&inf.xs>=0){let k=0;while(k<inf.strips.length&&inf.strips[k]<=t)k++;sx=inf.xs+k*STEP}
   for(let y=0;y<(rs.h||LH);y++){if(y0+y<IY||y0+y>=H-IY)continue;const o=(y0+y)*W+6,ro=y*TW;
-    for(let x=0;x<TW;x++){if(rs.fill[ro+x])buf[o+x]=(inf&&x>=inf.xs&&x<sx&&(!pf||pf(x,y)))?sung:col;else if(ol&&rs.ou[ro+x])buf[o+x]=OUT}}}
+    for(let x=0;x<TW;x++){if(rs.fill[ro+x])buf[o+x]=inf&&x>=inf.xs&&x<sx?(!pf||pf(x,y)?sung:pc):col;else if(ol&&rs.ou[ro+x])buf[o+x]=OUT}}}
 const setBase=(buf,q)=>q?buf.set(q):buf.fill(BG);
 // The song is a run of segments: title, lyric screens, instrumental breaks and the end screen.
 // The preview and the encoder both draw from these, so they always agree.
@@ -2091,7 +2097,7 @@ function rollNext(g){if(g._roll!==undefined)return g._roll;g._roll=null;
   if(!n||n.kind!=='page'||n.s>g.e+.01||n.p.lines.length!==g.p.lines.length||segBase(n)!==segBase(g))return null;
   if(palette(g.p.pi).join()!==palette(n.p.pi).join())return null;
   // Plain 4-color screens already appear whole when Instant screens is on.
-  const cs=p=>new Set([...(S.look.outline>0?[OUT]:[]),TXT,...p.lines.map(i=>sungIdx(S.lines[i]))]).size;
+  const cs=p=>new Set([...(S.look.outline>0?[OUT]:[]),TXT,...p.lines.flatMap(i=>[sungIdx(S.lines[i]),pcOf(S.lines[i])])]).size;
   if(S.look.instant&&!segBase(g)&&!segBase(n)&&cs(g.p)<=3&&cs(n.p)<=3)return null;
   return g._roll=n}
 // Times at which each line of a rolling screen is swapped (null: not swapped before the screen ends).
@@ -2102,11 +2108,11 @@ function drawSeg(g,t,buf,wipe){
   setBase(buf,segBase(g));
   if(g.kind!=='page'){overlay(g,buf);if(g.kind==='inst'&&S.look.instStyle==='bar')drawBar(buf,barFill(g,t));return}
   const T=getTL(),p=g.p,r0=rowStart(p.lines.length);
-  p.lines.forEach((i,k)=>{const inf=T.info[i];paint(buf,inf?inf.rs:raster(S.lines[i].text),lineRow(r0,k,p.lines.length),TXT,wipe?inf:null,t,sungIdx(S.lines[i]),patOf(S.lines[i]))});
+  p.lines.forEach((i,k)=>{const inf=T.info[i];paint(buf,inf?inf.rs:raster(S.lines[i].text),lineRow(r0,k,p.lines.length),TXT,wipe?inf:null,t,sungIdx(S.lines[i]),patOf(S.lines[i]),pcOf(S.lines[i]))});
   const nx=rollNext(g);
   if(nx){const base=segBase(g);p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null||t<at)return;const row=lineRow(r0,k,p.lines.length),a=row*12*W,b=(row+2)*12*W;
     if(base)buf.set(base.subarray(a,b),a);else buf.fill(BG,a,b);
-    const j=nx.p.lines[k],inf=T.info[j];paint(buf,inf?inf.rs:raster(S.lines[j].text),row,TXT,wipe?inf:null,t,sungIdx(S.lines[j]),patOf(S.lines[j]))})}
+    const j=nx.p.lines[k],inf=T.info[j];paint(buf,inf?inf.rs:raster(S.lines[j].text),row,TXT,wipe?inf:null,t,sungIdx(S.lines[j]),patOf(S.lines[j]),pcOf(S.lines[j]))})}
   if(p.dots)drawDots(buf,dotsLeft(g,t),dotRow(g))}
 let scenePi=null;
 function scene(t,buf){
@@ -2142,7 +2148,7 @@ function scrollPos(sc,t){const st=sc.st,P0=sc.pitch;if(!st.length||t<=st[0])retu
   for(let k=1;k<st.length;k++)if(t<st[k]){const D=Math.min(1,.6*(st[k]-st[k-1])),a=st[k]-D;return t<=a?P0*(k-1):Math.round(P0*(k-1)+P0*(t-a)/D)}
   const P=P0*(st.length-1),u=Math.min(1,Math.max(0,(t-sc.ee)/1.5));return P+Math.round(u*(SC_F*12+sc.R*12))}
 function drawScroll(t,buf){buf.fill(BG);const sc=scrollPlan(),P=scrollPos(sc,t);
-  sc.ls.forEach((i,k)=>{const y0=(k*(sc.R+1)+SC_F)*12-P;if(y0+sc.R*12<=IY||y0>=H-IY)return;const L=sc.ln[i];paintAt(buf,L.rs,y0,TXT,L,t,sungIdx(S.lines[i]),patOf(S.lines[i]))})}
+  sc.ls.forEach((i,k)=>{const y0=(k*(sc.R+1)+SC_F)*12-P;if(y0+sc.R*12<=IY||y0>=H-IY)return;const L=sc.ln[i];paintAt(buf,L.rs,y0,TXT,L,t,sungIdx(S.lines[i]),patOf(S.lines[i]),pcOf(S.lines[i]))})}
 
 /* ---------- CD+G encoder ---------- */
 function pk(ins,d){const p=new Uint8Array(24);p[0]=9;p[1]=ins&63;for(let i=0;i<d.length&&i<16;i++)p[4+i]=d[i]&63;return p}
@@ -2216,10 +2222,10 @@ function encode(){
         for(const p of planePal(fm,0,pi))add(g.s,'pre',p,r);vis=0;pm=true;xdiff(g.s,planeBuf(tg,fm,0),r,rk)}
       pal=null;prevS=g.s;const sh=shift(),keep=sh?3:12;
       if(g.kind==='page'){
-        g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0,pf=patOf(S.lines[i]);
-          for(let y=0;y<LH;y++)for(let x=inf.xs;x<TW;x++)if(rs.fill[y*TW+x]&&(!pf||pf(x,y))){const k=(row*12+y)*W+6+x;model[k]=(model[k]&keep)|(sg<<sh)}
+        g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0,pf=patOf(S.lines[i]),pc=fm.get(pcOf(S.lines[i]))??tx;
+          for(let y=0;y<LH;y++)for(let x=inf.xs;x<TW;x++)if(rs.fill[y*TW+x]){const k=(row*12+y)*W+6+x;model[k]=(model[k]&keep)|((!pf||pf(x,y)?sg:pc)<<sh)}
           inf.strips.forEach((st,k)=>{const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
-            for(let tr=0;tr<2;tr++){const b=patBits(bits(rs.fill,tr,c,a,STEP),pf,tr,c);if(b)add(st,'wipe',tile(38,0,(tx^sg)<<sh,row+tr,c+1,b),r,i)}})});
+            for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==tx&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,(tx^sg)<<sh,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,(tx^pc)<<sh,row+tr,c+1,o),r,i)}})});
         if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,dotRow(g),dotRow(g)+1)}}
       if(g.kind==='inst'&&S.look.instStyle==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,BARROW(),BARROW()+1)}
       return}
@@ -2240,10 +2246,10 @@ function encode(){
     diff(g.s,tg,r,rk);sdiff(g.s,A?null:segS(g),r,rk);
     if(hide){const key='rv'+r,rv=[palPk(30,np,0),...(EG?egPalPk(pal256(np)):[])];revealKey[g.p.pi]=key;cnt[key]=rv.length;for(const p of rv)add(g.s,'draw',p,r,key);pal=np}
     if(g.kind==='page'){
-      g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]);
-        for(let y=0;y<LH;y++)for(let x=inf.xs;x<TW;x++)if(rs.fill[y*TW+x]&&(!pf||pf(x,y)))model[(row*12+y)*W+6+x]=sg;
+      g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);
+        for(let y=0;y<LH;y++)for(let x=inf.xs;x<TW;x++)if(rs.fill[y*TW+x])model[(row*12+y)*W+6+x]=!pf||pf(x,y)?sg:pc;
         inf.strips.forEach((st,k)=>{const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
-          for(let tr=0;tr<2;tr++){const b=patBits(bits(rs.fill,tr,c,a,STEP),pf,tr,c);if(b)add(st,'wipe',tile(38,0,TXT^sg,row+tr,c+1,b),r,i)}})});
+          for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==TXT&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,TXT^sg,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,TXT^pc,row+tr,c+1,o),r,i)}})});
       if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,dotRow(g),dotRow(g)+1)}
       // Replace sung lines: draw the next screen's lines into place as these ones finish.
       const nx=rollNext(g);if(nx){nx._rolledIn=true;g.p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null)return;const row=lineRow(r0,k,g.p.lines.length),j=nx.p.lines[k];
@@ -2283,10 +2289,10 @@ function encodeScroll(){
   // Tiles for each line, made at rows 1-2 and moved to the right row when sent.
   const q=[],left={},done={},wipes=[];
   const R=sc.R;
-  sc.ls.forEach((i,k)=>{const inf=sc.ln[i],sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]);tg.fill(BG);paint(tg,inf.rs,1,TXT,null,0);left[i]=0;
+  sc.ls.forEach((i,k)=>{const inf=sc.ln[i],sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);tg.fill(BG);paint(tg,inf.rs,1,TXT,null,0);left[i]=0;
     for(let tr=0;tr<R;tr++)for(let c=1;c<49;c++){const ps=tilePk(tg,bgm,1+tr,c);if(ps)for(const p of ps){q.push({vr:k*(R+1)+tr,i,p});left[i]++}}
     if(inf.xs>=0)inf.strips.forEach((st,n)=>{const x=inf.xs+n*STEP,c=Math.floor(x/6),a=x%6;
-      for(let tr=0;tr<R;tr++){const b=patBits(bits(inf.rs.fill,tr,c,a,STEP),pf,tr,c);if(b)wipes.push({t:st,i,vr:k*(R+1)+tr,p:tile(38,0,TXT^sg,0,c+1,b)})}})});
+      for(let tr=0;tr<R;tr++){const b0=bits(inf.rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==TXT&&patBits(b0,pf,tr,c,true);if(b)wipes.push({t:st,i,vr:k*(R+1)+tr,p:tile(38,0,TXT^sg,0,c+1,b)});if(o)wipes.push({t:st,i,vr:k*(R+1)+tr,p:tile(38,0,TXT^pc,0,c+1,o)})}})});
   wipes.sort((a,b)=>a.t-b.t);
   let C=0,f=0,qi=0,wi=0;
   while(s<total){const t=s/PPS,P=scrollPos(sc,t),wc=Math.floor(P/12),wf=P%12;
@@ -2516,7 +2522,7 @@ $('#pkbud').addEventListener('click',e=>{const u=e.target.closest('[data-pkun]')
   $('#pksrc').addEventListener('change',e=>pickLoad(+e.target.value));$('#pkx').addEventListener('click',()=>$('#pickdlg').close());
   // Keys typed in the popup must not reach the timing shortcuts behind it.
   for(const ev of ['keydown','keyup'])$('#pickdlg').addEventListener(ev,e=>e.stopPropagation())}
-function changed(){{const w=$('#slantw'),c=!CJK.test(S.lyrics||'');if(w.hidden!==c)w.hidden=c}TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}else if(IMG.pal.length&&textKey()!==IMG.tkey)imgSoon();renderTiming();renderChecks();renderBudget();renderTL();stepTicks();renderPub();saveSoon()}
+function changed(){{const w=$('#slantw'),c=!CJK.test(S.lyrics||'');if(w.hidden!==c)w.hidden=c}TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}else if(IMG.pal.length&&textKey()!==IMG.tkey)imgSoon();renderTiming();renderChecks();renderBudget();renderPC();renderTL();stepTicks();renderPub();saveSoon()}
 function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
 function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
 const nextLine=i=>i+1<S.lines.length?{l:i+1,k:0}:null;
@@ -2542,6 +2548,13 @@ function replay(){const s=S.sel||S.cur;let t=null;if(s){const l=S.lines[s.l];t=l
 let ft=0;function flash(m){$('#flash').textContent=m;clearTimeout(ft);ft=setTimeout(()=>$('#flash').textContent='',3500)}
 
 /* ---------- look panel ---------- */
+// Pattern color pickers: the song's own colors (text colors and image colors), shown as swatches.
+function renderPC(){const pal=palette(),sl=slots(),css=c=>`rgb(${c[0]*17},${c[1]*17},${c[2]*17})`;
+  for(const[k,pk,cur,sg]of[['sung2','pat2c',{singer:2},sl.S2],['sungb','patbc',{singer:3},sl.SB]]){const on=!!patOf(cur),b=$('#pc-'+k),g=$('#pg-'+k);if(!b)continue;b.hidden=!on;if(!on)g.hidden=true;
+    b.style.background=css(pal[pcOf(cur)]);b.setAttribute('aria-expanded',String(!g.hidden));if(g.hidden)continue;
+    const opts=[['','Lyrics',TXT],['bg','Background',BG],['out','Outline',OUT],['sung','Sung',SUNG],['title','Title',TTL],...(k==='sungb'&&sl.S2!=null?[['sung2','Singer 2 sung',sl.S2]]:[]),...(k==='sung2'&&sl.SB!=null?[['sungb','Both singers sung',sl.SB]]:[]),
+      ...IMG.pal.map((_,n)=>['i'+n,'Image color '+(n+1),sl.base+n])].filter(o=>o[2]!==sg),now=pcOf(cur);
+    g.innerHTML='<span>Pattern with</span>'+opts.map(([v,n,i])=>`<button type="button" data-pcv="${v}" data-pckey="${pk}" style="background:${css(pal[i])}" title="${n}" aria-label="${n}" aria-pressed="${i===now}"></button>`).join('')}}
 function syncLook(){const k=S.look;
   $('#font').innerHTML=FONTS.map(f=>`<option${f===k.font?' selected':''}>${esc(f)}</option>`).join('');
   $('#outline').value=k.outline;$('#size').value=k.size;$('#sizev').textContent=k.size+' px';$('#bold').checked=k.bold;$('#italic').checked=!!k.italic;$('#under').checked=!!k.under;$('#slant').checked=k.slant!==false;
@@ -3248,6 +3261,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-addimg]'),
 $('#c-sung2').addEventListener('input',e=>{S.look.sung2=e.target.value;changed()});
 $('#c-sungb').addEventListener('input',e=>{S.look.sungb=e.target.value;changed()});
 $('#p-sung2').addEventListener('change',e=>{S.look.pat2=e.target.value;changed()});$('#p-sungb').addEventListener('change',e=>{S.look.patb=e.target.value;changed()});
+$('#g-duet').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){e.preventDefault();const g=$('#pg-'+b.dataset.pc);g.hidden=!g.hidden;renderPC();return}
+  const v=e.target.closest('[data-pcv]');if(v){S.look[v.dataset.pckey]=v.dataset.pcv;changed()}});
 $('#inst-on').addEventListener('change',e=>{S.look.instOn=e.target.checked;lookChanged()});
 $('#instant').addEventListener('change',e=>{S.look.instant=e.target.checked;if(S.look.instPic)imagesChanged();else lookChanged()});
 $('#instpic').addEventListener('change',e=>{S.look.instPic=e.target.checked;IMG.warm=null;imagesChanged()});

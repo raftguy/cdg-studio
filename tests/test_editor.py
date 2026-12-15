@@ -241,3 +241,28 @@ def test_second_singer_fill_pattern(editor, tmp_path, pat, share):
     after = screen_at(cdg, 7.5)
     assert after.count([SUNG2], a0, a1) == pytest.approx(line * share, rel=0.08)
     assert after.count([SUNG2, TEXT], a0, a1) == line
+
+
+def test_second_singer_pattern_color(editor, tmp_path):
+    # The pattern's other color can be one of the song's colors instead of the unsung color.
+    o = json.load(open(PROJECT))
+    o["singers"] = [2] + [1] * (len(o["lyrics"].split("\n")) - 1)
+    o["look"]["pat2"] = "stripes"
+    path = tmp_path / "duet.json"
+    path.write_text(json.dumps(o))
+    open_project(editor, str(path))
+    tab(editor, "look")
+    editor.evaluate("document.querySelector('#g-duet').open=true")
+    editor.click("#pc-sung2")
+    editor.click('#pg-sung2 [data-pcv="title"]')
+    assert editor.get_attribute('#pg-sung2 [data-pcv="title"]', "aria-pressed") == "true"
+    tab(editor, "export")
+    _, data = download(editor, lambda: editor.click("#dlzip"))
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        cdg = z.read(z.namelist()[0])
+    SUNG2, TITLE = 5, 4
+    (a0, a1), _ = screen_at(cdg, 4.95).bands(LYRICS)
+    line = screen_at(cdg, 4.95).count(LYRICS, a0, a1)
+    after = screen_at(cdg, 7.5)
+    assert after.count([SUNG2], a0, a1) == pytest.approx(line * 2 / 3, rel=0.08)
+    assert after.count([SUNG2, TITLE], a0, a1) == line
