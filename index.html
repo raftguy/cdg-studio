@@ -66,6 +66,7 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .card{background:var(--pan);border-radius:14px;padding:18px;display:grid;gap:10px}.card h3{margin:0;font-size:18px}
 .card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}.card li.bad::before{content:"! ";color:var(--warn);font-weight:700}.card li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
 .card>button,.card>.btn{justify-content:center} #pickdlg{border:1px solid var(--ln);border-radius:16px;padding:18px;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 30px 80px -20px #000a}#pickdlg::backdrop{background:#0009}
+#optdlg{border:1px solid var(--ln);border-radius:16px;padding:20px;background:var(--bg);color:var(--ink);width:min(480px,calc(100vw - 24px));box-shadow:0 30px 80px -20px #000a}#optdlg::backdrop{background:#0009}#optdlg h2{margin:0 0 8px;font-size:20px}#optdlg p{margin:0 0 10px}#optdlg .row{justify-content:flex-end;margin-top:14px}
 .pkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.pkhead h2{margin:0;font-size:20px}#pksrcw{max-width:280px;margin:0 0 10px}
 .pkwrap{position:relative;line-height:0}#pkcv{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;cursor:crosshair;touch-action:none;background:#000}
 #pklens{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000,0 8px 24px #0009;pointer-events:none;image-rendering:pixelated}
@@ -106,6 +107,11 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
   <b class="pkbh">Color budget</b>
   <div class="sw16" id="pkbud"></div>
   <p class="help" id="pkhelp"></p>
+</dialog>
+<dialog id="optdlg" aria-labelledby="opth" aria-describedby="optb">
+  <h2 id="opth"></h2>
+  <div id="optb"></div>
+  <div class="row"><button type="button" id="optno">Cancel</button><button type="button" class="pri" id="optyes"></button></div>
 </dialog>
 <section id="songspage" hidden>
   <div class="spmain">
@@ -381,13 +387,13 @@ textarea.bcpaste{min-height:64px}
       <p>Split a long word with <b>/</b> (like <b>beau/ti/ful</b>) to time each syllable. The slash won't show on screen.</p>
       <p>Editing a line clears its timing. Lines you don't touch keep theirs.</p>
     </details>
-    <div class="row"><label class="btn" for="lrcin">Import .lrc file</label><input id="lrcin" type="file" accept=".lrc,.txt,text/plain"><button type="button" id="findbtn" aria-expanded="false" aria-controls="findpan">Find lyrics online</button><button type="button" id="undoimp" hidden>Undo import</button>
-      <span class="mut">Replaces your lyrics and timing.</span></div>
+    <div class="row"><label class="btn" for="lrcin">Import .lrc file</label><input id="lrcin" type="file" accept=".lrc,.txt,text/plain"><button type="button" id="findbtn" aria-expanded="false" aria-controls="findpan">Find lyrics online</button><button type="button" id="guessbtn" aria-haspopup="dialog">Guess from the song</button><label class="btn" for="vidin">Read a lyric video</label><input id="vidin" type="file" accept="video/*,.mp4,.m4v,.mov,.webm"><button type="button" id="undoimp" hidden>Undo import</button>
+      <span class="mut">Replaces your lyrics and timing.</span><span class="mut" id="impst" role="status" aria-live="polite"></span></div>
     <div class="bstep" id="findpan" hidden>
       <b>Find lyrics online</b>
       <span class="mut">Searches <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, then <a href="https://lyrics.ovh" target="_blank" rel="noopener">lyrics.ovh</a>. Only the song details are sent.</span>
       <div class="grid2"><label class="f">Artist<input type="text" id="fl-ar" autocomplete="off"></label><label class="f">Song title<input type="text" id="fl-ti" autocomplete="off"></label><label class="f">Album (optional)<input type="text" id="fl-al" autocomplete="off"></label></div>
-      <div class="row"><button type="button" class="pri" id="fl-go">Search</button><button type="button" id="fl-x">Close</button><a class="btn" id="fl-web" target="_blank" rel="noopener">Search the web ↗</a><a class="btn" id="fl-gen" target="_blank" rel="noopener">Search Genius ↗</a><span class="mut" id="fl-st" role="status" aria-live="polite"></span></div>
+      <div class="row"><button type="button" class="pri" id="fl-go">Search</button><button type="button" id="fl-x">Close</button><a class="btn" id="fl-web" target="_blank" rel="noopener">Search the web ↗</a><a class="btn" id="fl-gen" target="_blank" rel="noopener">Search Genius ↗</a><button type="button" id="fl-guess" hidden>Guess from the song</button><span class="mut" id="fl-st" role="status" aria-live="polite"></span></div>
       <ol class="blist" id="fl-res"></ol>
       <div class="bstep" id="fl-clip" hidden><b>Lyrics on your clipboard</b><span class="mut" id="fl-clipprev"></span>
         <div class="row"><button type="button" class="pri" id="fl-clipuse">Use copied lyrics</button><button type="button" id="fl-clipno">Not these</button></div></div>
@@ -2957,7 +2963,7 @@ async function aiTime(redo,iso){
 async function autoTime(redo,fromImport){
   const meth=$('#autometh').value,ai=meth!=='quick';
   if(!S.song){if(!fromImport)flash('Load the song first: auto-timing listens to it.');return}
-  if(!ai&&!S.lines.some(l=>l.toks[0].t!=null)){flash('Quick needs the lines timed first. Tap lines, import an .lrc, or choose Accurate.');return}
+  if(!ai&&!S.lines.some(l=>l.toks[0].t!=null)){if(!fromImport)flash('Quick needs the lines timed first. Tap lines, import an .lrc, or choose Accurate.');return}
   if(!redo&&S.lines.every(l=>l.toks.every(k=>k.t!=null))){if(!fromImport)flash('Every word is timed. Tick "Redo timed words" to redo them.');return}
   if(AUTO.running)return;AUTO.running=true;$('#autot').disabled=true;
   try{
@@ -3218,7 +3224,10 @@ let preImport=null;
 // Run after any timed-lyrics import (file or online), with importLRC's result. Auto-timing hooks in here.
 const onLyricsImported=[];
 // Replace the lyrics and timing with an LRC file's (plain or enhanced, word-timed). Used by Import .lrc and Find lyrics online.
-function applyLRC(txt,from){const L=importLRC(txt);
+function applyLRC(txt,from){return applyLines(importLRC(txt),from)}
+// Same, from lines already split up: {meta, lines:[{raw, ts:[time of each word, or null], brk}]}.
+// Guess from the song and Read a lyric video use this too. note replaces the usual message.
+function applyLines(L,from,note){
   if(!L.lines.length)return false;
   preImport=proj();
   const text=L.lines.map((l,i)=>(i&&l.brk?'\n':'')+l.raw).join('\n');
@@ -3228,7 +3237,7 @@ function applyLRC(txt,from){const L=importLRC(txt);
   if(L.lines.some(l=>l.ts.slice(1).some(t=>t!=null)))S.mode='word';
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
   S.cur=null;syncLook();changed();
-  flash(`Imported ${L.lines.length} lines from ${from}. Check the screen breaks below, then add blank lines where you want new screens.`);
+  flash(note||`Imported ${L.lines.length} lines from ${from}. Check the screen breaks below, then add blank lines where you want new screens.`);
   onLyricsImported.forEach(f=>f(L));return true}
 // Replace the lyrics with untimed text (keeps blank lines as screen breaks).
 function applyPlain(txt,from){const text=txt.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();if(!text)return false;
@@ -3242,6 +3251,212 @@ $('#undoimp').addEventListener('click',()=>{AUTO.pendingImport=false;if(preImpor
 // Auto-time words after a file or online import that has no word timing yet.
 onLyricsImported.push(L=>{AUTO.guessed=[];paintAuto();
   if(!L.lines.some(l=>l.ts.slice(1).some(t=>t!=null))){if(S.song)autoTime(false,true);else AUTO.pendingImport=true}});
+/* ---------- guess lyrics from the song, read lyrics from a video ---------- */
+// Two more ways to get lyrics when none can be found. Both run on this computer and keep only text:
+//  - Guess from the song: Whisper large-v3 turbo (a speech-to-text model) listens to the song and writes
+//    down each word with its time, so no second model run is needed to time it.
+//  - Read a lyric video: skims a video file by jumping through it (much faster than playing it), reads
+//    the words on screen (Tesseract OCR), and lines the video's sound up with the MP3 so the times fit.
+// Each needs a one-time download, which the person agrees to first in a short popup.
+const GL=(()=>{
+// Sung stretches of the song from the auto-time "voice level" (0..1 at fps). Whisper makes words up over
+// long instrumental parts, so it only hears these. Returns [[start, end]] in seconds, each at most max long.
+function segments(voice,fps,dur,max=28){const on=.25,gap=2.5*fps,pad=.4,out=[];let s=-1,last=-1;
+  for(let f=0;f<voice.length;f++)if(voice[f]>on){if(s<0||f-last>gap){if(s>=0)out.push([s,last]);s=f}last=f}
+  if(s>=0)out.push([s,last]);
+  const segs=[];
+  for(const [a,b] of out){if(b-a<.4*fps)continue;let x=Math.max(0,a/fps-pad);const y=Math.min(dur,(b+1)/fps+pad);
+    // Too long for one go: cut at the quietest moment between max-8 s and max s in.
+    while(y-x>max){let bf=-1,bv=Infinity;for(let f=Math.round((x+max-8)*fps);f<Math.round((x+max)*fps);f++){const v=voice[f]??1;if(v<bv){bv=v;bf=f}}
+      const c=bf/fps;segs.push([x,c]);x=c}
+    segs.push([x,y])}
+  return segs}
+// Things Whisper writes that aren't sung words.
+const JUNK=/^(thank(s| you) for watching|subtitles by|captions by|transcribed by|amara\.org|please subscribe)/i;
+function clean(words){const out=[];let skip=0;
+  for(const w of words){let t=String(w.text||'').trim();
+    if(/^[\[(]/.test(t))skip++;const was=skip;if(/[\])]$/.test(t))skip=Math.max(0,skip-1);if(was)continue;
+    t=t.replace(/[♪♫]/g,'').trim();if(!t||!/[\p{L}\p{N}]/u.test(t))continue;
+    // Stuck repeating one word: keep four.
+    const n=out.length;if(n>=4&&out.slice(n-4).every(o=>o.text.toLowerCase()===t.toLowerCase()))continue;
+    out.push({text:t,s:w.s,e:w.e})}
+  const all=out.map(w=>w.text).join(' ');return JUNK.test(all)&&out.length<12?[]:out}
+// Words with times -> lines for applyLines. A new line at a pause or the end of a sentence, or when it gets
+// too wide for the screen; a new screen after a long pause.
+function toLines(words,maxLen=30){const lines=[];let cur=null,prev=null;
+  for(const w of words){const g=prev?w.s-prev.e:1e9,len=cur?cur.raw.length+1+w.text.length:0;
+    if(!cur||g>.6||len>maxLen||(/[.?!;]$/.test(prev.text)&&cur.raw.length>=10)||(/,$/.test(prev.text)&&cur.raw.length>=18)){
+      cur={raw:'',ts:[],brk:!!prev&&g>4};lines.push(cur)}
+    cur.raw+=(cur.raw?' ':'')+w.text.replace(/\//g,'-');cur.ts.push(Math.round(Math.max(0,w.s)*1000)/1000);prev=w}
+  for(const l of lines){l.raw=l.raw.replace(/[.,;:]+$/,'');l.raw=l.raw.charAt(0).toUpperCase()+l.raw.slice(1);
+    for(let j=1;j<l.ts.length;j++)if(l.ts[j]<l.ts[j-1])l.ts[j]=l.ts[j-1]}
+  return {meta:{},lines:lines.filter(l=>l.raw.trim())}}
+return {segments,clean,toLines};
+})();
+
+const VR=(()=>{
+const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+function lev(a,b){if(a===b)return 0;let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const same=(a,b)=>{const x=norm(a),y=norm(b);return !!x&&!!y&&lev(x,y)<=Math.max(1,Math.floor(.2*Math.max(x.length,y.length)))};
+// What OCR read: keep lines that look like words (enough letters, read with some confidence).
+const good=l=>{const t=l.text.trim(),letters=(t.match(/\p{L}/gu)||[]).length;return letters>=2&&letters>=.6*t.replace(/\s/g,'').length&&(l.conf??100)>=55};
+// frames: [{t, lines:[{text, conf}]}] in time order, one per screen change. Lines new since the last
+// frame or two are lyrics that just appeared; the first new line of a frame gets its time.
+function toLines(frames){const out=[];let prev=[],prev2=[],shown=[];
+  for(const fr of frames){const ls=fr.lines.filter(good).map(l=>l.text.replace(/\s+/g,' ').replace(/(^|\s)\|(?=\s|$)/g,'$1I').trim());
+    const fresh=ls.filter(t=>!prev.some(p=>same(p,t))&&!prev2.some(p=>same(p,t)));
+    // A new screen when none of the last lyrics shown are still there.
+    const wipe=shown.length&&!ls.some(t=>shown.some(p=>same(p,t)));if(ls.length)shown=ls;
+    fresh.forEach((t,i)=>out.push({raw:t.replace(/\//g,'-'),ts:[i===0?fr.t:null],brk:i===0&&!!wipe}));
+    prev2=prev;prev=ls}
+  if(out.length)out[0].brk=false;
+  return {meta:{},lines:out}}
+
+// Lining the video's sound up with the MP3. Both become an "onset" curve at 50 per second (how sharply the
+// sound gets louder); for each 20 s stretch of the video, the best-matching place in the MP3 gives the
+// shift there. That copes with intro scenes, silence and extra scenes in a music video.
+const ER=50;
+function onsets(x,sr){const hop=Math.round(sr/ER),n=Math.floor(x.length/hop),e=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0;for(let j=i*hop,k=j+hop;j<k;j++)s+=x[j]*x[j];e[i]=Math.log(1e-6+s/hop)}
+  const o=new Float32Array(n);for(let i=1;i<n;i++)o[i]=Math.max(0,e[i]-e[i-1]);
+  let m=0;for(const v of o)m+=v;m/=n||1;for(let i=0;i<n;i++)o[i]-=m;return o}
+// Returns map(tVideo) -> time in the MP3, or null where the video doesn't match the song.
+function aligner(vid,mp3,win=20){const n=mp3.length,W=Math.max(ER*4,Math.min(win*ER,n>>1,vid.length>>1)),H=W>>1,sq=new Float64Array(n+1);win=W/ER;
+  for(let i=0;i<n;i++)sq[i+1]=sq[i]+mp3[i]*mp3[i];
+  const pts=[];
+  for(let a=0;a+W<=vid.length;a+=H){const w=vid.subarray(a,a+W),L=W;
+    let nw=0;for(const v of w)nw+=v*v;nw=Math.sqrt(nw);if(nw<1e-6||L>n)continue;
+    let best=-1,bl=0;
+    for(let lag=0;lag+L<=n;lag++){let c=0;for(let i=0;i<L;i+=1)c+=w[i]*mp3[lag+i];const nm=Math.sqrt(sq[lag+L]-sq[lag]);if(nm<1e-6)continue;c/=nw*nm;if(c>best){best=c;bl=lag}}
+    if(best>.35)pts.push({t:(a+L/2)/ER,d:(bl-a)/ER})}
+  // A shift that disagrees with both neighbours is a mismatch; drop it.
+  const ok=pts.filter((p,i)=>{const q=[pts[i-1],pts[i+1]].filter(Boolean);return !q.length||q.some(x=>Math.abs(x.d-p.d)<.15)});
+  // How well the sound around tVideo matches the MP3 at shift d (-1..1).
+  const at=(t,d,r=4)=>{const a0=Math.max(0,Math.round((t-r)*ER)),a1=Math.min(vid.length,Math.round((t+r)*ER)),o=Math.round(d*ER);
+    let c=0,x=0,y=0;for(let i=a0;i<a1;i++){const j=i+o;if(j<0||j>=n)continue;c+=vid[i]*mp3[j];x+=vid[i]*vid[i];y+=mp3[j]*mp3[j]}return x&&y?c/Math.sqrt(x*y):0};
+  // Each time takes the shift of a nearby stretch that also fits right there; none fits, no time.
+  return {pts:ok,at,map:t=>{const near=ok.filter(p=>Math.abs(p.t-t)<=win).sort((p,q)=>Math.abs(p.t-t)-Math.abs(q.t-t)).slice(0,3);
+    let b=null,bc=.3;for(const p of near){const c=at(t,p.d);if(c>bc){bc=c;b=p}}
+    return b?Math.round((t+b.d)*1000)/1000:null}}}
+return {toLines,same,onsets,aligner,ER};
+})();
+
+// Model files are kept in this browser (IndexedDB, like Accurate auto-time's), so they download once.
+const idbCache={async match(k){const b=await idbGet('tf:'+k);return b?new Response(b):undefined},
+  async put(k,r){try{idbPut('tf:'+k,new Uint8Array(await r.arrayBuffer()))}catch(e){}}};
+const TF_VER='4.3.2',WHISPER='onnx-community/whisper-large-v3-turbo_timestamped';
+let TF=null;
+async function loadTF(){if(TF)return TF;let url=`https://cdn.jsdelivr.net/npm/@huggingface/transformers@${TF_VER}/dist/transformers.min.js`;
+  if(local)try{if((await fetch('vendor/transformers/transformers.min.js',{method:'HEAD'})).ok)url=new URL('vendor/transformers/transformers.min.js',location.href).href}catch(e){}
+  const m=await import(url);
+  // A copy of the model next to this page (models/onnx-community/...) is used first; otherwise Hugging Face.
+  m.env.allowLocalModels=local;m.env.localModelPath='models/';m.env.useBrowserCache=false;m.env.useCustomCache=true;m.env.customCache=idbCache;
+  return TF=m}
+// WebGPU (Chrome, Edge) is many times faster; f16 halves the download where the graphics card supports it.
+async function whisperSetup(){try{const a=navigator.gpu&&await navigator.gpu.requestAdapter();
+  if(a)return a.features.has('shader-f16')?{device:'webgpu',dtype:'q4f16',mb:565}:{device:'webgpu',dtype:'q4',mb:760}}catch(e){}
+  return {device:'wasm',dtype:'q4',mb:760}}
+const GUESS={running:false,stop:false,asr:null};
+
+// The opt-in popup. Resolves true if they agree. Agreeing is remembered in this browser.
+function optIn(key,{title,body,yes}){
+  try{if(localStorage.getItem('cdg-optin-'+key)==='1')return Promise.resolve(true)}catch(e){}
+  const d=$('#optdlg');$('#opth').textContent=title;$('#optb').innerHTML=body;$('#optyes').textContent=yes;
+  return new Promise(res=>{const done=v=>{d.close();res(v)};
+    $('#optyes').onclick=()=>{try{localStorage.setItem('cdg-optin-'+key,'1')}catch(e){}done(true)};$('#optno').onclick=()=>done(false);
+    d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();$('#optyes').focus()})}
+const impSt=t=>{$('#impst').textContent=t};
+async function guessLyrics(){
+  if(GUESS.running){GUESS.stop=true;impSt('Stopping…');return}
+  if(!S.song){flash('Load the song first: guessing listens to it.');return}
+  const set=await whisperSetup();
+  const ok=await optIn('guess',{title:'Guess the lyrics?',yes:'Download and guess',
+    body:`<p>An AI speech model listens to the song on this computer and writes down the words it hears, with their timing. Nothing is uploaded.</p>
+<p>The first time, it downloads the model (about ${set.mb} MB) and keeps it in this browser. Expect some wrong words: it's a place to start.</p>
+<p class="mut">${set.device==='webgpu'?'Takes a minute or two.':'This browser can only use the processor, so it may take 10 minutes or more. Chrome or Edge is much faster.'}</p>`});
+  if(!ok)return;
+  const f=S.song;GUESS.running=true;GUESS.stop=false;$('#guessbtn').textContent='Stop guessing';$('#fl-guess').disabled=true;
+  try{
+    if(!GUESS.asr){impSt('Loading the speech model…');const T=await loadTF();
+      GUESS.asr=await T.pipeline('automatic-speech-recognition',WHISPER,{device:set.device,dtype:set.dtype,
+        progress_callback:p=>{if(p.status==='progress_total'&&p.total>5e6)impSt(`Downloading the speech model (${set.mb} MB, once)… ${Math.round(p.progress)}%`)}})}
+    impSt('Reading the song…');
+    const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,a16=(await new AC(1,1,16000).decodeAudioData(await f.arrayBuffer())).getChannelData(0),dur=a16.length/16000;
+    const F=await analyzeSong();
+    const segs=F?GL.segments(F.voice,F.fps,dur):GL.segments(new Float32Array(Math.ceil(dur*10)).fill(1),10,dur);
+    // The song's language, guessed from the browser's: Whisper does better when told.
+    const lang=(navigator.language||'').slice(0,2).toLowerCase(),words=[];
+    for(let i=0;i<segs.length;i++){if(GUESS.stop||S.song!==f)throw new Error('stopped');
+      impSt(`Listening for the words… ${Math.round(i/segs.length*100)}%`);
+      const [x,y]=segs[i],r=await GUESS.asr(a16.subarray(Math.floor(x*16000),Math.ceil(y*16000)),{return_timestamps:'word',task:'transcribe',...(/^[a-z]{2}$/.test(lang)?{language:lang}:{})});
+      for(const c of r.chunks||[]){const [s,e]=c.timestamp||[];if(s==null)continue;words.push({text:c.text,s:x+s,e:x+(e??s+.3)})}}
+    const L=GL.toLines(GL.clean(words));impSt('');
+    if(!L.lines.length){flash("Couldn't make out any words. Is this song instrumental?");return}
+    applyLines(L,'the song',`Guessed ${L.lines.length} lines, with word timing. Check the words, then the timing in the Timeline editor.`);
+}
+  catch(e){impSt('');if(e.message!=='stopped')flash('Guessing stopped: '+String(e.message||e).replace(/([^.])$/,'$1.')+' The first time needs internet.');else flash('Stopped guessing. Your lyrics are unchanged.')}
+  finally{GUESS.running=false;$('#guessbtn').textContent='Guess from the song';$('#fl-guess').disabled=false}}
+$('#guessbtn').addEventListener('click',guessLyrics);
+$('#fl-guess').addEventListener('click',()=>{openFind(false);guessLyrics()});
+
+// Reading a lyric video.
+const TS_VER='7.0.0';
+async function ocrWorker(){let base=`https://cdn.jsdelivr.net/npm/tesseract.js@${TS_VER}/dist/`;
+  if(local)try{if((await fetch('vendor/tesseract/tesseract.esm.min.js',{method:'HEAD'})).ok)base=new URL('vendor/tesseract/',location.href).href}catch(e){}
+  // A copy next to this page (vendor/tesseract/: the .js files, core/ and lang/) is used first, for working offline.
+  const T=(await import(base+'tesseract.esm.min.js')).default,mine=!base.includes('jsdelivr');
+  return T.createWorker('eng',1,mine?{workerPath:base+'worker.min.js',corePath:base+'core/',langPath:base+'lang/'}:{})}
+const seekTo=(v,t)=>new Promise(r=>{v.onseeked=()=>r();v.currentTime=t});
+async function readVideo(file){
+  const ok=await optIn('video',{title:'Read lyrics from a video?',yes:'Read the video',
+    body:`<p>CD+G Studio skims the video on this computer and reads the words on screen, with when each line shows. Nothing is uploaded, and only the text is kept.</p>
+<p>The first time, it downloads a text reader (about 7 MB). Works best on lyric videos with clear, steady text.</p>`});
+  if(!ok)return;
+  const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.preload='auto';v.src=url;
+  let w=null;
+  try{impSt('Opening the video…');
+    await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error("this browser can't play that video file"))});
+    const dur=v.duration;if(!isFinite(dur)||!v.videoWidth)throw new Error("this browser can't play that video file");
+    impSt('Loading the text reader…');w=await ocrWorker();
+    const SW=96,SH=Math.max(16,Math.round(96*v.videoHeight/v.videoWidth)),sm=document.createElement('canvas');sm.width=SW;sm.height=SH;
+    const sx=sm.getContext('2d',{willReadFrequently:true}),BW=Math.min(1280,Math.max(960,v.videoWidth)),BH=Math.round(BW*v.videoHeight/v.videoWidth),big=document.createElement('canvas');big.width=BW;big.height=BH;
+    const bx=big.getContext('2d',{willReadFrequently:true});
+    const grab=()=>{sx.drawImage(v,0,0,SW,SH);const d=sx.getImageData(0,0,SW,SH).data,g=new Uint8Array(SW*SH);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;return g};
+    const diff=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
+    const ocr=async()=>{bx.drawImage(v,0,0,BW,BH);const im=bx.getImageData(0,0,BW,BH),d=im.data;let mean=0;
+      for(let i=0;i<d.length;i+=4){const y=(d[i]*3+d[i+1]*6+d[i+2])/10;d[i]=d[i+1]=d[i+2]=y;mean+=y}
+      // Light text on a dark picture reads better flipped to dark on light.
+      if(mean/(d.length/4)<110)for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=255-d[i];
+      bx.putImageData(im,0,0);const r=await w.recognize(big,{},{text:true,blocks:true});
+      const ls=[];for(const b of r.data.blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[])ls.push({text:l.text.trim(),conf:l.confidence});return ls};
+    // Jump through the video twice a second. A screen is read once it has changed and then holds still.
+    const STEP=.5,frames=[];let prev=null,read=null,changeAt=null,moving=0;
+    for(let t=.1;t<dur;t+=STEP){await seekTo(v,t);const g=grab();
+      if(read&&diff(g,read)>5&&changeAt==null)changeAt=t-STEP/2;
+      const still=prev&&diff(g,prev)<3;moving=still?0:moving+STEP;
+      if(!read||(changeAt!=null&&(still||moving>=3))){frames.push({t:read?changeAt:t,lines:await ocr()});read=g;changeAt=null}
+      prev=g;impSt(`Reading the video… ${Math.round(t/dur*100)}%`);await new Promise(r=>setTimeout(r,0))}
+    const L=VR.toLines(frames);
+    if(!L.lines.length){impSt('');flash("Couldn't find any lyrics on screen in that video.");return}
+    // Line the video's sound up with the song, so intros and extra scenes don't throw the times off.
+    let note='';
+    if(S.song){impSt('Matching the video to the song…');
+      try{const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dec=async b=>(await new AC(1,1,8000).decodeAudioData(b)).getChannelData(0);
+        const A=VR.aligner(VR.onsets(await dec(await file.arrayBuffer()),8000),VR.onsets(await dec(await S.song.arrayBuffer()),8000));
+        if(A.pts.length){let lost=0;const t0=A.pts[0].t-10,t1=A.pts[A.pts.length-1].t+10;
+          // Title cards before the song starts and credits after it ends aren't lyrics.
+          L.lines=L.lines.filter(l=>l.ts[0]==null||(l.ts[0]>=t0&&l.ts[0]<=t1)||A.map(l.ts[0])!=null);if(L.lines.length)L.lines[0].brk=false;
+          for(const l of L.lines)if(l.ts[0]!=null){l.ts[0]=A.map(l.ts[0]);if(l.ts[0]==null)lost++}
+          note=lost?` ${lost} line${lost===1?'':'s'} fell where the video doesn't match the song and ${lost===1?'was':'were'} left untimed.`:''}
+        else{L.lines.forEach(l=>l.ts=[null]);note=" The video's sound didn't match the song, so the lines are untimed."}}
+      catch(e){L.lines.forEach(l=>l.ts=[null]);note=" Couldn't hear the video's sound, so the lines are untimed."}}
+    if(!L.lines.length){impSt('');flash("Couldn't find any lyrics on screen in that video.");return}
+    const msg=`Read ${L.lines.length} lines from the video.${note} Check the words and screen breaks.`;applyLines(L,file.name,msg);impSt(msg)}
+  catch(e){impSt('');flash("Couldn't read the video: "+String(e.message||e).replace(/([^.])$/,'$1.'))}
+  finally{if(w)w.terminate();URL.revokeObjectURL(url)}}
+$('#vidin').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)readVideo(f)});
+
 /* ---------- find lyrics online ---------- */
 // Looks up lyrics on LRCLIB (lrclib.net): free, open, no account or key, and it allows requests from web pages.
 // Prefers word timing, then line timing, then plain text. Other importers (such as an album import) can call
@@ -3358,11 +3573,11 @@ function openFind(on){$('#findpan').hidden=!on;$('#findbtn').setAttribute('aria-
   if(on){$('#fl-ar').value=S.artist||'';$('#fl-ti').value=S.title||'';setTimeout(flLinks);$('#fl-al').value=S.album||'';$('#fl-res').innerHTML='';$('#fl-st').textContent='';($('#fl-ti').value?$('#fl-go'):$('#fl-ti')).focus()}}
 async function runFind(){const q={artist:$('#fl-ar').value,title:$('#fl-ti').value,album:$('#fl-al').value,duration:S.song&&isFinite(au.duration)?au.duration:null};
   if(!q.title.trim()){$('#fl-st').textContent='Type the song title first.';$('#fl-ti').focus();return}
-  $('#fl-go').disabled=true;$('#fl-res').innerHTML='';$('#fl-st').textContent='Searching LRCLIB…';
+  $('#fl-go').disabled=true;$('#fl-guess').hidden=true;$('#fl-res').innerHTML='';$('#fl-st').textContent='Searching LRCLIB…';
   try{FL=(await LYR.find(q,{onStatus:m=>$('#fl-st').textContent=m})).slice(0,6)}
   catch(e){FL=[];$('#fl-st').textContent=e.message==='offline'?"Couldn't reach LRCLIB. Check your internet connection and try again.":e.message==='busy'?'LRCLIB is busy right now. Try again in a minute.':"Couldn't search: "+e.message+'.';$('#fl-go').disabled=false;return}
   $('#fl-go').disabled=false;
-  if(!FL.length){$('#fl-st').textContent='No lyrics found. Try Search the web, copy them there, and come back.';return}
+  if(!FL.length){$('#fl-st').textContent='No lyrics found. Search the web and copy them, or guess them from the song.';$('#fl-guess').hidden=false;return}
   $('#fl-st').textContent='';
   $('#fl-res').innerHTML=FL.map((r,i)=>{const d=r.lengthDiff,dd=d==null?'':Math.abs(d)<=2?' · same length as your MP3':` · ${Math.round(Math.abs(d))} s ${d>0?'longer':'shorter'} than your MP3`;
     return `<li><span><b>${esc(r.title)}</b> · ${esc(r.artist)}${r.album?' · '+esc(r.album):''}${r.duration?' · '+flLen(r.duration):''}<small>${i===0?'<span class="best">Best match</span> · ':''}${flKind[r.kind]}${dd} · from ${esc(r.source)}</small></span>${r.kind==='none'?'':`<button type="button" class="x" data-fl="${i}">Use</button>`}</li>`}).join('')}

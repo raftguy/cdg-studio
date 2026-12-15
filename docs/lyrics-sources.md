@@ -36,6 +36,15 @@ For batch imports (an album), call `LYR.find(q, {alternatives: false})`: it stop
 
 The timed lines are also the anchors an auto-timing pass can start from: line starts from LRC, and word starts where LRCLIB has word timing.
 
+## When no source has the lyrics
+
+Two fallbacks work from what the person already has, on their own computer:
+
+- **Guess from the song** transcribes the MP3 with Whisper large-v3 turbo in the browser (Transformers.js, WebGPU when available). Only the sung stretches (from the Quick auto-time's voice level) are sent to the model, one at a time, because Whisper makes words up over long instrumental parts. Word timestamps come from the same pass, so no auto-time run is needed after it. On the main lyrics benchmark (Jam-ALT) the best open models still get about one word in four wrong ([Cífka et al. 2024](https://arxiv.org/abs/2408.06370)), so it's a draft.
+  - Considered: [openlrc](https://github.com/zh-plus/openlrc), a Python pipeline (faster-whisper plus a cloud LLM for polishing). It can't run in the page, and without the cloud step it is plain Whisper, which this already is.
+  - Worth revisiting: [Qwen3-ASR](https://arxiv.org/abs/2601.21337) (Apache-2.0, 2026) beats Whisper on full songs and has a forced aligner, but had no browser runtime yet.
+- **Read a lyric video** reads the text of a lyric video file with Tesseract.js, jumping through it twice a second and reading each screen once it holds still. The video's sound is matched to the MP3 (a sound "onset" curve, compared in 20-second stretches) so line times land in the MP3's time, past intro scenes and inserted scenes. YouTube links aren't supported: a web page can't fetch YouTube videos, and YouTube's terms forbid downloading them without permission.
+
 ## Publishing to LRCLIB
 
 LRCLIB is filled by its users; nothing comes in from DistroKid or the stores, so a new independent release is usually missing until someone uploads it. **Publish to LRCLIB** (Finish step) does that from CD+G Studio:

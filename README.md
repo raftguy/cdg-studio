@@ -50,6 +50,8 @@ Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and ad
 - To time syllables separately, split a word with `/`, as in `beau/ti/ful`. The slash doesn't show on screen.
 - **Import .lrc** loads lyrics with timing from an LRC file.
 - **Find lyrics online** searches [LRCLIB](https://lrclib.net), a free, open lyrics database, by artist, title and (optionally) album. Results with word or line timing come in already timed; text-only results come in untimed. If LRCLIB has nothing, it asks lyrics.ovh for plain lyrics, and if that fails too, **Search the web** and **Search Genius** open a search. Copy the lyrics on that page and come back: CD+G Studio offers **Use copied lyrics** and cleans out extras such as "Source:" lines and [Chorus] labels. The **Grab lyrics** bookmark copies a Genius page's lyrics (or any selected text) in one click. If your MP3 is loaded, its length is used to pick the right version. Only the artist, title, album and song length are sent. See [docs/lyrics-sources.md](docs/lyrics-sources.md) for why LRCLIB and not Spotify or Musixmatch.
+- **Guess from the song** writes down the lyrics it hears in your MP3, each word with its timing, when they can't be found anywhere else. It runs an AI speech model ([Whisper](https://github.com/openai/whisper) large-v3 turbo) in your browser, only on the parts of the song that have singing. It asks first, then downloads the model once (about 565 MB in Chrome or Edge with a graphics card, about 760 MB otherwise) and keeps it in the browser. Nothing is uploaded. Expect some wrong words: it's a first draft to fix. It's much faster in Chrome or Edge (WebGPU); other browsers can take 10 minutes or more.
+- **Read a lyric video** reads the lyrics on screen in a video file (MP4 or WebM) and keeps only the text. It jumps through the video instead of playing it, so a 4-minute video takes well under 4 minutes. It also matches the video's sound to your MP3, so intro scenes, silences or extra scenes in a music video don't throw off the line times; title cards before the song starts are left out. It asks first, then downloads a text reader ([Tesseract](https://github.com/naptha/tesseract.js), about 7 MB) once. Nothing is uploaded. It can't open YouTube links: download your own copy of the video first.
 
 ### 2. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
@@ -167,6 +169,7 @@ It uses `windows\cdrdao.exe`, a Windows build of the same `cdrdao` the Mac helpe
 
 - **Everything stays on your computer.** The editor runs entirely in your browser. There's no account and no server, it doesn't upload anything, and it makes no outside connections (it uses your system's own fonts).
 - **Songs and pictures** you load are read in the browser and never sent anywhere.
+- **Guess from the song** and **Read a lyric video** run on your computer too. They download their models only after you agree, and send nothing about your song or video.
 - **Autosave:** your lyrics, timing, settings and pictures are saved automatically in the browser's local storage on that computer. They stay in that browser only: another browser or computer won't see them, and clearing the browser's site data deletes them. Private or incognito windows may not keep them. Large pictures or GIFs can be too big to autosave; the editor tells you when that happens.
 - **The MP3 isn't autosaved.** When you come back, your lyrics and timing are there, but you need to load the MP3 again.
 - **Save project** downloads a `.json` file with your lyrics, timing, settings and pictures (but not the MP3). Use it to back up a song, move it to another computer, or keep work that's too big to autosave.
@@ -202,6 +205,7 @@ python3 -m pytest
 - `tests/test_disc_image.py`: the disc image (sector layout, padding, track order, .zip files, the 80-minute limit).
 - `tests/test_burn_helper.py`: the helper copies are in sync, and the whole helper runs with a stand-in for `cdrdao`.
 - `tests/test_editor.py`: opens `index.html` in a browser, loads a test project and checks the exports. The `.cdg` is checked with a separate decoder (`tests/cdg.py`): its colors, that each screen is drawn before its lyrics start, and that the color wipe happens on time. LRC, SRT, TTML, LRC import, saved projects and the helper download are checked too.
+- `tests/test_lyrics_guess.py`: Guess from the song and Read a lyric video, with small stand-ins for the speech model and text reader: the opt-in popup, the model's word timing kept as is, reading screens of a test video, and matching its sound to the MP3 past an intro. Needs `ffmpeg`.
 
 GitHub Actions runs the tests on every pull request.
 
@@ -216,3 +220,7 @@ The Accurate auto-timing methods run these models in your browser with [ONNX Run
 - NVIDIA NeMo [Conformer-CTC small](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/stt_en_conformer_ctc_small) English speech recognition (CC-BY-4.0).
 
 To use them offline or in a self-hosted copy, put the model files in a `models/` folder and ONNX Runtime Web's `ort.wasm.min.js`, `ort-wasm-simd-threaded.mjs` and `ort-wasm-simd-threaded.wasm` in `vendor/ort/`, next to `index.html`. The file names are listed at the top of the auto-timing code (`AIM`). The page checks there before downloading.
+
+**Guess from the song** runs OpenAI's [Whisper](https://github.com/openai/whisper) large-v3 turbo (MIT), as converted to ONNX by [onnx-community](https://huggingface.co/onnx-community/whisper-large-v3-turbo_timestamped), with [Transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0). To use it offline, put Transformers.js's `transformers.min.js` in `vendor/transformers/` and the model in `models/onnx-community/whisper-large-v3-turbo_timestamped/`.
+
+**Read a lyric video** uses [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0) with its English data. To use it offline, put `tesseract.esm.min.js` and `worker.min.js` in `vendor/tesseract/`, the `tesseract.js-core` files in `vendor/tesseract/core/` and `eng.traineddata.gz` in `vendor/tesseract/lang/`.

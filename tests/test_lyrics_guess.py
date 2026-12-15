@@ -1,0 +1,216 @@
+"""Guess from the song and Read a lyric video.
+
+The real speech model and text reader are big downloads, so these tests stand in small fakes for
+them (served in place of the CDN files) and check everything around them: the opt-in popup, what
+is sent to the model, how words and screens become lines and timing, and lining up a video's
+sound with the MP3. Needs ffmpeg to make the test song and video; skipped without it.
+"""
+import os
+import random
+import shutil
+import struct
+import subprocess
+import wave
+
+import re
+
+import pytest
+
+from conftest import ROOT
+from test_editor import lyrics_file
+
+TF_URL = "**/npm/@huggingface/transformers@*/dist/transformers.min.js"
+TS_URL = "**/npm/tesseract.js@*/dist/tesseract.esm.min.js"
+
+FAKE_TF = """
+export const env = {};
+export async function pipeline(task, model, opts) {
+  window.__tf = {task, model, device: opts.device, dtype: opts.dtype, calls: []};
+  opts.progress_callback && opts.progress_callback({status: 'progress_total', progress: 50, total: 6e8});
+  return async (audio, o) => {
+    window.__tf.calls.push({n: audio.length, o});
+    if (window.__tf.calls.length > 1) return {text: '', chunks: []};
+    return {text: 'x', chunks: [
+      {text: ' Hello', timestamp: [0.5, 0.9]}, {text: ' little', timestamp: [1.0, 1.3]},
+      {text: ' star.', timestamp: [1.4, 2.0]}, {text: ' [Music]', timestamp: [2.0, 3.0]},
+      {text: ' How', timestamp: [3.2, 3.4]}, {text: ' I', timestamp: [3.5, 3.6]},
+      {text: ' wonder', timestamp: [3.7, 4.2]}]};
+  };
+}
+"""
+
+# Reads the color of the frame it is given (after the editor's grayscale and flip) and answers
+# with that screen's lines, the way the real reader would answer with what's written there.
+FAKE_TS = """
+export default {
+  async createWorker() {
+    return {
+      terminate() {},
+      async recognize(cv) {
+        const p = cv.getContext('2d').getImageData(cv.width >> 1, cv.height >> 1, 1, 1).data[0];
+        const line = (text) => ({text, confidence: 92});
+        // Gray levels after the flip: black intro 255, then 176, 64 (flipped to 191) and 224.
+        const screens = [[245, 255, []], [166, 184, [line('Hello there'), line('How are you')]],
+                         [185, 200, [line('Sing along now')]], [212, 236, [line('Last screen'), {text: '~|', confidence: 20}]]];
+        const s = screens.find(([a, b]) => p >= a && p <= b);
+        return {data: {blocks: [{paragraphs: [{lines: s ? s[2] : []}]}]}};
+      }
+    };
+  }
+};
+"""
+
+
+def ffmpeg(*args):
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], check=True)
+
+
+def clicks(path, seconds, lead=0.0, seed=7):
+    """A mono WAV of random clicks (something with sharp onsets to line up), after `lead` s of silence."""
+    sr = 8000
+    rnd = random.Random(seed)
+    n = int(seconds * sr)
+    data = [0] * int(lead * sr) + [0] * n
+    i = int(lead * sr)
+    while i < len(data) - 400:
+        amp = rnd.randint(8000, 26000)
+        for k in range(300):
+            data[i + k] = int(amp * (1 - k / 300) * (1 if k % 2 else -1))
+        i += rnd.randint(800, 4000)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(b"".join(struct.pack("<h", v) for v in data))
+
+
+@pytest.fixture(scope="module")
+def media(tmp_path_factory):
+    if not shutil.which("ffmpeg"):
+        pytest.skip("needs ffmpeg")
+    d = tmp_path_factory.mktemp("media")
+    clicks(str(d / "song.wav"), 15)
+    ffmpeg("-i", str(d / "song.wav"), "-ar", "44100", "-b:a", "128k", str(d / "song.mp3"))
+    # The video: 3 s of black and silence (an intro), then three colored "screens" over the same sound.
+    clicks(str(d / "vid.wav"), 15, lead=3)
+    ffmpeg("-f", "lavfi", "-i", "color=c=black:s=320x180:d=3:r=10",
+           "-f", "lavfi", "-i", "color=c=0xB0B0B0:s=320x180:d=5:r=10",
+           "-f", "lavfi", "-i", "color=c=0x404040:s=320x180:d=5:r=10",
+           "-f", "lavfi", "-i", "color=c=0xE0E0E0:s=320x180:d=5:r=10",
+           "-i", str(d / "vid.wav"),
+           "-filter_complex", "[0:v][1:v][2:v][3:v]concat=n=4:v=1[v]", "-map", "[v]", "-map", "4:a",
+           "-c:v", "libvpx", "-b:v", "200k", "-c:a", "libopus", str(d / "lyrics.webm"))
+    return d
+
+
+def load_song(page, media):
+    page.set_input_files("#song", str(media / "song.mp3"))
+    page.wait_for_function("document.querySelector('#flash').textContent.startsWith('Loaded')")
+
+
+def helpers(page):
+    """The editor's GL and VR helpers (they use nothing else from the page), for checking on their own."""
+    src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    a, b = src.index("const GL=(()=>{"), src.index("// Model files are kept in this browser")
+    page.evaluate("src => { window.H = new Function(src + '; return {GL, VR}')() }", src[a:b])
+
+
+def open_editor(page, media):
+    if page.is_visible("#songspage"):
+        page.click("#trysample")
+    load_song(page, media)
+
+
+def test_guess_asks_first_and_cancel_changes_nothing(editor, media):
+    editor.route(TF_URL, lambda r: r.fulfill(body=FAKE_TF, content_type="text/javascript"))
+    open_editor(editor, media)
+    before = editor.input_value("#lyr")
+    editor.click("#guessbtn")
+    editor.wait_for_selector("#optdlg[open]")
+    body = editor.inner_text("#optdlg")
+    assert "on this computer" in body and "Nothing is uploaded" in body and "MB" in body
+    editor.click("#optno")
+    assert not editor.is_visible("#optdlg")
+    assert editor.input_value("#lyr") == before
+    assert editor.evaluate("window.__tf") is None  # nothing was downloaded
+
+
+def test_guess_uses_the_models_word_timing(editor, media):
+    editor.route(TF_URL, lambda r: r.fulfill(body=FAKE_TF, content_type="text/javascript"))
+    open_editor(editor, media)
+    editor.click("#guessbtn")
+    editor.click("#optyes")
+    editor.wait_for_function("document.querySelector('#lyr').value.startsWith('Hello little star')", timeout=30000)
+    tf = editor.evaluate("window.__tf")
+    assert tf["task"] == "automatic-speech-recognition" and "whisper-large-v3-turbo" in tf["model"]
+    assert tf["calls"] and all(c["o"]["return_timestamps"] == "word" for c in tf["calls"])
+    assert all(c["n"] <= 28.5 * 16000 for c in tf["calls"])  # one sung stretch at a time
+    assert editor.input_value("#lyr").split("\n") == ["Hello little star", "How I wonder"]
+    assert "with word timing" in editor.text_content("#flash")
+    # Agreed once: the next guess doesn't ask again.
+    calls = len(tf["calls"])
+    editor.click("#guessbtn")
+    editor.wait_for_function(f"window.__tf.calls.length > {calls}")
+    assert not editor.is_visible("#optdlg")
+    # Every word keeps the model's time (no second model run to time them): the gaps are the model's.
+    _, text = lyrics_file(editor, "lrc", "word")
+    line = next(l for l in text.splitlines() if "Hello" in l)
+    t = [int(m) * 60 + float(s) for m, s in re.findall(r"<(\d+):([\d.]+)>", line)]
+    assert [round(x - t[0], 2) for x in t[:3]] == [0, 0.5, 0.9]
+    assert editor.text_content("#autost") == ""
+
+
+def test_read_a_lyric_video(editor, media):
+    editor.route(TS_URL, lambda r: r.fulfill(body=FAKE_TS, content_type="text/javascript"))
+    open_editor(editor, media)
+    editor.set_input_files("#vidin", str(media / "lyrics.webm"))
+    editor.wait_for_selector("#optdlg[open]")
+    assert "Nothing is uploaded" in editor.inner_text("#optdlg")
+    editor.click("#optyes")
+    editor.wait_for_function("document.querySelector('#lyr').value.includes('Last screen')", timeout=60000)
+    assert editor.input_value("#lyr") == "Hello there\nHow are you\n\nSing along now\n\nLast screen"
+    _, text = lyrics_file(editor, "lrc", "line")
+    starts = {b: int(m) * 60 + float(s) for m, s, b in re.findall(r"^\[(\d+):([\d.]+)\](.+)$", text, re.M)}
+    # On screen at 3, 8 and 13 s in the video; the video has a 3 s intro the MP3 doesn't.
+    assert starts["Hello there"] == pytest.approx(0, abs=0.6)
+    assert starts["Sing along now"] == pytest.approx(5, abs=0.6)
+    assert starts["Last screen"] == pytest.approx(10, abs=0.6)
+
+
+def test_screens_to_lines(editor):
+    helpers(editor)
+    out = editor.evaluate("""H.VR.toLines([
+      {t: 1, lines: [{text: 'First line here', conf: 90}, {text: 'Second line here', conf: 90}]},
+      {t: 4, lines: [{text: 'First line here', conf: 90}, {text: 'Second 1ine here', conf: 80}, {text: 'Third line', conf: 90}]},
+      {t: 7, lines: [{text: 'New screen', conf: 90}, {text: '~~ |', conf: 30}]}]).lines""")
+    assert [(l["raw"], l["ts"][0], l["brk"]) for l in out] == [
+        ("First line here", 1, False), ("Second line here", None, False),
+        ("Third line", 4, False), ("New screen", 7, True)]
+
+
+def test_sound_matching_skips_extra_scenes(editor):
+    helpers(editor)
+    # The video: 7 s intro, the song's first 100 s, a 15 s scene with other sound, then the rest.
+    got = editor.evaluate("""(() => {
+      const VR = H.VR, ER = VR.ER, N = ER * 180, song = new Float32Array(N); let x = 1;
+      const rnd = () => { x = (x * 16807) % 2147483647; return x / 2147483647 };
+      for (let i = 0; i < N; i++) song[i] = rnd() < .1 ? rnd() : 0;
+      const vid = new Float32Array(N + ER * 22);
+      vid.set(song.subarray(0, ER * 100), ER * 7);
+      for (let i = 0; i < ER * 15; i++) vid[ER * 107 + i] = rnd() < .1 ? rnd() : 0;
+      vid.set(song.subarray(ER * 100), ER * 122);
+      const A = VR.aligner(vid, song);
+      return [10, 50, 112, 130, 190].map(A.map);
+    })()""")
+    assert got == [3, 43, None, 108, 168]
+
+
+def test_guessed_words_to_lines(editor):
+    helpers(editor)
+    out = editor.evaluate("""H.GL.toLines(H.GL.clean([
+      {text: 'Hello', s: 1, e: 1.3}, {text: 'darkness,', s: 1.35, e: 1.8}, {text: 'my', s: 1.9, e: 2},
+      {text: 'old', s: 2.05, e: 2.3}, {text: 'friend.', s: 2.35, e: 2.8}, {text: '♪', s: 3, e: 4},
+      {text: "I've", s: 9, e: 9.2}, {text: 'come', s: 9.3, e: 9.5}])).lines""")
+    assert [(l["raw"], l["ts"][0], l["brk"]) for l in out] == [
+        ("Hello darkness, my old friend", 1, False), ("I've come", 9, True)]
+    assert editor.evaluate("H.GL.clean([{text: ' Thank you for watching!', s: 0, e: 1}])") == []
