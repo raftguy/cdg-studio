@@ -247,6 +247,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}.gi{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:light-dark(#fde7ef,#3a1826);color:var(--acc);font-weight:800;font-size:14px;letter-spacing:-.02em}
 #lk-song .grp{border:0;margin-top:10px}#lk-song .grp>summary,#lk-song .grow{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;min-height:56px;gap:12px}#lk-song .grp>summary:hover,#lk-song .grow:hover{border-color:var(--fld)}#lk-song .grp[open]>summary{border-color:var(--fld)}#lk-song .grow{margin-top:10px}#lk-song .gb{padding:14px 2px 14px}
 #ipbox .row{margin-top:10px}#ipbox .note{margin-top:10px}#ip-warn .lnk{min-height:0;padding:0;display:inline}
+.fixb{min-height:0;padding:0;display:inline;font-size:inherit;text-decoration:underline}
 .help.note{color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-left:3px solid var(--warn);border-radius:8px;padding:8px 12px}
 .setcard{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 14px 12px;margin-top:10px}.setcard label.f{margin-top:10px}.setcard .more{margin-top:10px}.setcard>.help{margin:10px 0 0}.sch{display:block;font-size:14px}#g-img #icolw{padding-top:2px;border-bottom:0;border-radius:12px 12px 0 0;margin-top:16px}#g-img #icolw+#budget{margin-top:0;border-radius:0 0 12px 12px}#g-img #icolw[hidden]+#budget{margin-top:16px;border-radius:12px}.imgown{margin-top:10px}.owndep{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:2px 14px 10px;margin:4px 0 8px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
 
@@ -288,9 +289,9 @@ textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:1
 .tk.cont{padding-left:1px;border-top-left-radius:0;border-bottom-left-radius:0}
 .tk.cur{outline:2px solid var(--acc);outline-offset:1px}
 .tk.sel{box-shadow:0 0 0 2px var(--ink)}
-.tk.lo{border-bottom:3px solid var(--bad)}.tk.mid{border-bottom:3px dotted var(--warn)}
-#confrow{font-size:14px;margin:6px 0}#confrow .x{min-height:32px;padding:0 10px;font-size:14px}#conftxt{display:flex;gap:12px;flex-wrap:wrap;margin-right:auto}.cf{padding-bottom:1px}.cf.lo{border-bottom:3px solid var(--bad)}.cf.mid{border-bottom:3px dotted var(--warn)}
-.bx.lo{box-shadow:inset 0 -4px 0 var(--bad)}.bx.mid{box-shadow:inset 0 -4px 0 var(--warn)}
+.tk.doubt{border-bottom:3px solid var(--bad)}
+#confrow{font-size:14px;margin:6px 0}#confrow .x{min-height:32px;padding:0 10px;font-size:14px}#conftxt{display:flex;gap:12px;flex-wrap:wrap;margin-right:auto}.cf{padding-bottom:1px;border-bottom:3px solid var(--bad)}
+.bx.doubt{box-shadow:inset 0 -4px 0 var(--bad)}
 .help{font-size:14px;color:var(--mut);margin:6px 0}
 .help p{margin:4px 0}
 .more{font-size:14px;color:var(--mut);margin:0 0 6px}.more>summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:44px;width:max-content;max-width:100%}.more>summary::marker,.more>summary::-webkit-details-marker{color:var(--acc)}.more>summary{display:list-item;line-height:44px}.more p{margin:2px 0 8px;max-width:68ch}
@@ -438,6 +439,8 @@ textarea.bcpaste{min-height:64px}
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="bold"> Bold</label>
       <label class="f fr"><span class="rl"><span>Largest text size</span><span id="sizev"></span></span><input class="r" type="range" id="size" min="12" max="22" step="1"></label>
       <p class="help">Long lines shrink to fit the screen.</p>
+      <p class="help note ov" id="ov-size" hidden></p>
+      <p class="help note ov" id="ov-out" hidden></p>
     </div></details>
     <details class="grp" id="g-img" open><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><h2 class="gt">Colors and background</h2><span class="gs" id="gs-img"></span></summary><div class="gb">
       <div class="row prow"><div class="f psel"><span id="pslab">Color preset</span><div class="pdd"><button type="button" id="presets" aria-haspopup="listbox" aria-expanded="false" aria-controls="preslist" aria-labelledby="pslab presets"><span class="pn"></span><span class="pdots" aria-hidden="true"></span><svg class="ic chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div id="preslist" role="listbox" aria-labelledby="pslab" hidden></div></div></div><button type="button" id="artcol">Colors from image</button></div>
@@ -455,6 +458,7 @@ textarea.bcpaste{min-height:64px}
       <div class="bgimg" id="bgimg"><div class="th" id="th-bg" hidden>No background image</div>
         <div class="bgside"><div class="row"><label class="btn" for="f-bg" id="bgpick">Use an image instead</label><input id="f-bg" type="file" accept="image/*"><button type="button" id="x-bg" hidden>Use a color instead</button></div>
         <p class="help" id="bghelp"></p></div></div>
+      <p class="help note ov" id="ov-bg" hidden></p>
       <div id="imgset" class="setcard" hidden>
         <b class="sch">Image settings</b>
         <label class="f">Image fit<select id="ifit"><option value="fill">Fill the screen (crops edges)</option><option value="fit">Show the whole image</option></select></label>
@@ -473,6 +477,7 @@ textarea.bcpaste{min-height:64px}
       </div>
       <div id="icolw" class="setcard" hidden>
         <label class="f"><span class="rl"><span>Image colors</span><span id="icv"></span></span><input class="r" type="range" id="icol" min="2" max="16" step="1" list="icol-free"><datalist id="icol-free"><option value="11"></option></datalist></label>
+      <p class="help note ov" id="ov-icol" hidden></p>
       </div>
       <div id="budget"></div>
       <details class="more"><summary>More about colors and images</summary>
@@ -510,9 +515,11 @@ textarea.bcpaste{min-height:64px}
         <input class="r" type="range" id="ssize" min="16" max="34" step="2"></label>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="roll"> Replace sung lines</label>
       <p class="help">Each sung line is swapped for the next screen's line.</p>
+      <p class="help note ov" id="ov-roll" hidden></p>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="instant"> Instant screens</label>
       <p class="help">Screens appear all at once instead of drawing in. A screen can have 4 colors in all, so pictures need the two-color switch that appears below.</p>
       <p class="help note" id="insthint" role="status" hidden></p>
+      <p class="help note ov" id="ov-inst" hidden></p>
       <div id="ipwrap" hidden>
         <label class="chk"><input type="checkbox" class="tg" role="switch" id="instpic"> Make pictures two-color, so picture screens are instant too</label>
         <div id="ipbox" class="setcard" hidden>
@@ -548,7 +555,7 @@ textarea.bcpaste{min-height:64px}
     </div>
     <div id="lk-scr" hidden>
       <div class="scrhead"><h2 id="ps-name"></h2><span class="mut" id="ps-sub"></span></div>
-      <div id="ps-page"><div id="scr-edit"></div>
+      <div id="ps-page"><p class="help note ov" id="ov-page" hidden></p><div id="scr-edit"></div>
         <div id="cswrap" hidden>
           <button type="button" id="csbtn" aria-expanded="false" aria-controls="cspanel">Copy this style to other screens</button>
           <div id="cspanel" class="subp" hidden>
@@ -588,6 +595,7 @@ textarea.bcpaste{min-height:64px}
       <div id="ps-inst" hidden>
         <label class="chk"><input type="checkbox" class="tg" role="switch" id="inst-on"> Show a screen during instrumental breaks</label>
         <p class="help" id="ps-inst-n"></p>
+        <p class="help note ov" id="ov-break" hidden></p>
       <div id="dep-inst">
       <div class="grid2">
         <label class="f">Style<select id="inst-style"><option value="dots">Countdown dots</option><option value="bar">Progress bar</option><option value="text">Message only</option></select></label>
@@ -599,6 +607,7 @@ textarea.bcpaste{min-height:64px}
       </div>
       <div id="ps-end" hidden>
         <label class="chk"><input type="checkbox" class="tg" role="switch" id="end-on"> Show the end screen</label>
+        <p class="help note ov" id="ov-end" hidden></p>
         <div id="dep-end">
           <label class="f">Message (after the last line)<input type="text" id="end-text" autocomplete="off" placeholder="For example: Thanks for singing!"></label>
           <div class="imgs one">
@@ -1511,13 +1520,15 @@ function setLyrics(text,keep){
   else if(S.cur.k>=lines[S.cur.l].toks.length)S.cur.k=0;
   S.sel=null;changed();
 }
-// How sure auto-timing was about a word, 0 to 1. It only counts while the word still has the time
-// auto-timing gave it, so tapping, nudging or dragging a word clears its mark (and Undo brings it back).
-const CLO=.25,CMID=.6;
-const confOf=k=>k.c&&k.t!=null&&k.c.t===k.t?k.c.v:null;
-const confLv=k=>{const v=confOf(k);return v==null?'':v<CLO?'lo':v<CMID?'mid':''};
-const confTip={lo:'Auto-timed, and probably off: double-check it',mid:'Auto-timed: worth a look'};
-function flagged(){const out=[];S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{const v=confLv(k);if(v)out.push({l:i,k:j,v})}));return out}
+// Words auto-timing marked as doubtful (see AT.doubt). A mark only counts while the word still has
+// the time auto-timing gave it, so tapping, nudging or dragging a word clears it (Undo brings it back).
+const doubtful=k=>!!(k.c&&k.t!=null&&k.c.t===k.t);
+const DOUBT_TIP='Auto-timed, and may be off: check it';
+function flagged(){const out=[];S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{if(doubtful(k))out.push({l:i,k:j})}));return out}
+// After auto-timing: mark the doubtful words among the ones it just timed (done: per token, true
+// where it set the time), and clear older marks on those. ev and must: see AT.doubt.
+function markDoubt(done,ev,must){const sc=AT.doubt(S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,sp:k.sp,t:k.t}))})),ev,must);
+  S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{if(done[i][j])k.c=sc[i][j]?{t:k.t}:null}))}
 const times=()=>S.lines.map(l=>l.toks.map(k=>k.t)), shows=()=>S.lines.map(l=>l.show), ends=()=>S.lines.map(l=>l.end);
 function applyTimes(t,sh,en){S.lines.forEach((l,i)=>{if(t&&t[i]&&t[i].length===l.toks.length)l.toks.forEach((k,x)=>k.t=t[i][x]);if(sh)l.show=sh[i]??null;if(en)l.end=Number.isFinite(en[i])?en[i]:null})}
 
@@ -2293,16 +2304,16 @@ function renderTiming(){
     if(openCol===pi){const k=colorsFor(pi);h+=`<div class="pce">${[['bg','Background'],['text','Lyrics'],['sung','Sung'],['out','Outline']].map(([c,n])=>`<label class="sw"><input type="color" data-pck="${c}" data-pi="${pi}" value="${esc(k[c])}"> ${n}</label>`).join('')}<button type="button" class="x" data-pcreset="${pi}"${S.lines[pg[0]].colors?'':' disabled'}>Use song colors</button></div>`}
     for(const i of pg){const l=S.lines[i],inf=T.info[i];
       h+=`<div class="ln${c&&S.mode==='line'&&c.l===i?' curl':''}${i===lastLive?' live':''}${popTok&&popTok.l===i&&popTok.k<0?' pop':''}" data-l="${i}"><button type="button" class="sg s${l.singer||1}" data-sing="${i}" aria-label="Singer for this line: ${['','1','2','both'][l.singer||1]}">${['','1','2','1+2'][l.singer||1]}</button><span class="tm">${inf?fmt(inf.s):'–'}</span><span class="tx">`+
-        l.toks.map((k,j)=>`<span class="tk${k.t!=null?' on':''}${!k.sp&&j<l.toks.length-1?' mid':''}${j&&!l.toks[j-1].sp?' cont':''}${c&&S.mode==='word'&&c.l===i&&c.k===j?' cur':''}${sl&&sl.l===i&&sl.k===j?' sel':''}${popTok&&popTok.l===i&&popTok.k===j?' pop':''}${confLv(k)?' '+confLv(k):''}" data-l="${i}" data-k="${j}"${confLv(k)?` title="${confTip[confLv(k)]}"`:''}>${esc(k.s)}</span>${k.sp?' ':''}`).join('')+'</span></div>'}
+        l.toks.map((k,j)=>`<span class="tk${k.t!=null?' on':''}${!k.sp&&j<l.toks.length-1?' mid':''}${j&&!l.toks[j-1].sp?' cont':''}${c&&S.mode==='word'&&c.l===i&&c.k===j?' cur':''}${sl&&sl.l===i&&sl.k===j?' sel':''}${popTok&&popTok.l===i&&popTok.k===j?' pop':''}${doubtful(k)?' doubt':''}" data-l="${i}" data-k="${j}"${doubtful(k)?` title="${DOUBT_TIP}"`:''}>${esc(k.s)}</span>${k.sp?' ':''}`).join('')+'</span></div>'}
     h+='</div>'});
   popTok=null;const list=$('#list'),top=list.scrollTop;list.innerHTML=h;list.scrollTop=top;
   const ce=list.querySelector('.cur,.curl');if(ce){const lr=list.getBoundingClientRect(),er=ce.getBoundingClientRect();
     if(er.top<lr.top||er.bottom>lr.bottom)list.scrollTop+=er.top-lr.top-lr.height/3}
   const tgt=c?(S.mode==='line'?S.lines[c.l].text:S.lines[c.l].toks[c.k].s):null;
   $('#next').innerHTML=!S.lines.length?'No lyrics yet. Add them in the <b>Lyrics</b> tab, then come back to tap along.':tgt?`Next tap: <b>${esc(tgt)}</b>`:'Every line is tapped. Click any word to retime from there.';
-  {const fl=flagged(),lo=fl.filter(x=>x.v==='lo').length,mid=fl.length-lo,selF=sl&&confLv(S.lines[sl.l].toks[sl.k]);
+  {const fl=flagged(),selF=sl&&doubtful(S.lines[sl.l].toks[sl.k]);
     $('#confrow').hidden=!fl.length;$('#confok').hidden=!selF;
-    $('#conftxt').innerHTML=[lo&&`<span class="cf lo">${lo} to double-check</span>`,mid&&`<span class="cf mid">${mid} worth a look</span>`].filter(Boolean).join(' ')}
+    $('#conftxt').innerHTML=fl.length?`<span class="cf">${fl.length} to double-check</span>`:''}
   const timed=T.info.filter(Boolean).length;
   $('#tstat').textContent=`${timed} of ${S.lines.length} lines timed`;
   const K=id=>esc(keyName(KEYS[id][0]||'none'));
@@ -2316,6 +2327,10 @@ function renderChecks(){
   const un=S.lines.length-T.info.filter(Boolean).length;
   if(!S.song)items.push(['bad','No MP3 loaded. The .zip will only hold the .cdg.']);
   if(un)items.push(['bad',`${un} line${un>1?'s are':' is'} not timed and won't appear.`]);
+  {leadSilence();const a=startAdvice();
+    if(a&&a.pad)items.push(['bad',a.shows?`The title screen has ${a.first.toFixed(1)} s before the first lyrics, and ${a.pic?'its picture needs':'it needs'} about ${a.need} s to draw and be read.`:`The title screen isn't showing: the first lyrics appear at ${fmt(a.first)}, and it needs about ${a.need} s before them.`,S.song?`Add ${a.pad} s of silence at the start`:'',`pad:${a.pad}`]);
+    else if(a&&a.trim)items.push(['ok',`The song starts with ${a.sil.toFixed(1)} s of silence, more than the title screen needs.`,`Trim ${a.trim} s from the start`,`trim:${a.trim}`]);
+    if(startBack&&startBack.file!==S.song)items.push(['ok','The start of the song was changed. The audio was re-saved as a 320 kbps MP3.','Undo','undostart'])}
   T.shown.filter(p=>p.early>=0).sort((a,b)=>a.pi-b.pi).forEach(p=>items.push(['bad',`Screen ${p.pi+1} is timed at ${fmt(p.show)}, before screen ${p.early+1}. It probably has leftover taps: use More › Clear timing on screen ${p.pi+1} in the Timing tab and tap it again.`]));
   T.shown.filter(p=>p.overlap).forEach(p=>items.push(['bad',`Screen ${p.pi+1} appears before screen ${p.pi} finishes. Mark it later, or unmark it.`]));
   const wide=S.lines.filter(l=>raster(l.text).over).length;
@@ -2332,7 +2347,7 @@ function renderChecks(){
       if(Math.abs(M(TXT)-M(SUNG))<60||Math.abs(M(TXT)-M(BG))<60)items.push(['bad',`Screen ${pi+1}'s own colors will be hard to tell apart on a black-and-white screen.`])})}
   if(DISC.songs.length>1)items.push(...discIssues(false));
   if(!items.some(i=>i[0]==='bad'))items.unshift(['ok','Everything looks ready.']);
-  $('#checks').innerHTML=items.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
+  $('#checks').innerHTML=items.map(([c,t,bl,fx])=>`<li class="${c}">${esc(t)}${bl?` <button type="button" class="lnk fixb" data-fix="${fx}">${esc(bl)}</button>`:''}</li>`).join('');
   $('#fname').textContent=baseName();$('#lrcname').textContent=baseName()+'.'+$('#lyrfmt').value;
 }
 let budSel=null,pickOn=false;
@@ -2512,7 +2527,9 @@ function renderScrPanel(){const it=STRIP.find(i=>i.key===SEL),kind=it?it.kind:SE
   if(kind==='page')renderScrEdit(it.pi);csRender();
   if(kind==='title'){const first=T.shown[0],has=S.img.title||((S.title||S.artist)&&S.look.titleText!==false);
     const why=!S.look.card||T.title?'':!first?'It appears once the lyrics are timed.':first.show<2?`No room for it yet: the first lyrics appear at ${fmt(first.show)}, and the title screen needs 2 seconds before them.`:!has?'Nothing to show yet: add a title, an artist or an image.':'';
-    $('#ps-title-why').textContent=why;$('#ps-title-why').hidden=!why}
+    const a=S.look.card?startAdvice():null;
+    $('#ps-title-why').innerHTML=a&&a.pad?esc(a.shows?`It has ${a.first.toFixed(1)} s before the first lyrics, and ${a.pic?'its picture needs':'it needs'} about ${a.need} s.`:`No room for it yet: the first lyrics appear at ${fmt(a.first)}, and it needs about ${a.need} s before them.`)+(S.song?` <button type="button" class="lnk fixb" data-fix="pad:${a.pad}">Add ${a.pad} s of silence at the start</button>`:''):esc(why);
+    $('#ps-title-why').hidden=!(why||(a&&a.pad))}
   if(kind==='inst'){const n=STRIP.filter(i=>i.kind==='inst').length;
     $('#ps-inst-n').textContent=n?`This song has ${n} break${n>1?'s':''} of ${S.look.instMin} s or longer. These settings cover ${n>1?'all of them':'it'}.`:`This song has no break of ${S.look.instMin} s or longer yet.`}}
 function setLk(m){lkMode=m;$$('[data-lk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lk===m));$('#lk-song').hidden=m!=='song';$('#lk-scr').hidden=m!=='scr';placeBox()}
@@ -2539,7 +2556,19 @@ function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
     {const ip=ipOn(),p=palette(),hx=i=>IMG.pal[i]?toHex(IMG.pal[i]):'#000000';$('#ipwrap').hidden=!k.instant||!!k.scroll||!any;$('#instpic').checked=!!k.instPic;$('#ipbox').hidden=!ip;
       if(ip){$('#ip-a').value=hx(0);$('#ip-b').value=hx(1);$('#ip-b').closest('label').hidden=IMG.pal.length<2;$('#ip-text').value=k.text;$('#ip-sung').value=k.sung;$('#ip-warn').hidden=!(k.outline>0)}
       $('#icol').disabled=ip;$('#icv').textContent=icvText()}
-    $('#bgcolrow').hidden=bg;$('#th-bg').hidden=!bg;$('#bgimg').classList.toggle('has',bg);$('#bgpick').textContent=bg?'Change image':'Use an image instead';
+    // Say, in each setting's own box, when Smooth scroll or Instant screens is overriding it.
+    {const sc=!!k.scroll,ip=ipOn(),ins=!!k.instant&&!sc,on='Smooth scroll is on',set=(id,t)=>{const e=$('#ov-'+id);e.textContent=t||'';e.hidden=!t};
+      set('size',sc&&`${on}: it uses its own text size, set under Lyrics area and screen timing.`);
+      set('out',ip&&k.outline>0&&'Instant screens is making pictures two-color. An outline is a fifth color, so picture screens will draw in as usual.');
+      set('bg',sc&&bg?`${on}: pictures aren't shown, and the background is the Background color.`:ip&&`Instant screens is on: this picture is drawn with two colors.`);
+      set('icol',ip&&'Set to 2 by Instant screens (two-color pictures). Your own number and your locked colors come back when you turn that off.');
+      set('roll',sc?`${on}, so this is off.`:ins&&k.roll&&'With Instant screens also on, plain screens are instant and this is used on picture screens.');
+      set('inst',sc?`${on}, so this is off.`:'');
+      set('page',sc&&`${on}: a screen's own colors and image aren't used.`);
+      set('break',sc?`${on}: instrumental screens are left out.`:ip&&k.instStyle==='dots'&&'Instant screens (two-color pictures) is on: countdown dots take the Lyrics color.');
+      set('end',sc&&`${on}: the end screen is left out.`);
+      $('#instant').disabled=sc}
+    $('#bgcolrow').hidden=bg&&!k.scroll;$('#th-bg').hidden=!bg;$('#bgimg').classList.toggle('has',bg);$('#bgpick').textContent=bg?'Change image':'Use an image instead';
     $('#bghelp').textContent=bg?'It covers the whole screen, so the background color is not used.':'';$('#bghelp').hidden=!bg;$('#imgset').hidden=!any;$('#icolw').hidden=!any}
   $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Hidden';
   const d=S.lines.filter(l=>(l.singer||1)>1).length;$('#gs-duet').textContent=d?`Used on ${d} line${d>1?'s':''}`:'Not used';
@@ -2549,7 +2578,7 @@ function imagesChanged(){processImages();renderImgUI();changed()}
 
 /* ---------- saving ---------- */
 const KEY='cdg-studio-v1';let st=0;
-const proj=()=>({v:1,lyrics:S.lyrics,times:times(),shows:shows(),title:S.title,artist:S.artist,mode:S.mode,offset:S.offset,look:S.look,songName:S.songName,img:S.img,pimgs:S.lines.map(l=>l.img||null),ends:ends(),singers:S.lines.map(l=>l.singer||1),pcolors:S.lines.map(l=>l.colors||null),conf:S.lines.map(l=>l.toks.map(k=>{const v=confOf(k);return v==null?null:Math.round(v*100)/100}))});
+const proj=()=>({v:1,lyrics:S.lyrics,times:times(),shows:shows(),title:S.title,artist:S.artist,mode:S.mode,offset:S.offset,look:S.look,songName:S.songName,img:S.img,pimgs:S.lines.map(l=>l.img||null),ends:ends(),singers:S.lines.map(l=>l.singer||1),pcolors:S.lines.map(l=>l.colors||null),marks:S.lines.map(l=>l.toks.map(k=>doubtful(k)?1:0))});
 let warnedSave=false;
 function saveSoon(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(proj()))}catch(e){if(!warnedSave&&!DISC.cur){warnedSave=true;flash('Too big to keep automatically. Use Save project to keep your work.')}}discSoon()},500)}
 function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');SEL=null;PEEK=null;lookBack=null;undoShow(false);csFor='';
@@ -2560,7 +2589,7 @@ function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD
   const okImg=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(u)?u:null;
   S.img={bg:okImg(o.img?.bg),title:okImg(o.img?.title),end:okImg(o.img?.end)};
   S.lines=[];setLyrics(o.lyrics,false);applyTimes(o.times,o.shows,o.ends);
-  if(Array.isArray(o.conf))S.lines.forEach((l,i)=>{const c=o.conf[i];if(Array.isArray(c)&&c.length===l.toks.length)l.toks.forEach((k,x)=>{if(typeof c[x]==='number'&&k.t!=null)k.c={t:k.t,v:c[x]}})});
+  if(Array.isArray(o.marks))S.lines.forEach((l,i)=>{const c=o.marks[i];if(Array.isArray(c)&&c.length===l.toks.length)l.toks.forEach((k,x)=>{if(c[x]===1&&k.t!=null)k.c={t:k.t}})});
   const okCol=c=>c&&typeof c==='object'?Object.fromEntries(Object.entries(c).filter(([k,v])=>['bg','text','sung','out'].includes(k)&&/^#[0-9a-f]{6}$/i.test(v))):null;
   S.lines.forEach((l,i)=>{l.singer=[1,2,3].includes(o.singers?.[i])?o.singers[i]:1;l.colors=okCol(o.pcolors?.[i])});
   if(Array.isArray(o.pimgs))S.lines.forEach((l,i)=>l.img=okImg(o.pimgs[i]));
@@ -2678,7 +2707,7 @@ function weight(s){const w=s.toLowerCase().replace(/[^a-zà-ÿ']/g,'');const v=(
 function fitLine(F,toks,s0,e0,free0){
   const fps=F.fps,on=F.on,n=toks.length,f0=Math.round(s0*fps),fe=Math.max(f0+n*4,Math.round(e0*fps));
   const out=toks.map(k=>k.t);if(!free0||out[0]==null)out[0]=s0;
-  const conf=out.conf=toks.map(()=>null);if(F.onRef==null)F.onRef=pct(on,.9)||1;
+  const guess=out.guess=toks.map(()=>false);
   if(n<2)return out;
   const w=toks.map((k,j)=>weight(k.s)*(j===n-1?LB:1)*(/[,;:.!?]$/.test(k.s)?LB:1)),MIN=Math.round(.07*fps);
   // Split at tokens with fixed times; fit each stretch between two fixed points.
@@ -2700,9 +2729,8 @@ function fitLine(F,toks,s0,e0,free0){
     let best=Infinity,bi=-1;const el=exp(b-1);
     for(let i=0;i<W;i++){const c=cost[(m-1)*W+i];if(c===Infinity)continue;const d=fb-(lo+i);if(b<n&&d<MIN)continue;
       const v=c+pen(Math.max(1,d),el,b<n?PS:PS/3);if(v<best){best=v;bi=i}}
-    if(bi<0){for(let j=1;j<=m;j++){out[a+j]=(fa+(fb-fa)*j/(m+1))/fps;conf[a+j]=0}continue}
-    // A word that lands on a clear attack in the song is probably right; one placed only by its length is a guess.
-    for(let j=m-1;j>=0;j--){const f=lo+bi;out[a+1+j]=f/fps+SH;conf[a+1+j]=Math.min(1,Math.max(on[f-1]||0,on[f]||0,on[f+1]||0)/F.onRef);bi=from[j*W+bi]}}
+    if(bi<0){for(let j=1;j<=m;j++){out[a+j]=(fa+(fb-fa)*j/(m+1))/fps;guess[a+j]=true}continue}
+    for(let j=m-1;j>=0;j--){const f=lo+bi;out[a+1+j]=f/fps+SH;bi=from[j*W+bi]}}
   return out}
 
 // Where sung sound stops after t (before limit): the end of the last voiced stretch.
@@ -2743,7 +2771,7 @@ function draft(F,lines,keep=true){
     let t0=0;for(let k=i-1;k>=0;k--)if(st[k]!=null){const l=lines[k];const tt=l.toks.map(x=>x.t).filter(v=>v!=null);t0=l.end!=null?l.end:Math.max(...tt)+.3;break}
     const t1=j<n?st[j]-.1:F.dur,syl=lines.slice(i,j).map(l=>l.toks.reduce((a,k)=>a+weight(k.s),0));
     const fit=fitLines(F,syl,t0,t1);
-    for(let k=i;k<j;k++){const g=fit?fit[k-i]:null;st[k]=g?g.s:t0+(t1-t0)*(k-i)/(j-i);guessed.add(k);lines[k]._e=g?g.e:null;lines[k]._g=g?.45:.1}
+    for(let k=i;k<j;k++){const g=fit?fit[k-i]:null;st[k]=g?g.s:t0+(t1-t0)*(k-i)/(j-i);guessed.add(k);lines[k]._e=g?g.e:null;lines[k]._g=!g}
     i=j}
   // Seconds per unit of word weight, from how far apart timed lines start (lines sung back to back).
   const W=lines.map(l=>l.toks.reduce((a,k)=>a+weight(k.s),0)),rs=[];
@@ -2754,12 +2782,48 @@ function draft(F,lines,keep=true){
     const e=l.end!=null?l.end:l._e!=null?Math.min(lim,l._e):Math.min(voiceEnd(F,s,lim),s+W[i]*rate*RK);delete l._e;
     const toks=l.toks.map((k,j)=>({s:k.s,t:j&&keep?k.t:null}));
     const o=fitLine(F,toks,s,Math.max(e,s+.2*l.toks.length));
-    // A line whose start was guessed can't be better than that guess.
-    if(l._g!=null){o.conf=o.conf.map((v,j)=>j?(v==null?null:Math.min(v,.5)):l._g);delete l._g}
+    // A line that found no sung phrase to sit on was spread out evenly: its start is a guess.
+    if(l._g)o.guess[0]=true;delete l._g;
     return o});
   return {times:res,guessed:[...guessed].sort((a,b)=>a-b)}}
 
-return {analyze,draft,SR};
+// Which auto-timed words to mark for a second look. Auto-timing is right nearly every time, so a
+// word is marked only when it stands out from the rest of the song, never by a fixed score:
+//  - it starts almost together with the next word (two words squeezed into one moment),
+//  - it lasts far longer than the song's other words do for their length, inside a line,
+//  - the speech model heard it much less clearly than it heard the song's other words.
+// lines: [{toks:[{s,sp,t}]}]. ev: per token, how clearly the model heard the word starting there
+// (log-probability; null where unknown, as with Quick). must: per token, words placed by guesswork.
+// Returns per token a score: 0 is fine, 1 or more is doubtful (bigger is worse). At most a few
+// percent of the words are marked: the worst ones.
+const SQZ=.1,LONG=2.5,LONGX=6,EVK=2,EVMAX=-4.6,CAPF=.06;
+function doubt(lines,ev,must){
+  const out=lines.map(l=>l.toks.map(()=>0)),U=[];
+  lines.forEach((l,i)=>{let u=null;l.toks.forEach((k,j)=>{
+    if(k.t!=null){u={l:i,j,t:k.t,s:k.s,e:ev?.[i]?.[j]??null,m:!!must?.[i]?.[j],end:j===l.toks.length-1};U.push(u)}
+    else if(u&&u.l===i){u.s+=k.s;if(j===l.toks.length-1)u.end=true}})});
+  if(!U.length)return out;
+  const med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:null};
+  U.forEach((u,q)=>{const nx=U[q+1];u.gap=nx?nx.t-u.t:Infinity;u.wt=weight(u.s);u.dur=nx&&!u.end&&nx.l===u.l?u.gap:null});
+  // Seconds per unit of word length, for this song.
+  const rate=med(U.filter(u=>u.dur>0).map(u=>u.dur/u.wt))||.3;
+  // How clearly the model usually hears this song's words, and how much that varies.
+  const es=U.map(u=>u.e).filter(v=>v!=null).sort((x,y)=>x-y);let thr=-Infinity,spread=1;
+  if(es.length>=8){const q50=es[Math.floor(es.length*.5)],q10=es[Math.floor(es.length*.1)];spread=Math.max(.5,q50-q10);thr=Math.min(EVMAX,q50-EVK*spread)}
+  U.forEach(u=>{u.sc=0});
+  U.forEach((u,q)=>{let s=0;
+    if(u.dur!=null&&!/[,;:.!?]$/.test(u.s)){const lim=Math.max(LONG,LONGX*u.wt*rate);if(u.dur>lim)s=u.dur/lim}
+    if(u.e!=null&&u.e<thr)s=Math.max(s,1+(thr-u.e)/spread);
+    if(u.m)s=Math.max(s,1.5);
+    u.sc=Math.max(u.sc,s);
+    // Two words in one moment: mark the one the model heard less clearly, or both when unknown.
+    if(u.gap<SQZ&&(u.gap<=0||u.gap<.35*u.wt*rate)){const nx=U[q+1],v=u.gap<=0?2:1+(SQZ-u.gap)*10;
+      const who=u.e!=null&&nx.e!=null?[u.e<=nx.e?u:nx]:[u,nx];who.forEach(w=>w.sc=Math.max(w.sc,v))}});
+  const cap=Math.max(3,Math.ceil(U.length*CAPF));
+  U.filter(u=>u.sc>=1).sort((a,b)=>b.sc-a.sc).slice(0,cap).forEach(u=>out[u.l][u.j]=Math.round(u.sc*100)/100);
+  return out}
+
+return {analyze,draft,doubt,SR};
 })();
 
 // Analyse the loaded song once, in the background, so auto-timing is ready when it's wanted.
@@ -2881,7 +2945,7 @@ function ctcAlign(P,toks,f0,f1){const V=P.V,lp=P.lp,BL=V-1,S=2*toks.length+1,T=f
 
 // Align all lines. lines: [{toks:[{s,t}]}]; words keep their time if keep is set and timed.
 // Lines with a start use a window around it; lines without are aligned across the gap.
-function align(P,tok,lines){const fps=P.fps,out=lines.map(l=>l.toks.map(()=>null)),conf=lines.map(l=>l.toks.map(()=>null));
+function align(P,tok,lines){const fps=P.fps,out=lines.map(l=>l.toks.map(()=>null)),ev=lines.map(l=>l.toks.map(()=>null));
   // Group syllables (tokens split with /) back into words: a word is timed by its first piece.
   const words=[];lines.forEach((l,i)=>{let cur=null;l.toks.forEach((k,j)=>{if(!cur){cur={l:i,j,text:''};words.push(cur)}cur.text+=k.s;cur.parts=(cur.parts||[]).concat(j);if(k.sp||j===l.toks.length-1)cur=null})});
   const wt=words.map(w=>tok(w.text));
@@ -2895,10 +2959,12 @@ function align(P,tok,lines){const fps=P.fps,out=lines.map(l=>l.toks.map(()=>null
     const flat=[],owner=[];for(const i of ws)wt[i].forEach((t,k)=>{flat.push(t);owner.push(k===0?i:-1)});
     const first=ctcAlign(P,flat,Math.floor(t0*fps),Math.min(P.T,Math.ceil(t1*fps)));if(!first)continue;
     first.forEach((f,k)=>{if(owner[k]>=0){const w=words[owner[k]];out[w.l][w.j]=f/fps;
-      // How strongly the model heard this word where it was placed: the average over its pieces.
-      let sum=0,c=0;for(let q=k;q<flat.length&&(q===k||owner[q]<0);q++)if(first[q]>=0){sum+=P.lp[first[q]*P.V+flat[q]];c++}
-      conf[w.l][w.j]=c?Math.exp(sum/c):0}})}
-  return {times:out,conf,words}}
+      // How clearly the model heard this word where it was placed: for each of its pieces, the best
+      // frame between the word's start and the next word's (3 s at most), averaged over the pieces.
+      let nx=k+1;while(nx<flat.length&&owner[nx]<0)nx++;const e=Math.min(P.T,f+75,nx<flat.length?Math.max(f+1,first[nx]):f+25);
+      let sum=0;for(let q=k;q<nx;q++){let m=-1e9;for(let g=f;g<e;g++){const v=P.lp[g*P.V+flat[q]];if(v>m)m=v}sum+=m}
+      ev[w.l][w.j]=sum/(nx-k)}})}
+  return {times:out,ev,words}}
 
 return {separate,resample,fbank,logprobs,tokenizer,ctcAlign,align};
 })();
@@ -2954,9 +3020,10 @@ async function songProbs(iso){const f=S.song,key=iso?'iso':'mix',c=AIS.lp.get(f)
 async function aiTime(redo,iso){
   const P=await songProbs(iso);
   const D=AI.align(P,AIS.tok,S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,sp:k.sp,t:k.t}))})));
-  snap();let n=0;
+  snap();let n=0;const done=S.lines.map(l=>l.toks.map(()=>false));
   S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{if(j===0&&k.t!=null)return;const t=D.times[i][j];
-    if(t!=null){if(redo||k.t==null){k.t=Math.round(t*1000)/1000;k.c={t:k.t,v:D.conf[i][j]??0};n++}}else if(redo&&j)k.t=null}));
+    if(t!=null){if(redo||k.t==null){k.t=Math.round(t*1000)/1000;done[i][j]=true;n++}}else if(redo&&j)k.t=null}));
+  markDoubt(done,D.ev);
   return n}
 // Fill in word timing from the song. Line starts you've tapped (or imported) anchor everything;
 // words you've tapped stay unless redo is set. Undo puts everything back.
@@ -2972,10 +3039,12 @@ async function autoTime(redo,fromImport){
     else{const F=await analyzeSong();if(!F){flash("Couldn't read this song, so it can't be auto-timed.");return}
       snap();
       const D=AT.draft(F,S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,t:k.t})),end:l.end})),!redo);
-      S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{const t=D.times[i][j],cf=D.times[i].conf?.[j];if(t!=null){k.t=Math.round(Math.max(0,t)*1000)/1000;if(cf!=null)k.c={t:k.t,v:cf}}}));
+      const done=S.lines.map(l=>l.toks.map(()=>false));
+      S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{const t=D.times[i][j];if(t!=null){const v=Math.round(Math.max(0,t)*1000)/1000;if(v!==k.t||k.c){k.t=v;done[i][j]=true}}}));
+      markDoubt(done,null,D.times.map(o=>o.guess));
       AUTO.guessed=D.guessed}
     S.mode='word';S.cur=null;changed();
-    {const fl=flagged(),lo=fl.filter(x=>x.v==='lo').length;flash(fl.length?`Words timed. ${fl.length} ${fl.length===1?'is':'are'} marked to double-check${lo?` (${lo} in red)`:''}.`:'Words timed. Check them in the Timeline editor.')}}
+    {const n=flagged().length;flash(n?`Words timed. ${n} ${n===1?'is':'are'} underlined in red to double-check.`:'Words timed. Check them in the Timeline editor.')}}
   catch(e){flash('Auto-time stopped: '+String(e.message||e).replace(/([^.])$/,'$1.')+(ai?' Accurate needs internet the first time.':''))}
   finally{AUTO.running=false;$('#autot').disabled=false;paintAuto()}}
 $('#autot').addEventListener('click',e=>{e.currentTarget.blur();autoTime($('#autoredo').checked)});
@@ -3995,7 +4064,7 @@ function renderTL(){if(!TLs.open)return;const T=getTL(),z=TLs.z,X=t=>(t*z).toFix
     hl+=`<div class="bx${sg}${sl&&sl.l===i?' sel':''}${dc('line',i)}" data-drag="line" data-l="${i}" style="left:${X(f.s)}px;width:${Math.max(4,(f.e-f.s)*z)}px" title="${esc(l.text)}"><span class="hd l${hc('line','l',i)}" data-drag="line" data-edge="l" data-l="${i}"></span>${esc(l.text)}<span class="hd r${hc('line','r',i)}" data-drag="line" data-edge="r" data-l="${i}"></span></div>`;
     const tb=tokTimes(i);
     l.toks.forEach((k,j)=>{const b=tb[j],e=j<tb.length-1?tb[j+1]:f.e,auto=j>0&&!(k.t!=null&&k.t>=f.s&&k.t<=f.e);
-      hw+=`<div class="bx${sg}${auto?' auto':''}${confLv(k)?' '+confLv(k):''}${sl&&sl.l===i&&sl.k===j?' sel':''}${dc('word',i,j)}" data-drag="word" data-l="${i}" data-k="${j}" style="left:${X(b)}px;width:${Math.max(3,(e-b)*z-1)}px" title="${esc(k.s)} ${fmt(b)}${confLv(k)?'. '+confTip[confLv(k)]:''}">${esc(k.s)}${j===tb.length-1?`<span class="hd r${hc('word','r',i,j)}" data-drag="word" data-edge="r" data-l="${i}" data-k="${j}"></span>`:''}</div>`})});
+      hw+=`<div class="bx${sg}${auto?' auto':''}${doubtful(k)?' doubt':''}${sl&&sl.l===i&&sl.k===j?' sel':''}${dc('word',i,j)}" data-drag="word" data-l="${i}" data-k="${j}" style="left:${X(b)}px;width:${Math.max(3,(e-b)*z-1)}px" title="${esc(k.s)} ${fmt(b)}${doubtful(k)?'. '+DOUBT_TIP:''}">${esc(k.s)}${j===tb.length-1?`<span class="hd r${hc('word','r',i,j)}" data-drag="word" data-edge="r" data-l="${i}" data-k="${j}"></span>`:''}</div>`})});
   $('#tl-ln').innerHTML=hl;$('#tl-wd').innerHTML=hw;drawWave();movePH();
   const tip=$('#tltip');if(!D){tip.hidden=true;return}
   const box=$('#tli .bx.drag');if(!box){tip.hidden=true;return}
@@ -4267,16 +4336,51 @@ function buildID3(t){const te=x=>{x=String(x);const u=new Uint8Array(3+x.length*
   if(t.lyrics){const x=te(t.lyrics);parts.push(...fr('USLT',new Uint8Array([1,101,110,103,0xFF,0xFE,0,0,...x.subarray(1)])))}
   if(t.picBytes){const m=new TextEncoder().encode(t.picType);parts.push(...fr('APIC',new Uint8Array([0,...m,0,3,0,...t.picBytes])))}
   const n=parts.reduce((a,b)=>a+b.length,0),h=new Uint8Array(10);h.set([73,68,51,3,0,0,(n>>21)&127,(n>>14)&127,(n>>7)&127,n&127]);return [h,...parts]}
-async function toMP3(f,onp){
-  const tags=/\.flac$/i.test(f.name)?await readFlacTags(f):{};
-  const[lj,ab]=await Promise.all([loadLame(),decodeAudio(f)]);
-  const L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L,n=ab.length,BL=1152*16,enc=new lj.Mp3Encoder(2,ab.sampleRate,320),out=[];
+async function encodePCM(lj,L,R,rate,onp){const n=L.length,BL=1152*16,enc=new lj.Mp3Encoder(2,rate,320),out=[];
   const l16=new Int16Array(BL),r16=new Int16Array(BL),cv=(src,dst,o,len)=>{for(let i=0;i<len;i++){const s=src[o+i];dst[i]=s<=-1?-32768:s>=1?32767:Math.round(s*32767)}};
   const push=b=>{if(b.length)out.push(new Uint8Array(b.buffer,b.byteOffset,b.length).slice())};
   for(let o=0,k=0;o<n;o+=BL,k++){const len=Math.min(BL,n-o);cv(L,l16,o,len);cv(R,r16,o,len);
     push(enc.encodeBuffer(len===BL?l16:l16.subarray(0,len),len===BL?r16:r16.subarray(0,len)));
     if(k%24===23){onp?.(o/n);await new Promise(r=>setTimeout(r,0))}}
-  push(enc.flush());
+  push(enc.flush());return out}
+/* ---------- the start of the song: add silence for the title screen, or trim a long silent lead-in ---------- */
+// How long the song is silent at its start, measured once per audio file.
+const SIL={file:null,sec:null,busy:false};
+async function leadSilence(){const f=S.song;if(!f||SIL.file===f||SIL.busy)return;SIL.busy=true;
+  try{const ab=await decodeAudio(f),chs=[...Array(ab.numberOfChannels)].map((_,c)=>ab.getChannelData(c)),n=ab.length,w=Math.round(ab.sampleRate*.02);
+    let top=1e-6;for(const ch of chs)for(let i=0;i<n;i+=7){const v=ch[i]<0?-ch[i]:ch[i];if(v>top)top=v}
+    let at=n;const th=top*.02;scan:for(let i=0;i<n;i+=w){for(const ch of chs)for(let j=i;j<Math.min(n,i+w);j+=3){const v=ch[j]<0?-ch[j]:ch[j];if(v>th){at=i;break scan}}}
+    SIL.sec=at/ab.sampleRate}catch(e){SIL.sec=null}
+  SIL.file=f;SIL.busy=false;if(S.song===f){renderChecks();renderScrPanel()}}
+// What the start of the song needs: time for the title screen (and its picture) before the first lyrics.
+function startAdvice(){const T=getTL(),first=T.shown[0];if(!first||scrollOn())return null;
+  const has=S.look.card&&(S.img.title||((S.title||S.artist)&&S.look.titleText!==false)),pic=has&&(IMG.q.title||IMG.q.bg);
+  const need=has?Math.max(2,pic?Math.ceil((drawSecs(pic)+1.5)*2)/2:2):0,half=v=>Math.ceil(v*2)/2;
+  if(has&&first.show<need-.05)return {pad:Math.max(.5,half(need-first.show)),need,first:first.show,pic:!!pic,shows:!!T.title};
+  const sil=SIL.file===S.song?SIL.sec:null;
+  if(sil!=null){const keep=Math.max(need,1)+1,cut=Math.floor(Math.min(sil-.5,first.show-keep)*2)/2;if(sil>=6&&cut>=3)return {trim:cut,sil}}
+  return null}
+let startBack=null;
+async function shiftStart(delta){if(!S.song){flash('Add the audio first.');return}if(shiftStart.busy)return;shiftStart.busy=true;
+  const prev={file:S.song,name:S.songName,proj:JSON.stringify(proj())},word=delta>0?'Adding silence':'Trimming the start';
+  try{flash(word+'…');const[lj,ab]=await Promise.all([loadLame(),decodeAudio(S.song)]);
+    const sr=ab.sampleRate,d=Math.round(Math.abs(delta)*sr),n=ab.length,L0=ab.getChannelData(0),R0=ab.numberOfChannels>1?ab.getChannelData(1):L0;let L,R;
+    if(delta>0){L=new Float32Array(n+d);L.set(L0,d);R=new Float32Array(n+d);R.set(R0,d)}else{L=L0.subarray(d);R=R0.subarray(d)}
+    const out=await encodePCM(lj,L,R,sr,p=>flash(`${word}… ${Math.round(p*100)}%`));
+    const f=new File(out,(prev.name||'song').replace(/\.[^.]+$/,'')+'.mp3',{type:'audio/mpeg'});
+    // Every tap moves with the audio, and auto-timing's marks stay on the words they were on.
+    const sh=v=>Math.max(0,Math.round((v+delta)*1000)/1000);
+    S.lines.forEach(l=>{l.toks.forEach(k=>{if(k.t==null)return;const d=doubtful(k);k.t=sh(k.t);if(d)k.c={t:k.t}});if(l.show!=null)l.show=sh(l.show);if(l.end!=null)l.end=sh(l.end)});
+    undoStack.length=0;setSong(f);const cs=DISC.songs.find(x=>x.id===DISC.cur);if(cs){await dbPut('audio',cs.id,f);cs.dur=await audioDur(f)}
+    startBack=prev;changed();discSoon();flash(delta>0?`Added ${delta} s of silence at the start. Your timing moved with it.`:`Trimmed ${-delta} s from the start. Your timing moved with it.`)}
+  catch(e){flash("That didn't work: the audio couldn't be changed.")}
+  shiftStart.busy=false;renderChecks()}
+async function startUndo(){const b=startBack;if(!b)return;startBack=null;setSong(b.file);if(DISC.cur)await dbPut('audio',DISC.cur,b.file);loadProj(JSON.parse(b.proj));discSoon();flash('Start of the song put back.')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;const[k,v]=b.dataset.fix.split(':');if(k==='pad')shiftStart(+v);else if(k==='trim')shiftStart(-v);else if(k==='undostart')startUndo()});
+async function toMP3(f,onp){
+  const tags=/\.flac$/i.test(f.name)?await readFlacTags(f):{};
+  const[lj,ab]=await Promise.all([loadLame(),decodeAudio(f)]);
+  const out=await encodePCM(lj,ab.getChannelData(0),ab.numberOfChannels>1?ab.getChannelData(1):ab.getChannelData(0),ab.sampleRate,onp);
   if(tags.pic){tags.picBytes=new Uint8Array(await tags.pic.arrayBuffer());tags.picType=tags.pic.type}
   return new File([...buildID3(tags),...out],f.name.replace(/\.[^.]+$/,'')+'.mp3',{type:'audio/mpeg'})}
 

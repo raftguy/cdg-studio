@@ -56,7 +56,7 @@ Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and ad
 ### 2. Timing
 - Choose **Tap lines** or **Tap words**, play the song, and press **Space** as each line (or word) starts. A quick pass by line, then a pass by word on lines you care about, works well.
 - **Auto-time words** times the words for you, as a draft to check in the timeline editor. **Quick** needs the lines timed first. **Accurate** (46 MB download, once) and **Most accurate** (86 MB, about a minute per song) use a speech model and can time the lines too. Your song stays on your computer.
-- Auto-timed words the editor is unsure about are underlined: **solid red** for ones that are probably off, **dotted yellow** for ones worth a look. **Show next** jumps through them, **Looks right** clears a mark, and adjusting a word clears its mark too. The marks also show on the word boxes in the timeline editor. They are a guide, not a guarantee: a word with no mark can still be off.
+- Auto-timing is right nearly every time, so it underlines in red only the few words that stand out as likely off: two words squeezed into one moment, a word that lasts far longer than the rest, or a word the speech model heard much less clearly than the rest of the song. **Show next** jumps through them, **Looks right** clears a mark, and adjusting a word clears its mark too. The marks also show on the word boxes in the timeline editor. They are a guide, not a guarantee: a word with no mark can still be off.
 - Press **B** at the moment the next screen should appear. Screens you don't mark appear a few seconds before their first line.
 - In **Tap words**, **Z** jumps to the next word and **X** stays in the same word. **C** marks the start and end of an instrumental break; **, / .** skip 5 seconds. Holding a key counts once.
 - Click any word to select it and jump there. **← / →** nudge it: move its timing a little earlier or later (0.05 s, or 0.25 s with Shift), **R** replays from just before it, and **Backspace** or **Undo** undoes.
@@ -108,7 +108,7 @@ Under the preview is a strip with every screen in the song, in order: the title 
 - The title screen, the breaks and the end screen each have a **Show** switch, on by default. A screen you switch off stays in the strip, dimmed and marked **Hidden**, so you can pick it and switch it back on.
 - A strip label also tells you when a lyrics screen is **Not timed** yet, or when the title screen is **Not showing** (it needs 2 seconds before the first lyrics).
 
-On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on.
+On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on. When Smooth scroll or Instant screens overrides another setting, a note in that setting's own box says so.
 
 ![The Look step: the strip of screens under the preview, and This screen showing one screen's own colors](docs/screenshots/look.png)
 
@@ -118,6 +118,8 @@ Each step keeps its help to a line or two. Click a **More about…** link under 
 
 ### 4. Finish
 Finish is three numbered parts, then an optional lyrics file and sharing on LRCLIB. When a download or burn finishes, the preview says **Ready to sing!** for a moment. With several songs, this step is for the song you're editing; the Songs page downloads the whole disc.
+
+The check also looks at the start of the song. If the title screen has no room before the first lyrics (it needs about 2 seconds, more with a picture), it offers **Add silence at the start**. If the song opens with a long silence, it offers to **Trim** it. Either one re-saves the audio as a 320 kbps MP3 and moves all your timing with it, and **Undo** puts the original back. The same offer appears on the Title screen in Look.
 
 - **1. Check** warns about untimed lines, colors that are hard to tell apart in black and white, and screens that can't finish drawing before their lyrics start.
 - **2. Download:** **Download song files (.zip)** gives you `Artist - Title.cdg` and the matching `.mp3` (an MP3+G pair). You can also download the two files separately.
