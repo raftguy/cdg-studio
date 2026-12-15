@@ -220,3 +220,24 @@ def test_downloaded_burn_helper_matches_the_repository(editor):
         with open(os.path.join(ROOT, "Burn CD+G", "READ ME.txt"), "rb") as f:
             readme = f.read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")   # Windows line endings
         assert z.read("Burn CD+G/READ ME.txt") == readme
+
+
+@pytest.mark.parametrize("pat,share", [("", 1.0), ("stripes", 2 / 3), ("checks", 1 / 2)])
+def test_second_singer_fill_pattern(editor, tmp_path, pat, share):
+    # A second singer's sung words can be striped or checked, so they read apart in black and white.
+    o = json.load(open(PROJECT))
+    o["singers"] = [2] + [1] * (len(o["lyrics"].split("\n")) - 1)
+    o["look"]["pat2"] = pat
+    path = tmp_path / "duet.json"
+    path.write_text(json.dumps(o))
+    open_project(editor, str(path))
+    tab(editor, "export")
+    _, data = download(editor, lambda: editor.click("#dlzip"))
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        cdg = z.read(z.namelist()[0])
+    SUNG2 = 5
+    (a0, a1), _ = screen_at(cdg, 4.95).bands(LYRICS)
+    line = screen_at(cdg, 4.95).count(LYRICS, a0, a1)
+    after = screen_at(cdg, 7.5)
+    assert after.count([SUNG2], a0, a1) == pytest.approx(line * share, rel=0.08)
+    assert after.count([SUNG2, TEXT], a0, a1) == line

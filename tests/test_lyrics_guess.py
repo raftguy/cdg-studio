@@ -473,3 +473,20 @@ def test_look_background_from_a_video(editor, media):
     editor.click("#optdlg .vpick button >> nth=1")
     editor.wait_for_selector("#bgimg.has", state="attached")
     assert editor.text_content("#bgpick") == "Change image"
+
+
+def test_follow_playback_and_jump(editor):
+    if editor.is_visible("#songspage"):
+        editor.click("#trysample")
+    tab(editor, "timing")
+    editor.evaluate("document.querySelector('#list').style.maxHeight='120px'")
+    editor.check("#follow")
+    editor.click("#play")
+    editor.wait_for_function("document.querySelector('#list .ln.live')", timeout=20000)
+    editor.wait_for_function("""(() => {const l=document.querySelector('#list'),e=l.querySelector('.ln.live');
+      if(!e)return false;const a=l.getBoundingClientRect(),b=e.getBoundingClientRect();return b.top>=a.top&&b.bottom<=a.bottom})()""", timeout=20000)
+    editor.click("#play")
+    editor.evaluate("(()=>{const s=document.querySelector('#seek');s.value=900;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))})()")
+    editor.evaluate("document.querySelector('#list').scrollTop=0")
+    editor.click("#jumpnow")
+    assert editor.evaluate("document.querySelector('#list').scrollTop") > 0
