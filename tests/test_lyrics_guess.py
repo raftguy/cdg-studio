@@ -100,6 +100,12 @@ def media(tmp_path_factory):
            "-i", str(d / "vid.wav"),
            "-filter_complex", "[0:v][1:v][2:v][3:v]concat=n=4:v=1[v]", "-map", "[v]", "-map", "4:a",
            "-c:v", "libvpx", "-b:v", "200k", "-c:a", "libopus", str(d / "lyrics.webm"))
+    # The same video with its lyrics as a subtitle track: MKV (SubRip) and MP4 (mov_text, sound only).
+    (d / "subs.srt").write_text("1\n00:00:04,000 --> 00:00:06,000\nHello there\nHow are you\n\n"
+                                "2\n00:00:12,000 --> 00:00:14,000\nLast screen\n")
+    ffmpeg("-i", str(d / "lyrics.webm"), "-i", str(d / "subs.srt"), "-map", "0", "-map", "1", "-c", "copy", "-c:s", "srt", str(d / "subs.mkv"))
+    ffmpeg("-i", str(d / "lyrics.webm"), "-i", str(d / "subs.srt"), "-map", "0:a", "-map", "1", "-c:a", "copy", "-c:s", "mov_text",
+           "-strict", "-2", str(d / "subs.mp4"))
     return d
 
 
@@ -214,3 +220,64 @@ def test_guessed_words_to_lines(editor):
     assert [(l["raw"], l["ts"][0], l["brk"]) for l in out] == [
         ("Hello darkness, my old friend", 1, False), ("I've come", 9, True)]
     assert editor.evaluate("H.GL.clean([{text: ' Thank you for watching!', s: 0, e: 1}])") == []
+
+
+def line_starts(page, detail="line"):
+    _, text = lyrics_file(page, "lrc", detail)
+    return text, {b: int(m) * 60 + float(s) for m, s, b in re.findall(r"^\[(\d+):([\d.]+)\](.+)$", text, re.M)}
+
+
+@pytest.mark.parametrize("name", ["subs.mkv", "subs.mp4"])
+def test_video_subtitle_track_is_used_and_matched_to_the_song(editor, media, name):
+    open_editor(editor, media)
+    editor.set_input_files("#vidin", str(media / name))
+    editor.wait_for_function("document.querySelector('#lyr').value.includes('Last screen')", timeout=60000)
+    assert not editor.is_visible("#optdlg")  # no text reader needed, so nothing to download
+    assert editor.input_value("#lyr") == "Hello there\nHow are you\n\nLast screen"
+    _, starts = line_starts(editor)
+    # At 4 and 12 s in the video, which starts 3 s before the song.
+    assert starts["Hello there"] == pytest.approx(1, abs=0.1)
+    assert starts["Last screen"] == pytest.approx(9, abs=0.1)
+
+
+def test_subtitle_file_picked_with_the_video(editor, media):
+    open_editor(editor, media)
+    editor.set_input_files("#vidin", [str(media / "lyrics.webm"), str(media / "subs.srt")])
+    editor.wait_for_function("document.querySelector('#lyr').value.includes('Last screen')", timeout=60000)
+    _, starts = line_starts(editor)
+    assert starts["Hello there"] == pytest.approx(1, abs=0.1)
+
+
+SUBS = {
+    "plain.srt": ("1\n00:00:01,000 --> 00:00:03,000\n<i>Hello there</i>\n\n2\n00:00:04,000 --> 00:00:05,000\n[Music]\n\n"
+                  "3\n00:00:12,000 --> 00:00:14,000\n♪ New screen ♪\n",
+                  "Hello there\n\nNew screen", ["[00:01.00]Hello there", "[00:12.00]New screen"]),
+    # YouTube's word-timed captions repeat the last line in each cue.
+    "yt.vtt": ("WEBVTT\nKind: captions\n\n00:00:01.000 --> 00:00:03.000 align:start\nhello<00:00:01.500><c> little</c><00:00:02.000><c> star</c>\n\n"
+               "00:00:03.000 --> 00:00:03.010\nhello little star\n\n00:00:03.010 --> 00:00:05.000\nhello little star\nhow<00:00:03.400><c> I</c><00:00:03.800><c> wonder</c>\n",
+               "Hello little star\nHow I wonder", ["[00:01.00]<00:01.00>Hello <00:01.50>little <00:02.00>star", "[00:03.01]<00:03.01>How <00:03.40>I <00:03.80>wonder"]),
+    # Karaoke timing in an .ass file becomes syllable timing.
+    "karaoke.ass": ("[Script Info]\nTitle: x\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+                    "Dialogue: 0,0:00:01.00,0:00:04.00,Default,,0,0,0,,{\\k50}Twin{\\k50}kle {\\k40}twin{\\k60}kle\n",
+                    "Twin/kle twin/kle", ["[00:01.00]<00:01.00>Twin<00:01.50>kle <00:02.00>twin<00:02.40>kle"]),
+}
+
+
+@pytest.mark.parametrize("name", list(SUBS))
+def test_import_subtitle_files(editor, tmp_path, name):
+    body, lyrics, want = SUBS[name]
+    (tmp_path / name).write_text(body, encoding="utf-8")
+    editor.set_input_files("#lrcin", str(tmp_path / name))
+    editor.wait_for_function(f"document.querySelector('#lyr').value === {lyrics!r}")
+    text, _ = line_starts(editor, "word")
+    for w in want:
+        assert any(l.startswith(w) for l in text.splitlines()), (w, text)
+
+
+@pytest.mark.parametrize("name", ["lyrics.webm", "subs.mkv"])
+def test_a_video_can_be_the_song(editor, media, name):
+    if editor.is_visible("#songspage"):
+        editor.click("#trysample")
+    editor.set_input_files("#song", str(media / name))
+    editor.wait_for_function("document.querySelector('#flash').textContent.startsWith('Loaded')", timeout=60000)
+    assert ".mp3" in editor.text_content("#flash")

@@ -119,7 +119,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
     <div id="discsum"></div>
     <div class="empty" id="nosongs"><b>Add a song to start</b><p>Pick the song's audio file, or drop it anywhere on this page. Add several, or a whole album folder, to fill a disc.</p></div>
     <ol id="songs"></ol>
-    <div class="row"><label class="btn pri" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><label class="btn" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><input id="song" type="file" accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg"></div>
+    <div class="row"><label class="btn pri" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,video/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.mp4,.m4v,.mov,.mkv,.webm,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><label class="btn" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><input id="song" type="file" accept="audio/*,video/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.mp4,.m4v,.mov,.mkv,.webm"></div>
     <div class="row" id="samprow"><button type="button" class="lnk" id="trysample">Or look around with the sample song<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <p class="help" id="orderhelp" hidden>Track numbers are the order on the disc. Drag a song to change it.</p>
     <details class="more" id="bcmore"><summary>Lyrics from Bandcamp</summary>
@@ -387,7 +387,7 @@ textarea.bcpaste{min-height:64px}
       <p>Split a long word with <b>/</b> (like <b>beau/ti/ful</b>) to time each syllable. The slash won't show on screen.</p>
       <p>Editing a line clears its timing. Lines you don't touch keep theirs.</p>
     </details>
-    <div class="row"><label class="btn" for="lrcin">Import .lrc file</label><input id="lrcin" type="file" accept=".lrc,.txt,text/plain"><button type="button" id="findbtn" aria-expanded="false" aria-controls="findpan">Find lyrics online</button><button type="button" id="guessbtn" aria-haspopup="dialog">Guess from the song</button><label class="btn" for="vidin">Read a lyric video</label><input id="vidin" type="file" accept="video/*,.mp4,.m4v,.mov,.webm"><button type="button" id="undoimp" hidden>Undo import</button>
+    <div class="row"><label class="btn" for="lrcin">Import lyrics file</label><input id="lrcin" type="file" accept=".lrc,.txt,.srt,.vtt,.ass,.ssa,text/plain"><button type="button" id="findbtn" aria-expanded="false" aria-controls="findpan">Find lyrics online</button><button type="button" id="guessbtn" aria-haspopup="dialog">Guess from the song</button><label class="btn" for="vidin">Read a lyric video</label><input id="vidin" type="file" multiple accept="video/*,.mp4,.m4v,.mov,.mkv,.webm,.srt,.vtt,.ass,.ssa"><button type="button" id="undoimp" hidden>Undo import</button>
       <span class="mut">Replaces your lyrics and timing.</span><span class="mut" id="impst" role="status" aria-live="polite"></span></div>
     <div class="bstep" id="findpan" hidden>
       <b>Find lyrics online</b>
@@ -3245,12 +3245,127 @@ function applyPlain(txt,from){const text=txt.replace(/\r/g,'').replace(/\n{3,}/g
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
   S.cur=null;syncLook();changed();flash(`Added the lyrics from ${from}. Time them in the Timing tab.`);return true}
 $('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let ok;try{ok=applyLRC(await f.text(),f.name)}catch(err){flash('Could not read that file.');return}
+  let ok;try{const t=await f.text();ok=SUBEXT.test(f.name)||/^\uFEFF?(WEBVTT|\[Script Info\])/i.test(t)?applyLines(SUB.toLines(SUB.parse(f.name,t)),f.name):applyLRC(t,f.name)}catch(err){flash('Could not read that file.');return}
   if(!ok)flash('No timed lines found in that file.')});
 $('#undoimp').addEventListener('click',()=>{AUTO.pendingImport=false;if(preImport){loadProj(preImport);preImport=null}$('#undoimp').hidden=true;flash('Import undone.')});
 // Auto-time words after a file or online import that has no word timing yet.
 onLyricsImported.push(L=>{AUTO.guessed=[];paintAuto();
   if(!L.lines.some(l=>l.ts.slice(1).some(t=>t!=null))){if(S.song)autoTime(false,true);else AUTO.pendingImport=true}});
+// Subtitles: .srt, .vtt (including YouTube's word-timed captions), .ass/.ssa (including karaoke \k word
+// timing), and subtitle tracks inside MKV and MP4 videos. All become cues: [{s, e, lines:[[{t, x}]]}],
+// each line a list of pieces (x = text, t = its time or null; a piece starting with a space starts a word).
+const SUB=(()=>{
+const tc=s=>{const m=String(s).trim().match(/^(?:(\d+):)?(\d+):(\d+)(?:[.,](\d+))?$/);if(!m)return null;
+  return (+m[1]||0)*3600+(+m[2])*60+(+m[3])+(m[4]?+('0.'+m[4]):0)};
+const untag=s=>s.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"');
+// Plain text with line breaks -> lines of one untimed piece each (the cue start times the first).
+const plain=(text,s)=>text.split('\n').map(l=>untag(l).trim()).filter(Boolean).map((l,i)=>[{t:i?null:s,x:l}]);
+function srt(txt){const out=[];
+  for(const b of txt.replace(/\r/g,'').replace(/^﻿/,'').split(/\n\s*\n/)){const ls=b.split('\n');const i=ls.findIndex(l=>l.includes('-->'));if(i<0)continue;
+    const [a,z]=ls[i].split('-->'),s=tc(a),e=tc(z.trim().split(/\s/)[0]);if(s==null)continue;
+    out.push({s,e:e??s,lines:plain(ls.slice(i+1).join('\n'),s)})}
+  return out}
+function vtt(txt){const out=[];
+  for(const b of txt.replace(/\r/g,'').replace(/^﻿/,'').split(/\n\s*\n/)){const ls=b.split('\n');const i=ls.findIndex(l=>l.includes('-->'));if(i<0)continue;
+    const [a,z]=ls[i].split('-->'),s=tc(a),e=tc(z.trim().split(/\s/)[0]);if(s==null)continue;
+    const body=ls.slice(i+1).filter(l=>l.trim());
+    // YouTube's word-timed captions: the line with <00:00:01.500> marks is the new one; the other repeats the last cue.
+    const timed=body.filter(l=>/<\d+:\d+[\d:.]*>/.test(l));
+    if(timed.length){out.push({s,e:e??s,lines:timed.map(l=>{const ps=[];let t=s;
+      for(const part of l.split(/(<\d+:\d+[\d:.]*>)/)){const m=part.match(/^<([\d:.]+)>$/);if(m){t=tc(m[1]);continue}const x=untag(part);if(x.trim())ps.push({t,x})}
+      return ps})});continue}
+    if(e!=null&&e-s<.05)continue;
+    out.push({s,e:e??s,lines:plain(body.join('\n'),s)})}
+  // Drop a cue that only repeats the previous cue's text (rolling captions).
+  return out.filter((c,i)=>!(i&&c.lines.every(l=>out[i-1].lines.some(p=>p.map(q=>q.x).join('').trim()===l.map(q=>q.x).join('').trim()))&&c.s-out[i-1].e<.2))}
+// One ASS event's text -> lines of pieces, with karaoke (\k, \kf, \K, \ko; in centiseconds) word times.
+function assText(text,s){const lines=[[]];let t=s,kt=null;
+  for(const part of text.replace(/\\[Nn]/g,'\n').replace(/\\h/g,' ').split(/(\{[^}]*\})/)){
+    if(part.startsWith('{')){const ks=[...part.matchAll(/\\[kK][fo]?(\d+)/g)];if(ks.length){kt=t;for(const k of ks)t+=+k[1]/100}continue}
+    part.split('\n').forEach((x,i)=>{if(i)lines.push([]);if(x)lines[lines.length-1].push({t:kt,x});kt=null})}
+  const ls=lines.filter(l=>l.some(p=>p.x.trim()));
+  if(ls.length&&ls[0][0].t==null)ls[0][0].t=s;return ls}
+function ass(txt){const out=[];let fmt=null,ev=false;
+  for(const ln of txt.replace(/\r/g,'').replace(/^﻿/,'').split('\n')){
+    if(/^\[/.test(ln)){ev=/^\[events\]/i.test(ln.trim());continue}if(!ev)continue;
+    const m=ln.match(/^(Format|Dialogue):\s*(.*)$/i);if(!m)continue;
+    if(/^format/i.test(m[1])){fmt=m[2].split(',').map(x=>x.trim().toLowerCase());continue}
+    const f=fmt||['layer','start','end','style','name','marginl','marginr','marginv','effect','text'],v=m[2].split(','),n=f.length;
+    const row={};f.forEach((k,i)=>row[k]=i===n-1?v.slice(i).join(','):v[i]);
+    const s=tc(row.start),e=tc(row.end);if(s==null)continue;
+    out.push({s,e:e??s,lines:assText(row.text||'',s)})}
+  return out.sort((a,b)=>a.s-b.s)}
+function parse(name,txt){return /\.vtt$/i.test(name)||/^﻿?WEBVTT/.test(txt)?vtt(txt):/\.(ass|ssa)$/i.test(name)||/^﻿?\[Script Info\]/i.test(txt)?ass(txt):srt(txt)}
+
+// MKV / WebM: walk the EBML tree for subtitle tracks and their blocks.
+function mkv(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  const vint=(p,keep)=>{const b=u8[p];let w=1;while(w<=8&&!(b&(0x80>>(w-1))))w++;if(w>8)return null;
+    let v=keep?b:b&(0xff>>w);for(let i=1;i<w;i++)v=v*256+u8[p+i];return {v,w,unknown:!keep&&v===2**(7*w)-1}};
+  const MASTER=new Set([0x18538067,0x1549A966,0x1654AE6B,0xAE,0x1F43B675,0xA0]),tracks=new Map(),blocks=[];let scale=1e6,cluster=0;
+  const uint=(p,n)=>{let v=0;for(let i=0;i<n;i++)v=v*256+u8[p+i];return v};
+  const str=(p,n)=>new TextDecoder().decode(u8.subarray(p,p+n)).replace(/\0+$/,'');
+  function walk(p,end,ctx){
+    while(p<end-1){const id=vint(p,true);if(!id)return;const sz=vint(p+id.w);if(!sz)return;const d=p+id.w+sz.w,e=sz.unknown?end:Math.min(end,d+sz.v);
+      switch(id.v){
+        case 0x2AD7B1:scale=uint(d,sz.v);break;
+        case 0xAE:{const t={};walk(d,e,t);if(t.num!=null)tracks.set(t.num,t);break}
+        case 0xD7:ctx.num=uint(d,sz.v);break;case 0x83:ctx.type=uint(d,sz.v);break;
+        case 0x86:ctx.codec=str(d,sz.v);break;case 0x63A2:ctx.priv=str(d,sz.v);break;
+        case 0xE7:cluster=uint(d,sz.v);break;
+        case 0xA0:{const g={};walk(d,e,g);if(g.blk)blocks.push({...g.blk,dur:g.dur});break}
+        case 0x9B:ctx.dur=uint(d,sz.v);break;
+        case 0xA3:case 0xA1:{const tn=vint(d);const rel=dv.getInt16(d+tn.w),blk={track:tn.v,t:cluster+rel,data:u8.subarray(d+tn.w+3,e)};
+          if(id.v===0xA1)ctx.blk=blk;else blocks.push(blk);break}
+        default:if(MASTER.has(id.v))walk(d,e,ctx)}
+      p=e}}
+  try{walk(0,u8.length,{})}catch(e){}
+  const subs=[...tracks.values()].filter(t=>t.type===0x11&&/^S_TEXT\/(UTF8|ASS|SSA|WEBVTT)/.test(t.codec||''));if(!subs.length)return null;
+  const tr=subs[0],sec=x=>x*scale/1e9,out=[];
+  for(const b of blocks){if(b.track!==tr.num)continue;let x=new TextDecoder().decode(b.data);const s=sec(b.t),e=sec(b.t+(b.dur||0));
+    if(/ASS|SSA/.test(tr.codec)){x=x.split(',').slice(8).join(',');out.push({s,e,lines:assText(x,s)})}
+    else out.push({s,e,lines:plain(x.replace(/\r/g,''),s)})}
+  return out.sort((a,b)=>a.s-b.s)}
+
+// MP4 / MOV: the first text track (3GPP timed text, "tx3g"), from its sample tables.
+function mp4(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),u32=p=>dv.getUint32(p),typ=p=>String.fromCharCode(...u8.subarray(p,p+4));
+  const boxes=(p,end)=>{const out=[];while(p+8<=end){let sz=u32(p),h=8;if(sz===1){sz=Number(dv.getBigUint64(p+8));h=16}else if(sz===0)sz=end-p;if(sz<h)break;out.push({t:typ(p+4),d:p+h,e:Math.min(end,p+sz)});p+=sz}return out};
+  const kid=(b,t)=>b&&boxes(b.d,b.e).find(x=>x.t===t);
+  const moov=boxes(0,u8.length).find(b=>b.t==='moov');if(!moov)return null;
+  // Subtitle tracks first; QuickTime "text" tracks are often chapter titles, so they come last.
+  const rank=b=>{const h=kid(kid(b,'mdia'),'hdlr');const t=h&&typ(h.d+8);return t==='sbtl'||t==='subt'?0:t==='text'?1:9};
+  for(const trak of boxes(moov.d,moov.e).filter(b=>b.t==='trak'&&rank(b)<9).sort((a,b)=>rank(a)-rank(b))){const mdia=kid(trak,'mdia');
+    const mdhd=kid(mdia,'mdhd'),stbl=kid(kid(mdia,'minf'),'stbl');if(!mdhd||!stbl)continue;
+    const ts=u8[mdhd.d]===1?u32(mdhd.d+20):u32(mdhd.d+12),stsd=kid(stbl,'stsd');if(!stsd||!['tx3g','text'].includes(typ(stsd.d+12)))continue;
+    const stts=kid(stbl,'stts'),stsc=kid(stbl,'stsc'),stsz=kid(stbl,'stsz'),stco=kid(stbl,'stco')||kid(stbl,'co64');if(!stts||!stsc||!stsz||!stco)continue;
+    const n=u32(stsz.d+8),fixed=u32(stsz.d+4),size=i=>fixed||u32(stsz.d+12+4*i);
+    const co=i=>stco.t==='co64'?Number(dv.getBigUint64(stco.d+8+8*i)):u32(stco.d+8+4*i),nco=u32(stco.d+4);
+    const runs=[];for(let i=0,k=u32(stsc.d+4);i<k;i++)runs.push({first:u32(stsc.d+8+12*i)-1,per:u32(stsc.d+12+12*i)});
+    const offs=[];let si=0;for(let c=0;c<nco&&si<n;c++){const r=runs.filter(x=>x.first<=c).pop();let o=co(c);for(let j=0;j<(r?r.per:1)&&si<n;j++){offs.push(o);o+=size(si);si++}}
+    const durs=[];for(let i=0,k=u32(stts.d+4);i<k;i++){const c=u32(stts.d+8+8*i),d=u32(stts.d+12+8*i);for(let j=0;j<c;j++)durs.push(d)}
+    const out=[];let t=0;
+    for(let i=0;i<n;i++){const o=offs[i],len=o+2<=u8.length?dv.getUint16(o):0,s=t/ts,e=(t+(durs[i]||0))/ts;t+=durs[i]||0;
+      if(len)out.push({s,e,lines:plain(new TextDecoder().decode(u8.subarray(o+2,o+2+len)).replace(/\r/g,''),s)})}
+    return out}
+  return null}
+function fromVideo(u8){if(u8[0]===0x1A&&u8[1]===0x45&&u8[2]===0xDF&&u8[3]===0xA3)return mkv(u8);return mp4(u8)}
+
+// Cues -> lines for applyLines. Captions like [Music] and ♪ are dropped; a long pause starts a new screen.
+function toLines(cues){const lines=[];let prevE=null;
+  for(const c of cues){let first=true;
+    for(const ps of c.lines){let raw='',ts=[],gap=false;
+      for(const p of ps){const x=p.x.replace(/[♪♫]/g,'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').replace(/\//g,'-');if(!x.trim())continue;
+        const words=x.split(/(\s+)/);let lead=/^\s/.test(x)||!raw||gap;gap=/\s$/.test(x);
+        for(const w of words){if(!w)continue;if(/^\s+$/.test(w)){lead=true;continue}
+          raw+=raw?(lead?' ':'/'):'';raw+=w;ts.push(p.t);lead=false;p.t=null}}
+      raw=raw.trim();if(!raw)continue;raw=raw.charAt(0).toUpperCase()+raw.slice(1);
+      if(ts[0]==null&&first)ts[0]=c.s;
+      lines.push({raw,ts,brk:first&&prevE!=null&&c.s-prevE>4});first=false}
+    if(!first)prevE=c.e}
+  if(lines.length)lines[0].brk=false;
+  return {meta:{},lines}}
+return {parse,fromVideo,toLines,srt,vtt,ass};
+})();
+
 /* ---------- guess lyrics from the song, read lyrics from a video ---------- */
 // Two more ways to get lyrics when none can be found. Both run on this computer and keep only text:
 //  - Guess from the song: Whisper large-v3 turbo (a speech-to-text model) listens to the song and writes
@@ -3408,11 +3523,8 @@ async function ocrWorker(){let base=`https://cdn.jsdelivr.net/npm/tesseract.js@$
   const T=(await import(base+'tesseract.esm.min.js')).default,mine=!base.includes('jsdelivr');
   return T.createWorker('eng',1,mine?{workerPath:base+'worker.min.js',corePath:base+'core/',langPath:base+'lang/'}:{})}
 const seekTo=(v,t)=>new Promise(r=>{v.onseeked=()=>r();v.currentTime=t});
-async function readVideo(file){
-  const ok=await optIn('video',{title:'Read lyrics from a video?',yes:'Read the video',
-    body:`<p>CD+G Studio skims the video on this computer and reads the words on screen, with when each line shows. Nothing is uploaded, and only the text is kept.</p>
-<p>The first time, it downloads a text reader (about 7 MB). Works best on lyric videos with clear, steady text.</p>`});
-  if(!ok)return;
+// Reads the lyrics on screen. Returns lines with the video's own times.
+async function ocrVideo(file){
   const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.preload='auto';v.src=url;
   let w=null;
   try{impSt('Opening the video…');
@@ -3438,25 +3550,41 @@ async function readVideo(file){
       if(!read||(changeAt!=null&&(still||moving>=3))){frames.push({t:read?changeAt:t,lines:await ocr()});read=g;changeAt=null}
       prev=g;impSt(`Reading the video… ${Math.round(t/dur*100)}%`);await new Promise(r=>setTimeout(r,0))}
     const L=VR.toLines(frames);
-    if(!L.lines.length){impSt('');flash("Couldn't find any lyrics on screen in that video.");return}
-    // Line the video's sound up with the song, so intros and extra scenes don't throw the times off.
-    let note='';
-    if(S.song){impSt('Matching the video to the song…');
-      try{const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dec=async b=>(await new AC(1,1,8000).decodeAudioData(b)).getChannelData(0);
-        const A=VR.aligner(VR.onsets(await dec(await file.arrayBuffer()),8000),VR.onsets(await dec(await S.song.arrayBuffer()),8000));
-        if(A.pts.length){let lost=0;const t0=A.pts[0].t-10,t1=A.pts[A.pts.length-1].t+10;
-          // Title cards before the song starts and credits after it ends aren't lyrics.
-          L.lines=L.lines.filter(l=>l.ts[0]==null||(l.ts[0]>=t0&&l.ts[0]<=t1)||A.map(l.ts[0])!=null);if(L.lines.length)L.lines[0].brk=false;
-          for(const l of L.lines)if(l.ts[0]!=null){l.ts[0]=A.map(l.ts[0]);if(l.ts[0]==null)lost++}
-          note=lost?` ${lost} line${lost===1?'':'s'} fell where the video doesn't match the song and ${lost===1?'was':'were'} left untimed.`:''}
-        else{L.lines.forEach(l=>l.ts=[null]);note=" The video's sound didn't match the song, so the lines are untimed."}}
-      catch(e){L.lines.forEach(l=>l.ts=[null]);note=" Couldn't hear the video's sound, so the lines are untimed."}}
-    if(!L.lines.length){impSt('');flash("Couldn't find any lyrics on screen in that video.");return}
-    const msg=`Read ${L.lines.length} lines from the video.${note} Check the words and screen breaks.`;applyLines(L,file.name,msg);impSt(msg)}
-  catch(e){impSt('');flash("Couldn't read the video: "+String(e.message||e).replace(/([^.])$/,'$1.'))}
+    return L}
   finally{if(w)w.terminate();URL.revokeObjectURL(url)}}
-$('#vidin').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)readVideo(f)});
-
+// Line the video's sound up with the song, so intros and extra scenes don't throw the times off.
+// Moves each line (and its word times) into the song's time; returns a note for the person.
+async function matchToSong(L,file){if(!S.song)return '';impSt('Matching the video to the song…');
+  const unt=()=>L.lines.forEach(l=>l.ts=l.ts.map(()=>null));
+  try{const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dec=async b=>(await new AC(1,1,8000).decodeAudioData(b)).getChannelData(0);
+    const A=VR.aligner(VR.onsets(await dec(await file.arrayBuffer()),8000),VR.onsets(await dec(await S.song.arrayBuffer()),8000));
+    if(!A.pts.length){unt();return " The video's sound didn't match the song, so the lines are untimed."}
+    let lost=0;const t0=A.pts[0].t-10,t1=A.pts[A.pts.length-1].t+10;
+    // Title cards before the song starts and credits after it ends aren't lyrics.
+    L.lines=L.lines.filter(l=>l.ts[0]==null||(l.ts[0]>=t0&&l.ts[0]<=t1)||A.map(l.ts[0])!=null);if(L.lines.length)L.lines[0].brk=false;
+    for(const l of L.lines){if(l.ts[0]==null)continue;const m=A.map(l.ts[0]);
+      if(m==null){l.ts=l.ts.map(()=>null);lost++}else{const d=m-l.ts[0];l.ts=l.ts.map(t=>t==null?null:Math.round((t+d)*1000)/1000)}}
+    return lost?` ${lost} line${lost===1?'':'s'} fell where the video doesn't match the song and ${lost===1?'was':'were'} left untimed.`:''}
+  catch(e){unt();return " Couldn't hear the video's sound, so the lines are untimed."}}
+const SUBEXT=/\.(srt|vtt|ass|ssa)$/i;
+// Read a lyric video: its subtitles when it has them (a subtitle file picked with it, or a track inside an MKV
+// or MP4), otherwise the words on screen. Either way the times are matched to the song.
+async function readVideo(files){files=[...files];
+  const sub=files.find(f=>SUBEXT.test(f.name)),file=files.find(f=>!SUBEXT.test(f.name));
+  try{let L=null,from='';
+    if(sub){L=SUB.toLines(SUB.parse(sub.name,await sub.text()));from=sub.name;
+      if(!file){if(!applyLines(L,sub.name,`Imported ${L.lines.length} lines from ${sub.name}. If the times are off, pick the video with it.`))flash('No subtitles found in that file.');return}}
+    else{impSt('Looking for subtitles…');try{const c=SUB.fromVideo(new Uint8Array(await file.arrayBuffer()));if(c&&c.length){L=SUB.toLines(c);from='its subtitles'}}catch(e){}impSt('')}
+    if(!L){const ok=await optIn('video',{title:'Read lyrics from a video?',yes:'Read the video',
+      body:`<p>CD+G Studio skims the video on this computer and reads the words on screen, with when each line shows. Nothing is uploaded, and only the text is kept.</p>
+<p>The first time, it downloads a text reader (about 7 MB). Works best on lyric videos with clear, steady text.</p>`});
+      if(!ok)return;L=await ocrVideo(file);from='the screen'}
+    if(!L.lines.length){impSt('');flash(from==='the screen'?"Couldn't find any lyrics on screen in that video.":'No lyrics in those subtitles.');return}
+    const note=await matchToSong(L,file);
+    if(!L.lines.length){impSt('');flash("Couldn't find any lyrics in that video.");return}
+    const msg=`Read ${L.lines.length} lines from ${from==='its subtitles'?"the video's subtitles":from==='the screen'?'the video':from}.${note} Check the words and screen breaks.`;applyLines(L,file.name,msg);impSt(msg)}
+  catch(e){impSt('');flash("Couldn't read the video: "+String(e.message||e).replace(/([^.])$/,'$1.'))}}
+$('#vidin').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)readVideo(fs)});
 /* ---------- find lyrics online ---------- */
 // Looks up lyrics on LRCLIB (lrclib.net): free, open, no account or key, and it allows requests from web pages.
 // Prefers word timing, then line timing, then plain text. Other importers (such as an album import) can call
@@ -4094,9 +4222,9 @@ function hue([r,g,b]){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)
 /* ---------- other audio formats: decode in the browser, encode to MP3 320 ---------- */
 // MP3+G needs an MP3, so FLAC, WAV, AIFF, AAC/ALAC (.m4a) and Ogg files are converted once, when
 // they're added. MP3s are used exactly as they are.
-const AUDIO_RE=/\.(mp3|flac|wav|wave|aiff?|aifc|m4a|mp4|aac|alac|ogg|oga|opus|webm)$/i;
+const AUDIO_RE=/\.(mp3|flac|wav|wave|aiff?|aifc|m4a|mp4|m4v|mov|mkv|aac|alac|ogg|oga|opus|webm)$/i;
 const isMP3=f=>/\.mp3$/i.test(f.name)||(!/\.[a-z0-9]{2,5}$/i.test(f.name)&&f.type==='audio/mpeg');
-const isAudio=f=>AUDIO_RE.test(f.name)||/^audio\//.test(f.type||'');
+const isAudio=f=>AUDIO_RE.test(f.name)||/^(audio|video)\//.test(f.type||''); // a video's sound track can be the song
 // LAME (lamejs, LGPL) ships inside this page, unchanged, and starts only when a song needs converting.
 function loadLame(){if(!window.lamejs)(0,eval)($('#lamesrc').textContent);return Promise.resolve(window.lamejs)}
 // Browsers don't decode AIFF, so turn it into WAV first (same samples, little-endian).
@@ -4312,7 +4440,7 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
   items=await expandItems(items);
   const audio=items.filter(i=>isAudio(i.file)),imgs=items.filter(i=>/\.(jpe?g|png|gif|webp)$/i.test(i.file.name)),
     lyrs=items.filter(i=>/\.(lrc|txt)$/i.test(i.file.name)),pages=items.filter(i=>/\.(html?|json)$/i.test(i.file.name));
-  if(!audio.length&&!pages.length&&!lyrs.length){flash('Add songs (MP3, FLAC, WAV, AIFF, AAC or Ogg), a folder or .zip of them, or a saved Bandcamp page.');return}
+  if(!audio.length&&!pages.length&&!lyrs.length){flash('Add songs (MP3, FLAC, WAV, AIFF, AAC, Ogg, or a video), a folder or .zip of them, or a saved Bandcamp page.');return}
   // Anything that isn't an MP3 is converted to MP3 320 once, here.
   const failed=[];for(let i=0;i<audio.length;i++){const f=audio[i].file;if(isMP3(f))continue;
     try{audio[i]={...audio[i],file:await toMP3(f,q=>flash(`Converting ${f.name} to MP3 (${i+1} of ${audio.length})… ${Math.round(q*100)}%`))}}
