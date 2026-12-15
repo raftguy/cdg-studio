@@ -59,10 +59,32 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 #projmenu{position:relative}#projmenu>summary{list-style:none}#projmenu>summary::-webkit-details-marker{display:none}#projmenu[open]>summary{border-color:var(--ink)}#projmenu[open] .chev{transform:rotate(180deg)}
 .pmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;display:grid;gap:2px;min-width:190px;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:8px;box-shadow:0 18px 40px -18px #0008}
 .pmenu button,.pmenu .btn{border-color:transparent;justify-content:flex-start}.pmenu button:hover,.pmenu .btn:hover{background:var(--pan);border-color:transparent}
-#songspage{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:28px;padding:24px max(16px,3vw);max-width:1400px;margin:0 auto;align-items:start}
-@media(max-width:900px){#songspage{grid-template-columns:minmax(0,1fr)}}
+#songspage{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);grid-template-areas:'nav nav' 'main side';gap:20px 28px;padding:24px max(16px,3vw);max-width:1400px;margin:0 auto;align-items:start}
+@media(max-width:900px){#songspage{grid-template-columns:minmax(0,1fr);grid-template-areas:'nav' 'main' 'side'}}
 #songspage h2{font-size:26px;margin:0 0 10px;line-height:1.2}
-.spside{display:grid;gap:16px}
+.spside{display:grid;gap:16px;grid-area:side;align-content:start}.spmain{grid-area:main;min-width:0}
+#dnav{grid-area:nav;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dpill{border-radius:22px;min-height:44px;padding:0 16px;gap:8px}.dpill .n{font-size:13px;font-weight:500;opacity:.7}.dpill[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.dpill.new{border-style:dashed;border-color:var(--mut);background:none}.dsep{width:1px;height:28px;background:var(--ln);margin:0 4px}
+.sphead{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 10px}#songspage .sphead h2{margin:0}#sphsub{font-size:15px}
+#dren{font:700 24px/1.2 inherit;padding:4px 8px;border:1px solid var(--fld);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;width:min(100%,420px)}
+.ibtn{border-color:transparent;background:none;min-height:36px;min-width:36px;padding:0;justify-content:center;color:var(--mut)}.ibtn:hover{color:var(--ink);background:var(--pan)}
+.ssearch{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--fld);border-radius:10px;background:var(--bg);padding:0 12px;min-height:44px;flex:0 1 320px;color:var(--mut)}.ssearch input{border:0;background:none;outline:0;font:inherit;color:var(--ink);flex:1;min-width:0;min-height:40px}.ssearch:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+#thisdisc .row{margin:0}#discadd,#libadd{margin:14px 0 0}#thisdisc .row{gap:8px}#dlcard .mut{margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid var(--ln);background:var(--bg);color:var(--mut);white-space:nowrap}.chip .ic{width:13px;height:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1 1 160px;min-width:0}
+#songs .sel{width:20px;height:20px;accent-color:var(--acc);margin:0 2px}
+#songs .soff{flex:none}
+#smore{position:absolute;z-index:60;width:300px;max-width:calc(100vw - 24px);background:var(--bg);border:1px solid var(--ln);border-radius:14px;box-shadow:0 18px 40px -18px #0008;padding:8px}
+#smore .mi{display:flex;width:100%;align-items:center;gap:10px;justify-content:flex-start;border:0;background:none;min-height:44px;padding:4px 10px;border-radius:8px;text-align:left;font-weight:500}#smore .mi:hover,#smore .mi:focus{background:var(--pan)}
+#smore .mi .mt{flex:1;display:grid;line-height:1.3}#smore .mi .mt span{font-size:13px;color:var(--mut);font-weight:400}#smore hr{border:0;border-top:1px solid var(--ln);margin:6px 0}
+#smore .mconf{background:var(--pan);border-radius:10px;padding:8px 10px 10px;margin:2px 0}#smore .mconf p{margin:0 0 8px;font-size:14px}#smore .mconf .row{justify-content:flex-end;gap:8px;margin:0}
+#smore .mfind{display:flex;align-items:center;gap:8px;border:1px solid var(--fld);border-radius:8px;padding:0 10px;margin-bottom:6px;color:var(--mut)}#smore .mfind input{border:0;background:none;outline:0;font:inherit;color:var(--ink);min-height:40px;flex:1;min-width:0}
+#smore .mhelp{font-size:13px;color:var(--mut);margin:4px 10px 2px}#smore .mlist{max-height:min(46vh,360px);overflow:auto}
+#sdlg{border:1px solid var(--ln);border-radius:16px;padding:22px;background:var(--bg);color:var(--ink);width:min(480px,calc(100vw - 24px));box-shadow:0 30px 80px -20px #000a}#sdlg::backdrop{background:#0009}
+#sdlg h2{margin:0 0 10px;font-size:21px}#sdlg p{margin:0 0 10px}#sdlg ul{margin:0 0 10px;padding-left:20px}#sdlg .row{justify-content:flex-end;margin-top:14px}#sdlg input[type=text]{width:100%;box-sizing:border-box}
+#sdlg .plist{max-height:50vh;overflow:auto;display:grid;gap:2px;margin:6px 0}#sdlg .plist .chk{min-height:40px;margin:0}#sdlg .plist .mut{font-size:13px;margin-left:6px}
 .card{background:var(--pan);border-radius:14px;padding:18px;display:grid;gap:10px}.card h3{margin:0;font-size:18px}
 .card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}.card li.bad::before{content:"! ";color:var(--warn);font-weight:700}.card li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
 .card>button,.card>.btn{justify-content:center} #pickdlg{border:1px solid var(--ln);border-radius:16px;padding:18px;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 30px 80px -20px #000a}#pickdlg::backdrop{background:#0009}
@@ -107,15 +129,22 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
   <div class="sw16" id="pkbud"></div>
   <p class="help" id="pkhelp"></p>
 </dialog>
+<dialog id="sdlg" aria-labelledby="sdlgh"></dialog>
+<div id="smore" role="menu" hidden></div>
 <section id="songspage" hidden>
+  <nav id="dnav" aria-label="Your songs and discs" hidden></nav>
   <div class="spmain">
-    <h2 id="sph">Songs</h2>
+    <div class="sphead"><h2 id="sph">Songs</h2><button type="button" class="ibtn" id="drename" aria-label="Rename this disc" title="Rename this disc" hidden><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button><span class="mut" id="sphsub"></span><label class="ssearch" id="ssearchw" hidden><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input type="search" id="ssearch" placeholder="Search title or artist" aria-label="Search your songs"></label></div>
     <div id="discsum"></div>
     <div class="empty" id="nosongs"><b>Add a song to start</b><p>Pick the song's audio file, or drop it anywhere on this page. Add several, or a whole album folder, to fill a disc.</p></div>
+    <div class="empty" id="nodisc" hidden><b>This disc is empty</b><p>Add songs you've already set up, or add new ones.</p></div>
+    <p class="mut" id="nomatch" hidden>No songs match.</p>
     <ol id="songs"></ol>
-    <div class="row"><label class="btn pri" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><label class="btn" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><input id="song" type="file" accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg"></div>
+    <div class="row" id="discadd" hidden><button type="button" class="pri" id="addfrom"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add from your songs</button><label class="btn" for="addsongs">Add new songs</label></div>
+    <div class="row" id="libadd"><label class="btn pri" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><label class="btn" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><input id="song" type="file" accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg"></div>
     <div class="row" id="samprow"><button type="button" class="lnk" id="trysample">Or look around with the sample song<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
-    <p class="help" id="orderhelp" hidden>Track numbers are the order on the disc. Drag a song to change it.</p>
+    <p class="help" id="orderhelp" hidden>Track numbers are the order on the disc. Drag a song to change it. Take off disc only takes it off this disc: it stays in All songs.</p>
+    <p class="help" id="libhelp" hidden>Change a song's lyrics, timing or look and every disc that uses it gets the change. For a different look on one disc, add the song again as a second copy.</p>
     <details class="more" id="bcmore"><summary>Lyrics from Bandcamp</summary>
     <ol class="help bcsteps">
       <li>Download the album (MP3 320 is best) and add the .zip above.</li>
@@ -126,12 +155,24 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
     <p class="mut" id="bcres" role="status"></p>
   </div>
   <aside class="spside">
+    <div class="card" id="dlcard" hidden>
+      <h3>Download songs</h3>
+      <p class="mut" id="dlcardsub">Get song files without making a disc.</p>
+      <button type="button" id="dlsongs">Download all songs (.zip)</button>
+      <button type="button" id="selsongs">Select songs to download</button>
+      <p class="mut" id="dlsongsinfo"></p>
+    </div>
     <div class="card" id="finishdisc" hidden>
-      <h3 id="fdh">Finish the disc</h3>
+      <h3 id="fdh">Finish this disc</h3>
       <ul id="discready"></ul>
       <button type="button" class="pri" id="dlall" disabled>Download all songs (.zip)</button>
       <p class="mut" id="dlallinfo"></p>
       <button type="button" id="toburn">How to burn the disc</button>
+    </div>
+    <div class="card" id="thisdisc" hidden>
+      <h3>This disc</h3>
+      <div class="row"><button type="button" id="ddup">Duplicate</button><button type="button" id="ddel">Delete disc</button></div>
+      <p class="mut">Deleting a disc keeps its songs.</p>
     </div>
     <details class="grp card" id="g-apply" hidden><summary><h3 class="gt">Copy a look to other songs</h3><span class="gs" id="gs-apply"></span></summary><div class="gb">
     <label class="f"><span class="apn">1. Copy the look of</span><select id="apsrc"></select></label>
@@ -2337,7 +2378,7 @@ function renderChecks(){
     for(const[a,b,what,hard]of pairs)if(Math.abs(L(a)-L(b))<60){items.push(['bad',`On a black-and-white screen, ${what} look almost the same, so ${hard} will be hard to see. Pick a darker or lighter color in the Look tab (turn on Black & white under the preview to check).`]);break}
     S.pages.forEach((pg,pi)=>{if(!S.lines[pg[0]].colors)return;const q=palette(pi),M=i=>luma(q[i]);
       if(Math.abs(M(TXT)-M(SUNG))<60||Math.abs(M(TXT)-M(BG))<60)items.push(['bad',`Screen ${pi+1}'s own colors will be hard to tell apart on a black-and-white screen.`])})}
-  if(DISC.songs.length>1)items.push(...discIssues(false));
+  {const d=ctxDisc();if(d&&d.tracks.length>1)items.push(...discIssues(d,false))}
   if(!items.some(i=>i[0]==='bad'))items.unshift(['ok','Everything looks ready.']);
   $('#checks').innerHTML=items.map(([c,t,bl,fx])=>`<li class="${c}">${esc(t)}${bl?` <button type="button" class="lnk fixb" data-fix="${fx}">${esc(bl)}</button>`:''}</li>`).join('');
   $('#fname').textContent=baseName();$('#lrcname').textContent=baseName()+'.'+$('#lyrfmt').value;
@@ -4020,7 +4061,10 @@ async function toMP3(f,onp){
 /* ---------- songs on the disc (one project can hold a whole album) ---------- */
 // The song being edited lives in S, as before. Every song's MP3 and project are kept in
 // IndexedDB, with a small summary list in localStorage, so a whole album survives a reload.
-const DKEY='cdg-studio-disc',DISC={songs:[],cur:null},MEM={audio:new Map(),proj:new Map(),meta:new Map()};
+// DISC.songs is the library: every song, set up once. DISC.discs are named track lists of song ids
+// (a song can be on several discs, or twice on one). DISC.view is what the Songs page shows ('all' or a
+// disc id); DISC.ctx is the disc the open song was opened from, and ctxPos its track there.
+const DKEY='cdg-studio-disc',DISC={songs:[],discs:[],view:'all',ctx:null,ctxPos:-1,cur:null},MEM={audio:new Map(),proj:new Map(),meta:new Map()};
 const CDMAX=79.5*60,CD74=74*60;  // an 80-minute CD-R holds 79:57; keep a little room
 let dbp=null,warnedDB=false;
 function warnDB(){if(!warnedDB){warnedDB=true;flash("This browser won't keep the song list after you close the page. Save each song with Save project.")}}
@@ -4034,16 +4078,23 @@ async function dbDel(id){MEM.audio.delete(id);MEM.proj.delete(id);const d=await 
 function saveDisc(){try{localStorage.setItem(DKEY,JSON.stringify(DISC))}catch(e){}}
 const newId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mmss=t=>{t=Math.round(Math.max(0,t||0));return Math.floor(t/60)+':'+p2(t%60)};
-const discSecs=()=>DISC.songs.length?DISC.songs.reduce((a,s)=>a+Math.max(4,s.dur||0),0)+2:0;
+const discOf=id=>DISC.discs.find(d=>d.id===id)||null;
+const songOf=id=>DISC.songs.find(s=>s.id===id)||null;
+const trackSongs=d=>d?d.tracks.map(songOf).filter(Boolean):[];
+const discSecs=d=>{const t=trackSongs(d);return t.length?t.reduce((a,s)=>a+Math.max(4,s.dur||0),0)+2:0};
+// The discs a song is on, with its track numbers on each.
+const onDiscs=id=>DISC.discs.map(d=>({d,pos:d.tracks.map((x,i)=>x===id?i+1:0).filter(Boolean)})).filter(x=>x.pos.length);
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function ctxDisc(){const d=discOf(DISC.ctx);if(!d||!DISC.cur)return null;if(d.tracks[DISC.ctxPos]!==DISC.cur)DISC.ctxPos=d.tracks.indexOf(DISC.cur);return DISC.ctxPos<0?null:d}
 // Problems with the disc as a whole: [kind, message]. A CD stores plain CD audio (about 10 MB a
 // minute) whatever the MP3's bitrate, and the CD+G graphics ride in the subcode beside it, so
 // minutes, not megabytes, decide what fits.
-function discIssues(withMp3=true){const t=discSecs(),n=DISC.songs.length,out=[];
+function discIssues(d,withMp3=true){if(!d)return [];const tr=trackSongs(d),t=discSecs(d),n=tr.length,out=[];
   if(t>CDMAX)out.push(['bad',`Too long for one CD-R: ${mmss(t)} of about 79:30. Remove ${mmss(t-CDMAX)} of songs.`]);
   else if(t>78*60)out.push(['warn',`${mmss(t)} only just fits. Some CD-Rs hold a little less.`]);
   else if(t>CD74)out.push(['warn',`${mmss(t)} needs an 80-minute CD-R.`]);
   if(n>99)out.push(['bad',`A CD holds at most 99 songs; this one has ${n}.`]);
-  const nomp3=withMp3?DISC.songs.filter(s=>!s.mp3).length:0;if(nomp3)out.push(['bad',`${nomp3} song${nomp3>1?'s have':' has'} no audio yet.`]);
+  const nomp3=withMp3?tr.filter(s=>!s.mp3).length:0;if(nomp3)out.push(['bad',`${nomp3} song${nomp3>1?'s have':' has'} no audio yet.`]);
   return out}
 function curSong(){return DISC.songs.find(s=>s.id===DISC.cur)||null}
 // Copy the editor's state into the current song's summary.
@@ -4184,7 +4235,7 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
     catch(err){failed.push(`${f.name}: ${err.message}`);audio[i]=null}}
   const songs=audio.filter(Boolean);
   if(failed.length){$('#bcres').textContent='Could not add '+failed.join('; ')+'.';if(!songs.length&&!pages.length){flash('Could not add '+failed[0]+'.');return}}
-  let added=0;const usedLy=new Set();
+  let added=0;const usedLy=new Set(),tgt=VIEW==='songs'?discOf(DISC.view):ctxDisc();
   if(songs.length){
     const blank=!DISC.cur&&!S.song&&(S.lyrics===SAMPLE||!S.lyrics.trim());
     if(!blank)await ensureCur();else await stashCur();
@@ -4208,86 +4259,200 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
     const colsBy=new Map();if(!S.img.bg&&!S.img.title)for(const r of rows)if(r.img.front){if(!colsBy.has(r.img.front))colsBy.set(r.img.front,await artColors(r.img.front));r.cols=colsBy.get(r.img.front)}
     rows.sort((a,b)=>(a.dir===b.dir&&a.album===b.album?(a.trk-b.trk):0)||natural(a.dir+'/'+a.file.name,b.dir+'/'+b.file.name));
     let dup=0,first=null;
-    for(const r of rows){if(DISC.songs.some(s=>normT(s.title)===normT(r.title)&&normT(s.artist)===normT(r.artist)&&Math.abs((s.dur||0)-r.dur)<1)){dup++;continue}
+    // A song that's already in the list is added again as a copy: that's how one song gets two looks.
+    for(const r of rows){if(DISC.songs.some(s=>normT(s.title)===normT(r.title)&&normT(s.artist)===normT(r.artist)&&Math.abs((s.dur||0)-r.dur)<1))dup++;
       const p=freshProj(r,r.img,r.cols);if(r.lrc)Object.assign(p,r.lrc);
       const s={id:newId(),title:r.title,artist:r.artist,album:r.album,trk:r.trk,dur:r.dur,mp3:true,lyr:!!r.lyrics,lines:r.lyrics?r.lyrics.split('\n').filter(l=>l.trim()).length:0,
         timed:r.lrc?r.lrc.times.filter(t=>t&&t[0]!=null).length:0};
-      await dbPut('audio',s.id,r.file);await dbPut('proj',s.id,p);DISC.songs.push(s);added++;first=first||s.id}
+      await dbPut('audio',s.id,r.file);await dbPut('proj',s.id,p);DISC.songs.push(s);if(tgt)tgt.tracks.push(s.id);added++;first=first||s.id}
     saveDisc();
     if(blank&&first)await openSong(first);
     if(blank&&first&&added===1&&VIEW==='songs')goStep(S.lyrics.trim()&&S.lyrics!==SAMPLE?'timing':'lyrics');
     renderSongs();
     const withLy=rows.filter(r=>r.lyrics).length,timed=rows.filter(r=>r.lrc).length,pics=new Set(rows.map(r=>r.img.front).filter(Boolean)).size;
-    flash(`Added ${added} song${added===1?'':'s'}${dup?` (${dup} already on the list)`:''}.${withLy?` ${withLy} came with lyrics${timed?` (${timed} already timed)`:''}.`:''}${pics?` Found ${pics>1?pics+' album covers':'the album cover'}.`:''}`)}
+    flash(`Added ${added} song${added===1?'':'s'}${tgt?' to '+tgt.name:''}${dup?` (${dup} ${dup===1?'was':'were'} already in your songs, so ${dup===1?'it is a copy':'they are copies'})`:''}.${withLy?` ${withLy} came with lyrics${timed?` (${timed} already timed)`:''}.`:''}${pics?` Found ${pics>1?pics+' album covers':'the album cover'}.`:''}`)}
   for(const{file:f}of pages){const info=parseBC(await f.text());if(info)await applyBC(info);else if(!songs.length)flash(`${f.name} doesn't look like a Bandcamp album or track page.`)}
   // Leftover .txt/.json files may be what the lyrics bookmark copied.
   for(const l of lyrs)if(!usedLy.has(l)&&/\.txt$/i.test(l.path)){const info=parseBC(await l.file.text());if(info)await applyBC(info)}
-  const bad=discIssues().find(i=>i[0]==='bad');if(added&&bad)setTimeout(()=>flash(bad[1]),3600)}
+  const bad=discIssues(tgt).find(i=>i[0]==='bad');if(added&&bad)setTimeout(()=>flash(bad[1]),3600)}
 async function removeSong(id){const i=DISC.songs.findIndex(s=>s.id===id);if(i<0)return;const s=DISC.songs[i];
-  if(id===DISC.cur){const next=DISC.songs[i+1]||DISC.songs[i-1];if(next)await openSong(next.id);else{DISC.cur=null;setSong(null);changed()}}
-  DISC.songs.splice(i,1);await dbDel(id);saveDisc();renderSongs();flash(`Removed ${s.title||'the song'} from this disc.`)}
-// Every song on the disc as numbered MP3+G pairs in one .zip, ready for the Burn CD+G helper.
-async function downloadAll(btn){if(!DISC.songs.length)return;
-  const al=DISC.songs.find(s=>s.album)?.album,ar=DISC.songs[0]?.artist,name=cleanName((ar?ar+' - ':'')+(al||'CD+G disc')).trim();
-  const dest=await pickDest(name+'.zip');if(dest===false)return;btn.disabled=true;const back=DISC.cur,files=[],skip=[];
-  try{for(const[i,s]of DISC.songs.entries()){$('#dlallinfo').textContent=`Building ${i+1} of ${DISC.songs.length}: ${s.title}…`;
-      await openSong(s.id);await metaReady();if(!S.song){skip.push(s.title);continue}
+  if(id===DISC.cur){const next=DISC.songs[i+1]||DISC.songs[i-1];DISC.ctx=null;if(next)await openSong(next.id);else{DISC.cur=null;setSong(null);changed()}}
+  for(const d of DISC.discs)d.tracks=d.tracks.filter(x=>x!==id);
+  DISC.songs.splice(i,1);await dbDel(id);saveDisc();renderSongs();flash(`Deleted ${s.title||'the song'}.`)}
+// Songs as MP3+G pairs in one .zip. On a disc they are numbered in track order, ready for the Burn
+// CD+G helper; otherwise each pair is named after its song.
+async function buildZip(ids,name,numbered,info,btn){if(!ids.length)return;
+  const dest=await pickDest(name+'.zip');if(dest===false)return;if(btn)btn.disabled=true;const back=DISC.cur,bctx=[DISC.ctx,DISC.ctxPos],files=[],skip=[],used=new Set();
+  try{for(const[i,id]of ids.entries()){const s=songOf(id);if(!s)continue;info.textContent=ids.length>1?`Building ${i+1} of ${ids.length}: ${s.title}…`:'Building…';
+      await openSong(id);await metaReady();if(!S.song){skip.push(s.title);continue}
       if(!getTL().info.some(Boolean))skip.push(s.title+' (no timed lyrics)');
-      const stem=p2(i+1)+' '+baseName();files.push({name:stem+'.cdg',data:getENC().bytes},{name:stem+'.mp3',data:new Uint8Array(await S.song.arrayBuffer())});
+      let stem=(numbered?p2(i+1)+' ':'')+baseName();if(!numbered){let k=2,b=stem;while(used.has(stem.toLowerCase()))stem=`${b} (${k++})`;used.add(stem.toLowerCase())}
+      files.push({name:stem+'.cdg',data:getENC().bytes},{name:stem+'.mp3',data:new Uint8Array(await S.song.arrayBuffer())});
       await new Promise(r=>setTimeout(r,0))}
-    if(back)await openSong(back);
-    await saveFile(name+'.zip',zip(files),dest);
-    $('#dlallinfo').textContent=skip.length?`Not ready yet: ${skip.join(', ')}.`:''}
-  catch(e){flash('Could not build the disc: '+e.message);$('#dlallinfo').textContent=''}
-  btn.disabled=false}
-function renderSongs(){const box=$('#songs');if(!box)return;syncCur();const t=discSecs(),iss=discIssues(),over=t>CDMAX,n=DISC.songs.length;
-  $('#sph').textContent=n>1?'Songs on this disc':n?'Your song':'Songs';
-  $('#discsum').innerHTML=`<span class="mut">${n} song${n===1?'':'s'} · ${mmss(t)} of 80:00</span>
-    <div class="bbar"><i style="width:${Math.min(100,t/48)}%" class="${over?'over':''}"></i><s style="left:${CD74/48}%" title="74-minute disc"></s></div>
-    ${iss.map(([k,m])=>`<p class="${k==='bad'?'warnp':'mut'}">${esc(m)}</p>`).join('')}`;
-  const full=s=>!!s.lines&&s.timed>=s.lines;
-  box.innerHTML=DISC.songs.map((s,i)=>{const cur=s.id===DISC.cur,f=full(s),step=!s.lyr?'lyrics':!f?'timing':'look',cta=!s.lyr?'Add lyrics':!s.timed?'Time it':!f?'Keep timing':'Open';
-    return `<li class="${cur?'on':''}" draggable="true" data-i="${i}"><button type="button" class="grip" data-sgrip="${i}" aria-label="Move ${esc(s.title||'song')}, track ${i+1} of ${n}. Drag, or press the up and down arrow keys" title="Drag to reorder"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><span class="trk">${i+1}</span>
-    <button type="button" class="sname" data-sopen="${s.id}" data-step="${step}"${cur?' aria-current="true"':''}><b>${esc(s.title||'Untitled')}</b><span class="mut">${esc([s.artist,s.album,s.mp3?mmss(s.dur):''].filter(Boolean).join(' · '))}</span></button>
-    <span class="pills">${s.mp3?'':`<label class="btn x" for="song" data-sfor="${s.id}">Add audio</label>`}<span class="pill sst ${f?'ok':s.timed?'part':''}">${!s.lyr?'No lyrics yet':f?'All lyrics timed':s.timed?`Timing ${s.timed} of ${s.lines}`:'Not timed'}</span></span>
-    <button type="button" class="x" data-sopen="${s.id}" data-step="${step}">${cta}</button>
-    <span class="sbt"><button type="button" class="x" data-srm="${s.id}" aria-label="Remove ${esc(s.title||'song')}"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></li>`}).join('');
-  const notReady=DISC.songs.map((s,i)=>!s.mp3?`Track ${i+1} has no audio`:!s.lyr?`Track ${i+1} has no lyrics`:!full(s)?`Track ${i+1}: ${s.lines-s.timed} line${s.lines-s.timed===1?'':'s'} still need timing`:null).filter(Boolean);
-  $('#fdh').textContent=n>1?'Finish the disc':'Finish';
-  $('#discready').innerHTML=notReady.length?notReady.slice(0,5).map(m=>`<li class="bad">${esc(m)}</li>`).join('')+(notReady.length>5?`<li class="mut">and ${notReady.length-5} more</li>`:''):`<li class="ok">${n>1?`All ${n} songs are ready to sing`:'Ready to sing'}</li>`;
-  $('#dlall').textContent=n>1?'Download all songs (.zip)':'Download the song (.zip)';
-  $('#nosongs').hidden=!!n;$('#samprow').hidden=!!n;$('#orderhelp').hidden=n<2;$('#discsum').hidden=!n;$('#finishdisc').hidden=!n;$('#dlall').disabled=!n;renderDL();paintSw();if(VIEW==='songs')renderApply();if(!$('#songmenu').hidden)songMenu(true)}
+    if(back)await openSong(back);[DISC.ctx,DISC.ctxPos]=bctx;saveDisc();paintSw();
+    if(files.length)await saveFile(name+'.zip',zip(files),dest);
+    info.textContent=skip.length?`Not ready yet: ${skip.join(', ')}.`:''}
+  catch(e){flash('Could not build the files: '+e.message);info.textContent=''}
+  if(btn)btn.disabled=false}
+const songStem=s=>cleanName((s.artist?s.artist+' - ':'')+(s.title||'Untitled')).trim()||'Song';
+async function downloadAll(btn){const d=discOf(DISC.view);if(!d||!d.tracks.length)return;await buildZip(d.tracks,cleanName(d.name).trim()||'CD+G disc',true,$('#dlallinfo'),btn)}
+let SELMODE=null;
+const fullT=s=>!!s.lines&&s.timed>=s.lines;
+const stepOf=s=>!s.lyr?'lyrics':!fullT(s)?'timing':'look';
+const statPill=s=>`<span class="pill sst ${fullT(s)?'ok':s.timed?'part':''}">${!s.lyr?'No lyrics yet':fullT(s)?'All lyrics timed':s.timed?`Timing ${s.timed} of ${s.lines}`:'Not timed'}</span>`;
+// Disc chips: the first disc by name, the rest as "+2" (named on hover and to screen readers).
+function discChips(list,lead=''){if(!list.length)return '';const nm=x=>esc(x.d.name)+(x.pos.length>1?' ×'+x.pos.length:''),rest=list.slice(1).map(nm).join(', ');
+  return `<span class="chip"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>${lead}${nm(list[0])}</span>`+(list.length>1?`<span class="chip" title="${rest}"><span aria-hidden="true">+${list.length-1}</span><span class="vh">, also ${rest}</span></span>`:'')}
+function renderNav(){const nav=$('#dnav'),n=DISC.songs.length;nav.hidden=!(n>1||DISC.discs.length);if(nav.hidden)return;
+  const p=(id,lab,cnt,ic='')=>`<button type="button" class="dpill" data-dview="${id}"${DISC.view===id?' aria-current="true"':''}>${ic}${esc(lab)}<span class="n">${cnt}</span></button>`;
+  nav.innerHTML=p('all','All songs',n)+(DISC.discs.length?'<span class="dsep" aria-hidden="true"></span>':'')+DISC.discs.map(d=>p(d.id,d.name,d.tracks.length,'<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>')).join('')+`<button type="button" class="dpill new" id="newdisc"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> New disc</button>`}
+function renderSongs(){const box=$('#songs');if(!box)return;syncCur();if(DISC.view!=='all'&&!discOf(DISC.view))DISC.view='all';
+  const d=discOf(DISC.view),n=DISC.songs.length;renderNav();closeMore();
+  $('#sph').textContent=d?d.name:n>1||DISC.discs.length?'All songs':n?'Your song':'Songs';$('#drename').hidden=!d;
+  $('#sphsub').textContent=d?`${d.tracks.length} track${d.tracks.length===1?'':'s'} · ${mmss(discSecs(d))} of about 79:30`:n>1?`${n} songs · set up once, used on any disc`:'';
+  $('#ssearchw').hidden=!!d||n<2;
+  for(const[k,on]of[['discadd',!!d],['libadd',!d],['orderhelp',!!d&&d.tracks.length>1],['libhelp',!d&&(n>1||DISC.discs.length>0)],['finishdisc',!!d&&d.tracks.length>0],['thisdisc',!!d],['dlcard',!d&&n>0],['nodisc',!!d&&!d.tracks.length],['nosongs',!d&&!n],['samprow',!d&&!n]])$('#'+k).hidden=!on;
+  if(d){const t=discSecs(d),over=t>CDMAX,cnt=new Map();d.tracks.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1));
+    $('#discsum').hidden=!d.tracks.length;$('#discsum').innerHTML=`<div class="bbar"><i style="width:${Math.min(100,t/48)}%" class="${over?'over':''}"></i><s style="left:${CD74/48}%" title="74-minute disc"></s></div>
+      ${discIssues(d).map(([k,m])=>`<p class="${k==='bad'?'warnp':'mut'}">${esc(m)}</p>`).join('')}`;
+    box.innerHTML=d.tracks.map((id,i)=>{const s=songOf(id);if(!s)return '';const cur=id===DISC.cur&&DISC.ctx===d.id&&DISC.ctxPos===i,k=cnt.get(id),also=onDiscs(id).filter(x=>x.d!==d);
+      return `<li class="${cur?'on':''}" draggable="true" data-i="${i}" data-open="${id}" data-pos="${i}"><button type="button" class="grip" data-sgrip="${i}" aria-label="Move ${esc(s.title||'song')}, track ${i+1} of ${d.tracks.length}. Drag, or press the up and down arrow keys" title="Drag to reorder"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><span class="trk">${i+1}</span>
+      <button type="button" class="sname" data-sopen="${id}" data-pos="${i}" data-step="${stepOf(s)}"${cur?' aria-current="true"':''}><b>${esc(s.title||'Untitled')}</b><span class="mut">${esc([s.artist,s.mp3?mmss(s.dur):''].filter(Boolean).join(' · '))}</span></button>
+      <span class="chips">${k>1?`<span class="chip">${k===2?'Twice':k+' times'} on this disc</span>`:''}${discChips(also,'Also on ')}</span>
+      <span class="pills">${s.mp3?'':`<label class="btn x" for="song" data-sfor="${id}">Add audio</label>`}${statPill(s)}</span>
+      <button type="button" class="x soff" data-soff="${i}" aria-label="Take ${esc(s.title||'this song')} off ${esc(d.name)}">Take off disc</button></li>`}).join('');
+    const notReady=d.tracks.map((id,i)=>{const s=songOf(id);return !s?null:!s.mp3?`Track ${i+1} has no audio`:!s.lyr?`Track ${i+1} has no lyrics`:!fullT(s)?`Track ${i+1}: ${s.lines-s.timed} line${s.lines-s.timed===1?'':'s'} still need timing`:null}).filter(Boolean);
+    const ready=d.tracks.length-notReady.length;
+    $('#discready').innerHTML=(ready?`<li class="ok">${ready===d.tracks.length?(ready>1?`All ${ready} tracks are ready to sing`:'Ready to sing'):`${ready} track${ready===1?' is':'s are'} ready to sing`}</li>`:'')+notReady.slice(0,5).map(m=>`<li class="bad">${esc(m)}</li>`).join('')+(notReady.length>5?`<li class="mut">and ${notReady.length-5} more</li>`:'');
+    $('#dlall').textContent='Download this disc (.zip)';$('#dlall').disabled=!d.tracks.length}
+  else{$('#discsum').hidden=true;const q=($('#ssearch').value||'').trim().toLowerCase(),sel=SELMODE;
+    const list=DISC.songs.filter(s=>!q||(s.title+' '+s.artist+' '+(s.album||'')).toLowerCase().includes(q));
+    box.innerHTML=list.map(s=>{const id=s.id,cur=id===DISC.cur&&!DISC.ctx,on=onDiscs(id);
+      return `<li class="${cur?'on':''}" data-open="${id}">${sel?`<input type="checkbox" class="sel" value="${id}" aria-label="Download ${esc(s.title||'this song')}"${sel.has(id)?' checked':''}>`:''}
+      <button type="button" class="sname" data-sopen="${id}" data-step="${stepOf(s)}"${cur?' aria-current="true"':''}><b>${esc(s.title||'Untitled')}</b><span class="mut">${esc([s.artist,s.album,s.mp3?mmss(s.dur):''].filter(Boolean).join(' · '))}</span></button>
+      ${DISC.discs.length?`<span class="chips">${on.length?discChips(on):'<span class="mut">Not on a disc</span>'}</span>`:''}
+      <span class="pills">${s.mp3?'':`<label class="btn x" for="song" data-sfor="${id}">Add audio</label>`}${statPill(s)}</span>
+      <button type="button" class="x" data-sopen="${id}" data-step="${stepOf(s)}">Open</button>
+      <button type="button" class="x ibtn" data-smore="${id}" aria-haspopup="menu" aria-expanded="false" aria-label="More for ${esc(s.title||'this song')}"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></li>`}).join('');
+    $('#nomatch').hidden=!q||list.length>0;
+    $('#dlcardsub').textContent=sel?'Tick the songs to download.':'Get song files without making a disc.';
+    $('#dlsongs').textContent=sel?(sel.size?`Download ${sel.size} song${sel.size===1?'':'s'} (.zip)`:'Download selected songs'):(n>1?'Download all songs (.zip)':'Download the song (.zip)');
+    $('#dlsongs').classList.toggle('pri',!!sel);$('#dlsongs').disabled=sel?!sel.size:!n;$('#selsongs').textContent=sel?'Cancel':'Select songs to download';$('#selsongs').hidden=n<2&&!sel}
+  if(d)$('#nomatch').hidden=true;
+  renderDL();paintSw();if(VIEW==='songs')renderApply();if(!$('#songmenu').hidden)songMenu(true)}
 /* ---------- top bar: Songs page, song menu ---------- */
-function paintSw(){const n=DISC.songs.length,i=DISC.songs.findIndex(s=>s.id===DISC.cur),multi=n>1&&i>=0;
-  $('#swnum').hidden=!multi;$('#swnum').textContent=i+1;$('#swtitle').textContent=S.title||'Untitled song';$('#swartist').textContent=S.artist;
-  $('#swof').textContent=multi?`track ${i+1} of ${n}`:'';$('#songsw').setAttribute('aria-label',`Song: ${S.title||'Untitled song'}${multi?`, track ${i+1} of ${n}`:''}. Switch song`);
-  $('.swrap').hidden=VIEW==='songs';$('#cfwrap').hidden=!multi;if(!multi)cfOpen(false);$('#multinote').hidden=n<2}
-function songMenu(on){const m=$('#songmenu');m.hidden=!on;$('#songsw').setAttribute('aria-expanded',on);if(!on)return;const n=DISC.songs.length;
-  m.innerHTML=(n?`<p class="smh"><span>${n>1?'On this disc':'Your song'}</span><span>${n>1?mmss(discSecs())+' of 80:00':''}</span></p><ol>${DISC.songs.map((s,i)=>{const f=!!s.lines&&s.timed>=s.lines,ok=f&&s.mp3,st=!s.mp3?'No audio yet':!s.lyr?'No lyrics yet':!s.timed?'Not timed':f?'All lyrics timed':`Timing ${s.timed} of ${s.lines}`;
-      return `<li><button type="button" data-mopen="${s.id}"${s.id===DISC.cur?' aria-current="true"':''}><span class="trk">${i+1}</span><span class="smt"><b>${esc(s.title||'Untitled')}</b><span>${esc([s.artist,s.mp3?mmss(s.dur):'',st].filter(Boolean).join(' · '))}</span></span></button></li>`}).join('')}</ol>`
+function paintSw(){const n=DISC.songs.length,d=ctxDisc(),i=d?DISC.ctxPos:-1,m=d?d.tracks.length:0;
+  $('#swnum').hidden=!d;$('#swnum').textContent=i+1;$('#swtitle').textContent=S.title||'Untitled song';$('#swartist').textContent=S.artist;
+  $('#swof').textContent=d?`track ${i+1} of ${m} on ${d.name}`:'';$('#songsw').setAttribute('aria-label',`Song: ${S.title||'Untitled song'}${d?`, track ${i+1} of ${m} on ${d.name}`:''}. Switch song`);
+  const multi=n>1&&!!DISC.cur;$('.swrap').hidden=VIEW==='songs';$('#cfwrap').hidden=!multi;if(!multi)cfOpen(false);$('#multinote').hidden=!d}
+// The song menu lists the disc the song was opened from, or every song.
+function songMenu(on){const m=$('#songmenu');m.hidden=!on;$('#songsw').setAttribute('aria-expanded',on);if(!on)return;const n=DISC.songs.length,d=ctxDisc();
+  const st=s=>!s.mp3?'No audio yet':!s.lyr?'No lyrics yet':!s.timed?'Not timed':fullT(s)?'All lyrics timed':`Timing ${s.timed} of ${s.lines}`;
+  const item=(s,i,cur)=>`<li><button type="button" data-mopen="${s.id}"${d?` data-pos="${i}"`:''}${cur?' aria-current="true"':''}>${d?`<span class="trk">${i+1}</span>`:''}<span class="smt"><b>${esc(s.title||'Untitled')}</b><span>${esc([s.artist,s.mp3?mmss(s.dur):'',st(s)].filter(Boolean).join(' · '))}</span></span></button></li>`;
+  m.innerHTML=(d?`<p class="smh"><span>${esc(d.name)}</span><span>${mmss(discSecs(d))} of 79:30</span></p><ol>${d.tracks.map((id,i)=>{const s=songOf(id);return s?item(s,i,i===DISC.ctxPos):''}).join('')}</ol>`
+    :n?`<p class="smh"><span>${n>1?'All songs':'Your song'}</span></p><ol>${DISC.songs.map((s,i)=>item(s,i,s.id===DISC.cur)).join('')}</ol>`
     :`<p class="smh"><span>This is the sample song. Add your own to get started.</span></p>`)
-    +`<div class="smf"><label class="btn" for="addsongs">Add songs</label><button type="button" class="lnk" data-gosongs>All songs<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>`}
+    +`<div class="smf"><label class="btn" for="addsongs">Add songs</label><button type="button" class="lnk" data-gosongs>${d?esc(d.name):'All songs'}<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>`}
+// Open a song, remembering the disc (and track) it was opened from, if any.
+async function openFrom(id,discId,pos){DISC.ctx=discId||null;DISC.ctxPos=discId?+pos:-1;if(discId)DISC.view=discId;await openSong(id);saveDisc();paintSw()}
 function showSongs(on){VIEW=on?'songs':'edit';$('#songspage').hidden=!on;$('main').hidden=on;$('#navsongs').setAttribute('aria-pressed',on);songMenu(false);
   if(on){clk.pause();if(TLs.open)openTL(false);renderSongs();scrollTo(0,0)}else{need=true;stripSoon()}paintSw()}
 function goStep(tab){showSongs(false);$(`[data-tab=${tab}]`).click()}
 $('#navsongs').addEventListener('click',()=>showSongs(VIEW!=='songs'));
 $('#songsw').addEventListener('click',()=>songMenu($('#songmenu').hidden));
-$('#songmenu').addEventListener('click',async e=>{const o=e.target.closest('[data-mopen]');if(!o)return;songMenu(false);await openSong(o.dataset.mopen);$('#songsw').focus()});
-document.addEventListener('click',e=>{if(e.target.closest('[data-gosongs]')){showSongs(true);return}
+$('#songmenu').addEventListener('click',async e=>{const o=e.target.closest('[data-mopen]');if(!o)return;songMenu(false);const d=ctxDisc();await openFrom(o.dataset.mopen,o.dataset.pos!=null&&d?d.id:null,o.dataset.pos);$('#songsw').focus()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-gosongs]')){const d=ctxDisc();DISC.view=d?d.id:DISC.view;showSongs(true);return}
+  if(!$('#smore').hidden&&!e.target.closest('#smore,[data-smore]'))closeMore();
   const nx=e.target.closest('[data-next]');if(nx){$(`[data-tab=${nx.dataset.next}]`).click();$('#right').scrollIntoView({block:'nearest'});return}
   if(!$('#songmenu').hidden&&!e.target.closest('.swrap'))songMenu(false);
   if($('#projmenu').open&&(!e.target.closest('#projmenu')||e.target.closest('.pmenu')))$('#projmenu').open=false});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#songmenu').hidden){songMenu(false);$('#songsw').focus()}$('#projmenu').open=false});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#songmenu').hidden){songMenu(false);$('#songsw').focus()}if(!$('#smore').hidden){const b=moreFor;closeMore();$(`[data-smore="${b}"]`)?.focus()}$('#projmenu').open=false});
 $('#trysample').addEventListener('click',()=>goStep('lyrics'));
 $('#toburn').addEventListener('click',()=>{goStep('export');$('#burnh').scrollIntoView({block:'start'})});
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)pickScr(b.dataset.key)});
 $$('[data-lk]').forEach(b=>b.addEventListener('click',()=>{setLk(b.dataset.lk);if(b.dataset.lk==='song'&&PEEK){PEEK=null;need=true}else stripSoon()}));
 $('#lk-inst').addEventListener('click',()=>{const it=STRIP.find(i=>i.kind==='inst');if(it)pickScr(it.key);else{SEL='inst';PEEK=null;$$('#strip .st').forEach(b=>{b.classList.remove('sel');b.setAttribute('aria-selected',false)});setLk('scr');renderScrPanel()}});
+// Moving a track keeps the open song's place in it.
+function moveTrack(d,from,to){const cur=DISC.ctx===d.id?DISC.ctxPos:-1,[x]=d.tracks.splice(from,1);d.tracks.splice(to,0,x);
+  if(cur>=0)DISC.ctxPos=cur===from?to:cur>from&&cur<=to?cur-1:cur<from&&cur>=to?cur+1:cur}
 $('#songs').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-i]');if(!li)return;dragI=+li.dataset.i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',li.dataset.i);li.classList.add('dragging')});
 $('#songs').addEventListener('dragover',e=>{if(dragI==null)return;e.preventDefault();const li=e.target.closest('li[data-i]');$$('#songs li.over').forEach(x=>x!==li&&x.classList.remove('over'));if(li&&+li.dataset.i!==dragI)li.classList.add('over')});
 $('#songs').addEventListener('drop',e=>{if(dragI==null)return;e.preventDefault();e.stopPropagation();const li=e.target.closest('li[data-i]'),from=dragI;dragI=null;if(!li)return;const to=+li.dataset.i;if(to===from)return;
-  const[s]=DISC.songs.splice(from,1);DISC.songs.splice(to,0,s);saveDisc();renderSongs()});
+  const d=discOf(DISC.view);if(!d)return;moveTrack(d,from,to);saveDisc();renderSongs()});
 $('#songs').addEventListener('dragend',()=>{dragI=null;$$('#songs li').forEach(x=>x.classList.remove('dragging','over'))});
+/* ---------- discs: pills, new, rename, duplicate, delete ---------- */
+const discName=b=>{let n=b,k=2;while(DISC.discs.some(d=>d.name.toLowerCase()===n.toLowerCase()))n=`${b} ${k++}`;return n};
+function newDisc(tracks=[],name){const d={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:discName(name||'New disc'),tracks};DISC.discs.push(d);return d}
+$('#dnav').addEventListener('click',e=>{const p=e.target.closest('[data-dview]');if(p){DISC.view=p.dataset.dview;SELMODE=null;saveDisc();renderSongs();return}
+  if(e.target.closest('#newdisc')){const d=newDisc();DISC.view=d.id;saveDisc();renderSongs();renameDisc()}});
+function renameDisc(){const d=discOf(DISC.view);if(!d)return;const h=$('#sph'),inp=document.createElement('input');inp.id='dren';inp.value=d.name;inp.setAttribute('aria-label','Disc name');
+  h.replaceChildren(inp);$('#drename').hidden=true;inp.focus();inp.select();let done=false;
+  const fin=keep=>{if(done)return;done=true;const v=inp.value.trim();if(keep&&v&&v!==d.name)d.name=v;saveDisc();renderSongs()};
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true))}
+$('#drename').addEventListener('click',renameDisc);
+$('#ddup').addEventListener('click',()=>{const d=discOf(DISC.view);if(!d)return;const c=newDisc([...d.tracks],d.name+' copy');DISC.view=c.id;saveDisc();renderSongs();flash(`Made ${c.name}.`)});
+$('#ddel').addEventListener('click',()=>{const d=discOf(DISC.view);if(!d)return;
+  dlg(`<h2 id="sdlgh">Delete the disc “${esc(d.name)}”?</h2><p>${d.tracks.length?`Its ${d.tracks.length} track${d.tracks.length===1?'':'s'} stay in All songs. Only the track list goes.`:'It has no tracks.'}</p><div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Delete disc</button></div>`,
+    v=>{if(v!=='yes')return;DISC.discs=DISC.discs.filter(x=>x!==d);if(DISC.ctx===d.id)DISC.ctx=null;DISC.view='all';saveDisc();renderSongs();flash(`Deleted the disc ${d.name}.`)})});
+/* ---------- a small dialog for confirmations, renaming and picking songs ---------- */
+function dlg(html,onDone,init){const g=$('#sdlg');g.innerHTML=html;let val=null;
+  g.onclick=e=>{const b=e.target.closest('button[value]');if(b){val=b.value;g.close()}};
+  g.onclose=()=>{const v=val;val=null;onDone?.(v,g)};g.showModal();init?.(g);(g.querySelector('input,[autofocus]')||g.querySelector('button.pri'))?.focus()}
+for(const ev of['keydown','keyup'])$('#sdlg').addEventListener(ev,e=>{if(e.key!=='Escape')e.stopPropagation()});
+$('#sdlg').addEventListener('submit',e=>e.preventDefault());
+// Add songs you've already set up to the disc being looked at.
+$('#addfrom').addEventListener('click',()=>{const d=discOf(DISC.view);if(!d)return;
+  if(!DISC.songs.length){flash('Add some songs first.');return}
+  dlg(`<h2 id="sdlgh">Add to ${esc(d.name)}</h2><label class="ssearch"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input type="search" id="pfind" placeholder="Search title or artist" aria-label="Search your songs"></label>
+    <div class="plist" id="plist">${DISC.songs.map(s=>{const k=d.tracks.filter(x=>x===s.id).length;return `<label class="chk" data-q="${esc((s.title+' '+s.artist).toLowerCase())}"><input type="checkbox" value="${s.id}"> ${esc(s.title||'Untitled')}<span class="mut">${esc([s.artist,s.mp3?mmss(s.dur):''].filter(Boolean).join(' · '))}${k?` · already on it${k>1?' ×'+k:''}`:''}</span></label>`}).join('')}</div>
+    <p class="help">Ticked songs go at the end, in this order. A song that's already on the disc is added again.</p>
+    <div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes" id="pgo" disabled>Add</button></div>`,
+    (v,g)=>{if(v!=='yes')return;const ids=[...g.querySelectorAll('#plist input:checked')].map(i=>i.value);d.tracks.push(...ids);saveDisc();renderSongs();flash(`Added ${ids.length} song${ids.length===1?'':'s'} to ${d.name}.`)},
+    g=>{const up=()=>{const n=g.querySelectorAll('#plist input:checked').length;g.querySelector('#pgo').disabled=!n;g.querySelector('#pgo').textContent=n?`Add ${n} song${n===1?'':'s'}`:'Add'};
+      g.querySelector('#plist').addEventListener('change',up);g.querySelector('#pfind').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();g.querySelectorAll('#plist .chk').forEach(l=>l.hidden=!!q&&!l.dataset.q.includes(q))})})});
+/* ---------- each song's More menu: add to disc, change title, download, delete ---------- */
+let moreFor=null,moreConf=null;
+function closeMore(){const m=$('#smore');if(m.hidden)return;m.hidden=true;$$('[data-smore]').forEach(b=>b.setAttribute('aria-expanded','false'));moreFor=null;moreConf=null}
+function placeMore(btn){const m=$('#smore'),r=btn.getBoundingClientRect(),w=m.offsetWidth;m.style.top=(r.bottom+scrollY+6)+'px';m.style.left=Math.max(12,Math.min(r.right+scrollX-w,innerWidth-w-12+scrollX))+'px'}
+function moreOpen(btn,panel='main'){const id=btn.dataset.smore,s=songOf(id);if(!s)return;if(moreFor===id&&panel==='main'&&!$('#smore').hidden){closeMore();return}
+  moreFor=id;const m=$('#smore');$$('[data-smore]').forEach(b=>b.setAttribute('aria-expanded',String(b===btn)));
+  if(panel==='main')m.innerHTML=`<button type="button" class="mi" role="menuitem" data-mact="discs"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg><span class="mt">Add to disc</span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="mi" role="menuitem" data-mact="title"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg><span class="mt">Change title</span></button>
+    <button type="button" class="mi" role="menuitem" data-mact="dl"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="mt">Download song files</span></button><hr>
+    <button type="button" class="mi" role="menuitem" data-mact="del"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="mt">Delete song…</span></button>`;
+  else{const many=DISC.discs.length>6;
+    m.innerHTML=`<button type="button" class="mi" data-mact="back"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span class="mt"><b>Add “${esc(s.title||'Untitled')}” to</b></span></button>${many?`<label class="mfind"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input type="search" id="mfind" placeholder="Find a disc" aria-label="Find a disc"></label>`:''}<div class="mlist">${DISC.discs.map(d=>{const p=d.tracks.map((x,i)=>x===id?i+1:0).filter(Boolean);
+      return `<div data-dq="${esc(d.name.toLowerCase())}"><button type="button" class="mi" role="menuitem" data-mdisc="${d.id}"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg><span class="mt">${esc(d.name)}<span>${p.length?`Already on it: track${p.length>1?'s':''} ${andList(p.map(String))}`:`${d.tracks.length} track${d.tracks.length===1?'':'s'} · ${mmss(discSecs(d))} of 79:30`}</span></span></button>${moreConf===d.id?`<div class="mconf"><p>This song is already on ${esc(d.name)}. Adding it again puts another copy at the end.</p><div class="row"><button type="button" data-mact="nope">Cancel</button><button type="button" class="pri" data-mact="again" data-d="${d.id}">Add again</button></div></div>`:''}</div>`}).join('')}</div>
+      ${DISC.discs.length?'<hr>':''}<button type="button" class="mi" role="menuitem" data-mact="newd"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span class="mt">New disc with this song</span></button><p class="mhelp">Pick a disc to add the song at the end. To take it off a disc, open that disc.</p>`}
+  m.hidden=false;placeMore(btn);(m.querySelector('.mconf .pri')||m.querySelector('#mfind')||m.querySelector('.mi'))?.focus()}
+$('#smore').addEventListener('input',e=>{if(e.target.id!=='mfind')return;const q=e.target.value.trim().toLowerCase();$$('#smore [data-dq]').forEach(x=>x.hidden=!!q&&!x.dataset.dq.includes(q))});
+$('#smore').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const it=$$('#smore button').filter(b=>b.offsetParent),i=it.indexOf(document.activeElement);e.preventDefault();e.stopPropagation();it[(i+(e.key==='ArrowDown'?1:-1)+it.length)%it.length]?.focus()});
+// The menu redraws itself, so its clicks mustn't reach the page's click-away handler.
+$('#smore').addEventListener('click',async e=>{e.stopPropagation();const id=moreFor,s=songOf(id),btn=$(`[data-smore="${id}"]`);if(!s||!btn)return;
+  const add=d=>{d.tracks.push(id);saveDisc();closeMore();renderSongs();flash(`Added ${s.title||'the song'} to ${d.name} as track ${d.tracks.length}.`)};
+  const md=e.target.closest('[data-mdisc]');if(md){const d=discOf(md.dataset.mdisc);if(!d)return;if(d.tracks.includes(id)){moreConf=d.id;moreOpen(btn,'discs')}else add(d);return}
+  const a=e.target.closest('[data-mact]')?.dataset.mact;if(!a)return;
+  if(a==='discs'){moreConf=null;moreOpen(btn,'discs')}else if(a==='back')moreOpen(btn,'main');else if(a==='nope'){moreConf=null;moreOpen(btn,'discs')}
+  else if(a==='again')add(discOf(e.target.closest('[data-d]').dataset.d));
+  else if(a==='newd'){const d=newDisc([id],s.album||'New disc');DISC.view=d.id;saveDisc();closeMore();renderSongs();flash(`Made ${d.name} with ${s.title||'the song'} on it.`);renameDisc()}
+  else if(a==='title'){closeMore();changeTitle(id)}
+  else if(a==='dl'){closeMore();await buildZip([id],songStem(s),false,$('#dlsongsinfo'))}
+  else if(a==='del'){closeMore();askDelete(id)}});
+function changeTitle(id){const s=songOf(id);if(!s)return;
+  dlg(`<h2 id="sdlgh">Change title</h2><label class="f">Song title<input type="text" id="ntitle" value="${esc(s.title||'')}" autocomplete="off"></label><p class="help">The title shows on the title screen and names the song's files, on every disc it's on.</p><div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Save</button></div>`,
+    async(v,g)=>{const t=g.querySelector('#ntitle').value.trim();if(v!=='yes'||t===s.title)return;
+      if(id===DISC.cur){S.title=t;$('#title').value=t;changed()}else{const p=(await dbGet('proj',id))||freshProj(s);p.title=t;await dbPut('proj',id,p)}
+      s.title=t;saveDisc();renderSongs()},g=>{const i=g.querySelector('#ntitle');i.select();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();g.querySelector('button.pri').click()}})})}
+// Deleting always asks, and says which discs (and tracks) the song comes off.
+function askDelete(id){const s=songOf(id);if(!s)return;const on=onDiscs(id);
+  dlg(`<h2 id="sdlgh">Delete “${esc(s.title||'Untitled')}”?</h2>${on.length?`<p>It's on ${on.length} disc${on.length===1?'':'s'}:</p><ul>${on.map(x=>`<li><b>${esc(x.d.name)}</b>, track${x.pos.length>1?'s':''} ${andList(x.pos.map(String))}</li>`).join('')}</ul><p>Deleting the song takes it off ${on.length===1?'that disc':'those discs'}, and its lyrics, timing and look are gone for good.</p>`:`<p>It isn't on any disc.</p><p>Its lyrics, timing and look will be gone for good.</p>`}
+    <div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Delete song</button></div>`,v=>{if(v==='yes')removeSong(id)})}
+/* ---------- downloading songs without a disc ---------- */
+$('#dlsongs').addEventListener('click',async e=>{const ids=SELMODE?DISC.songs.filter(s=>SELMODE.has(s.id)).map(s=>s.id):DISC.songs.map(s=>s.id);if(!ids.length)return;
+  const one=ids.length===1?songOf(ids[0]):null;await buildZip(ids,one?songStem(one):'CD+G songs',false,$('#dlsongsinfo'),e.currentTarget);if(SELMODE){SELMODE=null;renderSongs()}});
+$('#selsongs').addEventListener('click',()=>{SELMODE=SELMODE?null:new Set();renderSongs()});
+$('#ssearch').addEventListener('input',()=>renderSongs());
+$('#ssearch').addEventListener('keydown',e=>e.stopPropagation());
 // Bookmark that copies the album page's JSON-LD (titles + lyrics) to the clipboard.
 const BCBM=`(()=>{const s=[...document.querySelectorAll('script[type="application/ld+json"]')].find(x=>/"byArtist"/.test(x.textContent));if(!s){alert('Open a Bandcamp album or song page first.');return}const t=s.textContent,n=(t.match(/"lyrics"/g)||[]).length,m='Copied lyrics for '+n+' song'+(n===1?'':'s')+'. Paste them into CD+G Studio.';navigator.clipboard.writeText(t).then(()=>alert(m),()=>prompt('Copy this, then paste it into CD+G Studio:',t))})()`;
 $('#bcbm').href='javascript:'+encodeURIComponent(BCBM);
@@ -4298,14 +4463,19 @@ $('#bcpaste').addEventListener('input',e=>{const v=e.target.value;if(!v.trim())r
   e.target.value='';applyBC(info)});
 $('#dlall').addEventListener('click',e=>downloadAll(e.currentTarget));
 // Clicking anywhere on a row opens the song, except on its own buttons.
-$('#songs').addEventListener('click',async e=>{const r=e.target.closest('[data-srm]');if(r){await removeSong(r.dataset.srm);return}
-  if(e.target.closest('.grip,label'))return;
+$('#songs').addEventListener('click',async e=>{
+  const off=e.target.closest('[data-soff]');if(off){const d=discOf(DISC.view),i=+off.dataset.soff,id=d.tracks[i];d.tracks.splice(i,1);
+    if(DISC.ctx===d.id){if(DISC.ctxPos===i)DISC.ctx=null;else if(DISC.ctxPos>i)DISC.ctxPos--}saveDisc();renderSongs();flash(`Took ${songOf(id)?.title||'the song'} off ${d.name}. It's still in All songs.`);return}
+  const mb=e.target.closest('[data-smore]');if(mb){moreOpen(mb);return}
+  if(e.target.closest('.grip,label,.sel'))return;
+  if(SELMODE){const li=e.target.closest('li[data-open]');if(li){const id=li.dataset.open;SELMODE.has(id)?SELMODE.delete(id):SELMODE.add(id);renderSongs()}return}
   const o=e.target.closest('[data-sopen]')||e.target.closest('li')?.querySelector('[data-sopen]');
-  if(o){await openSong(o.dataset.sopen);goStep(o.dataset.step||'lyrics')}});
+  if(o){const d=discOf(DISC.view);await openFrom(o.dataset.sopen,d&&o.dataset.pos!=null?d.id:null,o.dataset.pos);goStep(o.dataset.step||'lyrics')}});
+$('#songs').addEventListener('change',e=>{if(!e.target.matches('.sel')||!SELMODE)return;const id=e.target.value;e.target.checked?SELMODE.add(id):SELMODE.delete(id);renderSongs()});
 // Keyboard way to reorder: focus a row's handle and press the up or down arrow.
 $('#songs').addEventListener('keydown',e=>{const g=e.target.closest('[data-sgrip]');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();e.stopPropagation();
-  const i=+g.dataset.sgrip,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=DISC.songs.length)return;[DISC.songs[i],DISC.songs[j]]=[DISC.songs[j],DISC.songs[i]];saveDisc();renderSongs();
-  $(`#songs [data-sgrip="${j}"]`)?.focus();flash(`${DISC.songs[j].title||'Song'} is now track ${j+1}.`)});
+  const d=discOf(DISC.view);if(!d)return;const i=+g.dataset.sgrip,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=d.tracks.length)return;moveTrack(d,i,j);saveDisc();renderSongs();
+  $(`#songs [data-sgrip="${j}"]`)?.focus();flash(`${songOf(d.tracks[j])?.title||'Song'} is now track ${j+1}.`)});
 document.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
 document.addEventListener('drop',async e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();addFiles(await droppedItems(e.dataTransfer))});
 $('#addfolder').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
@@ -4336,7 +4506,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-lookundo
 $('#cfwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-cfg="${g[0]}" checked> ${g[1]}</label>`).join('');
 function cfSync(){const n=$$('#cflist input:checked').length;$('#cfgo').disabled=!n||!$$('#cfwhat input:checked').length;$('#cfgo').textContent=n?`Copy to ${n} song${n>1?'s':''}`:'Copy'}
 function cfOpen(on){$('#cfpanel').hidden=!on;$('#cfbtn').setAttribute('aria-expanded',on);if(!on)return;const keep=new Set($$('#cflist input:checked').map(i=>i.value));
-  $('#cflist').innerHTML=DISC.songs.map((s,i)=>s.id===DISC.cur?'':`<label class="chk"><input type="checkbox" value="${s.id}"${keep.has(s.id)?' checked':''}> ${i+1}. ${esc(s.title||'Untitled')}</label>`).join('');cfSync()}
+  $('#cflist').innerHTML=DISC.songs.map((s,i)=>s.id===DISC.cur?'':`<label class="chk"><input type="checkbox" value="${s.id}"${keep.has(s.id)?' checked':''}> ${esc((s.title||'Untitled')+(s.artist?' · '+s.artist:''))}</label>`).join('');cfSync()}
 $('#cfbtn').addEventListener('click',()=>cfOpen($('#cfpanel').hidden));
 $('#cfpanel').addEventListener('change',cfSync);
 $('#cfpanel').addEventListener('click',e=>{const b=e.target.closest('[data-cfpick]');if(!b)return;$$('#cflist input').forEach(i=>i.checked=b.dataset.cfpick==='all');cfSync()});
@@ -4359,7 +4529,7 @@ $('#csgo').addEventListener('click',()=>{const it=STRIP.find(i=>i.key===SEL);if(
   lookSnap();for(const pi of ids){const l=S.lines[S.pages[pi]?.[0]];if(!l)continue;if(col)l.colors=src.colors?{...src.colors}:null;if(im)l.img=src.img||null}
   lookRefresh();$$('#cslist input').forEach(i=>i.checked=false);csSync();flash(`Copied to ${ids.length} screen${ids.length>1?'s':''}.`)});
 function renderApply(){const g=$('#g-apply');if(!g)return;g.hidden=DISC.songs.length<2;if(g.hidden)return;
-  const sel=$('#apsrc'),prev=sel.value,nm=(s,i)=>`${i+1}. ${esc(s.title||'Untitled')}`;
+  const sel=$('#apsrc'),prev=sel.value,nm=s=>esc((s.title||'Untitled')+(s.artist?' · '+s.artist:''));
   sel.innerHTML=DISC.songs.map((s,i)=>`<option value="${s.id}">${nm(s,i)}</option>`).join('');
   sel.value=DISC.songs.some(s=>s.id===prev)?prev:(DISC.cur||DISC.songs[0].id);
   const keep=new Set($$('#aplist input:checked').map(i=>i.value));
@@ -4384,7 +4554,12 @@ function seedSample(){let t=5.2;S.pages.forEach((pg,pi)=>{if(pi)t+=2.5;
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(saved){try{loadProj(saved);$('#sampnote').hidden=saved.lyrics===SAMPLE?false:true}catch(e){saved=null}}
 if(!saved){setLyrics(SAMPLE,false);seedSample();$('#lyr').value=SAMPLE;S.cur={l:0,k:0};syncLook();changed()}renderBurn();
-try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&Array.isArray(d.songs)){DISC.songs=d.songs.filter(s=>s&&typeof s.id==='string');DISC.cur=DISC.songs.some(s=>s.id===d.cur)?d.cur:null}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&Array.isArray(d.songs)){DISC.songs=d.songs.filter(s=>s&&typeof s.id==='string');DISC.cur=DISC.songs.some(s=>s.id===d.cur)?d.cur:null;
+  const ok=new Set(DISC.songs.map(s=>s.id));
+  if(Array.isArray(d.discs)){DISC.discs=d.discs.filter(x=>x&&typeof x.id==='string'&&Array.isArray(x.tracks)).map(x=>({id:x.id,name:String(x.name||'Disc'),tracks:x.tracks.filter(t=>ok.has(t))}));
+    DISC.view=discOf(d.view)?d.view:'all';DISC.ctx=discOf(d.ctx)?d.ctx:null;DISC.ctxPos=Number.isInteger(d.ctxPos)?d.ctxPos:-1}
+  // A song list from before discs: it becomes one disc, in the same order, as well as the library.
+  else if(DISC.songs.length>1){const al=DISC.songs.find(s=>s.album)?.album;const x=newDisc(DISC.songs.map(s=>s.id),al||'My disc');DISC.view=x.id;DISC.ctx=DISC.cur?x.id:null;DISC.ctxPos=x.tracks.indexOf(DISC.cur);saveDisc()}}}catch(e){}
 
 renderSongs();if(DISC.cur)dbGet('audio',DISC.cur).then(f=>{if(f&&!S.song){setSong(f);flash('')}renderSongs()});lastML=maxLines();placeBox();paintAuto();
 renderStrip();showSongs(DISC.songs.length?!DISC.cur:(S.lyrics===SAMPLE&&!S.song));

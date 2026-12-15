@@ -31,16 +31,20 @@ The top bar has **Songs**, the song you're editing, and **Project** (save or ope
 ### Songs
 - A fresh page opens here. **Add songs** takes one song or several, **Add album folder** takes a whole album, or drop folders, files or a Bandcamp `.zip` on the page. Adding a single song takes you straight to its Lyrics step; **look around with the sample song** opens the editor without adding anything.
 - With one song you never need to come back: everything, including downloading and burning, is in the four steps.
-- With several songs this page is the disc. Each row shows its track number and what the song still needs (lyrics, timing); click a row to open the song at that step. Drag a row to change the disc order. With a keyboard, focus the row's handle and press ↑ or ↓.
-- In the top bar, the song button shows which song you're editing (and "track 2 of 5" on a disc). Click it to switch to another song.
+- **All songs** is your library: every song you have set up, once. Each row says what the song still needs and which discs it is on; click it to open the song at that step. Search finds songs by title or artist.
+- A song's **⋯** menu adds it to a disc (or makes a new disc with it), changes its title, downloads just that song's files, or deletes it. Deleting always asks first, and says which discs and tracks the song is on.
+- **Discs** are named track lists, shown as tabs next to All songs. **New disc** starts one. On a disc, **Add from your songs** picks songs you have already set up and **Add new songs** adds files straight onto it. Drag a row to change the order (with a keyboard, focus its handle and press ↑ or ↓), and **Take off disc** removes a track without deleting the song.
+- A song can be on any number of discs, and on one disc more than once. Change its lyrics, timing or look and every disc gets the change. For a different look on one disc, add the song again: it comes in as a separate copy.
+- Each disc shows its total against 80:00, with a warning before it won't fit on a CD-R. **Finish this disc** lists what isn't ready and **Download this disc (.zip)** gives you every track's files, numbered for the Burn CD+G helper. **Duplicate** copies the track list; **Delete disc** removes the list and keeps the songs.
+- **Download songs**, beside All songs, gets song files without making a disc: all of them, or the ones you tick.
+- In the top bar, the song button shows the song you're editing, and "track 2 of 5 on Party mix" when you opened it from a disc. Its menu switches between that disc's tracks, or between all your songs.
+- A song list from an earlier version becomes one disc, in the same order, as well as your library.
 - Tags fill in titles, artists and lyrics. A folder's cover image becomes the background and title screen and sets the colors; an image named `back` becomes the end screen. `.lrc` or `.txt` lyrics named like a song are added to it, with the `.lrc` timing.
 - MP3s are used as they are. FLAC, WAV, AIFF, AAC and Ogg are converted to MP3 320 (Apple Lossless only in Safari). The converter, [lamejs](https://github.com/zhuker/lamejs) (LGPL), is built into the page.
-- The disc total shows against 80:00, with a warning before it won't fit on a CD-R.
-- **Finish the disc** lists what isn't ready yet, and **Download all songs (.zip)** gives you every song's files, numbered for the Burn CD+G helper.
 - In Chrome and Edge, every download asks where to save the file, so you can put songs straight into the helper's **Songs to burn** folder. Other browsers save to your Downloads folder.
 - **Copy a look to other songs** has three choices: the song to copy from, the songs to copy onto, and what to copy (text style, colors, background image, title screen, instrumental breaks, end screen, lyrics area and screen timing). Lyrics, timing and single-screen colors or images are never changed.
 
-![The Songs page: numbered tracks with what each still needs, and the Finish the disc card](docs/screenshots/songs.png)
+![The Songs page: All songs with the discs each song is on, disc tabs, and Download songs](docs/screenshots/songs.png)
 
 #### From Bandcamp
 Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and add the `.zip`. For lyrics, drag the **CD+G lyrics** button to your bookmarks bar, click it on the album's Bandcamp page, and paste it under **Lyrics from Bandcamp** on the Songs page. Lyrics you've already timed are never replaced.
@@ -115,7 +119,7 @@ Under the preview, **Black & white** shows the screen as a mono monitor would, a
 Each step keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 
 ### 4. Finish
-Finish is three numbered parts, then an optional lyrics file and sharing on LRCLIB. When a download or burn finishes, the preview says **Ready to sing!** for a moment. With several songs, this step is for the song you're editing; the Songs page downloads the whole disc.
+Finish is three numbered parts, then an optional lyrics file and sharing on LRCLIB. When a download or burn finishes, the preview says **Ready to sing!** for a moment. With several songs, this step is for the song you're editing; the Songs page downloads a whole disc.
 
 The check also looks at the start of the song. If the title screen has no room before the first lyrics (it needs about 2 seconds, more with a picture), it offers **Add silence at the start**. If the song opens with a long silence, it offers to **Trim** it. Either one re-saves the audio as a 320 kbps MP3 and moves all your timing with it, and **Undo** puts the original back. The same offer appears on the Title screen in Look.
 
