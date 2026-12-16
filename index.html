@@ -2024,14 +2024,33 @@ function refitImages(){for(const url of [...IMG.raws.keys()]){
     if(IMG.anims.has(url)){try{const A=gifToAnim(b64toU8(url));if(A){IMG.anims.set(url,A);IMG.raws.set(url,A.raws[0])}}catch(e){}continue}
     const o=IMG.src.get(url);if(o)IMG.raws.set(url,cover(o,o.width,o.height).data)}
   imagesChanged()}
-function tilePk(tg,md,row,col){let same=!!md;const cnt=new Map();
+// One tile as packets: a tile packet writes the whole tile in two colors, and each further color
+// is added with XOR packets after it. Between them the tile briefly shows only the first two
+// colors; a player can show that for a frame, and a run of tiles being drawn or resent then looks
+// like a cursor moving along. So with the color table PL, each pixel of a further color is first
+// drawn in whichever of the two colors looks closest to it, or to what it showed before (OLD),
+// and the two colors are picked to make that in-between picture as close as possible. Usually
+// only an outline shows the background color for a moment; text never blinks out.
+function tilePk(tg,md,row,col,pl,old){let same=!!md;const cnt=new Map();
   for(let y=0;y<12;y++){const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++){const v=tg[o+x];if(same&&v!==md[o+x])same=false;cnt.set(v,(cnt.get(v)||0)+1)}}
   if(same)return null;
-  const cs=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]),c0=cs[0],c1=cs.length>1?cs[1]:c0;
+  const cs=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
   const mk=c=>{const b=[];for(let y=0;y<12;y++){let v=0;const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++)v=(v<<1)|(tg[o+x]===c?1:0);b.push(v)}return b};
-  const out=[tile(6,c0,c1,row,col,cs.length>1?mk(c1):Array(12).fill(0))];
-  for(const c of cs.slice(2))out.push(tile(38,0,c0^c,row,col,mk(c)));
-  return out}
+  if(cs.length<=2||!pl){const c0=cs[0],c1=cs.length>1?cs[1]:c0,out=[tile(6,c0,c1,row,col,cs.length>1?mk(c1):Array(12).fill(0))];
+    for(const c of cs.slice(2))out.push(tile(38,0,c0^c,row,col,mk(c)));return out}
+  const D=(a,b)=>{const p=pl[a],q=pl[b];if(!p||!q)return a===b?0:99;return 3*Math.abs(p[0]-q[0])+6*Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2])},
+    px=[];for(let y=0;y<12;y++){const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++){const i=o+x;px.push([tg[i],old?old[i]:tg[i]])}}
+  const cost=(k,c,o)=>Math.min(D(k,c),D(k,o)),cand=cs.slice(0,6);let best=null;
+  for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++){const a=cand[i],b=cand[j];let e=0;
+    for(const[c,o]of px)if(c!==a&&c!==b)e+=Math.min(cost(a,c,o),cost(b,c,o));
+    if(!best||e<best.e)best={a,b,e}}
+  const{a,b}=best,tb=Array(12).fill(0),xs=new Map();
+  px.forEach(([c,o],n)=>{const y=(n/6)|0,bit=32>>(n%6);let k=c;
+    if(c!==a&&c!==b)k=cost(a,c,o)<=cost(b,c,o)?a:b;
+    if(k===b)tb[y]|=bit;
+    if(k!==c){const d=k^c;let g=xs.get(d);if(!g)xs.set(d,g={bits:Array(12).fill(0),e:0});g.bits[y]|=bit;g.e+=cost(k,c,o)}});
+  // The pixels that look most wrong in between are put right first.
+  return [tile(6,a,b,row,col,tb),...[...xs].sort((p,q)=>q[1].e-p[1].e).map(([d,g])=>tile(38,0,d,row,col,g.bits))]}
 // XOR-only update of one tile: one packet per distinct change, and bits that don't change are
 // never touched. Instant screens use it to draw into the hidden screen without disturbing the one showing.
 function xorPk(tg,md,row,col){const m=new Map();
@@ -2240,26 +2259,54 @@ function refreshColors(out){const n=out.length/24,at=[.5,1,1.5,2,3,4,5,7,10];for
     const due=(echo>=0&&s>=echo)||(k<at.length&&s/PPS>=at[k]);if(!due)continue;
     out.set(lo,o);out.set(hi,o+24);s++;echo=-1;while(k<at.length&&s/PPS>=at[k])k++}}
 // A player can lose or misread data: skipping to a track it starts reading a moment late (missing
-// the clear screen), and a scratched or bumped disc can skip mid-song. What it then shows stays
-// wrong until the song redraws that spot, and Instant screens, wipes and smooth scroll build on
-// what is already there. So the whole screen is written again into free slots, tile by tile,
-// exactly as it is at that moment (border and scroll offset first): twice from 0.4 s (the second
-// time for a player that joined during the first), then once every 15 s. A player that read
-// everything sees no change; for one that didn't, each tile is right from then on. A tile that
-// needs several packets gets them in a row, so nothing changes it halfway.
-function resync(out){const n=out.length/24,d=new Dec(false),N=770,GAP=15*PPS;let s=Math.round(.4*PPS),k=0,next=0;
-  const free=(a,m)=>{for(let j=a;j<a+m;j++)if(j>=n||out[j*24])return false;return true};
-  for(;s<n;s++){const m=k%N;if(m===0&&s<next){s=next-1;continue}
-    if(!free(s,1))continue;d.run(out,s);let ps;if(m===0&&k>=N)next=s+GAP;
-    if(m===0)ps=[pk(2,[d.border])];else if(m===1)ps=[pk(24,[d.border,d.fx,d.fy])];
-    else ps=tilePk(d.scr,null,1+Math.floor((m-2)/48),1+(m-2)%48);
-    if(!free(s,ps.length))continue;ps.forEach((p,j)=>out.set(p,(s+j)*24));s+=ps.length-1;k++}}
+// the clear screen), and a scratched or bumped disc can skip mid-song, losing packets or reading
+// some twice. What it then shows stays wrong until the song redraws that spot, and highlighting,
+// Instant screens and wipes build on what is already there, so a lost highlight can come back as
+// a word that starts out half sung on a later screen. So the screen is written again into free
+// slots, tile by tile, exactly as it is at that moment. A player that read everything sees no
+// change; for one that didn't, each tile is right from then on. The whole screen (border and
+// scroll offset first) goes twice from 0.4 s (the second time for a player that joined during the
+// first), again once each screen is up (the tiles drawn for it first), and at least every 15 s;
+// a line's own rows go again as soon as it has been sung, so a highlight lost in a skip is filled
+// in a moment later. PLAN lists these extra rewrites: {at: slot, tiles: [row*64+col, ...] or null
+// for the whole screen}. A tile that needs several packets gets them in a row, drawn so that it
+// looks right in between (see tilePk).
+// Tile rows R0 to R1 (not included), columns 1-48, as row*64+col.
+const tiles=([r0,r1])=>{const o=[];for(let r=Math.max(1,r0);r<Math.min(17,r1);r++)for(let c=1;c<49;c++)o.push(r*64+c);return o};
+function resync(out,plan=[]){const n=out.length/24,d=new Dec(false),GAP=15*PPS,s0=Math.round(.4*PPS);
+  const run=a=>{let j=a;while(j<n&&j<a+64&&!out[j*24])j++;return j-a};
+  const todo=plan.filter(p=>p.at>s0).sort((a,b)=>a.at-b.at);
+  // Tiles still to write: SOON for a screen just up or a line just sung, ahead of ALL for the
+  // whole screen. A whole-screen rewrite due while another is waiting to start is the same one.
+  // A tile goes in free slots that hold all its packets in a row. While the first tile of a queue
+  // waits for enough free slots, a few free slots between busy ones take a later tile that fits.
+  const full=()=>['b','f',...tiles([1,17])];let s=s0,lastFull=s0,i=0,turn=0,soon=[],all=[...full(),...full()],boot=all.length;
+  // A tile written for SOON needn't be written again by a whole-screen rewrite already under way.
+  const put=(q,k,ps)=>{ps.forEach((p,j)=>out.set(p,(s+j)*24));const it=q.splice(k,1)[0];if(q===all)boot--;
+    else if(boot<=0&&!all.includes('b')){const j=all.indexOf(it);if(j>=0)all.splice(j,1)}return ps.length};
+  const pks=it=>it==='b'?[pk(2,[d.border])]:it==='f'?[pk(24,[d.border,d.fx,d.fy])]:tilePk(d.scr,null,it>>6,it&63,d.pal,d.scr);
+  for(;s<n;s++){
+    while(i<todo.length&&todo[i].at<=s){const j=todo[i++];if(j.tiles)soon=j.tiles.concat(soon);else if(!all.includes('b'))all=all.concat(full())}
+    if(!soon.length&&!all.length){if(s>=lastFull+GAP)all=full();
+      else{const nx=Math.min(i<todo.length?todo[i].at:n,lastFull+GAP);if(nx>s+1){s=nx-1;continue}}}
+    if(out[s*24])continue;
+    // The two whole-screen rewrites at the start (which mend a player that skipped to this track)
+    // go first; after that the queues take turns, so neither waits for the other.
+    const L=run(s),qs=boot>0||(turn^=1)?[all,soon]:[soon,all];d.run(out,s);let m=0;
+    for(const q of qs)if(!m&&q.length){const ps=pks(q[0]);if(ps.length<=L){if(q[0]==='b')lastFull=s;m=put(q,0,ps)}}
+    for(const q of qs)for(let k=1;!m&&k<q.length&&k<24;k++){if(typeof q[k]==='string')break;const ps=pks(q[k]);if(ps.length<=L)m=put(q,k,ps)}
+    if(m)s+=m-1}}
 // A long redraw fills every slot, leaving none for the color repeats, so it carries its own:
 // the color table goes out before it and after every 120 of its packets.
 function withColors(ps,pal){const o=[];ps.forEach((p,i)=>{if(i%120===0)o.push(palPk(30,pal,0),palPk(31,pal,8));o.push(p)});return o}
 function encode(){
   const T=getTL(),dur=Math.max(S.song?(au.duration||0):0,T.end+1),jobs=[],cnt={},revealKey={};let seq=0;
-  const add=(t,kind,pkt,page,key)=>jobs.push({t:Math.max(0,t),kind,pkt,page,key,seq:seq++});
+  // A job is one packet, or a tile's packets (an array), which always go out back to back.
+  const add=(t,kind,pkt,page,key)=>jobs.push({t:Math.max(0,t),kind,pkt,page,key,seq:seq++}),
+    addTile=(t,ps,page,key,row,col,bg)=>{add(t,'draw',ps,page,key);cnt[key]=(cnt[key]||0)+ps.length;if(bg)jobs[jobs.length-1].bg=true;
+      const k=row*64+col;if(!dset.has(k)){dset.add(k);dlist.push(k)}};
+  // The tiles drawn for each screen, in the order they were drawn: rewritten first once it is up.
+  const drawnFor=[];let dset=new Set(),dlist=[];
   const EG=!!S.look.eg,smodel=new Uint8Array(W*H);
   if(EG)for(let k=0;k<4;k++)add(0,'set',egMem(),-1);
   let pal=palette(null);for(const p of startPk(pal))add(0,'set',p,-1);
@@ -2269,7 +2316,7 @@ function encode(){
   // screen (memory preset) wipes the extra bits too, so any still waiting are dropped then.
   const sdiff=(t,sp,page,rk)=>{if(!EG)return;const tgt=sp||new Uint8Array(W*H);
     for(let row=1;row<17;row++)for(let c=1;c<49;c++){const ps=tilePk(tgt,smodel,row,c);if(!ps)continue;
-      for(const p of ps){p[0]=10;if(p[1]===38)p[1]=14;add(t,'eg',p,page)}}
+      for(const p of ps){p[0]=10;if(p[1]===38)p[1]=14}add(t,'eg',ps,page)}
     smodel.set(tgt.subarray(0,W*H))};
   // Each segment is drawn by comparing it with what is already showing and repainting only
   // the 6x12 tiles that change, top to bottom. Plain backgrounds are cleared in one go first.
@@ -2278,8 +2325,7 @@ function encode(){
   const setBorder=(t,b,page)=>{if(b!==border){add(t,'draw',pk(2,[b]),page,'p'+page);cnt['p'+page]=(cnt['p'+page]||0)+1;border=b;for(let i=0;i<model.length;i++)if(inBorder(i))model[i]=b}};
   const diff=(t,buf,page,rk,r0=1,r1=17)=>{r0=Math.max(1,r0);r1=Math.min(17,r1);
     setBorder(t,buf[0],page);
-    const put=(row,c)=>{const ps=tilePk(buf,model,row,c);if(!ps)return;
-      const key=rk?.[row]??('p'+page);for(const p of ps){add(t,'draw',p,page,key);cnt[key]=(cnt[key]||0)+1}};
+    const put=(row,c)=>{const ps=tilePk(buf,model,row,c,pal,model);if(ps)addTile(t,ps,page,rk?.[row]??('p'+page),row,c)};
     // A lyric line is two tile rows tall. Draw it column by column, top and bottom together,
     // so it grows left to right at full height instead of showing its top half first.
     for(let row=r0;row<r1;row++){const k=rk?.[row];
@@ -2289,7 +2335,7 @@ function encode(){
   // A wipe: the tiles that change are queued in the wipe's order, each at its moment in it.
   const wdiff=(t,D,buf,page,rk)=>{setBorder(t,buf[0],page);const k=S.look.trans,ts=[];
     for(let row=1;row<17;row++)for(let c=1;c<49;c++)ts.push([wipeU(k,row,c),row,c]);ts.sort((a,b)=>a[0]-b[0]);
-    for(const[u,row,c]of ts){const ps=tilePk(buf,model,row,c);if(!ps)continue;const key=rk?.[row]??('p'+page);for(const p of ps){add(t+u*D,'draw',p,page,key);cnt[key]=(cnt[key]||0)+1}}
+    for(const[u,row,c]of ts){const ps=tilePk(buf,model,row,c,pal,model);if(ps)addTile(t+u*D,ps,page,rk?.[row]??('p'+page),row,c)}
     for(let y=12;y<204;y++)model.set(buf.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
   // Instant screens: a plain screen with up to 4 colors only needs 2 bits per pixel, so the
   // 4-bit color numbers hold two screens at once (bits 2-3 and bits 0-1). The color table decides
@@ -2299,11 +2345,11 @@ function encode(){
   const shift=()=>vis?0:2;
   const planeBuf=(buf,map,p)=>{const o=new Uint8Array(W*H);for(let i=0;i<o.length;i++){const c=map.get(buf[i])??0;o[i]=p?(model[i]&12)|c:(c<<2)|(model[i]&3)}return o};
   const planePal=(map,p,pi)=>{const pl=palette(pi),cs=[0,1,2,3].map(()=>pl[BG]);map.forEach((c,ix)=>cs[c]=pl[ix]);const q=[...Array(16)].map((_,i)=>cs[p?i&3:i>>2]);return [palPk(30,q,0),palPk(31,q,8),...(EG?egPalPk(q.map(c=>c.map(to6)).concat(Array(240).fill([0,0,0])),false):[])]};
-  const xdiff=(t,target,page,rk,r0=1,r1=17)=>{
-    for(let row=r0;row<r1;row++)for(let c=1;c<49;c++){const ps=xorPk(target,model,row,c);if(!ps)continue;
-      const key=rk?.[row]??('p'+page);for(const p of ps){add(t,'draw',p,page,key);cnt[key]=(cnt[key]||0)+1}}
+  // BG: drawn into the hidden half while another screen shows (see the slot loop below).
+  const xdiff=(t,target,page,rk,r0=1,r1=17,bg=false)=>{
+    for(let row=r0;row<r1;row++)for(let c=1;c<49;c++){const ps=xorPk(target,model,row,c);if(ps)addTile(t,ps,page,rk?.[row]??('p'+page),row,c,bg)}
     for(let y=r0*12;y<r1*12;y++)model.set(target.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
-  T.segs.forEach((g,r)=>{
+  T.segs.forEach((g,r)=>{drawnFor[r]=dlist=[];dset=new Set();
     const A=(g.kind==='title'||g.kind==='end')&&animPlan(g);
     // Highlighting that would start after the next screen appears is left out, and the model
     // only counts highlighting that is sent, so it always matches what the player has.
@@ -2313,7 +2359,7 @@ function encode(){
     if(g.kind==='page')g.p.lines.forEach((i,j)=>{const rw=lineRow(r0,j,g.p.lines.length);rk[rw]=rk[rw+1]=i});
     const fm=!A&&flatMap(g,tg);
     if(fm){const pi=segPi(g);IP.add(r);
-      if(pm){const hp=1-vis;xdiff(prevS,planeBuf(tg,fm,hp),Math.max(0,r-1),rk);for(const p of planePal(fm,hp,pi))add(g.s,'pre',p,r);vis=hp}
+      if(pm){const hp=1-vis;xdiff(prevS,planeBuf(tg,fm,hp),Math.max(0,r-1),rk,1,17,true);for(const p of planePal(fm,hp,pi))add(g.s,'pre',p,r);vis=hp}
       else{add(g.s,'pre',pk(2,[0]),r);border=0;for(let k=0;k<16;k++)add(g.s,'pre',pk(1,[0,k]),r);model.fill(0);smodel.fill(0);
         for(const p of planePal(fm,0,pi))add(g.s,'pre',p,r);vis=0;pm=true;xdiff(g.s,planeBuf(tg,fm,0),r,rk)}
       pal=null;prevS=g.s;const sh=shift(),keep=sh?3:12;
@@ -2350,7 +2396,7 @@ function encode(){
     // every empty tile is written too, which wipes anything left over. It looks the same; nothing
     // flickers. The empty tiles are left out if there isn't time for them before the next screen.
     if(g.kind==='title'&&!A&&!EG){const t1=g.s+1.2,ps=[pk(2,[tg[0]])],bl=[],bm=new Uint8Array(W*H).fill(BG);
-      for(let row=1;row<17;row++)for(let c=1;c<49;c++){const q=tilePk(tg,bm,row,c);if(q)ps.push(...q);else bl.push(...tilePk(tg,null,row,c))}
+      for(let row=1;row<17;row++)for(let c=1;c<49;c++){const q=tilePk(tg,bm,row,c,pal,tg);if(q)ps.push(...q);else bl.push(...tilePk(tg,null,row,c))}
       const t0=Math.max(t1,g.s+.3+(cnt['p'+r]||0)/PPS),fit=n=>t0+n/PPS<g.e-.5;
       if(fit(ps.length+bl.length))ps.push(...bl);
       if(fit(ps.length))for(const p of withColors(ps,pal))add(t1,'set',p,r)}
@@ -2376,14 +2422,29 @@ function encode(){
     // there it lands in the screen that has just been hidden, and the model counted it.
     for(;;){while(Wq.size&&Wq.top.page<cur&&!(Wq.top.page===cur-1&&IP.has(cur)&&IP.has(Wq.top.page)))Wq.pop();
       if(Wq.size&&!cnt[Wq.top.key]){pick=Wq.pop();break}
-      if(Oq.size)pick=Oq.pop();else if(Eq.size)pick=Eq.pop();
+      // Drawing the hidden half of Instant screens leaves half the slots free (24 in every 48), so the
+      // rewrites that mend a skip (see resync) can go out while it takes up the rest.
+      if(Oq.size&&!(Oq.top.bg&&s%48<24))pick=Oq.pop();else if(!Oq.size&&Eq.size)pick=Eq.pop();
       break}
-    if(pick){if(pick.page>cur)cur=pick.page;
-      if(pick.kind==='draw'){cnt[pick.key]--;last[pick.key]=now}
-      if(pick.pkt[0]===9&&pick.pkt[1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
-      out.set(pick.pkt,s*24)}}
+    if(pick){if(pick.page>cur)cur=pick.page;const ps=Array.isArray(pick.pkt)?pick.pkt:[pick.pkt],end=Math.min(total,s+ps.length);
+      if(pick.kind==='draw'){cnt[pick.key]-=ps.length;last[pick.key]=(end-1)/PPS}
+      if(ps[0][0]===9&&ps[0][1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
+      for(let k=0;s+k<end;k++)out.set(ps[k],(s+k)*24);s=end-1}}
   const late=[];T.shown.forEach(p=>{let m=0;const rv=last[revealKey[p.pi]];for(const i of p.lines){const inf=T.info[i],d=Math.max(last[i]??-1,rv??-1);if(inf&&d>=0)m=Math.max(m,d-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
-  refreshColors(out);if(!EG)resync(out);
+  // Rewrites (see resync): once each screen is up, the tiles drawn for it and then the whole
+  // screen; and each line's rows once it is sung.
+  // A wipe is done at its wipe time; other screens are drawn by the time their first line starts.
+  const rw=[];T.segs.forEach((g,r)=>{const WD=r>0&&!IP.has(r)&&!IP.has(r-1)&&wipeTime(g,T.segs[r-1]);
+    const at=Math.round((g.kind!=='page'?g.s+1:WD?Math.min(g.p.fs,g.s+WD+.3):Math.max(g.s,g.p.fs))*PPS);
+    // Instant screens: the screen just hidden is where the next one is drawn, with XOR, so damage
+    // there would carry over into it. Its tiles go first, from the moment it is hidden.
+    if(IP.has(r)&&IP.has(r-1))rw.push({at:Math.round(g.s*PPS)+1,tiles:drawnFor[r-1]},{at:Math.round(g.s*PPS)+1,tiles:null});
+    else rw.push({at,tiles:drawnFor[r]},{at,tiles:null});
+    // Not for Instant screens: their tiles hold two screens and take many packets each, and the
+    // next screen is being drawn meanwhile, so they get the whole-screen rewrites only.
+    if(g.kind!=='page'||IP.has(r))return;const r0=rowStart(g.p.lines.length);
+    g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(inf&&inf.e<g.e-.3){const row=lineRow(r0,j,g.p.lines.length);rw.push({at:Math.round((inf.e+.15)*PPS),tiles:tiles([row,row+2])})}})});
+  refreshColors(out);if(!EG)resync(out,rw);
   return {bytes:out,late,dur,slow};
 }
 function getENC(){return ENC||(ENC=scrollOn()?encodeScroll():encode())}
@@ -2401,7 +2462,7 @@ function encodeScroll(){
     // behind the title. From 1.2 s the whole title screen is written again, every tile including
     // the empty ones, as far as it gets before the lyrics start. It looks the same; nothing flickers.
     const e=Math.round(sc.s0*PPS)-PPS/2,s1=Math.max(s,Math.round(1.2*PPS));
-    if(s1<e){const ps=[pk(2,[BG])];for(let r=1;r<17;r++)for(let c=1;c<49;c++)ps.push(...tilePk(tg,null,r,c));s=s1;for(const p of withColors(ps,pal)){if(s>=e)break;put(p)}}}}
+    if(s1<e){const ps=[pk(2,[BG])];for(let r=1;r<17;r++)for(let c=1;c<49;c++)ps.push(...tilePk(tg,null,r,c,pal,tg));s=s1;for(const p of withColors(ps,pal)){if(s>=e)break;put(p)}}}}
   s=Math.max(s,Math.round(sc.s0*PPS));
   if(sc.s0>0)for(let r=0;r<16;r++)put(pk(1,[BG,r]));
   put(pk(24,[BG,0,0]));

@@ -346,7 +346,8 @@ def test_instant_screens_leave_no_ghost_words(editor, tmp_path):
         cdg = z.read(z.namelist()[0])
     s = screen_at(cdg, 10.5)  # third screen: a long line over "x y"
     bg = s.palette[s.px[150 * 300 + 150]]
-    (_, _), (b0, b1) = s.bands(LYRICS)
+    bands = s.bands(LYRICS)        # the bottom line's rows (the hidden half can add a band below it)
+    b0, b1 = bands[1][0], bands[-1][1]
     stray = sum(1 for y in range(b0 - 4, b1 + 4) for x in range(210, 290) if s.palette[s.px[y * 300 + x]] != bg)
     assert stray == 0
 
@@ -370,7 +371,9 @@ def test_skipping_to_a_track_wipes_the_last_songs_screen(editor, tmp_path, look)
     _, data = download(editor, lambda: editor.click("#dlzip"))
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         cdg = z.read([n for n in z.namelist() if n.endswith(".cdg")][0])
-    want = screen_at(cdg, 7.5)                       # just before the first words are sung
+    want = Screen()                                  # just before the first words are sung
+    for p in packets(cdg[:int(7.5 * 300) * 24]):
+        want.apply(p)
     s = Screen()
     s.px[:] = bytes(range(16)) * (300 * 216 // 16)    # the last song's screen, in other colors
     s.palette = [(15 - k, k, 7) for k in range(16)]
@@ -476,9 +479,83 @@ def test_a_skip_mid_song_heals_within_a_refresh(editor, tmp_path, look):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         cdg = z.read([n for n in z.namelist() if n.endswith(".cdg")][0])
     end = 45 * 300
-    want, s = screen_at(cdg, 45), Screen()
+    want, s = _play(cdg, 45), Screen()
     for i, p in enumerate(packets(cdg[:end * 24])):
         if not 20 * 300 <= i < 21 * 300:               # a second of data lost at 20 s
             s.apply(p)
     assert s.palette == want.palette
     assert s.px == want.px
+
+
+def _play(cdg, upto, lose=None):
+    """What a player shows after reading the first UPTO seconds, losing the packets in LOSE (s, s)."""
+    s = Screen()
+    for i, p in enumerate(packets(cdg[:int(upto * 300) * 24])):
+        if not (lose and lose[0] * 300 <= i < lose[1] * 300):
+            s.apply(p)
+    return s
+
+
+def _shown(s):
+    return [s.palette[c] for row in s.view() for c in row]
+
+
+def _song(look, n=16):
+    # Four-line screens, from 8, 18, 28 and 38 s; a line every 2.5 s.
+    lines = ["hello there my friend", "how are you today", "now the second singer", "takes another turn"] * (n // 4)
+    o = json.load(open(PROJECT))
+    o.update(lyrics="\n".join(lines), shows=[None] * len(lines),
+             times=[[8 + 2.5 * i + .3 * k for k in range(len(l.split()))] for i, l in enumerate(lines)])
+    o["look"] = dict(o["look"], lines=4, **look)
+    return o
+
+
+def test_resending_a_tile_never_blinks_its_text_out(editor, tmp_path):
+    # Tiles with 3 or more colors take a tile packet and XOR packets in a row, and a player can show
+    # the tile in between. The rewrites that mend skips resend every tile now and then; drawn the
+    # old way, text briefly went hollow tile by tile, like a cursor running along the lines.
+    cdg = _export(editor, tmp_path, _song({}), "resend.json")
+    s, n, N, blinks, runs = Screen(), 0, len(cdg) // 24, 0, 0
+    while n < N:
+        p = cdg[n * 24:(n + 1) * 24]
+        m = n + 1
+        while m < N and p[1] & 63 == 6 and cdg[m * 24 + 1] & 63 == 38 and cdg[m * 24 + 6] & 31 == p[6] & 31 and cdg[m * 24 + 7] & 63 == p[7] & 63:
+            m += 1
+        if p[0] & 63 == 9 and p[1] & 63 == 6 and m > n + 1 and p[6] & 31 < 18 and p[7] & 63 < 50:
+            r, c = p[6] & 31, p[7] & 63
+            idx = [(r * 12 + y) * 300 + c * 6 + x for y in range(12) for x in range(6)]
+            before = [s.px[i] for i in idx]
+            mids = []
+            for k in range(n, m):
+                s.apply(cdg[k * 24:(k + 1) * 24])
+                mids.append([s.px[i] for i in idx])
+            if mids[-1] == before:
+                runs += 1
+                blinks += sum(1 for mid in mids[:-1] for a, b in zip(before, mid) if a in LYRICS and b not in LYRICS)
+            n = m
+            continue
+        s.apply(p)
+        n += 1
+    assert runs > 100
+    assert blinks == 0
+
+
+def test_a_highlight_lost_in_a_skip_is_filled_in_once_the_line_is_sung(editor, tmp_path):
+    cdg = _export(editor, tmp_path, _song({}), "lost.json")
+    # Line 2 (tile rows 6-7) is sung from 10.5 s to about 11.6 s; a skip loses 0.3 s in the
+    # middle of it. Its rows are written again once it is sung.
+    def line2(s):
+        return _shown(s)[(6 * 12 - 12) * 288:(8 * 12 - 12) * 288]
+    want = line2(_play(cdg, 13))
+    assert line2(_play(cdg, 11.7, (10.9, 11.2))) != line2(_play(cdg, 11.7))     # the gap
+    assert line2(_play(cdg, 13, (10.9, 11.2))) == want
+
+
+@pytest.mark.parametrize("look", [{"instant": True}, {"trans": "right"}])
+def test_a_skip_never_shows_up_on_a_later_screen(editor, tmp_path, look):
+    # A highlight or a tile lost in a skip used to come back on later screens drawn over the same
+    # spot: words that start out half sung and flip back as the highlight passes.
+    cdg = _export(editor, tmp_path, _song(look), "later.json")
+    for lose in [(8.3, 8.6), (10.9, 11.2), (13.4, 13.7), (16.0, 16.3)]:
+        for t in (19.5, 29.5, 39.5):           # the next three screens, while their first lines are sung
+            assert _shown(_play(cdg, t, lose)) == _shown(_play(cdg, t)), (lose, t)
