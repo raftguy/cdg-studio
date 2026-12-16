@@ -1080,8 +1080,8 @@ def write_track(pcm, graphics, out_bin):
 
 
 def toc(names):
-    # RW = packed R-W subcode (what .cdg files contain); cdrdao interleaves it and adds the
-    # error-correction data.
+    # RW = packed R-W subcode (what .cdg files contain). cdrdao passes the packs on as they
+    # are, so their check bytes must already be in the .cdg (the editor fills them in).
     lines = ["CD_DA", ""]
     for name in names:
         lines += ["TRACK AUDIO RW", "NO COPY", f'DATAFILE "{name}"', ""]
@@ -2332,6 +2332,21 @@ function drawScroll(t,buf){buf.fill(BG);const sc=scrollPlan(),P=scrollPos(sc,t);
 
 /* ---------- CD+G encoder ---------- */
 function pk(ins,d){const p=new Uint8Array(24);p[0]=9;p[1]=ins&63;for(let i=0;i<d.length&&i<16;i++)p[4+i]=d[i]&63;return p}
+// Every pack carries check bytes (the R-W sub-code's Reed-Solomon code over GF(64), x^6+x+1):
+// Q parity in bytes 2-3 over bytes 0-1, P parity in bytes 20-23 over bytes 0-19. A player uses
+// them to correct read errors; without them a misread color or position draws a wrong tile
+// (often a black box) that stays until the tile is written again. Burners write the packs as
+// they are, so the .cdg has to carry them. Exponent tables as in cdrkit's libedc.
+const RWQ=[[26,6],[7,1]],RWP=[[57,38,44,29,17,57,53,58,60,39,12,38,18,41,6,25,39,37,5,18],
+  [38,62,42,13,30,11,46,5,54,26,12,49,48,46,8,50,28,9,12,39],[32,18,41,49,52,62,38,36,39,58,37,24,34,51,51,27,28,36,22,21],
+  [44,50,35,23,0,59,1,3,45,18,44,24,47,12,31,45,43,11,24,6]];
+function rwParity(b){const ex=new Uint8Array(126),lg=new Uint8Array(64);
+  for(let i=0,v=1;i<63;i++){ex[i]=ex[i+63]=v;lg[v]=i;v<<=1;if(v&64)v^=67}
+  for(let o=0;o+24<=b.length;o+=24){if(!b[o])continue;
+    b[o+2]=b[o+3]=0;for(let i=0;i<2;i++){const d=b[o+i]&63;if(d){const l=lg[d];b[o+2]^=ex[l+RWQ[0][i]];b[o+3]^=ex[l+RWQ[1][i]]}}
+    b[o+20]=b[o+21]=b[o+22]=b[o+23]=0;
+    for(let i=0;i<20;i++){const d=b[o+i]&63;if(d){const l=lg[d];for(let k=0;k<4;k++)b[o+20+k]^=ex[l+RWP[k][i]]}}}
+  return b}
 const tile=(ins,c0,c1,row,col,b)=>pk(ins,[c0,c1,row,col,...b]);
 // CD+EG packets (mode 1, item 2). CD+G players skip them.
 const pk2=(ins,d)=>{const p=pk(ins,d);p[0]=10;return p};
@@ -2554,7 +2569,7 @@ function encode(){
   refreshColors(out);if(!EG)resync(out,rw);
   return {bytes:out,late,dur,slow};
 }
-function getENC(){return ENC||(ENC=scrollOn()?encodeScroll():encode())}
+function getENC(){if(!ENC){ENC=scrollOn()?encodeScroll():encode();rwParity(ENC.bytes)}return ENC}
 // Smooth scroll encoder. Packets go out in a fixed order slot by slot, because tile and wipe
 // positions are relative to the scrolled screen: each one is placed where its row is right now.
 function encodeScroll(){

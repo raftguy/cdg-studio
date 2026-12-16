@@ -10,7 +10,7 @@ import zipfile
 
 import pytest
 
-from cdg import KNOWN, Screen, hex_to_cdg, is_graphics, packets, screen_at
+from cdg import KNOWN, Screen, check_bytes_ok, hex_to_cdg, is_graphics, packets, screen_at
 from conftest import FIXTURES, ROOT
 
 PROJECT = os.path.join(FIXTURES, "two-screens.json")
@@ -87,6 +87,14 @@ def test_cdg_packets_are_all_known_graphics_instructions(cdg):
             assert p[1] & 63 in KNOWN, p
             used.add(p[1] & 63)
     assert {1, 2, 6, 30, 31, 38} <= used
+
+
+def test_cdg_packets_carry_their_check_bytes(cdg):
+    # Players correct misread sub-code with these; a pack without them that is misread draws a
+    # wrong tile (a black box on a rewritten line) until the tile is written again.
+    live = [p for p in packets(cdg) if any(p)]
+    assert live and all(check_bytes_ok(p) for p in live)
+    assert any(p[20:24] != b"\0\0\0\0" for p in live)
 
 
 def test_cdg_colors_come_from_the_project(cdg):
