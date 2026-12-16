@@ -2239,16 +2239,18 @@ function refreshColors(out){const n=out.length/24,at=[.5,1,1.5,2,3,4,5,7,10];for
     if(!lo||!hi||out[o+24]!==0)continue;
     const due=(echo>=0&&s>=echo)||(k<at.length&&s/PPS>=at[k]);if(!due)continue;
     out.set(lo,o);out.set(hi,o+24);s++;echo=-1;while(k<at.length&&s/PPS>=at[k])k++}}
-// A player that skips to a track can miss its start, clear screen included, and then shows the
-// last song's leftovers wherever this song hasn't drawn yet. So, twice from 0.4 s (the second
-// time for a player that joined during the first), the whole screen is written again into free
-// slots, tile by tile, exactly as it is at that moment (with the border and the scroll offset
-// first). A player that read everything sees no change; for one
-// that missed the start, each tile is right from then on. A tile that needs several packets gets
-// them in a row, so nothing changes it halfway.
-function resync(out){const n=out.length/24,d=new Dec(false);let s=Math.round(.4*PPS),k=0;
+// A player can lose or misread data: skipping to a track it starts reading a moment late (missing
+// the clear screen), and a scratched or bumped disc can skip mid-song. What it then shows stays
+// wrong until the song redraws that spot, and Instant screens, wipes and smooth scroll build on
+// what is already there. So the whole screen is written again into free slots, tile by tile,
+// exactly as it is at that moment (border and scroll offset first): twice from 0.4 s (the second
+// time for a player that joined during the first), then once every 15 s. A player that read
+// everything sees no change; for one that didn't, each tile is right from then on. A tile that
+// needs several packets gets them in a row, so nothing changes it halfway.
+function resync(out){const n=out.length/24,d=new Dec(false),N=770,GAP=15*PPS;let s=Math.round(.4*PPS),k=0,start=s;
   const free=(a,m)=>{for(let j=a;j<a+m;j++)if(j>=n||out[j*24])return false;return true};
-  for(;s<n&&k<2*770;s++){if(!free(s,1))continue;d.run(out,s);let ps;const m=k%770;
+  for(;s<n;s++){const m=k%N;if(m===0){if(k>=2*N&&s<start+GAP)s=start+GAP;if(s>=n)break;if(k>=2*N||k===0)start=s}
+    if(!free(s,1))continue;d.run(out,s);let ps;
     if(m===0)ps=[pk(2,[d.border])];else if(m===1)ps=[pk(24,[d.border,d.fx,d.fy])];
     else ps=tilePk(d.scr,null,1+Math.floor((m-2)/48),1+(m-2)%48);
     if(!free(s,ps.length))continue;ps.forEach((p,j)=>out.set(p,(s+j)*24));s+=ps.length-1;k++}}

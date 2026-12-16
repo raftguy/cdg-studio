@@ -456,3 +456,29 @@ def test_screen_wipe_replaces_the_screen_in_its_pattern(editor, tmp_path, kind):
     assert not any(cdg[n * PACKET + 1] & 63 == 1 and cdg[n * PACKET] & 63 == 9 for n in range(int(5.5 * PER_SECOND), int(9 * PER_SECOND)))
     s = screen_at(cdg, 9.5)
     assert s.count([TEXT, SUNG, OUTLINE]) > 0
+
+
+@pytest.mark.parametrize("look", [{"instant": True}, {"trans": "right"}])
+def test_a_skip_mid_song_heals_within_a_refresh(editor, tmp_path, look):
+    # A bumped or scratched disc can make the player lose data mid-song. Instant screens and wipes
+    # build on what is already showing, so the damage used to stay. The whole screen is written
+    # again every 15 s, so it heals.
+    lines = ["hello there my friend", "how are you today", "now the second singer", "takes another turn"] * 5
+    o = json.load(open(PROJECT))
+    o.update(lyrics="\n".join(lines), shows=[None] * len(lines),
+             times=[[8 + 2.5 * i + .3 * k for k in range(len(l.split()))] for i, l in enumerate(lines)])
+    o["look"] = dict(o["look"], **look)
+    path = tmp_path / "mid.json"
+    path.write_text(json.dumps(o))
+    open_project(editor, str(path))
+    tab(editor, "export")
+    _, data = download(editor, lambda: editor.click("#dlzip"))
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        cdg = z.read([n for n in z.namelist() if n.endswith(".cdg")][0])
+    end = 45 * 300
+    want, s = screen_at(cdg, 45), Screen()
+    for i, p in enumerate(packets(cdg[:end * 24])):
+        if not 20 * 300 <= i < 21 * 300:               # a second of data lost at 20 s
+            s.apply(p)
+    assert s.palette == want.palette
+    assert s.px == want.px
