@@ -89,6 +89,7 @@ header h1{font-size:22px;margin:0;line-height:1.05;display:flex;align-items:cent
 .card{background:var(--pan);border-radius:14px;padding:18px;display:grid;gap:10px}.card h3{margin:0;font-size:18px}
 .card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}.card li.bad::before{content:"! ";color:var(--warn);font-weight:700}.card li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
 .card>button,.card>.btn{justify-content:center} #pickdlg{border:1px solid var(--ln);border-radius:16px;padding:18px;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 30px 80px -20px #000a}#pickdlg::backdrop{background:#0009}
+#optdlg{border:1px solid var(--ln);border-radius:16px;padding:20px;background:var(--bg);color:var(--ink);width:min(480px,calc(100vw - 24px));box-shadow:0 30px 80px -20px #000a}#optdlg::backdrop{background:#0009}#optdlg h2{margin:0 0 8px;font-size:20px}#optdlg p{margin:0 0 10px}#optdlg .row{justify-content:flex-end;flex-wrap:wrap;margin-top:14px}#optmore:not([hidden]){display:contents}.vpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vpick button{padding:0;border-radius:8px;overflow:hidden;min-height:0;aspect-ratio:16/9;background:#000}.vpick img{width:100%;height:100%;object-fit:cover;display:block}#optdlg:has(.vpick){width:min(640px,calc(100vw - 24px))}
 .pkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.pkhead h2{margin:0;font-size:20px}#pksrcw{max-width:280px;margin:0 0 10px}
 .pkwrap{position:relative;line-height:0}#pkcv{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;cursor:crosshair;touch-action:none;background:#000}
 #pklens{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000,0 8px 24px #0009;pointer-events:none;image-rendering:pixelated}
@@ -134,6 +135,11 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
   <div class="sw16" id="pkbud"></div>
   <p class="help" id="pkhelp"></p>
 </dialog>
+<dialog id="optdlg" aria-labelledby="opth" aria-describedby="optb">
+  <h2 id="opth"></h2>
+  <div id="optb"></div>
+  <div class="row"><button type="button" id="optno">Cancel</button><span id="optmore" hidden></span><button type="button" class="pri" id="optyes"></button></div>
+</dialog>
 <dialog id="sdlg" aria-labelledby="sdlgh"></dialog>
 <div id="smore" role="menu" hidden></div>
 <section id="songspage" hidden>
@@ -141,12 +147,12 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
   <div class="spmain">
     <div class="sphead"><h2 id="sph">Songs</h2><button type="button" class="ibtn" id="drename" aria-label="Rename this disc" title="Rename this disc" hidden><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button><span class="mut" id="sphsub"></span><label class="ssearch" id="ssearchw" hidden><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input type="search" id="ssearch" placeholder="Search title or artist" aria-label="Search your songs"></label></div>
     <div id="discsum"></div>
-    <div class="empty" id="nosongs"><b>Add a song to start</b><p>Pick the song's audio file, or drop it anywhere on this page. Add several, or a whole album folder, to fill a disc.</p></div>
+    <div class="empty" id="nosongs"><b>Add a song to start</b><p>Pick the song's audio or video file, or drop it anywhere on this page. Pick a subtitle or .lrc file with it to bring the lyrics. Add several, or a whole album folder, to fill a disc.</p></div>
     <div class="empty" id="nodisc" hidden><b>This disc is empty</b><p>Add songs you've already set up, or add new ones.</p></div>
     <p class="mut" id="nomatch" hidden>No songs match.</p>
     <ol id="songs"></ol>
     <div class="row" id="discadd" hidden><button type="button" class="pri" id="addfrom"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add from your songs</button><label class="btn" for="addsongs">Add new songs</label></div>
-    <div class="row" id="libadd"><label class="btn pri" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><label class="btn" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><input id="song" type="file" accept="audio/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg"></div>
+    <div class="row" id="libadd"><label class="btn pri" for="addsongs">Add songs</label><input id="addsongs" type="file" multiple accept="audio/*,video/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.mp4,.m4v,.mov,.mkv,.webm,.srt,.vtt,.ass,.ssa,.zip,.lrc,.txt,.jpg,.jpeg,.png,.html,.htm,application/zip"><label class="btn" for="addfolder">Add album folder</label><input id="addfolder" type="file" webkitdirectory multiple><input id="song" type="file" accept="audio/*,video/*,.mp3,.flac,.wav,.aif,.aiff,.m4a,.ogg,.mp4,.m4v,.mov,.mkv,.webm"></div>
     <div class="row" id="samprow"><button type="button" class="lnk" id="trysample">Or look around with the sample song<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <p class="help" id="orderhelp" hidden>Track numbers are the order on the disc. Drag a song to change it. Take off disc only takes it off this disc: it stays in All songs.</p>
     <p class="help" id="libhelp" hidden>Change a song's lyrics, timing or look and every disc that uses it gets the change. For a different look on one disc, add the song again as a second copy.</p>
@@ -300,6 +306,7 @@ textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:1
 #next b{background:var(--hi);color:var(--hit);padding:1px 6px;border-radius:5px}
 #list{max-height:min(62vh,640px);overflow:auto;border:1px solid var(--ln);border-radius:10px;background:var(--bg)}
 .pg{border-bottom:1px solid var(--ln);padding:6px 0}
+.instr{display:flex;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--ln);font-size:13px;color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent)}.instr span:first-child{font-weight:600}
 .pgh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);padding:2px 12px}
 .pgh b{color:var(--ink)}
 .pgh .warn{color:var(--warn);font-weight:500}
@@ -329,9 +336,9 @@ textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:1
 .tk.cont{padding-left:1px;border-top-left-radius:0;border-bottom-left-radius:0}
 .tk.cur{outline:2px solid var(--acc);outline-offset:1px}
 .tk.sel{box-shadow:0 0 0 2px var(--ink)}
-.tk.lo{border-bottom:3px solid var(--bad)}.tk.mid{border-bottom:3px dotted var(--warn)}
-#confrow{font-size:14px;margin:6px 0}#confrow .x{min-height:32px;padding:0 10px;font-size:14px}#conftxt{display:flex;gap:12px;flex-wrap:wrap;margin-right:auto}.cf{padding-bottom:1px}.cf.lo{border-bottom:3px solid var(--bad)}.cf.mid{border-bottom:3px dotted var(--warn)}
-.bx.lo{box-shadow:inset 0 -4px 0 var(--bad)}.bx.mid{box-shadow:inset 0 -4px 0 var(--warn)}
+.tk.doubt{border-bottom:3px solid var(--bad)}
+#confrow{font-size:14px;margin:6px 0}#confrow .x{min-height:32px;padding:0 10px;font-size:14px}#conftxt{display:flex;gap:12px;flex-wrap:wrap;margin-right:auto}.cf{padding-bottom:1px;border-bottom:3px solid var(--bad)}
+.bx.doubt{box-shadow:inset 0 -4px 0 var(--bad)}
 .help{font-size:14px;color:var(--mut);margin:6px 0}
 .help p{margin:4px 0}
 .more{font-size:14px;color:var(--mut);margin:0 0 6px}.more>summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:44px;width:max-content;max-width:100%}.more>summary::marker,.more>summary::-webkit-details-marker{color:var(--acc)}.more>summary{display:list-item;line-height:44px}.more p{margin:2px 0 8px;max-width:68ch}
@@ -343,6 +350,9 @@ label.f input[type=text],label.f select{min-height:44px;border:1px solid var(--f
 .sw input{width:40px;height:32px;border:0;padding:0;background:none;cursor:pointer}
 .cols.list{grid-template-columns:minmax(0,1fr);gap:0;background:var(--bg);border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin:0 0 10px}
 .cols.list .sw{flex-direction:row-reverse;justify-content:space-between;min-height:48px;padding:6px 12px;font-size:15px;border:0;border-top:1px solid var(--ln);border-radius:0}.cols.list .sw:first-child{border-top:0}
+.sw .pat{margin:0 8px 0 auto;width:auto;min-height:36px}
+.sw .pcb{width:28px;height:28px;min-height:0;padding:0;border-radius:6px;border:2px solid var(--ln);margin-right:10px}
+.pcgrid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-top:1px solid var(--ln)}.pcgrid button{width:30px;height:30px;min-height:0;padding:0;border-radius:6px;border:2px solid var(--ln)}.pcgrid button[aria-pressed=true]{outline:3px solid var(--acc,#e46);outline-offset:1px}.pcgrid span{font-size:13px;margin-right:4px}
 .grid2.two{grid-template-columns:repeat(2,minmax(0,1fr))}.rl{display:flex;justify-content:space-between;gap:12px}.rl>span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
 .psel{display:grid;gap:4px;font-size:14px;color:var(--mut)}.pdd{position:relative}
 #presets{width:100%;justify-content:flex-start;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--fld);border-radius:10px;background:var(--bg);font-size:16px;font-weight:400;color:var(--ink)}#presets[aria-expanded=true]{border-color:var(--ink)}#presets[aria-expanded=true] .chev{transform:rotate(180deg)}
@@ -428,13 +438,13 @@ textarea.bcpaste{min-height:64px}
       <p>Split a long word with <b>/</b> (like <b>beau/ti/ful</b>) to time each syllable. The slash won't show on screen.</p>
       <p>Editing a line clears its timing. Lines you don't touch keep theirs.</p>
     </details>
-    <div class="row"><label class="btn" for="lrcin">Import .lrc file</label><input id="lrcin" type="file" accept=".lrc,.txt,text/plain"><button type="button" id="findbtn" aria-expanded="false" aria-controls="findpan">Find lyrics online</button><button type="button" id="undoimp" hidden>Undo import</button>
-      <span class="mut">Replaces your lyrics and timing.</span></div>
+    <div class="row"><label class="btn" for="lrcin">Import lyrics file</label><input id="lrcin" type="file" accept=".lrc,.txt,.srt,.vtt,.ass,.ssa,text/plain"><button type="button" id="findbtn" aria-expanded="false" aria-controls="findpan">Find lyrics online</button><button type="button" id="guessbtn" aria-haspopup="dialog">Guess from the song</button><label class="btn" for="vidin" id="vidlab">Read a lyric video</label><button type="button" id="vidstop" hidden>Stop reading</button><input id="vidin" type="file" multiple accept="video/*,.mp4,.m4v,.mov,.mkv,.webm,.srt,.vtt,.ass,.ssa"><button type="button" id="undoimp" hidden>Undo import</button>
+      <span class="mut">Replaces your lyrics and timing.</span><span class="mut" id="impst" role="status" aria-live="polite"></span></div>
     <div class="bstep" id="findpan" hidden>
       <b>Find lyrics online</b>
       <span class="mut">Searches <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, then <a href="https://lyrics.ovh" target="_blank" rel="noopener">lyrics.ovh</a>. Only the song details are sent.</span>
       <div class="grid2"><label class="f">Artist<input type="text" id="fl-ar" autocomplete="off"></label><label class="f">Song title<input type="text" id="fl-ti" autocomplete="off"></label><label class="f">Album (optional)<input type="text" id="fl-al" autocomplete="off"></label></div>
-      <div class="row"><button type="button" class="pri" id="fl-go">Search</button><button type="button" id="fl-x">Close</button><a class="btn" id="fl-web" target="_blank" rel="noopener">Search the web ↗</a><a class="btn" id="fl-gen" target="_blank" rel="noopener">Search Genius ↗</a><span class="mut" id="fl-st" role="status" aria-live="polite"></span></div>
+      <div class="row"><button type="button" class="pri" id="fl-go">Search</button><button type="button" id="fl-x">Close</button><a class="btn" id="fl-web" target="_blank" rel="noopener">Search the web ↗</a><a class="btn" id="fl-gen" target="_blank" rel="noopener">Search Genius ↗</a><button type="button" id="fl-guess" hidden>Guess from the song</button><span class="mut" id="fl-st" role="status" aria-live="polite"></span></div>
       <ol class="blist" id="fl-res"></ol>
       <div class="bstep" id="fl-clip" hidden><b>Lyrics on your clipboard</b><span class="mut" id="fl-clipprev"></span>
         <div class="row"><button type="button" class="pri" id="fl-clipuse">Use copied lyrics</button><button type="button" id="fl-clipno">Not these</button></div></div>
@@ -460,6 +470,7 @@ textarea.bcpaste{min-height:64px}
     <div class="help" id="modehelp"></div>
     <div id="next"></div>
     <div class="row" id="confrow" hidden><span id="conftxt"></span><button type="button" class="x" id="confnext">Show next</button><button type="button" class="x" id="confok" hidden>Looks right</button><button type="button" class="x" id="confclr">Clear marks</button></div>
+    <div class="row" id="listbar"><button type="button" class="x" id="jumpnow">Jump to playing line</button><label class="chk"><input type="checkbox" id="follow"> Follow playback</label></div>
     <div id="list"></div>
     <div class="row tstat"><span class="mut" id="tstat"></span><button type="button" class="x" id="clear">Clear all timing</button></div>
     <label class="f">Move every tap earlier by: <span id="offv"></span>
@@ -476,7 +487,8 @@ textarea.bcpaste{min-height:64px}
         <label class="f">Font<select id="font"></select></label>
         <label class="f">Outline<select id="outline"><option value="0">None</option><option value="1">Thin</option><option value="2">Thick</option></select></label>
       </div>
-      <label class="chk"><input type="checkbox" class="tg" role="switch" id="bold"> Bold</label>
+      <div class="row"><label class="chk"><input type="checkbox" class="tg" role="switch" id="bold"> Bold</label><label class="chk"><input type="checkbox" class="tg" role="switch" id="italic"> Italic</label><label class="chk"><input type="checkbox" class="tg" role="switch" id="under"> Underline</label></div>
+      <label class="chk" id="slantw" hidden><input type="checkbox" class="tg" role="switch" id="slant"> Italic English in Japanese, Chinese or Korean lines</label>
       <label class="f fr"><span class="rl"><span>Largest text size</span><span id="sizev"></span></span><input class="r" type="range" id="size" min="12" max="22" step="1"></label>
       <p class="help">Long lines shrink to fit the screen.</p>
       <p class="help note ov" id="ov-size" hidden></p>
@@ -496,7 +508,7 @@ textarea.bcpaste{min-height:64px}
       <h3>Background</h3>
       <div class="cols list" id="bgcolrow"><label class="sw"><input type="color" id="c-bg"> Background color</label></div>
       <div class="bgimg" id="bgimg"><div class="th" id="th-bg" hidden>No background image</div>
-        <div class="bgside"><div class="row"><label class="btn" for="f-bg" id="bgpick">Use an image instead</label><input id="f-bg" type="file" accept="image/*"><button type="button" id="x-bg" hidden>Use a color instead</button></div>
+        <div class="bgside"><div class="row"><label class="btn" for="f-bg" id="bgpick">Use an image instead</label><input id="f-bg" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.mkv,.webm"><button type="button" id="x-bg" hidden>Use a color instead</button></div>
         <p class="help" id="bghelp"></p></div></div>
       <p class="help note ov" id="ov-bg" hidden></p>
       <div id="imgset" class="setcard" hidden>
@@ -531,12 +543,12 @@ textarea.bcpaste{min-height:64px}
     </div></details>
     <details class="grp" id="g-duet"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17" cy="9" r="2.500"/><path d="M16 14.200c2.900.300 5 2.700 5 5.800"/></svg></span><h2 class="gt">Second singer</h2><span class="gs" id="gs-duet"></span></summary><div class="gb">
       <div class="cols list">
-        <label class="sw"><input type="color" id="c-sung2"> Singer 2 sung</label>
-        <label class="sw"><input type="color" id="c-sungb"> Both singers sung</label>
+        <label class="sw"><input type="color" id="c-sung2"><button type="button" class="pcb" id="pc-sung2" data-pc="sung2" aria-label="Singer 2 pattern color" aria-expanded="false" hidden></button><select class="pat" id="p-sung2" aria-label="Singer 2 fill"><option value="">Solid</option><option value="stripes">Stripes</option><option value="diag">Diagonal</option><option value="checks">Checks</option></select> Singer 2 sung</label><div class="pcgrid" id="pg-sung2" hidden></div>
+        <label class="sw"><input type="color" id="c-sungb"><button type="button" class="pcb" id="pc-sungb" data-pc="sungb" aria-label="Both singers pattern color" aria-expanded="false" hidden></button><select class="pat" id="p-sungb" aria-label="Both singers fill"><option value="">Solid</option><option value="stripes">Stripes</option><option value="diag">Diagonal</option><option value="checks">Checks</option></select> Both singers sung</label><div class="pcgrid" id="pg-sungb" hidden></div>
       </div>
       <p class="help">Choose who sings each line with its <b>1</b> / <b>2</b> / <b>1+2</b> button in the Timing tab.</p>
       <details class="more"><summary>More about duets</summary>
-        <p>Each singer's words light up in their own color.</p>
+        <p>Each singer's words light up in their own color. A fill pattern (stripes, diagonal, checks) tells them apart in black and white too.</p>
         <p>These colors use a slot in the color budget only when a line uses them.</p>
       </details>
     </div></details>
@@ -553,8 +565,12 @@ textarea.bcpaste{min-height:64px}
       <p class="help">Lyrics glide up line by line instead of changing screens.</p>
       <label class="f" id="dep-scroll">Scroll text size: <span id="ssizev"></span>
         <input class="r" type="range" id="ssize" min="16" max="34" step="2"></label>
+      <label class="f">Lines per screen<select id="nlines" class="sel"><option value="5">Up to 5</option><option value="4">Up to 4</option><option value="3">Up to 3</option><option value="2">Up to 2</option><option value="6">6, in close pairs</option></select></label>
+      <p class="help">Even numbers keep paired lines (like Japanese over romaji) together.</p>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="roll"> Replace sung lines</label>
-      <p class="help">Each sung line is swapped for the next screen's line.</p>
+      <p class="help">Each sung line is swapped for the next screen's line. Paired lines are swapped together.</p>
+      <label class="f" id="dep-roll">Start replacing: <span id="rollwv"></span>
+        <input class="r" type="range" id="rollwait" min="0" max="100" step="10"></label>
       <p class="help note ov" id="ov-roll" hidden></p>
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="instant"> Instant screens</label>
       <p class="help">Screens appear all at once instead of drawing in. A screen can have 4 colors in all, so pictures need the two-color switch that appears below.</p>
@@ -571,13 +587,14 @@ textarea.bcpaste{min-height:64px}
             <label class="sw"><input type="color" id="ip-sung"> Sung</label>
           </div>
           <div class="row"><button type="button" id="ip-pick">Pick picture colors from the image</button><button type="button" id="ip-auto">Let the app pick</button></div>
-          <p class="help note" id="ip-warn" hidden>The outline is a fifth color, so picture screens still draw in. <button type="button" class="lnk" id="ip-noout">Turn the outline off</button></p>
+          <label class="f" id="ip-outw">Outline<select id="ip-out" class="sel"><option value="">Its own color (a fifth color)</option><option value="a">Picture color 1</option><option value="b">Picture color 2</option><option value="off">None</option></select></label>
+          <p class="help note" id="ip-warn" hidden>The outline's own color is a fifth color, so picture screens still draw in. Use a picture color for it, or none.</p>
           <p class="help">Every picture in the song is redrawn with the two picture colors. The title screen uses the Title color where lyrics screens use Sung, and countdown dots take the Lyrics color.</p>
         </div>
       </div>
       <details class="more"><summary>More about these options</summary>
         <p>Smooth scroll needs a plain background, so screen images, instrumental screens and the end screen are left out.</p>
-        <p>Instant screens works on screens with up to 4 colors in all, because each pixel has to hold two screens at once. The lyrics, sung and outline colors count, so a picture only fits if it has two tones and the outline is off. Other screens draw in as usual.</p>
+        <p>Instant screens works on screens with up to 4 colors in all, because each pixel has to hold two screens at once. The lyrics, sung and outline colors count, so a picture only fits if it has two tones and the outline uses one of them or is off. Other screens draw in as usual.</p>
         <p>Replace sung lines works with any colors and images, when the next screen has the same number of lines.</p></details>
     </div></details>
     <button type="button" class="grow" id="lk-inst"><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></span><span class="gt">Instrumental breaks</span><span class="gs" id="gs-inst"></span></button>
@@ -618,7 +635,7 @@ textarea.bcpaste{min-height:64px}
           <label class="chk"><input type="checkbox" class="tg" role="switch" id="ttext"> Show the song title and artist on it</label>
           <div class="imgs one">
         <div><div class="th" id="th-title">No title image (uses the background)</div>
-          <div class="row"><label class="btn" for="f-title">Title screen image</label><input id="f-title" type="file" accept="image/*"><button type="button" id="x-title" hidden>Remove</button></div></div>
+          <div class="row"><label class="btn" for="f-title">Title screen image</label><input id="f-title" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.mkv,.webm"><button type="button" id="x-title" hidden>Remove</button></div></div>
           </div>
           <p class="help">Can be an animated GIF. With no image, it uses the background.</p>
           <div class="imgown" data-own="title" hidden>
@@ -652,7 +669,7 @@ textarea.bcpaste{min-height:64px}
           <label class="f">Message (after the last line)<input type="text" id="end-text" autocomplete="off" placeholder="For example: Thanks for singing!"></label>
           <div class="imgs one">
         <div><div class="th" id="th-end">No end image (uses the background)</div>
-          <div class="row"><label class="btn" for="f-end">End screen image</label><input id="f-end" type="file" accept="image/*"><button type="button" id="x-end" hidden>Remove</button></div></div>
+          <div class="row"><label class="btn" for="f-end">End screen image</label><input id="f-end" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.mkv,.webm"><button type="button" id="x-end" hidden>Remove</button></div></div>
           </div>
           <p class="help">Can be an animated GIF. With no message or image, the song ends on the plain background.</p>
           <div class="imgown" data-own="end" hidden>
@@ -1506,8 +1523,16 @@ const W=300,H=216,TW=288,LH=24,STEP=3,PPS=300;
 const lbox=()=>S.look.boxOn&&S.look.box?S.look.box:{c0:1,c1:48,r0:1,r1:16};
 const fullBox=()=>{const b=lbox();return b.c0===1&&b.c1===48&&b.r0===1&&b.r1===16};
 // Lines per screen: 5 normally; fewer if the lyrics area is short (each line is 2 rows plus a 1-row gap).
-const maxLines=()=>{const b=lbox(),rows=b.r1-b.r0+1;return fullBox()?5:Math.max(1,Math.min(5,Math.floor((rows+1)/3)))};
+// Lines per screen: up to 5 (each line is 2 tile rows with a row between), or 6 as three close pairs
+// (no row inside a pair), which fits the same 14 rows. Look > Lines per screen chooses; the area can lower it.
+const maxLines=()=>{const b=lbox(),rows=b.r1-b.r0+1,want=+S.look.lines||5,fit=fullBox()?5:Math.max(1,Math.min(5,Math.floor((rows+1)/3)));
+  return want===6?(fullBox()||rows>=14?6:Math.min(4,fit)):Math.min(want,fit)};
+const span=n=>n===6?14:3*n-1;
+// The tile row of line k on a screen of n lines that starts at row r0.
+const lineRow=(r0,k,n)=>n===6?r0+5*Math.floor(k/2)+2*(k%2):r0+3*k;
 const BG=0,OUT=1,TXT=2,SUNG=3,TTL=4;
+// The outline's color slot: its own, or with two-color pictures one of the picture colors, so instant screens keep to 4 colors.
+const outIdx=()=>{const v=S.look.ipOut;if(!v||!ipOn()||!IMG.pal.length)return OUT;return slots().base+(v==='b'&&IMG.pal.length>1?1:0)};
 const FONTS=['Arial Black','Arial','Helvetica Neue','Verdana','Trebuchet MS','Futura','Avenir Next','Georgia','Courier New','Marker Felt','Chalkboard SE','Comic Sans MS'];
 const PRESETS={'Classic blue':{bg:'#0000aa',text:'#ffffff',sung:'#ffdd00',out:'#000000',title:'#66ddff'},'Black & gold':{bg:'#000000',text:'#ffffff',sung:'#ffaa00',out:'#444444',title:'#ffcc44'},'Deep red':{bg:'#440011',text:'#ffeeee',sung:'#ff5588',out:'#000000',title:'#ffaacc'},'Green room':{bg:'#003322',text:'#ffffff',sung:'#66ff99',out:'#000000',title:'#aaffdd'},'Black & white TV':{bg:'#000000',text:'#ffffff',sung:'#ff6600',out:'#000000',title:'#ffcc00'}};
 const SAMPLE=`Twin/kle, twin/kle, lit/tle star,
@@ -1521,7 +1546,7 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',img:{bg:null,title:null,end:null}};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',img:{bg:null,title:null,end:null}};
 // The look every new song starts with. A song's saved look is laid over this, never over another song's.
 const LOOK0=(()=>{const j=JSON.stringify(S.look);return()=>JSON.parse(j)})();
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],slot:new Map(),shared:[],locked:new Set(),cover:new Map(),moved:new Map(),base:5,key:''};
@@ -1545,7 +1570,8 @@ function build(text){
   for(const r of text.replace(/\r/g,'').split('\n')){const s=r.trim();if(s)cur.push(s);else if(cur.length){blocks.push(cur);cur=[]}}
   if(cur.length)blocks.push(cur);
   const lines=[],pages=[];
-  const MAXL=maxLines();for(const b of blocks){const n=Math.ceil(b.length/MAXL),per=Math.ceil(b.length/n);
+  // With an even number per screen, long verses split into even screens, so paired lines stay together.
+  const MAXL=maxLines();for(const b of blocks){const n=Math.ceil(b.length/MAXL);let per=Math.ceil(b.length/n);if(MAXL%2===0&&per%2)per=Math.min(MAXL,per+1);
     for(let i=0;i<b.length;i+=per){const pg=[];
       for(const raw of b.slice(i,i+per)){const ln=mkLine(raw);if(!ln.toks.length)continue;ln.page=pages.length;pg.push(lines.length);lines.push(ln)}
       if(pg.length)pages.push(pg)}}
@@ -1562,13 +1588,15 @@ function setLyrics(text,keep){
   else if(S.cur.k>=lines[S.cur.l].toks.length)S.cur.k=0;
   S.sel=null;changed();
 }
-// How sure auto-timing was about a word, 0 to 1. It only counts while the word still has the time
-// auto-timing gave it, so tapping, nudging or dragging a word clears its mark (and Undo brings it back).
-const CLO=.25,CMID=.6;
-const confOf=k=>k.c&&k.t!=null&&k.c.t===k.t?k.c.v:null;
-const confLv=k=>{const v=confOf(k);return v==null?'':v<CLO?'lo':v<CMID?'mid':''};
-const confTip={lo:'Auto-timed, and probably off: double-check it',mid:'Auto-timed: worth a look'};
-function flagged(){const out=[];S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{const v=confLv(k);if(v)out.push({l:i,k:j,v})}));return out}
+// Words auto-timing marked as doubtful (see AT.doubt). A mark only counts while the word still has
+// the time auto-timing gave it, so tapping, nudging or dragging a word clears it (Undo brings it back).
+const doubtful=k=>!!(k.c&&k.t!=null&&k.c.t===k.t);
+const DOUBT_TIP='Auto-timed, and may be off: check it';
+function flagged(){const out=[];S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{if(doubtful(k))out.push({l:i,k:j})}));return out}
+// After auto-timing: mark the doubtful words among the ones it just timed (done: per token, true
+// where it set the time), and clear older marks on those. ev and must: see AT.doubt.
+function markDoubt(done,ev,must){const sc=AT.doubt(S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,sp:k.sp,t:k.t}))})),ev,must);
+  S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{if(done[i][j])k.c=sc[i][j]?{t:k.t}:null}))}
 const times=()=>S.lines.map(l=>l.toks.map(k=>k.t)), shows=()=>S.lines.map(l=>l.show), ends=()=>S.lines.map(l=>l.end);
 function applyTimes(t,sh,en){S.lines.forEach((l,i)=>{if(t&&t[i]&&t[i].length===l.toks.length)l.toks.forEach((k,x)=>k.t=t[i][x]);if(sh)l.show=sh[i]??null;if(en)l.end=Number.isFinite(en[i])?en[i]:null})}
 
@@ -1596,20 +1624,35 @@ function dilate(f,r){if(!r)return f;const o=new Uint8Array(f.length);
     for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(r>1&&Math.abs(dx)===r&&Math.abs(dy)===r)continue;
       const yy=y+dy,xx=x+dx;if(yy>=0&&yy<LH&&xx>=0&&xx<TW)o[yy*TW+xx]=1}
   return o}
+// Italic, bold and underline (Look). In lines with Japanese, Chinese or Korean, English words are set in
+// italics (or upright, when the whole song is italic) unless that's turned off.
+const CJK=/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af\uff66-\uff9f]/;
+function textRuns(text){const lk=S.look,it=!!lk.italic;
+  if(lk.slant===false||!CJK.test(text))return [{s:0,e:text.length,it}];
+  const out=[],re=/[A-Za-z][A-Za-z'’-]*(?:[ ,.!?]+[A-Za-z][A-Za-z'’-]*)*/g;let p=0,m;
+  while((m=re.exec(text))){if(m.index>p)out.push({s:p,e:m.index,it});out.push({s:m.index,e:m.index+m[0].length,it:!it});p=m.index+m[0].length}
+  if(p<text.length)out.push({s:p,e:text.length,it});return out}
+const fontFor=(sz,it)=>`${it?'italic ':''}${S.look.bold?'bold ':''}${sz}px ${fam()}`;
+// Where each character starts, measured run by run.
+function runPos(ctx,text,runs,sz){const pos=[0];let x=0;
+  for(const r of runs){ctx.font=fontFor(sz,r.it);for(let i=r.s+1;i<=r.e;i++)pos[i]=x+ctx.measureText(text.slice(r.s,i)).width;x=pos[r.e]??x}
+  pos.length=text.length+1;for(let i=1;i<pos.length;i++)if(pos[i]==null)pos[i]=pos[i-1];return pos}
+function drawRuns(ctx,text,runs,sz,x0,y,pos){for(const r of runs){ctx.font=fontFor(sz,r.it);ctx.fillText(text.slice(r.s,r.e),x0+pos[r.s],y)}
+  if(S.look.under&&text.trim())ctx.fillRect(Math.round(x0),Math.round(y+Math.max(2,sz*.12)),Math.round(pos[text.length]),Math.max(1,Math.round(sz/14)))}
+const styleKey=()=>[S.look.italic?1:0,S.look.under?1:0,S.look.slant===false?0:1].join('');
 function raster(text){
   const bx=lbox(),bw=(bx.c1-bx.c0+1)*6,bl=(bx.c0-1)*6;
-  const lk=S.look,key=[text,lk.font,lk.size,lk.bold,lk.outline,bl,bw].join('\u0001');let r=rcache.get(key);if(r)return r;
-  const ol=+lk.outline,maxW=bw-2*ol-2,maxH=LH-2*ol;let sz=lk.size,m,ref;
-  for(;;sz--){rx.font=`${lk.bold?'bold ':''}${sz}px ${fam()}`;m=rx.measureText(text);ref=rx.measureText('Hgjpy|');
+  const lk=S.look,key=[text,lk.font,lk.size,lk.bold,lk.outline,bl,bw,styleKey()].join('\u0001');let r=rcache.get(key);if(r)return r;
+  const ol=+lk.outline,maxW=bw-2*ol-2,maxH=LH-2*ol,runs=textRuns(text);let sz=lk.size,m,ref,pos;
+  for(;;sz--){pos=runPos(rx,text,runs,sz);m={width:pos[text.length]};rx.font=fontFor(sz,false);ref=rx.measureText('Hgjpy|');
     const hh=Math.ceil(ref.actualBoundingBoxAscent+ref.actualBoundingBoxDescent);
     if((m.width<=maxW&&hh<=maxH)||sz<=9)break}
   const asc=ref.actualBoundingBoxAscent,hh=asc+ref.actualBoundingBoxDescent;
   const x0=Math.round(bl+(bw-m.width)/2),y=Math.round((LH-hh)/2+asc);
-  rx.clearRect(0,0,TW,LH);rx.fillStyle='#fff';rx.fillText(text,x0,y);
+  rx.clearRect(0,0,TW,LH);rx.fillStyle='#fff';drawRuns(rx,text,runs,sz,x0,y,pos);
   const d=rx.getImageData(0,0,TW,LH).data,fill=new Uint8Array(TW*LH);
   for(let i=0;i<fill.length;i++)fill[i]=d[i*4+3]>110?1:0;
-  const pos=[];for(let i=0;i<=text.length;i++)pos.push(x0+rx.measureText(text.slice(0,i)).width);
-  r={fill,ou:dilate(fill,ol),pos,over:m.width>maxW,size:sz};
+  r={fill,ou:dilate(fill,ol),pos:pos.map(p=>x0+p),over:m.width>maxW,size:sz};
   if(rcache.size>3000)rcache.clear();rcache.set(key,r);return r;
 }
 function interp(a,x){if(x<=a[0][0])return a[0][1];
@@ -1667,13 +1710,22 @@ function computeTL(){
   if(segs[0].s>0)segs.unshift({kind:'blank',s:0,e:segs[0].s});
   return {info,P,shown,title,segs,end};
 }
-const rowStart=n=>{const b=lbox();if(fullBox())return 2+Math.floor((14-(3*n-1))/2);return b.r0+Math.max(0,Math.floor((b.r1-b.r0+1-(3*n-1))/2))};
+const rowStart=n=>{const b=lbox();if(fullBox())return 2+Math.floor((14-span(n))/2);return b.r0+Math.max(0,Math.floor((b.r1-b.r0+1-span(n))/2))};
 
 /* ---------- palette ---------- */
 const q4=h=>[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)/17));
 // Slots 0-4 are fixed (background, outline, lyrics, sung, title). A second singer and "both"
 // get their own sung color only when some line uses them; images get whatever is left.
 function slots(){const u=new Set(S.lines.map(l=>l.singer||1)),o={};let i=5;if(u.has(2))o.S2=i++;if(u.has(3))o.SB=i++;o.base=i;return o}
+// Fill patterns for a second singer's sung words, so they read apart without color (black and white, colorblind).
+// x and y are pixels in the line; the rest of each word stays its unsung color.
+const PATS={stripes:(x,y)=>y%3<2,diag:(x,y)=>(x+y)%4<2,checks:(x,y)=>((x>>1)+(y>>1))%2<1};
+const patOf=l=>PATS[l.singer===2?S.look.pat2:l.singer===3?S.look.patb:'']||null;
+// The pattern's other color: the unsung lyrics color unless one of the song's colors is picked.
+const PCK={bg:()=>BG,out:()=>OUT,sung:()=>SUNG,title:()=>TTL,sung2:()=>slots().S2,sungb:()=>slots().SB};
+function pcOf(l){const k=l.singer===2?S.look.pat2c:l.singer===3?S.look.patbc:'';if(!k||!patOf(l))return TXT;
+  if(PCK[k])return PCK[k]()??TXT;const m=/^i(\d+)$/.exec(k);if(m){const i=slots().base+ +m[1];return +m[1]<IMG.pal.length?i:TXT}return TXT}
+function patBits(b,f,tr,c,inv){if(!f||!b)return inv?null:b;const o=b.map((v,y)=>{let m=0;for(let x=0;x<6;x++)m=(m<<1)|(!f(c*6+x,tr*12+y)===!!inv?1:0);return v&m});return o.some(v=>v)?o:null}
 const sungIdx=l=>{const s=slots();return l.singer===2?s.S2:l.singer===3?s.SB:SUNG};
 const colorsFor=pi=>{const o=pi!=null&&pi>=0?S.lines[S.pages[pi]?.[0]]?.colors:null;return o?{...S.look,...o}:S.look};
 function palette(pi){const k=colorsFor(pi),sl=slots(),p=Array(16).fill(q4(k.bg));
@@ -1997,7 +2049,7 @@ function repairPk(st,row,col,vm){const px=[],g=new Map();
 // picture with no outline fits. Code 0 is the color in the border, so the border shows it too.
 function flatMap(g,buf){if(!S.look.instant)return null;const pic=segBase(g);if(pic&&S.look.roll)return null;
   const used=new Set(buf);
-  if(g.kind==='page')for(const i of g.p.lines)if(getTL().info[i])used.add(sungIdx(S.lines[i]));
+  if(g.kind==='page')for(const i of g.p.lines)if(getTL().info[i]){used.add(sungIdx(S.lines[i]));used.add(pcOf(S.lines[i]))}
   if(g.kind==='inst'&&S.look.instStyle==='bar')used.add(SUNG);
   if(g.kind==='page'&&g.p.dots)used.add(ipOn()?TXT:TTL);
   const z=pic?buf[0]:BG;used.delete(z);if(used.size>3)return null;
@@ -2021,13 +2073,13 @@ function renderImgUI(){
   $('#icv').textContent=icvText();$('#icol-free').innerHTML=`<option value="${16-slots().base}"></option>`;$('#idv').textContent=S.look.imgDark+'%';if($('#budget'))renderBudget()}
 
 /* ---------- preview from the timeline ---------- */
-function paint(buf,rs,row,col,inf,t,sung=SUNG){paintAt(buf,rs,row*12,col,inf,t,sung)}
+function paint(buf,rs,row,col,inf,t,sung=SUNG,pf=null,pc=col){paintAt(buf,rs,row*12,col,inf,t,sung,pf,pc)}
 // Draws a line with its top at pixel row y0, clipped to the visible area (smooth scroll moves lines a pixel at a time).
-function paintAt(buf,rs,y0,col,inf,t,sung=SUNG){
-  const ol=S.look.outline>0;let sx=-1;
+function paintAt(buf,rs,y0,col,inf,t,sung=SUNG,pf=null,pc=col){
+  const ol=S.look.outline>0,OC=outIdx();let sx=-1;
   if(inf&&inf.xs>=0){let k=0;while(k<inf.strips.length&&inf.strips[k]<=t)k++;sx=inf.xs+k*STEP}
   for(let y=0;y<(rs.h||LH);y++){if(y0+y<IY||y0+y>=H-IY)continue;const o=(y0+y)*W+6,ro=y*TW;
-    for(let x=0;x<TW;x++){if(rs.fill[ro+x])buf[o+x]=(inf&&x>=inf.xs&&x<sx)?sung:col;else if(ol&&rs.ou[ro+x])buf[o+x]=OUT}}}
+    for(let x=0;x<TW;x++){if(rs.fill[ro+x])buf[o+x]=inf&&x>=inf.xs&&x<sx?(!pf||pf(x,y)?sung:pc):col;else if(ol&&rs.ou[ro+x])buf[o+x]=OC}}}
 const setBase=(buf,q)=>q?buf.set(q):buf.fill(BG);
 // The song is a run of segments: title, lyric screens, instrumental breaks and the end screen.
 // The preview and the encoder both draw from these, so they always agree.
@@ -2070,22 +2122,30 @@ function rollNext(g){if(g._roll!==undefined)return g._roll;g._roll=null;
   if(!n||n.kind!=='page'||n.s>g.e+.01||n.p.lines.length!==g.p.lines.length||segBase(n)!==segBase(g))return null;
   if(palette(g.p.pi).join()!==palette(n.p.pi).join())return null;
   // Plain 4-color screens already appear whole when Instant screens is on.
-  const cs=p=>new Set([...(S.look.outline>0?[OUT]:[]),TXT,...p.lines.map(i=>sungIdx(S.lines[i]))]).size;
+  const cs=p=>new Set([...(S.look.outline>0?[outIdx()]:[]),TXT,...p.lines.flatMap(i=>[sungIdx(S.lines[i]),pcOf(S.lines[i])])]).size;
   if(S.look.instant&&!segBase(g)&&!segBase(n)&&cs(g.p)<=3&&cs(n.p)<=3)return null;
   return g._roll=n}
 // Times at which each line of a rolling screen is swapped (null: not swapped before the screen ends).
-const rollAt=(g,k)=>{const inf=getTL().info[g.p.lines[k]];if(!inf)return null;const t=inf.e+.05;return t<g.e-.05?t:null};
+// Paired lines (two lines of an even screen that start together, like Japanese over romaji) swap together,
+// once both are sung. Start replacing moves the swap from right away to just before the next screen is due.
+// A sung line (or pair) is cleared away first; its replacement is drawn then (right away) or later.
+const rollWord=v=>v<=0?'right away':v>=100?'as late as possible':v<50?'soon':v>50?'late':'halfway';
+const rollW=()=>Math.min(100,Math.max(0,+(S.look.rollWait??50)||0))/100;
+const rollOut=(g,k)=>{const T=getTL(),L=g.p.lines,inf=T.info[L[k]];if(!inf)return null;let e=inf.e;
+  if(L.length%2===0){const o=T.info[L[k^1]];if(o&&Math.abs(o.s-inf.s)<1)e=Math.max(e,o.e)}
+  e+=.05;return e<g.e-.05?e:null};
+const rollAt=(g,k)=>{const e=rollOut(g,k);if(e==null)return null;const t=e+Math.max(0,g.e-1.2-e)*rollW();return t<g.e-.05?t:null};
 function drawSeg(g,t,buf,wipe){
   if(g.kind==='title'||g.kind==='end'){const A=animPlan(g);
     if(A){let i=0;for(const f of A.plan){if(f.t<=t)i=f.i;else break}buf.set(A.bufs[i]);return}}
   setBase(buf,segBase(g));
   if(g.kind!=='page'){overlay(g,buf);if(g.kind==='inst'&&S.look.instStyle==='bar')drawBar(buf,barFill(g,t));return}
   const T=getTL(),p=g.p,r0=rowStart(p.lines.length);
-  p.lines.forEach((i,k)=>{const inf=T.info[i];paint(buf,inf?inf.rs:raster(S.lines[i].text),r0+3*k,TXT,wipe?inf:null,t,sungIdx(S.lines[i]))});
+  p.lines.forEach((i,k)=>{const inf=T.info[i];paint(buf,inf?inf.rs:raster(S.lines[i].text),lineRow(r0,k,p.lines.length),TXT,wipe?inf:null,t,sungIdx(S.lines[i]),patOf(S.lines[i]),pcOf(S.lines[i]))});
   const nx=rollNext(g);
-  if(nx){const base=segBase(g);p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null||t<at)return;const row=r0+3*k,a=row*12*W,b=(row+2)*12*W;
-    if(base)buf.set(base.subarray(a,b),a);else buf.fill(BG,a,b);
-    const j=nx.p.lines[k],inf=T.info[j];paint(buf,inf?inf.rs:raster(S.lines[j].text),row,TXT,wipe?inf:null,t,sungIdx(S.lines[j]))})}
+  if(nx){const base=segBase(g);p.lines.forEach((i,k)=>{const out=rollOut(g,k);if(out==null||t<out)return;const row=lineRow(r0,k,p.lines.length),a=row*12*W,b=(row+2)*12*W;
+    if(base)buf.set(base.subarray(a,b),a);else buf.fill(BG,a,b);const at=rollAt(g,k);if(at==null||t<at)return;
+    const j=nx.p.lines[k],inf=T.info[j];paint(buf,inf?inf.rs:raster(S.lines[j].text),row,TXT,wipe?inf:null,t,sungIdx(S.lines[j]),patOf(S.lines[j]),pcOf(S.lines[j]))})}
   if(p.dots)drawDots(buf,dotsLeft(g,t),dotRow(g))}
 let scenePi=null;
 function scene(t,buf){
@@ -2100,15 +2160,14 @@ function scene(t,buf){
 const SC_F=7;
 const scrollOn=()=>!!S.look.scroll&&getTL().info.some(Boolean);
 const src=document.createElement('canvas');src.width=TW;src.height=36;const srx=src.getContext('2d',{willReadFrequently:true});
-function sraster(text,size,h){const ol=+S.look.outline,maxW=TW-2*ol-2,maxH=h-2*ol;let sz=size,m,ref;
-  for(;;sz--){srx.font=`${S.look.bold?'bold ':''}${sz}px ${fam()}`;m=srx.measureText(text);ref=srx.measureText('Hgjpy|');
+function sraster(text,size,h){const ol=+S.look.outline,maxW=TW-2*ol-2,maxH=h-2*ol,runs=textRuns(text);let sz=size,m,ref,pos;
+  for(;;sz--){pos=runPos(srx,text,runs,sz);m={width:pos[text.length]};srx.font=fontFor(sz,false);ref=srx.measureText('Hgjpy|');
     if((m.width<=maxW&&ref.actualBoundingBoxAscent+ref.actualBoundingBoxDescent<=maxH)||sz<=9)break}
   const asc=ref.actualBoundingBoxAscent,hh=asc+ref.actualBoundingBoxDescent,x0=Math.round((TW-m.width)/2),y=Math.round((h-hh)/2+asc);
-  srx.clearRect(0,0,TW,36);srx.fillStyle='#fff';srx.fillText(text,x0,y);
+  srx.clearRect(0,0,TW,36);srx.fillStyle='#fff';drawRuns(srx,text,runs,sz,x0,y,pos);
   const d=srx.getImageData(0,0,TW,h).data,fill=new Uint8Array(TW*h);for(let i=0;i<fill.length;i++)fill[i]=d[i*4+3]>110?1:0;
   const ou=new Uint8Array(fill.length);if(ol)for(let yy=0;yy<h;yy++)for(let xx=0;xx<TW;xx++)if(fill[yy*TW+xx])for(let dy=-ol;dy<=ol;dy++)for(let dx=-ol;dx<=ol;dx++){if(ol>1&&Math.abs(dx)===ol&&Math.abs(dy)===ol)continue;const a=yy+dy,b=xx+dx;if(a>=0&&a<h&&b>=0&&b<TW)ou[a*TW+b]=1}
-  const pos=[];for(let i=0;i<=text.length;i++)pos.push(x0+srx.measureText(text.slice(0,i)).width);
-  return {fill,ou,pos,h}}
+  return {fill,ou,pos:pos.map(p=>x0+p),h}}
 function scrollPlan(){const T=getTL();if(T._sc)return T._sc;
   const size=S.look.scrollSize||28,R=size>22?3:2,pitch=(R+1)*12,ls=[],st=[],ln={};
   S.lines.forEach((l,i)=>{const f=T.info[i];if(!f)return;ls.push(i);st.push(Math.max(f.s,st.length?st[st.length-1]+.05:0));
@@ -2122,7 +2181,7 @@ function scrollPos(sc,t){const st=sc.st,P0=sc.pitch;if(!st.length||t<=st[0])retu
   for(let k=1;k<st.length;k++)if(t<st[k]){const D=Math.min(1,.6*(st[k]-st[k-1])),a=st[k]-D;return t<=a?P0*(k-1):Math.round(P0*(k-1)+P0*(t-a)/D)}
   const P=P0*(st.length-1),u=Math.min(1,Math.max(0,(t-sc.ee)/1.5));return P+Math.round(u*(SC_F*12+sc.R*12))}
 function drawScroll(t,buf){buf.fill(BG);const sc=scrollPlan(),P=scrollPos(sc,t);
-  sc.ls.forEach((i,k)=>{const y0=(k*(sc.R+1)+SC_F)*12-P;if(y0+sc.R*12<=IY||y0>=H-IY)return;const L=sc.ln[i];paintAt(buf,L.rs,y0,TXT,L,t,sungIdx(S.lines[i]))})}
+  sc.ls.forEach((i,k)=>{const y0=(k*(sc.R+1)+SC_F)*12-P;if(y0+sc.R*12<=IY||y0>=H-IY)return;const L=sc.ln[i];paintAt(buf,L.rs,y0,TXT,L,t,sungIdx(S.lines[i]),patOf(S.lines[i]),pcOf(S.lines[i]))})}
 
 /* ---------- CD+G encoder ---------- */
 function pk(ins,d){const p=new Uint8Array(24);p[0]=9;p[1]=ins&63;for(let i=0;i<d.length&&i<16;i++)p[4+i]=d[i]&63;return p}
@@ -2191,7 +2250,7 @@ function encode(){
     const dl=r+1<T.segs.length?T.segs[r+1].s-1/PPS:Infinity;
     drawSeg(g,g.s,tg,false);
     const rk={},r0=g.kind==='page'?rowStart(g.p.lines.length):0;
-    if(g.kind==='page')g.p.lines.forEach((i,j)=>{rk[r0+3*j]=rk[r0+3*j+1]=i});
+    if(g.kind==='page')g.p.lines.forEach((i,j)=>{const rw=lineRow(r0,j,g.p.lines.length);rk[rw]=rk[rw+1]=i});
     const fm=!A&&flatMap(g,tg);
     if(fm){const pi=segPi(g);IP.add(r);
       if(pm){const hp=1-vis;xdiff(prevS,planeBuf(tg,fm,hp),Math.max(0,r-1),rk);for(const p of planePal(fm,hp,pi))add(g.s,'pre',p,r);vis=hp}
@@ -2199,10 +2258,10 @@ function encode(){
         for(const p of planePal(fm,0,pi))add(g.s,'pre',p,r);vis=0;pm=true;xdiff(g.s,planeBuf(tg,fm,0),r,rk)}
       pal=null;prevS=g.s;const sh=shift(),keep=sh?3:12;
       if(g.kind==='page'){
-        g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=r0+3*j,rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0;
+        g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0,pf=patOf(S.lines[i]),pc=fm.get(pcOf(S.lines[i]))??tx;
           inf.strips.forEach((st,k)=>{if(st>=dl)return;const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
-            for(let y=0;y<LH;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx]){const q=(row*12+y)*W+6+xx;model[q]=(model[q]&keep)|(sg<<sh)}
-            for(let tr=0;tr<2;tr++){const b=bits(rs.fill,tr,c,a,STEP);if(b)add(st,'wipe',tile(38,0,(tx^sg)<<sh,row+tr,c+1,b),r,i)}})});
+            for(let y=0;y<LH;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx]){const q=(row*12+y)*W+6+xx;model[q]=(model[q]&keep)|((!pf||pf(xx,y)?sg:pc)<<sh)}
+            for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==tx&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,(tx^sg)<<sh,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,(tx^pc)<<sh,row+tr,c+1,o),r,i)}})});
         if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,dotRow(g),dotRow(g)+1)}}
       if(g.kind==='inst'&&S.look.instStyle==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,BARROW(),BARROW()+1)}
       return}
@@ -2220,17 +2279,21 @@ function encode(){
       hp=hide?np.map((c,i)=>i<8&&i!==BG&&i!==TTL&&i<slots().base?np[BG]:c):np;
     if(!pal||hp.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,hp,0),r);add(g.s,'pre',palPk(31,hp,8),r);if(EG)for(const p of egPalPk(pal256(hp)))add(g.s,'pre',p,r);pal=hp}
     if(!segBase(g)&&!A&&!g._rolledIn){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG);smodel.fill(0)}
+    // After an instrumental break, its message goes first, so the new screen doesn't draw in around it.
+    {const pv=T.segs[r-1];if(g.kind==='page'&&pv?.kind==='inst'&&!g._rolledIn){const r0=rowStart(2),cl=new Uint8Array(W*H);setBase(cl,segBase(g));
+      for(const[a,b]of[[r0,r0+2],...(S.look.instStyle==='bar'?[[BARROW(),BARROW()+1]]:[])])diff(g.s,cl,r,null,a,b)}}
     diff(g.s,tg,r,rk);sdiff(g.s,A?null:segS(g),r,rk);
     if(hide){const key='rv'+r,rv=[palPk(30,np,0),...(EG?egPalPk(pal256(np)):[])];revealKey[g.p.pi]=key;cnt[key]=rv.length;for(const p of rv)add(g.s,'draw',p,r,key);pal=np}
     if(g.kind==='page'){
-      g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=r0+3*j,rs=inf.rs,sg=sungIdx(S.lines[i]);
+      g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);
         inf.strips.forEach((st,k)=>{if(st>=dl)return;const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
-          for(let y=0;y<LH;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx])model[(row*12+y)*W+6+xx]=sg;
-          for(let tr=0;tr<2;tr++){const b=bits(rs.fill,tr,c,a,STEP);if(b)add(st,'wipe',tile(38,0,TXT^sg,row+tr,c+1,b),r,i)}})});
+          for(let y=0;y<LH;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx])model[(row*12+y)*W+6+xx]=!pf||pf(xx,y)?sg:pc;
+          for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==TXT&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,TXT^sg,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,TXT^pc,row+tr,c+1,o),r,i)}})});
       if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,dotRow(g),dotRow(g)+1)}
       // Replace sung lines: draw the next screen's lines into place as these ones finish.
-      const nx=rollNext(g);if(nx){nx._rolledIn=true;g.p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null)return;const row=r0+3*k,j=nx.p.lines[k];
-        drawSeg(g,at+1e-4,tg,false);diff(at,tg,r,{[row]:j,[row+1]:j},row,row+3)})}}
+      const nx=rollNext(g);if(nx){nx._rolledIn=true;g.p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null)return;const row=lineRow(r0,k,g.p.lines.length),j=nx.p.lines[k];
+        const out=rollOut(g,k),rr={[row]:j,[row+1]:j};
+        if(at>out+.02){drawSeg(g,out+1e-4,tg,false);diff(out,tg,r,rr,row,row+2)}drawSeg(g,at+1e-4,tg,false);diff(at,tg,r,rr,row,row+2)})}}
     if(g.kind==='inst'&&S.look.instStyle==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,BARROW(),BARROW()+1)}
     if(A)for(const f of A.plan.slice(1))diff(f.t,A.bufs[f.i],r,null)});
   jobs.sort((a,b)=>a.t-b.t||a.seq-b.seq);
@@ -2308,10 +2371,10 @@ function encodeScroll(){
   // Tiles for each line, made at rows 1-2 and moved to the right row when sent.
   const q=[],left={},done={},wipes=[];
   const R=sc.R;
-  sc.ls.forEach((i,k)=>{const inf=sc.ln[i],sg=sungIdx(S.lines[i]);tg.fill(BG);paint(tg,inf.rs,1,TXT,null,0);left[i]=0;
+  sc.ls.forEach((i,k)=>{const inf=sc.ln[i],sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);tg.fill(BG);paint(tg,inf.rs,1,TXT,null,0);left[i]=0;
     for(let tr=0;tr<R;tr++)for(let c=1;c<49;c++){const ps=tilePk(tg,bgm,1+tr,c);if(ps)for(const p of ps){q.push({vr:k*(R+1)+tr,i,p});left[i]++}}
     if(inf.xs>=0)inf.strips.forEach((st,n)=>{const x=inf.xs+n*STEP,c=Math.floor(x/6),a=x%6;
-      for(let tr=0;tr<R;tr++){const b=bits(inf.rs.fill,tr,c,a,STEP);if(b)wipes.push({t:st,i,vr:k*(R+1)+tr,p:tile(38,0,TXT^sg,0,c+1,b)})}})});
+      for(let tr=0;tr<R;tr++){const b0=bits(inf.rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==TXT&&patBits(b0,pf,tr,c,true);if(b)wipes.push({t:st,i,vr:k*(R+1)+tr,p:tile(38,0,TXT^sg,0,c+1,b)});if(o)wipes.push({t:st,i,vr:k*(R+1)+tr,p:tile(38,0,TXT^pc,0,c+1,o)})}})});
   wipes.sort((a,b)=>a.t-b.t);
   let C=0,f=0,qi=0,wi=0;
   while(s<total){const t=s/PPS,P=scrollPos(sc,t),wc=Math.floor(P/12),wf=P%12;
@@ -2368,6 +2431,10 @@ const cv=$('#cv'),ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),sbuf=new 
 const luma=c=>Math.round((c[0]*.299+c[1]*.587+c[2]*.114)*17);
 function blit(buf,pal){const d=img.data;if($('#bw').checked)pal=pal.map(c=>{const v=luma(c)/17;return[v,v,v]});for(let i=0;i<W*H;i++){const c=pal[buf[i]];d[i*4]=c[0]*17;d[i*4+1]=c[1]*17;d[i*4+2]=c[2]*17;d[i*4+3]=255}ctx.putImageData(img,0,0)}
 let lastLive=-1;
+// Scroll the Timing list (not the page) so line i sits a third of the way down.
+function listTo(i){const list=$('#list'),el=list.querySelector(`.ln[data-l="${i}"]`);if(!el)return;const lr=list.getBoundingClientRect(),er=el.getBoundingClientRect();
+  if(er.top<lr.top||er.bottom>lr.bottom||er.top>lr.top+lr.height*.6)list.scrollTop+=er.top-lr.top-lr.height/3}
+function lineNow(){const T=getTL(),t=clk.t;let k=-1;T.info.forEach((f,i)=>{if(f&&f.s<=t+1e-3)k=i});return k<0?T.info.findIndex(Boolean):k}
 function frame(){
   const t=clk.t,playing=clk.playing;
   if(need||playing){need=false;
@@ -2381,7 +2448,7 @@ function frame(){
     if(document.activeElement!==$('#seek'))$('#seek').value=d?Math.round(t/d*1000):0;
     $('#play').innerHTML=$('#tlplay').innerHTML=playing?ICON.pause+'Pause':ICON.play+'Play';$('#play').setAttribute('aria-label',playing?'Pause':'Play');movePH();
     const T=getTL();let live=-1;T.info.forEach((f,i)=>{if(f&&t>=f.s&&t<f.e)live=i});
-    if(live!==lastLive){$$('.ln.live').forEach(e=>e.classList.remove('live','pulse'));if(live>=0){const el=$(`.ln[data-l="${live}"]`);if(el){el.classList.add('live','pulse');el.addEventListener('animationend',()=>el.classList.remove('pulse'),{once:true})}}lastLive=live}
+    if(live!==lastLive){$$('.ln.live').forEach(e=>e.classList.remove('live','pulse'));if(live>=0){const el=$(`.ln[data-l="${live}"]`);if(el){el.classList.add('live','pulse');el.addEventListener('animationend',()=>el.classList.remove('pulse'),{once:true})}}lastLive=live;if(live>=0&&instOpen){instOpen=false;renderKeys()}if(live>=0&&playing&&$('#follow').checked)listTo(live)}
     if(!S.song&&vOn&&t>=clk.dur)clk.pause()}
   requestAnimationFrame(frame)}
 const fmt=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
@@ -2394,24 +2461,29 @@ function stripFollow(){if(!$('#t-timing').classList.contains('on'))return;const 
   $$('#strip .st').forEach(b=>{const on=b.dataset.key===SEL;b.classList.toggle('sel',on);b.setAttribute('aria-selected',on)});
   const box=$('#strip'),el=$('#strip .sel');if(el){const l=el.offsetLeft-box.offsetLeft;if(l<box.scrollLeft)box.scrollLeft=l-8;else if(l+el.offsetWidth>box.scrollLeft+box.clientWidth)box.scrollLeft=l+el.offsetWidth-box.clientWidth+8}
   renderScrPanel()}
+let lastSing=null,keepList=false;
 function renderTiming(){
   stripFollow();const T=getTL();let h='';const c=S.cur,sl=S.sel;
+  // Instrumental breaks: long gaps before a screen's first line (the same rule as instrumental screens).
+  const brk=new Map(),sh=T.P.filter(p=>p.shown).sort((a,b)=>a.show-b.show||a.pi-b.pi),gap=S.look.instMin||8;
+  sh.forEach((b,r)=>{const a=sh[r-1],from=a?a.le:0;if(b.fs-from>=gap)brk.set(b.pi,[from,b.fs])});
   S.pages.forEach((pg,pi)=>{const P=T.P[pi];
+    if(brk.has(pi)){const[a,b]=brk.get(pi);h+=`<div class="instr"><span>${pi===sh[0]?.pi?'Intro':'Instrumental'}</span><span>${fmt(a)} to ${fmt(b)} · ${Math.round(b-a)} s</span></div>`}
     h+=`<div class="pg"><div class="pgh"><b>Screen ${pi+1}</b><span>${P.shown?'appears at '+fmt(P.show)+(P.marked?' (marked)':''):'not timed yet'}</span>${P.shown&&P.early>=0?`<span class="warn">timed before screen ${P.early+1}</span>`:''}${S.lines[pg[0]].colors?`<i class="pcs" title="This screen has its own colors" style="background:${esc(colorsFor(pi).bg)};box-shadow:inset -7px 0 0 ${esc(colorsFor(pi).sung)}"></i>`:''}<span class="sp"></span>${S.lines[pg[0]].img?`<img class="mini" alt="" src="${thumbURL(S.lines[pg[0]].img)}">`:''}<button type="button" class="x" data-pmenu="${pi}" aria-expanded="${openMenu===pi}" aria-label="More for screen ${pi+1}">More<svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
     if(openMenu===pi)h+=`<div class="pma">${P.shown?`<button type="button" class="x" data-clrpg="${pi}">Clear timing</button>`:''}${P.marked?`<button type="button" class="x" data-unmark="${pg[0]}">Unmark screen</button>`:''}<button type="button" class="x" data-pcol="${pi}" aria-expanded="${openCol===pi}">Colors</button>${S.lines[pg[0]].img?`<button type="button" class="x" data-addimg="${pg[0]}">Change image</button><button type="button" class="x" data-rmimg="${pg[0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" class="x" data-addimg="${pg[0]}">Add image</button>`}</div>`;
     if(openCol===pi){const k=colorsFor(pi);h+=`<div class="pce">${[['bg','Background'],['text','Lyrics'],['sung','Sung'],['out','Outline']].map(([c,n])=>`<label class="sw"><input type="color" data-pck="${c}" data-pi="${pi}" value="${esc(k[c])}"> ${n}</label>`).join('')}<button type="button" class="x" data-pcreset="${pi}"${S.lines[pg[0]].colors?'':' disabled'}>Use song colors</button></div>`}
     for(const i of pg){const l=S.lines[i],inf=T.info[i];
       h+=`<div class="ln${c&&S.mode==='line'&&c.l===i?' curl':''}${i===lastLive?' live':''}${popTok&&popTok.l===i&&popTok.k<0?' pop':''}" data-l="${i}"><button type="button" class="sg s${l.singer||1}" data-sing="${i}" aria-label="Singer for this line: ${['','1','2','both'][l.singer||1]}">${['','1','2','1+2'][l.singer||1]}</button><span class="tm">${inf?fmt(inf.s):'–'}</span><span class="tx">`+
-        l.toks.map((k,j)=>`<span class="tk${k.t!=null?' on':''}${!k.sp&&j<l.toks.length-1?' mid':''}${j&&!l.toks[j-1].sp?' cont':''}${c&&S.mode==='word'&&c.l===i&&c.k===j?' cur':''}${sl&&sl.l===i&&sl.k===j?' sel':''}${popTok&&popTok.l===i&&popTok.k===j?' pop':''}${confLv(k)?' '+confLv(k):''}" data-l="${i}" data-k="${j}"${confLv(k)?` title="${confTip[confLv(k)]}"`:''}>${esc(k.s)}</span>${k.sp?' ':''}`).join('')+'</span></div>'}
+        l.toks.map((k,j)=>`<span class="tk${k.t!=null?' on':''}${!k.sp&&j<l.toks.length-1?' mid':''}${j&&!l.toks[j-1].sp?' cont':''}${c&&S.mode==='word'&&c.l===i&&c.k===j?' cur':''}${sl&&sl.l===i&&sl.k===j?' sel':''}${popTok&&popTok.l===i&&popTok.k===j?' pop':''}${doubtful(k)?' doubt':''}" data-l="${i}" data-k="${j}"${doubtful(k)?` title="${DOUBT_TIP}"`:''}>${esc(k.s)}</span>${k.sp?' ':''}`).join('')+'</span></div>'}
     h+='</div>'});
   popTok=null;const list=$('#list'),top=list.scrollTop;list.innerHTML=h;list.scrollTop=top;
-  const ce=list.querySelector('.cur,.curl');if(ce){const lr=list.getBoundingClientRect(),er=ce.getBoundingClientRect();
+  const ce=!keepList&&!(clk.playing&&$('#follow').checked)&&list.querySelector('.cur,.curl');if(ce){const lr=list.getBoundingClientRect(),er=ce.getBoundingClientRect();
     if(er.top<lr.top||er.bottom>lr.bottom)list.scrollTop+=er.top-lr.top-lr.height/3}
   const tgt=c?(S.mode==='line'?S.lines[c.l].text:S.lines[c.l].toks[c.k].s):null;
   $('#next').innerHTML=!S.lines.length?'No lyrics yet. Add them in the <b>Lyrics</b> tab, then come back to tap along.':tgt?`Next tap: <b>${esc(tgt)}</b>`:'Every line is tapped. Click any word to retime from there.';
-  {const fl=flagged(),lo=fl.filter(x=>x.v==='lo').length,mid=fl.length-lo,selF=sl&&confLv(S.lines[sl.l].toks[sl.k]);
+  {const fl=flagged(),selF=sl&&doubtful(S.lines[sl.l].toks[sl.k]);
     $('#confrow').hidden=!fl.length;$('#confok').hidden=!selF;
-    $('#conftxt').innerHTML=[lo&&`<span class="cf lo">${lo} to double-check</span>`,mid&&`<span class="cf mid">${mid} worth a look</span>`].filter(Boolean).join(' ')}
+    $('#conftxt').innerHTML=fl.length?`<span class="cf">${fl.length} to double-check</span>`:''}
   const timed=T.info.filter(Boolean).length;
   $('#tstat').textContent=`${timed} of ${S.lines.length} lines timed`;
   const K=id=>esc(keyName(KEYS[id][0]||'none'));
@@ -2532,7 +2604,7 @@ $('#pkbud').addEventListener('click',e=>{const u=e.target.closest('[data-pkun]')
   $('#pksrc').addEventListener('change',e=>pickLoad(+e.target.value));$('#pkx').addEventListener('click',()=>$('#pickdlg').close());
   // Keys typed in the popup must not reach the timing shortcuts behind it.
   for(const ev of ['keydown','keyup'])$('#pickdlg').addEventListener(ev,e=>e.stopPropagation())}
-function changed(){TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}else if(IMG.pal.length&&textKey()!==IMG.tkey)imgSoon();renderTiming();renderChecks();renderBudget();renderTL();stepTicks();renderPub();saveSoon()}
+function changed(){{const w=$('#slantw'),c=!CJK.test(S.lyrics||'');if(w.hidden!==c)w.hidden=c}TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}else if(IMG.pal.length&&textKey()!==IMG.tkey)imgSoon();renderTiming();renderChecks();renderBudget();renderPC();renderTL();stepTicks();renderPub();saveSoon()}
 function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
 function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
 const nextLine=i=>i+1<S.lines.length?{l:i+1,k:0}:null;
@@ -2558,15 +2630,22 @@ function replay(){const s=S.sel||S.cur;let t=null;if(s){const l=S.lines[s.l];t=l
 let ft=0;function flash(m){$('#flash').textContent=m;clearTimeout(ft);ft=setTimeout(()=>$('#flash').textContent='',3500)}
 
 /* ---------- look panel ---------- */
+// Pattern color pickers: the song's own colors (text colors and image colors), shown as swatches.
+function renderPC(){const pal=palette(),sl=slots(),css=c=>`rgb(${c[0]*17},${c[1]*17},${c[2]*17})`;
+  for(const[k,pk,cur,sg]of[['sung2','pat2c',{singer:2},sl.S2],['sungb','patbc',{singer:3},sl.SB]]){const on=!!patOf(cur),b=$('#pc-'+k),g=$('#pg-'+k);if(!b)continue;b.hidden=!on;if(!on)g.hidden=true;
+    b.style.background=css(pal[pcOf(cur)]);b.setAttribute('aria-expanded',String(!g.hidden));if(g.hidden)continue;
+    const opts=[['','Lyrics',TXT],['bg','Background',BG],['out','Outline',OUT],['sung','Sung',SUNG],['title','Title',TTL],...(k==='sungb'&&sl.S2!=null?[['sung2','Singer 2 sung',sl.S2]]:[]),...(k==='sung2'&&sl.SB!=null?[['sungb','Both singers sung',sl.SB]]:[]),
+      ...IMG.pal.map((_,n)=>['i'+n,'Image color '+(n+1),sl.base+n])].filter(o=>o[2]!==sg),now=pcOf(cur);
+    g.innerHTML='<span>Pattern with</span>'+opts.map(([v,n,i])=>`<button type="button" data-pcv="${v}" data-pckey="${pk}" style="background:${css(pal[i])}" title="${n}" aria-label="${n}" aria-pressed="${i===now}"></button>`).join('')}}
 function syncLook(){const k=S.look;
   $('#font').innerHTML=FONTS.map(f=>`<option${f===k.font?' selected':''}>${esc(f)}</option>`).join('');
-  $('#outline').value=k.outline;$('#size').value=k.size;$('#sizev').textContent=k.size+' px';$('#bold').checked=k.bold;
+  $('#outline').value=k.outline;$('#size').value=k.size;$('#sizev').textContent=k.size+' px';$('#bold').checked=k.bold;$('#italic').checked=!!k.italic;$('#under').checked=!!k.under;$('#slant').checked=k.slant!==false;
   $('#lead').value=k.lead;$('#leadv').textContent=k.lead+' s';$('#card').checked=k.card;$('#ttext').checked=k.titleText!==false;
   ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).value=k[c]);
   $('#title').value=S.title;$('#artist').value=S.artist;
   $('#offset').value=S.offset;$('#offv').textContent=S.offset.toFixed(2)+' s';
-  $('#box-on').checked=k.boxOn;placeBox();$('#instant').checked=!!k.instant;$('#ssize').value=k.scrollSize||28;$('#ssizev').textContent=(k.scrollSize||28)+' px';$('#dep-scroll').hidden=!k.scroll;$('#roll').checked=!!k.roll;$('#roll').disabled=!!k.scroll;$('#fmt').value=k.eg?'cdeg':'cdg';$('#fmthelp').textContent=k.eg?'Few machines show CD+EG (Sega Saturn); the rest show 16 colors.':'Plays on every karaoke machine.';$('#scroll').checked=!!k.scroll;$('#instant').disabled=!!k.scroll;$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idith').checked=!!k.imgDither;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
-  $('#c-sung2').value=k.sung2;$('#c-sungb').value=k.sungb;$('#inst-on').checked=k.instOn;$('#inst-style').value=k.instStyle;
+  $('#box-on').checked=k.boxOn;$('#nlines').value=String(k.lines||5);placeBox();$('#instant').checked=!!k.instant;$('#ssize').value=k.scrollSize||28;$('#ssizev').textContent=(k.scrollSize||28)+' px';$('#dep-scroll').hidden=!k.scroll;$('#roll').checked=!!k.roll;$('#dep-roll').hidden=!k.roll||!!k.scroll;$('#rollwait').value=k.rollWait||0;$('#rollwv').textContent=rollWord(k.rollWait||0);$('#roll').disabled=!!k.scroll;$('#fmt').value=k.eg?'cdeg':'cdg';$('#fmthelp').textContent=k.eg?'Few machines show CD+EG (Sega Saturn); the rest show 16 colors.':'Plays on every karaoke machine.';$('#scroll').checked=!!k.scroll;$('#instant').disabled=!!k.scroll;$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idith').checked=!!k.imgDither;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
+  $('#c-sung2').value=k.sung2;$('#c-sungb').value=k.sungb;$('#p-sung2').value=k.pat2||'';$('#p-sungb').value=k.patb||'';$('#inst-on').checked=k.instOn;$('#inst-style').value=k.instStyle;
   $('#end-on').checked=k.endOn!==false;$('#inst-text').value=k.instText;$('#inst-min').value=k.instMin;$('#instv').textContent=k.instMin+' s';$('#end-text').value=k.endText;
   $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
   renderImgUI();lookStatus()}
@@ -2652,12 +2731,12 @@ function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
       const v=O||{dark:k.imgDark,detail:k.imgDetail,dither:k.imgDither};el.querySelector('[data-owndark]').value=v.dark;el.querySelector('[data-ownv]').textContent=v.dark+'%';el.querySelector('[data-owndetail]').value=v.detail;el.querySelector('[data-owndither]').checked=!!v.dither;
       el.querySelector('[data-ownhelp]').textContent=on?'Image colors and Image fit are still shared by the whole song.':"It uses the song's image settings (Look, Whole song)."}
     {const ip=ipOn(),p=palette(),hx=i=>IMG.pal[i]?toHex(IMG.pal[i]):'#000000';$('#ipwrap').hidden=!k.instant||!!k.scroll||!any;$('#instpic').checked=!!k.instPic;$('#ipbox').hidden=!ip;
-      if(ip){$('#ip-a').value=hx(0);$('#ip-b').value=hx(1);$('#ip-b').closest('label').hidden=IMG.pal.length<2;$('#ip-text').value=k.text;$('#ip-sung').value=k.sung;$('#ip-warn').hidden=!(k.outline>0)}
+      if(ip){$('#ip-a').value=hx(0);$('#ip-b').value=hx(1);$('#ip-b').closest('label').hidden=IMG.pal.length<2;$('#ip-text').value=k.text;$('#ip-sung').value=k.sung;$('#ip-out').value=k.outline>0?(k.ipOut==='b'&&IMG.pal.length<2?'a':k.ipOut||''):'off';$('#ip-out').querySelector('[value=b]').hidden=IMG.pal.length<2;$('#ip-warn').hidden=!(k.outline>0&&!k.ipOut)}
       $('#icol').disabled=ip;$('#icv').textContent=icvText()}
     // Say, in each setting's own box, when Smooth scroll or Instant screens is overriding it.
     {const sc=!!k.scroll,ip=ipOn(),ins=!!k.instant&&!sc,on='Smooth scroll is on',set=(id,t)=>{const e=$('#ov-'+id);e.textContent=t||'';e.hidden=!t};
       set('size',sc&&`${on}: it uses its own text size, set under Lyrics area and screen timing.`);
-      set('out',ip&&k.outline>0&&'Instant screens is making pictures two-color. An outline is a fifth color, so picture screens will draw in as usual.');
+      set('out',ip&&k.outline>0&&!k.ipOut&&'Instant screens is making pictures two-color. An outline is a fifth color, so picture screens will draw in as usual.');
       set('bg',sc&&bg?`${on}: pictures aren't shown, and the background is the Background color.`:ip&&`Instant screens is on: this picture is drawn with two colors.`);
       set('icol',ip&&'Set to 2 by Instant screens (two-color pictures). Your own number and your locked colors come back when you turn that off.');
       set('roll',sc?`${on}, so this is off.`:ins&&k.roll&&'With Instant screens also on, plain screens are instant and this is used on picture screens.');
@@ -2676,7 +2755,7 @@ function imagesChanged(){processImages();renderImgUI();changed()}
 
 /* ---------- saving ---------- */
 const KEY='cdg-studio-v1';let st=0;
-const proj=()=>({v:1,lyrics:S.lyrics,times:times(),shows:shows(),title:S.title,artist:S.artist,mode:S.mode,offset:S.offset,look:S.look,songName:S.songName,img:S.img,pimgs:S.lines.map(l=>l.img||null),ends:ends(),singers:S.lines.map(l=>l.singer||1),pcolors:S.lines.map(l=>l.colors||null),conf:S.lines.map(l=>l.toks.map(k=>{const v=confOf(k);return v==null?null:Math.round(v*100)/100}))});
+const proj=()=>({v:1,lyrics:S.lyrics,times:times(),shows:shows(),title:S.title,artist:S.artist,mode:S.mode,offset:S.offset,look:S.look,songName:S.songName||S.want,songSrc:S.songSrc||(S.song?'':S.want),img:S.img,pimgs:S.lines.map(l=>l.img||null),ends:ends(),singers:S.lines.map(l=>l.singer||1),pcolors:S.lines.map(l=>l.colors||null),marks:S.lines.map(l=>l.toks.map(k=>doubtful(k)?1:0))});
 let warnedSave=false;
 function saveSoon(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(proj()))}catch(e){if(!warnedSave&&!DISC.cur){warnedSave=true;flash('Too big to keep automatically. Use Save project to keep your work.')}}discSoon()},500)}
 function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');SEL=null;PEEK=null;lookBack=null;undoShow(false);csFor='';
@@ -2687,14 +2766,16 @@ function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD
   const okImg=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(u)?u:null;
   S.img={bg:okImg(o.img?.bg),title:okImg(o.img?.title),end:okImg(o.img?.end)};
   S.lines=[];setLyrics(o.lyrics,false);applyTimes(o.times,o.shows,o.ends);
-  if(Array.isArray(o.conf))S.lines.forEach((l,i)=>{const c=o.conf[i];if(Array.isArray(c)&&c.length===l.toks.length)l.toks.forEach((k,x)=>{if(typeof c[x]==='number'&&k.t!=null)k.c={t:k.t,v:c[x]}})});
+  if(Array.isArray(o.marks))S.lines.forEach((l,i)=>{const c=o.marks[i];if(Array.isArray(c)&&c.length===l.toks.length)l.toks.forEach((k,x)=>{if(c[x]===1&&k.t!=null)k.c={t:k.t}})});
   const okCol=c=>c&&typeof c==='object'?Object.fromEntries(Object.entries(c).filter(([k,v])=>['bg','text','sung','out'].includes(k)&&/^#[0-9a-f]{6}$/i.test(v))):null;
   S.lines.forEach((l,i)=>{l.singer=[1,2,3].includes(o.singers?.[i])?o.singers[i]:1;l.colors=okCol(o.pcolors?.[i])});
   if(Array.isArray(o.pimgs))S.lines.forEach((l,i)=>l.img=okImg(o.pimgs[i]));
   for(const u of new Set([S.img.bg,S.img.title,S.img.end,...S.lines.map(l=>l.img)]))if(u)restoreImg(u,imagesChanged);
   processImages();$('#lyr').value=o.lyrics;$('#sampnote').hidden=true;
   undoStack=[];rcache.clear();syncLook();changed();
-  if(o.songName&&!S.song)flash(`Project opened. Add "${o.songName}" in Songs to hear it.`)}
+  // Projects keep the lyrics and look, not the audio: remember which file to pick again.
+  const str=v=>typeof v==='string'?v.slice(0,300):'';S.songSrc=str(o.songSrc);S.want=S.song?'':str(o.songSrc||o.songName);
+  if(S.want)flash(`Opened without its audio. Click Add audio and pick "${S.want}".`)}
 const baseName=()=>((S.artist?S.artist+' - ':'')+(S.title||'Karaoke')).replace(/[\/\\:*?"<>|]+/g,'').trim()||'Karaoke';
 const standalone=()=>true;
 function browserSave(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));
@@ -2805,7 +2886,7 @@ function weight(s){const w=s.toLowerCase().replace(/[^a-zà-ÿ']/g,'');const v=(
 function fitLine(F,toks,s0,e0,free0){
   const fps=F.fps,on=F.on,n=toks.length,f0=Math.round(s0*fps),fe=Math.max(f0+n*4,Math.round(e0*fps));
   const out=toks.map(k=>k.t);if(!free0||out[0]==null)out[0]=s0;
-  const conf=out.conf=toks.map(()=>null);if(F.onRef==null)F.onRef=pct(on,.9)||1;
+  const guess=out.guess=toks.map(()=>false);
   if(n<2)return out;
   const w=toks.map((k,j)=>weight(k.s)*(j===n-1?LB:1)*(/[,;:.!?]$/.test(k.s)?LB:1)),MIN=Math.round(.07*fps);
   // Split at tokens with fixed times; fit each stretch between two fixed points.
@@ -2827,9 +2908,8 @@ function fitLine(F,toks,s0,e0,free0){
     let best=Infinity,bi=-1;const el=exp(b-1);
     for(let i=0;i<W;i++){const c=cost[(m-1)*W+i];if(c===Infinity)continue;const d=fb-(lo+i);if(b<n&&d<MIN)continue;
       const v=c+pen(Math.max(1,d),el,b<n?PS:PS/3);if(v<best){best=v;bi=i}}
-    if(bi<0){for(let j=1;j<=m;j++){out[a+j]=(fa+(fb-fa)*j/(m+1))/fps;conf[a+j]=0}continue}
-    // A word that lands on a clear attack in the song is probably right; one placed only by its length is a guess.
-    for(let j=m-1;j>=0;j--){const f=lo+bi;out[a+1+j]=f/fps+SH;conf[a+1+j]=Math.min(1,Math.max(on[f-1]||0,on[f]||0,on[f+1]||0)/F.onRef);bi=from[j*W+bi]}}
+    if(bi<0){for(let j=1;j<=m;j++){out[a+j]=(fa+(fb-fa)*j/(m+1))/fps;guess[a+j]=true}continue}
+    for(let j=m-1;j>=0;j--){const f=lo+bi;out[a+1+j]=f/fps+SH;bi=from[j*W+bi]}}
   return out}
 
 // Where sung sound stops after t (before limit): the end of the last voiced stretch.
@@ -2870,7 +2950,7 @@ function draft(F,lines,keep=true){
     let t0=0;for(let k=i-1;k>=0;k--)if(st[k]!=null){const l=lines[k];const tt=l.toks.map(x=>x.t).filter(v=>v!=null);t0=l.end!=null?l.end:Math.max(...tt)+.3;break}
     const t1=j<n?st[j]-.1:F.dur,syl=lines.slice(i,j).map(l=>l.toks.reduce((a,k)=>a+weight(k.s),0));
     const fit=fitLines(F,syl,t0,t1);
-    for(let k=i;k<j;k++){const g=fit?fit[k-i]:null;st[k]=g?g.s:t0+(t1-t0)*(k-i)/(j-i);guessed.add(k);lines[k]._e=g?g.e:null;lines[k]._g=g?.45:.1}
+    for(let k=i;k<j;k++){const g=fit?fit[k-i]:null;st[k]=g?g.s:t0+(t1-t0)*(k-i)/(j-i);guessed.add(k);lines[k]._e=g?g.e:null;lines[k]._g=!g}
     i=j}
   // Seconds per unit of word weight, from how far apart timed lines start (lines sung back to back).
   const W=lines.map(l=>l.toks.reduce((a,k)=>a+weight(k.s),0)),rs=[];
@@ -2881,12 +2961,48 @@ function draft(F,lines,keep=true){
     const e=l.end!=null?l.end:l._e!=null?Math.min(lim,l._e):Math.min(voiceEnd(F,s,lim),s+W[i]*rate*RK);delete l._e;
     const toks=l.toks.map((k,j)=>({s:k.s,t:j&&keep?k.t:null}));
     const o=fitLine(F,toks,s,Math.max(e,s+.2*l.toks.length));
-    // A line whose start was guessed can't be better than that guess.
-    if(l._g!=null){o.conf=o.conf.map((v,j)=>j?(v==null?null:Math.min(v,.5)):l._g);delete l._g}
+    // A line that found no sung phrase to sit on was spread out evenly: its start is a guess.
+    if(l._g)o.guess[0]=true;delete l._g;
     return o});
   return {times:res,guessed:[...guessed].sort((a,b)=>a-b)}}
 
-return {analyze,draft,SR};
+// Which auto-timed words to mark for a second look. Auto-timing is right nearly every time, so a
+// word is marked only when it stands out from the rest of the song, never by a fixed score:
+//  - it starts almost together with the next word (two words squeezed into one moment),
+//  - it lasts far longer than the song's other words do for their length, inside a line,
+//  - the speech model heard it much less clearly than it heard the song's other words.
+// lines: [{toks:[{s,sp,t}]}]. ev: per token, how clearly the model heard the word starting there
+// (log-probability; null where unknown, as with Quick). must: per token, words placed by guesswork.
+// Returns per token a score: 0 is fine, 1 or more is doubtful (bigger is worse). At most a few
+// percent of the words are marked: the worst ones.
+const SQZ=.1,LONG=2.5,LONGX=6,EVK=2,EVMAX=-4.6,CAPF=.06;
+function doubt(lines,ev,must){
+  const out=lines.map(l=>l.toks.map(()=>0)),U=[];
+  lines.forEach((l,i)=>{let u=null;l.toks.forEach((k,j)=>{
+    if(k.t!=null){u={l:i,j,t:k.t,s:k.s,e:ev?.[i]?.[j]??null,m:!!must?.[i]?.[j],end:j===l.toks.length-1};U.push(u)}
+    else if(u&&u.l===i){u.s+=k.s;if(j===l.toks.length-1)u.end=true}})});
+  if(!U.length)return out;
+  const med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:null};
+  U.forEach((u,q)=>{const nx=U[q+1];u.gap=nx?nx.t-u.t:Infinity;u.wt=weight(u.s);u.dur=nx&&!u.end&&nx.l===u.l?u.gap:null});
+  // Seconds per unit of word length, for this song.
+  const rate=med(U.filter(u=>u.dur>0).map(u=>u.dur/u.wt))||.3;
+  // How clearly the model usually hears this song's words, and how much that varies.
+  const es=U.map(u=>u.e).filter(v=>v!=null).sort((x,y)=>x-y);let thr=-Infinity,spread=1;
+  if(es.length>=8){const q50=es[Math.floor(es.length*.5)],q10=es[Math.floor(es.length*.1)];spread=Math.max(.5,q50-q10);thr=Math.min(EVMAX,q50-EVK*spread)}
+  U.forEach(u=>{u.sc=0});
+  U.forEach((u,q)=>{let s=0;
+    if(u.dur!=null&&!/[,;:.!?]$/.test(u.s)){const lim=Math.max(LONG,LONGX*u.wt*rate);if(u.dur>lim)s=u.dur/lim}
+    if(u.e!=null&&u.e<thr)s=Math.max(s,1+(thr-u.e)/spread);
+    if(u.m)s=Math.max(s,1.5);
+    u.sc=Math.max(u.sc,s);
+    // Two words in one moment: mark the one the model heard less clearly, or both when unknown.
+    if(u.gap<SQZ&&(u.gap<=0||u.gap<.35*u.wt*rate)){const nx=U[q+1],v=u.gap<=0?2:1+(SQZ-u.gap)*10;
+      const who=u.e!=null&&nx.e!=null?[u.e<=nx.e?u:nx]:[u,nx];who.forEach(w=>w.sc=Math.max(w.sc,v))}});
+  const cap=Math.max(3,Math.ceil(U.length*CAPF));
+  U.filter(u=>u.sc>=1).sort((a,b)=>b.sc-a.sc).slice(0,cap).forEach(u=>out[u.l][u.j]=Math.round(u.sc*100)/100);
+  return out}
+
+return {analyze,draft,doubt,SR};
 })();
 
 // Analyse the loaded song once, in the background, so auto-timing is ready when it's wanted.
@@ -3008,7 +3124,7 @@ function ctcAlign(P,toks,f0,f1){const V=P.V,lp=P.lp,BL=V-1,S=2*toks.length+1,T=f
 
 // Align all lines. lines: [{toks:[{s,t}]}]; words keep their time if keep is set and timed.
 // Lines with a start use a window around it; lines without are aligned across the gap.
-function align(P,tok,lines){const fps=P.fps,out=lines.map(l=>l.toks.map(()=>null)),conf=lines.map(l=>l.toks.map(()=>null));
+function align(P,tok,lines){const fps=P.fps,out=lines.map(l=>l.toks.map(()=>null)),ev=lines.map(l=>l.toks.map(()=>null));
   // Group syllables (tokens split with /) back into words: a word is timed by its first piece.
   const words=[];lines.forEach((l,i)=>{let cur=null;l.toks.forEach((k,j)=>{if(!cur){cur={l:i,j,text:''};words.push(cur)}cur.text+=k.s;cur.parts=(cur.parts||[]).concat(j);if(k.sp||j===l.toks.length-1)cur=null})});
   const wt=words.map(w=>tok(w.text));
@@ -3022,28 +3138,12 @@ function align(P,tok,lines){const fps=P.fps,out=lines.map(l=>l.toks.map(()=>null
     const flat=[],owner=[];for(const i of ws)wt[i].forEach((t,k)=>{flat.push(t);owner.push(k===0?i:-1)});
     const first=ctcAlign(P,flat,Math.floor(t0*fps),Math.min(P.T,Math.ceil(t1*fps)));if(!first)continue;
     first.forEach((f,k)=>{if(owner[k]>=0){const w=words[owner[k]];out[w.l][w.j]=f/fps;
-      // How strongly the model heard this word where it was placed: for each of its pieces, the best
-      // score in the few frames after the piece starts (the first frame alone is usually weak).
-      let sum=0,c=0;for(let q=k;q<flat.length&&(q===k||owner[q]<0);q++)if(first[q]>=0){
-        const end=Math.min(P.T,q+1<first.length&&first[q+1]>first[q]?first[q+1]:first[q]+1,first[q]+10);let best=-1e30;
-        for(let f=first[q];f<Math.max(end,first[q]+1);f++){const v=P.lp[f*P.V+flat[q]];if(v>best)best=v}sum+=best;c++}
-      conf[w.l][w.j]=c?Math.exp(sum/c):0}})}
-  rateConf(lines,out,conf);
-  return {times:out,conf,words}}
-// Turn raw scores into "how sure": measured against how clearly this song's typical word was heard,
-// so a quiet or busy mix doesn't mark every word. Then two checks the scores can't see: words squeezed
-// together faster than anyone sings, and words next to a long gap, where the model tends to drift
-// into an instrumental break.
-function rateConf(lines,out,conf){const seq=[];lines.forEach((l,i)=>l.toks.forEach((k,j)=>{if(out[i][j]!=null&&conf[i][j]!=null)seq.push({i,j,t:out[i][j],fixed:j===0&&k.t!=null})}));
-  if(!seq.length)return;const raw=seq.map(w=>conf[w.i][w.j]).sort((a,b)=>a-b),ref=Math.max(1e-6,Math.min(.6,raw[raw.length>>1]*.8));
-  for(const w of seq)w.v=Math.min(1,conf[w.i][w.j]/ref);
-  seq.sort((a,b)=>a.t-b.t);const gaps=[];for(let n=1;n<seq.length;n++)gaps.push(seq[n].t-seq[n-1].t);
-  const med=gaps.length?[...gaps].sort((a,b)=>a-b)[gaps.length>>1]:1,long=Math.max(4,med*8);
-  for(let n=0;n<seq.length;n++){const w=seq[n],g0=n?w.t-seq[n-1].t:9,g1=n<seq.length-1?seq[n+1].t-w.t:9;
-    if(Math.min(g0,g1)<.05)w.v=Math.min(w.v,.15);
-    if(!w.fixed&&n&&g0>long){w.v=Math.min(w.v,.5);if(n+1<seq.length&&!seq[n+1].fixed)seq[n+1].v=Math.min(seq[n+1].v,.5)}
-    if(g1>long&&n<seq.length-1)w.v=Math.min(w.v,.5)}
-  for(const w of seq)conf[w.i][w.j]=w.v}
+      // How clearly the model heard this word where it was placed: for each of its pieces, the best
+      // frame between the word's start and the next word's (3 s at most), averaged over the pieces.
+      let nx=k+1;while(nx<flat.length&&owner[nx]<0)nx++;const e=Math.min(P.T,f+75,nx<flat.length?Math.max(f+1,first[nx]):f+25);
+      let sum=0;for(let q=k;q<nx;q++){let m=-1e9;for(let g=f;g<e;g++){const v=P.lp[g*P.V+flat[q]];if(v>m)m=v}sum+=m}
+      ev[w.l][w.j]=sum/(nx-k)}})}
+  return {times:out,ev,words}}
 
 return {separate,resample,fbank,logprobs,tokenizer,ctcAlign,align};
 })();
@@ -3079,7 +3179,7 @@ async function loadOrt(){if(window.ort)return window.ort;
   o.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1;return o}
 async function session(key,label){if(AIS.sess[key])return AIS.sess[key];const o=await loadOrt(),b=await modelFile(key,label);
   aiStatus(`Starting ${label}…`);return AIS.sess[key]=await o.InferenceSession.create(b,{executionProviders:['wasm']})}
-const aiStatus=t=>{$('#autost').textContent=t};
+const aiStatus=t=>{if(AUTO.stop)throw new Error('stopped');$('#autost').textContent=t};
 async function toRate(ch,from,to){const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   try{const len=Math.ceil(ch.length*to/from),c=new AC(1,len,to),b=c.createBuffer(1,ch.length,from);b.copyToChannel(ch,0);
     const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();return (await c.startRendering()).getChannelData(0)}
@@ -3099,31 +3199,35 @@ async function songProbs(iso){const f=S.song,key=iso?'iso':'mix',c=AIS.lp.get(f)
 async function aiTime(redo,iso){
   const P=await songProbs(iso);
   const D=AI.align(P,AIS.tok,S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,sp:k.sp,t:k.t}))})));
-  snap();let n=0;
+  snap();let n=0;const done=S.lines.map(l=>l.toks.map(()=>false));
   S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{if(j===0&&k.t!=null)return;const t=D.times[i][j];
-    if(t!=null){if(redo||k.t==null){k.t=Math.round(t*1000)/1000;k.c={t:k.t,v:D.conf[i][j]??0};n++}}else if(redo&&j)k.t=null}));
+    if(t!=null){if(redo||k.t==null){k.t=Math.round(t*1000)/1000;done[i][j]=true;n++}}else if(redo&&j)k.t=null}));
+  markDoubt(done,D.ev);
   return n}
 // Fill in word timing from the song. Line starts you've tapped (or imported) anchor everything;
 // words you've tapped stay unless redo is set. Undo puts everything back.
 async function autoTime(redo,fromImport){
   const meth=$('#autometh').value,ai=meth!=='quick';
   if(!S.song){if(!fromImport)flash('Load the song first: auto-timing listens to it.');return}
-  if(!ai&&!S.lines.some(l=>l.toks[0].t!=null)){flash('Quick needs the lines timed first. Tap lines, import an .lrc, or choose Accurate.');return}
+  if(!ai&&!S.lines.some(l=>l.toks[0].t!=null)){if(!fromImport)flash('Quick needs the lines timed first. Tap lines, import an .lrc, or choose Accurate.');return}
   if(!redo&&S.lines.every(l=>l.toks.every(k=>k.t!=null))){if(!fromImport)flash('Every word is timed. Tick "Redo timed words" to redo them.');return}
-  if(AUTO.running)return;AUTO.running=true;$('#autot').disabled=true;
+  if(AUTO.running)return;AUTO.running=true;AUTO.stop=false;if(ai)$('#autot').textContent='Stop auto-time';else $('#autot').disabled=true;
   try{
     if(ai){const n=await aiTime(redo,meth==='iso');AUTO.guessed=[];changed();
       if(!n){flash("Couldn't find the words. Check that the lyrics match the song.");return}}
     else{const F=await analyzeSong();if(!F){flash("Couldn't read this song, so it can't be auto-timed.");return}
       snap();
       const D=AT.draft(F,S.lines.map(l=>({toks:l.toks.map(k=>({s:k.s,t:k.t})),end:l.end})),!redo);
-      S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{const t=D.times[i][j],cf=D.times[i].conf?.[j];if(t!=null){k.t=Math.round(Math.max(0,t)*1000)/1000;if(cf!=null)k.c={t:k.t,v:cf}}}));
+      const done=S.lines.map(l=>l.toks.map(()=>false));
+      S.lines.forEach((l,i)=>l.toks.forEach((k,j)=>{const t=D.times[i][j];if(t!=null){const v=Math.round(Math.max(0,t)*1000)/1000;if(v!==k.t||k.c){k.t=v;done[i][j]=true}}}));
+      markDoubt(done,null,D.times.map(o=>o.guess));
       AUTO.guessed=D.guessed}
     S.mode='word';S.cur=null;changed();
-    {const fl=flagged(),lo=fl.filter(x=>x.v==='lo').length;flash(fl.length?`Words timed. ${fl.length} ${fl.length===1?'is':'are'} marked to double-check${lo?` (${lo} in red)`:''}.`:'Words timed. Check them in the Timeline editor.')}}
-  catch(e){flash('Auto-time stopped: '+String(e.message||e).replace(/([^.])$/,'$1.')+(ai?' Accurate needs internet the first time.':''))}
-  finally{AUTO.running=false;$('#autot').disabled=false;paintAuto()}}
-$('#autot').addEventListener('click',e=>{e.currentTarget.blur();autoTime($('#autoredo').checked)});
+    {const n=flagged().length;flash(n?`Words timed. ${n} ${n===1?'is':'are'} underlined in red to double-check.`:'Words timed. Check them in the Timeline editor.')}}
+  catch(e){if(AUTO.stop){flash('Stopped. Your timing is unchanged.');return}flash('Auto-time stopped: '+String(e.message||e).replace(/([^.])$/,'$1.')+(ai?' Accurate needs internet the first time.':''))}
+  finally{AUTO.running=false;AUTO.stop=false;$('#autot').disabled=false;$('#autot').textContent='Auto-time words';paintAuto()}}
+$('#autot').addEventListener('click',async e=>{e.currentTarget.blur();if(AUTO.running){if(await confirmStop('auto-time')&&AUTO.running){AUTO.stop=true;aiStatus2('Stopping…')}return}autoTime($('#autoredo').checked)});
+const aiStatus2=t=>{$('#autost').textContent=t};
 try{const m=localStorage.getItem('cdg-autotime-method');if(m&&$(`#autometh option[value="${m}"]`))$('#autometh').value=m}catch(e){}
 $('#autometh').addEventListener('change',e=>{try{localStorage.setItem('cdg-autotime-method',e.target.value)}catch(err){}});
 
@@ -3137,10 +3241,10 @@ $('#song').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)ret
   if(audioFor&&audioFor!==DISC.cur)await openSong(audioFor);audioFor=null;
   // Several songs picked at once go on the song list.
   if(e.target.files.length>1){const fs=[...e.target.files];e.target.value='';showSongs(true);addFiles(fs);return}
-  e.target.value='';
+  e.target.value='';const src=f.name;
   if(!isMP3(f)){const lab=$('[data-sfor]');lab?.classList.add('busy');
     try{f=await toMP3(f,q=>flash(`Converting ${f.name} to MP3… ${Math.round(q*100)}%`))}catch(err){flash(`Could not load ${f.name}: ${err.message}.`);return}finally{lab?.classList.remove('busy')}}
-  setSong(f);if(DISC.cur)dbPut('audio',DISC.cur,f);else ensureCur();
+  setSong(f,src);if(DISC.cur)dbPut('audio',DISC.cur,f);else ensureCur();
   const stem=f.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]+/,'');
   if(S.lyrics===SAMPLE||(!S.title&&!S.artist)){const m=stem.split(' - ');if(m.length>1){S.artist=m[0].trim();S.title=m.slice(1).join(' - ').trim()}else{S.title=stem;S.artist=''}syncLook()}
   // Tags beat the file name; a song with no lyrics yet takes the lyrics in its tags (Bandcamp files often have them).
@@ -3154,10 +3258,10 @@ au.addEventListener('play',()=>need=true);au.addEventListener('pause',()=>need=t
 $('#proj').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
   if(/\.zip$/i.test(f.name)||f.type==='application/zip'){e.target.value='';$('#projmenu').open=false;await openAll(f);return}
   try{const o=JSON.parse(await f.text());if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');await openSongJSON(o)}catch(err){flash('Could not open that file: '+err.message)}e.target.value=''});
-// One song's saved .json (no audio in it). With songs on the list it joins them as a new song.
+// One song's saved .json (no audio in it). With songs on the list it joins them as a new song; either way it's on the list right away.
 async function openSongJSON(o){
   if(DISC.songs.length){await stashCur();const s={id:newId(),title:String(o.title||''),artist:String(o.artist||''),dur:0,trk:0,album:''};DISC.songs.push(s);DISC.cur=s.id;setSong(null)}
-  loadProj(o);if(DISC.cur)discSoon();showSongs(false)}
+  loadProj(o);showSongs(false);if(DISC.cur)discSoon();else await ensureCur();renderSongs()}
 $('#saveproj').addEventListener('click',()=>saveFile(baseName()+' (CD+G project).json',JSON.stringify(proj(),null,1)));
 /* ---------- the whole project: every song, its audio, and the discs, in one named .zip ---------- */
 const PDEF='My CD+G songs',pName=()=>DISC.name||PDEF;
@@ -3212,6 +3316,8 @@ $('#bw').addEventListener('change',e=>{need=true;e.target.blur();try{localStorag
 $('#exact').addEventListener('change',e=>{need=true;e.target.blur();if(e.target.checked)setTimeout(renderChecks,50)});
 $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.mode;if(S.cur&&S.mode==='line')S.cur.k=0;b.blur();renderTiming();saveSoon()}));
 $('#undo').addEventListener('click',e=>{undo();e.currentTarget.blur()});
+$('#jumpnow').addEventListener('click',()=>{const i=lineNow();if(i>=0)listTo(i)});
+{const f=$('#follow');f.checked=localStorage.getItem('cdg-follow')==='1';f.addEventListener('change',()=>{localStorage.setItem('cdg-follow',f.checked?'1':'0');if(f.checked){const i=lineNow();if(i>=0)listTo(i)}})}
 $('#clear').addEventListener('click',e=>{snap();S.lines.forEach(l=>{l.toks.forEach(k=>k.t=null);l.show=null});S.cur=S.lines.length?{l:0,k:0}:null;S.sel=null;changed();flash('Timing cleared. Undo brings it back.');e.currentTarget.blur()});
 $('#list').addEventListener('click',e=>{const cp=e.target.closest('[data-clrpg]');
   if(cp){const pi=+cp.dataset.clrpg;snap();for(const i of S.pages[pi]){S.lines[i].toks.forEach(k=>k.t=null);S.lines[i].show=null}
@@ -3219,7 +3325,13 @@ $('#list').addEventListener('click',e=>{const cp=e.target.closest('[data-clrpg]'
   const pm=e.target.closest('[data-pmenu]');
   if(pm){const k=+pm.dataset.pmenu;openMenu=openMenu===k?null:k;if(openMenu!==k&&openCol===k)openCol=null;renderTiming();return}
   const sg=e.target.closest('[data-sing]');
-  if(sg){const l=S.lines[+sg.dataset.sing];snap();l.singer=l.singer%3+1;changed();return}
+  // Singer button: 1, 2, both. Shift-click sets every line from the last one clicked to this one to this one's next singer.
+  if(sg){const i=+sg.dataset.sing,v=S.lines[i].singer%3+1;snap();
+    const[a,b]=e.shiftKey&&lastSing!=null&&lastSing<S.lines.length?[Math.min(lastSing,i),Math.max(lastSing,i)]:[i,i];
+    for(let j=a;j<=b;j++)S.lines[j].singer=v;lastSing=i;
+    // Keep the list and the page where they are, and the focus on this button.
+    const y=window.scrollY;keepList=true;changed();keepList=false;window.scrollTo(window.scrollX,y);
+    $(`#list [data-sing="${i}"]`)?.focus({preventScroll:true});if(b>a)flash(`Lines ${a+1} to ${b+1}: singer ${['','1','2','both'][v]}.`);return}
   const pc=e.target.closest('[data-pcol]');
   if(pc){openCol=openCol===+pc.dataset.pcol?null:+pc.dataset.pcol;renderTiming();return}
   const pr=e.target.closest('[data-pcreset]');
@@ -3253,10 +3365,17 @@ $('#font').addEventListener('change',e=>{S.look.font=e.target.value;lookChanged(
 $('#outline').addEventListener('change',e=>{S.look.outline=+e.target.value;lookChanged()});
 $('#size').addEventListener('input',e=>{S.look.size=+e.target.value;lookChanged()});
 $('#bold').addEventListener('change',e=>{S.look.bold=e.target.checked;lookChanged()});
+$('#italic').addEventListener('change',e=>{S.look.italic=e.target.checked;lookChanged()});
+$('#under').addEventListener('change',e=>{S.look.under=e.target.checked;lookChanged()});
+$('#slant').addEventListener('change',e=>{S.look.slant=e.target.checked;lookChanged()});
 $('#lead').addEventListener('input',e=>{S.look.lead=+e.target.value;lookChanged()});
 ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).addEventListener('input',e=>{S.look[c]=e.target.value;changed()}));
 for(const k of ['bg','title','end']){
-  $('#f-'+k).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;imgFromFile(f,u=>{S.img[k]=u;imagesChanged()},k!=='bg');e.target.value=''});
+  $('#f-'+k).addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;
+    // A video: pick its cover art or one of its frames.
+    if(isVideo(f)){flash(`Reading ${f.name}…`);let cover=null;try{const a=SUB.videoInfo(new Uint8Array(await f.arrayBuffer())).art;if(a)cover=new Blob([a.bytes],{type:a.type})}catch(err){}
+      f=await pickVideoArt(f,cover);flash('');if(!f)return}
+    imgFromFile(f,u=>{S.img[k]=u;imagesChanged()},k!=='bg')});
   $('#x-'+k).addEventListener('click',()=>{S.img[k]=null;imagesChanged()})}
 let scrFor=null;
 $('#f-scr').addEventListener('change',e=>{const f=e.target.files[0];if(!f||scrFor==null)return;const i=scrFor;
@@ -3266,6 +3385,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-addimg]'),
   if(r){S.lines[+r.dataset.rmimg].img=null;imagesChanged()}});
 $('#c-sung2').addEventListener('input',e=>{S.look.sung2=e.target.value;changed()});
 $('#c-sungb').addEventListener('input',e=>{S.look.sungb=e.target.value;changed()});
+$('#p-sung2').addEventListener('change',e=>{S.look.pat2=e.target.value;changed()});$('#p-sungb').addEventListener('change',e=>{S.look.patb=e.target.value;changed()});
+$('#g-duet').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){e.preventDefault();const g=$('#pg-'+b.dataset.pc);g.hidden=!g.hidden;renderPC();return}
+  const v=e.target.closest('[data-pcv]');if(v){S.look[v.dataset.pckey]=v.dataset.pcv;changed()}});
 $('#inst-on').addEventListener('change',e=>{S.look.instOn=e.target.checked;lookChanged()});
 $('#instant').addEventListener('change',e=>{S.look.instant=e.target.checked;if(S.look.instPic)imagesChanged();else lookChanged()});
 $('#instpic').addEventListener('change',e=>{S.look.instPic=e.target.checked;IMG.warm=null;imagesChanged()});
@@ -3275,10 +3397,12 @@ $('#ip-text').addEventListener('input',e=>{S.look.text=e.target.value;changed()}
 $('#ip-sung').addEventListener('input',e=>{S.look.sung=e.target.value;changed()});
 $('#ip-pick').addEventListener('click',()=>pickOpen());
 $('#ip-auto').addEventListener('click',()=>{S.look.instTones=[];IMG.warm=null;imagesChanged()});
-$('#ip-noout').addEventListener('click',()=>{S.look.outline=0;rcache.clear();lookChanged()});
+$('#ip-out').addEventListener('change',e=>{const v=e.target.value;if(v==='off'){S.look.outline=0}else{S.look.ipOut=v;if(!(S.look.outline>0))S.look.outline=1}rcache.clear();lookChanged()});
 $('#fmt').addEventListener('change',e=>{S.look.eg=e.target.value==='cdeg';syncLook();imagesChanged()});
 $('#ssize').addEventListener('input',e=>{S.look.scrollSize=+e.target.value;lookChanged()});
-$('#roll').addEventListener('change',e=>{S.look.roll=e.target.checked;lookChanged()});
+$('#roll').addEventListener('change',e=>{S.look.roll=e.target.checked;$('#dep-roll').hidden=!e.target.checked;lookChanged()});
+$('#rollwait').addEventListener('input',e=>{S.look.rollWait=+e.target.value;$('#rollwv').textContent=rollWord(S.look.rollWait);lookChanged()});
+$('#nlines').addEventListener('change',e=>{S.look.lines=+e.target.value;relayout()});
 $('#scroll').addEventListener('change',e=>{S.look.scroll=e.target.checked;lookChanged()});
 $('#inst-style').addEventListener('change',e=>{S.look.instStyle=e.target.value;e.target.blur();lookChanged()});
 $('#inst-min').addEventListener('input',e=>{S.look.instMin=+e.target.value;$('#instv').textContent=S.look.instMin+' s';changed()});
@@ -3416,17 +3540,20 @@ let preImport=null;
 // Run after any timed-lyrics import (file or online), with importLRC's result. Auto-timing hooks in here.
 const onLyricsImported=[];
 // Replace the lyrics and timing with an LRC file's (plain or enhanced, word-timed). Used by Import .lrc and Find lyrics online.
-function applyLRC(txt,from){const L=importLRC(txt);
+function applyLRC(txt,from){return applyLines(importLRC(txt),from)}
+// Same, from lines already split up: {meta, lines:[{raw, ts:[time of each word, or null], brk}]}.
+// Guess from the song and Read a lyric video use this too. note replaces the usual message.
+function applyLines(L,from,note){
   if(!L.lines.length)return false;
   preImport=proj();
   const text=L.lines.map((l,i)=>(i&&l.brk?'\n':'')+l.raw).join('\n');
   if(L.meta.ti)S.title=L.meta.ti;if(L.meta.ar)S.artist=L.meta.ar;
   S.lines=[];setLyrics(text,false);
-  S.lines.forEach((l,i)=>{const src=L.lines[i];if(src&&src.ts.length===l.toks.length)l.toks.forEach((k,j)=>k.t=src.ts[j]);else if(src)l.toks[0].t=src.ts[0]});
+  S.lines.forEach((l,i)=>{const src=L.lines[i];if(src&&src.ts.length===l.toks.length)l.toks.forEach((k,j)=>k.t=src.ts[j]);else if(src)l.toks[0].t=src.ts[0];if(src?.end!=null)l.end=src.end});
   if(L.lines.some(l=>l.ts.slice(1).some(t=>t!=null)))S.mode='word';
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
   S.cur=null;syncLook();changed();
-  flash(`Imported ${L.lines.length} lines from ${from}. Check the screen breaks below, then add blank lines where you want new screens.`);
+  flash(note||`Imported ${L.lines.length} lines from ${from}. Check the screen breaks below, then add blank lines where you want new screens.`);
   onLyricsImported.forEach(f=>f(L));return true}
 // Replace the lyrics with untimed text (keeps blank lines as screen breaks).
 function applyPlain(txt,from){const text=txt.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();if(!text)return false;
@@ -3434,12 +3561,392 @@ function applyPlain(txt,from){const text=txt.replace(/\r/g,'').replace(/\n{3,}/g
   $('#lyr').value=text;$('#sampnote').hidden=true;$('#undoimp').hidden=false;undoStack=[];
   S.cur=null;syncLook();changed();flash(`Added the lyrics from ${from}. Time them in the Timing tab.`);return true}
 $('#lrcin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let ok;try{ok=applyLRC(await f.text(),f.name)}catch(err){flash('Could not read that file.');return}
+  let ok;try{const t=await f.text();if(SUBEXT.test(f.name)||/^\uFEFF?(WEBVTT|\[Script Info\])/i.test(t)){const L=await subLines(SUB.parse(f.name,t));if(!L)return;ok=applyLines(L,f.name)}else ok=applyLRC(t,f.name)}catch(err){flash('Could not read that file.');return}
   if(!ok)flash('No timed lines found in that file.')});
 $('#undoimp').addEventListener('click',()=>{AUTO.pendingImport=false;if(preImport){loadProj(preImport);preImport=null}$('#undoimp').hidden=true;flash('Import undone.')});
 // Auto-time words after a file or online import that has no word timing yet.
 onLyricsImported.push(L=>{AUTO.guessed=[];paintAuto();
   if(!L.lines.some(l=>l.ts.slice(1).some(t=>t!=null))){if(S.song)autoTime(false,true);else AUTO.pendingImport=true}});
+// Subtitles: .srt, .vtt (including YouTube's word-timed captions), .ass/.ssa (including karaoke \k word
+// timing), and subtitle tracks inside MKV and MP4 videos. All become cues: [{s, e, lines:[[{t, x}]]}],
+// each line a list of pieces (x = text, t = its time or null; a piece starting with a space starts a word).
+const SUB=(()=>{
+const tc=s=>{const m=String(s).trim().match(/^(?:(\d+):)?(\d+):(\d+)(?:[.,](\d+))?$/);if(!m)return null;
+  return (+m[1]||0)*3600+(+m[2])*60+(+m[3])+(m[4]?+('0.'+m[4]):0)};
+const untag=s=>s.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"');
+// Plain text with line breaks -> lines of one untimed piece each (the cue start times the first).
+const plain=(text,s)=>text.split('\n').map(l=>untag(l).trim()).filter(Boolean).map((l,i)=>[{t:i?null:s,x:l}]);
+function srt(txt){const out=[];
+  for(const b of txt.replace(/\r/g,'').replace(/^﻿/,'').split(/\n\s*\n/)){const ls=b.split('\n');const i=ls.findIndex(l=>l.includes('-->'));if(i<0)continue;
+    const [a,z]=ls[i].split('-->'),s=tc(a),e=tc(z.trim().split(/\s/)[0]);if(s==null)continue;
+    out.push({s,e:e??s,lines:plain(ls.slice(i+1).join('\n'),s)})}
+  return out}
+function vtt(txt){const out=[];
+  for(const b of txt.replace(/\r/g,'').replace(/^﻿/,'').split(/\n\s*\n/)){const ls=b.split('\n');const i=ls.findIndex(l=>l.includes('-->'));if(i<0)continue;
+    const [a,z]=ls[i].split('-->'),s=tc(a),e=tc(z.trim().split(/\s/)[0]);if(s==null)continue;
+    const body=ls.slice(i+1).filter(l=>l.trim());
+    // YouTube's word-timed captions: the line with <00:00:01.500> marks is the new one; the other repeats the last cue.
+    const timed=body.filter(l=>/<\d+:\d+[\d:.]*>/.test(l));
+    if(timed.length){out.push({s,e:e??s,lines:timed.map(l=>{const ps=[];let t=s;
+      for(const part of l.split(/(<\d+:\d+[\d:.]*>)/)){const m=part.match(/^<([\d:.]+)>$/);if(m){t=tc(m[1]);continue}const x=untag(part);if(x.trim())ps.push({t,x})}
+      return ps})});continue}
+    if(e!=null&&e-s<.05)continue;
+    out.push({s,e:e??s,lines:plain(body.join('\n'),s)})}
+  // Drop a cue that only repeats the previous cue's text (rolling captions).
+  return out.filter((c,i)=>!(i&&c.lines.every(l=>out[i-1].lines.some(p=>p.map(q=>q.x).join('').trim()===l.map(q=>q.x).join('').trim()))&&c.s-out[i-1].e<.2))}
+// One ASS event's text -> lines of pieces, with karaoke (\k, \kf, \K, \ko; in centiseconds) word times.
+function assText(text,s){const lines=[[]];let t=s,kt=null;
+  for(const part of text.replace(/\\[Nn]/g,'\n').replace(/\\h/g,' ').split(/(\{[^}]*\})/)){
+    if(part.startsWith('{')){const ks=[...part.matchAll(/\\[kK][fo]?(\d+)/g)];if(ks.length){kt=t;for(const k of ks)t+=+k[1]/100}continue}
+    part.split('\n').forEach((x,i)=>{if(i)lines.push([]);if(x)lines[lines.length-1].push({t:kt,x});kt=null})}
+  const ls=lines.filter(l=>l.some(p=>p.x.trim()));
+  if(ls.length&&ls[0][0].t==null)ls[0][0].t=s;return ls}
+function ass(txt){const out=[];let fmt=null,ev=false;
+  for(const ln of txt.replace(/\r/g,'').replace(/^﻿/,'').split('\n')){
+    if(/^\[/.test(ln)){ev=/^\[events\]/i.test(ln.trim());continue}if(!ev)continue;
+    const m=ln.match(/^(Format|Dialogue):\s*(.*)$/i);if(!m)continue;
+    if(/^format/i.test(m[1])){fmt=m[2].split(',').map(x=>x.trim().toLowerCase());continue}
+    const f=fmt||['layer','start','end','style','name','marginl','marginr','marginv','effect','text'],v=m[2].split(','),n=f.length;
+    const row={};f.forEach((k,i)=>row[k]=i===n-1?v.slice(i).join(','):v[i]);
+    const s=tc(row.start),e=tc(row.end);if(s==null)continue;
+    out.push({s,e:e??s,lines:assText(row.text||'',s)})}
+  return out.sort((a,b)=>a.s-b.s)}
+function parse(name,txt){return /\.vtt$/i.test(name)||/^﻿?WEBVTT/.test(txt)?vtt(txt):/\.(ass|ssa)$/i.test(name)||/^﻿?\[Script Info\]/i.test(txt)?ass(txt):srt(txt)}
+
+// MKV / WebM: walk the EBML tree for subtitle tracks and their blocks.
+function mkv(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  const vint=(p,keep)=>{const b=u8[p];let w=1;while(w<=8&&!(b&(0x80>>(w-1))))w++;if(w>8)return null;
+    let v=keep?b:b&(0xff>>w);for(let i=1;i<w;i++)v=v*256+u8[p+i];return {v,w,unknown:!keep&&v===2**(7*w)-1}};
+  const MASTER=new Set([0x18538067,0x1549A966,0x1654AE6B,0xAE,0x1F43B675,0xA0,0x1941A469]),tracks=new Map(),blocks=[],files=[];let scale=1e6,cluster=0;
+  const uint=(p,n)=>{let v=0;for(let i=0;i<n;i++)v=v*256+u8[p+i];return v};
+  const str=(p,n)=>new TextDecoder().decode(u8.subarray(p,p+n)).replace(/\0+$/,'');
+  function walk(p,end,ctx){
+    while(p<end-1){const id=vint(p,true);if(!id)return;const sz=vint(p+id.w);if(!sz)return;const d=p+id.w+sz.w,e=sz.unknown?end:Math.min(end,d+sz.v);
+      switch(id.v){
+        case 0x2AD7B1:scale=uint(d,sz.v);break;
+        case 0xAE:{const t={};walk(d,e,t);if(t.num!=null)tracks.set(t.num,t);break}
+        case 0xD7:ctx.num=uint(d,sz.v);break;case 0x83:ctx.type=uint(d,sz.v);break;
+        case 0x86:ctx.codec=str(d,sz.v);break;case 0x63A2:ctx.priv=str(d,sz.v);break;
+        case 0xE7:cluster=uint(d,sz.v);break;
+        case 0x61A7:{const a={};walk(d,e,a);files.push(a);break}
+        case 0x466E:ctx.name=str(d,sz.v);break;case 0x4660:ctx.mime=str(d,sz.v);break;case 0x465C:ctx.data=u8.subarray(d,e);break;
+        case 0xA0:{const g={};walk(d,e,g);if(g.blk)blocks.push({...g.blk,dur:g.dur});break}
+        case 0x9B:ctx.dur=uint(d,sz.v);break;
+        case 0xA3:case 0xA1:{const tn=vint(d);const rel=dv.getInt16(d+tn.w),blk={track:tn.v,t:cluster+rel,data:u8.subarray(d+tn.w+3,e)};
+          if(id.v===0xA1)ctx.blk=blk;else blocks.push(blk);break}
+        default:if(MASTER.has(id.v))walk(d,e,ctx)}
+      p=e}}
+  try{walk(0,u8.length,{})}catch(e){}
+  // Cover art: an attached picture, preferably one named cover.
+  const pics=files.filter(a=>a.data&&/^image\/(jpe?g|png)/.test(a.mime||'')).sort((a,b)=>(/cover/i.test(b.name)?1:0)-(/cover/i.test(a.name)?1:0));
+  const art=pics[0]?{bytes:pics[0].data,type:pics[0].mime}:null;
+  const subs=[...tracks.values()].filter(t=>t.type===0x11&&/^S_TEXT\/(UTF8|ASS|SSA|WEBVTT)/.test(t.codec||''));if(!subs.length)return {cues:null,art};
+  const tr=subs[0],sec=x=>x*scale/1e9,out=[];
+  for(const b of blocks){if(b.track!==tr.num)continue;let x=new TextDecoder().decode(b.data);const s=sec(b.t),e=sec(b.t+(b.dur||0));
+    if(/ASS|SSA/.test(tr.codec)){x=x.split(',').slice(8).join(',');out.push({s,e,lines:assText(x,s)})}
+    else out.push({s,e,lines:plain(x.replace(/\r/g,''),s)})}
+  return {cues:out.sort((a,b)=>a.s-b.s),art}}
+
+// MP4 / MOV: the first text track (3GPP timed text, "tx3g"), from its sample tables.
+function mp4(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),u32=p=>dv.getUint32(p),typ=p=>String.fromCharCode(...u8.subarray(p,p+4));
+  const boxes=(p,end)=>{const out=[];while(p+8<=end){let sz=u32(p),h=8;if(sz===1){sz=Number(dv.getBigUint64(p+8));h=16}else if(sz===0)sz=end-p;if(sz<h)break;out.push({t:typ(p+4),d:p+h,e:Math.min(end,p+sz)});p+=sz}return out};
+  const kid=(b,t)=>b&&boxes(b.d,b.e).find(x=>x.t===t);
+  const moov=boxes(0,u8.length).find(b=>b.t==='moov');if(!moov)return null;
+  // Cover art (iTunes-style tags): moov/udta/meta/ilst/covr/data. meta has 4 bytes of version and flags first.
+  let art=null;try{const meta=kid(kid(moov,'udta'),'meta'),ilst=meta&&boxes(meta.d+4,meta.e).find(b=>b.t==='ilst'),data=kid(kid(ilst,'covr'),'data');
+    if(data){const k=u32(data.d)&0xffffff;art={bytes:u8.subarray(data.d+8,data.e),type:k===14?'image/png':'image/jpeg'}}}catch(e){}
+  // Subtitle tracks first; QuickTime "text" tracks are often chapter titles, so they come last.
+  const rank=b=>{const h=kid(kid(b,'mdia'),'hdlr');const t=h&&typ(h.d+8);return t==='sbtl'||t==='subt'?0:t==='text'?1:9};
+  for(const trak of boxes(moov.d,moov.e).filter(b=>b.t==='trak'&&rank(b)<9).sort((a,b)=>rank(a)-rank(b))){const mdia=kid(trak,'mdia');
+    const mdhd=kid(mdia,'mdhd'),stbl=kid(kid(mdia,'minf'),'stbl');if(!mdhd||!stbl)continue;
+    const ts=u8[mdhd.d]===1?u32(mdhd.d+20):u32(mdhd.d+12),stsd=kid(stbl,'stsd');if(!stsd||!['tx3g','text'].includes(typ(stsd.d+12)))continue;
+    const stts=kid(stbl,'stts'),stsc=kid(stbl,'stsc'),stsz=kid(stbl,'stsz'),stco=kid(stbl,'stco')||kid(stbl,'co64');if(!stts||!stsc||!stsz||!stco)continue;
+    const n=u32(stsz.d+8),fixed=u32(stsz.d+4),size=i=>fixed||u32(stsz.d+12+4*i);
+    const co=i=>stco.t==='co64'?Number(dv.getBigUint64(stco.d+8+8*i)):u32(stco.d+8+4*i),nco=u32(stco.d+4);
+    const runs=[];for(let i=0,k=u32(stsc.d+4);i<k;i++)runs.push({first:u32(stsc.d+8+12*i)-1,per:u32(stsc.d+12+12*i)});
+    const offs=[];let si=0;for(let c=0;c<nco&&si<n;c++){const r=runs.filter(x=>x.first<=c).pop();let o=co(c);for(let j=0;j<(r?r.per:1)&&si<n;j++){offs.push(o);o+=size(si);si++}}
+    const durs=[];for(let i=0,k=u32(stts.d+4);i<k;i++){const c=u32(stts.d+8+8*i),d=u32(stts.d+12+8*i);for(let j=0;j<c;j++)durs.push(d)}
+    const out=[];let t=0;
+    for(let i=0;i<n;i++){const o=offs[i],len=o+2<=u8.length?dv.getUint16(o):0,s=t/ts,e=(t+(durs[i]||0))/ts;t+=durs[i]||0;
+      if(len)out.push({s,e,lines:plain(new TextDecoder().decode(u8.subarray(o+2,o+2+len)).replace(/\r/g,''),s)})}
+    return {cues:out,art}}
+  return {cues:null,art}}
+// A video's subtitles and cover art: {cues, art:{bytes, type}}, either may be null.
+function videoInfo(u8){let r=null;try{r=u8[0]===0x1A&&u8[1]===0x45&&u8[2]===0xDF&&u8[3]===0xA3?mkv(u8):mp4(u8)}catch(e){}return {cues:r?.cues?.length?r.cues:null,art:r?.art||null}}
+const fromVideo=u8=>videoInfo(u8).cues;
+
+// Cues -> lines for applyLines. Captions like [Music] and ♪ are dropped; a long pause starts a new screen.
+// Cues -> lines for applyLines. Captions like [Music] and ♪ are dropped; a long pause starts a new screen.
+// pick, for cues of two lines (like Japanese over romaji): 'first' or 'second' keeps that line only;
+// 'pair' keeps both, sung together: both start at the cue, end with it and wipe at the same pace,
+// and screens hold whole pairs (see build: an even number of lines per screen splits verses evenly).
+function toLines(cues,pick){const lines=[];let prevE=null;
+  for(const c of cues){let first=true;const two=c.lines.length===2&&pick;
+    const cl=two&&pick==='first'?[c.lines[0]]:two&&pick==='second'?[c.lines[1]]:c.lines;
+    const pair=two&&pick==='pair';
+    for(const ps of cl){let raw='',ts=[],offs=[],gap=false;
+      for(const p of ps){let pt=p.t;const x=p.x.replace(/[♪♫]/g,'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').replace(/\//g,'-');if(!x.trim())continue;
+        const words=x.split(/(\s+)/);let lead=/^\s/.test(x)||!raw||gap;gap=/\s$/.test(x);
+        for(const w of words){if(!w)continue;if(/^\s+$/.test(w)){lead=true;continue}
+          raw+=raw?(lead?' ':'/'):'';offs.push(raw.replace(/[ /]/g,'').length);raw+=w;ts.push(pt);lead=false;pt=null}}
+      raw=raw.trim();if(!raw)continue;raw=raw.charAt(0).toUpperCase()+raw.slice(1);
+      const ln={raw,ts,brk:first&&prevE!=null&&c.s-prevE>4};
+      if(pair){ln.ts[0]=c.s;ln.end=c.e;const n=raw.replace(/[ /]/g,'').length||1;
+        // Untimed words are spread over the cue by their length, so both lines wipe together.
+        ln.ts=ln.ts.map((t,i)=>t??Math.round((c.s+(c.e-c.s)*offs[i]/n)*1000)/1000)}
+      else if(ts[0]==null&&first)ln.ts[0]=c.s;
+      lines.push(ln);first=false}
+    if(!first)prevE=c.e}
+  if(lines.length)lines[0].brk=false;
+  return {meta:{},lines,pairs:pick==='pair'}}
+// Most cues are two lines (two languages, or words over their reading): worth asking what to keep.
+const twoLine=cues=>cues.length>=3&&cues.filter(c=>c.lines.length===2).length>=.6*cues.length;
+return {parse,fromVideo,videoInfo,toLines,twoLine,srt,vtt,ass};
+})();
+
+/* ---------- guess lyrics from the song, read lyrics from a video ---------- */
+// Two more ways to get lyrics when none can be found. Both run on this computer and keep only text:
+//  - Guess from the song: Whisper large-v3 turbo (a speech-to-text model) listens to the song and writes
+//    down each word with its time, so no second model run is needed to time it.
+//  - Read a lyric video: skims a video file by jumping through it (much faster than playing it), reads
+//    the words on screen (Tesseract OCR), and lines the video's sound up with the MP3 so the times fit.
+// Each needs a one-time download, which the person agrees to first in a short popup.
+const GL=(()=>{
+// Sung stretches of the song from the auto-time "voice level" (0..1 at fps). Whisper makes words up over
+// long instrumental parts, so it only hears these. Returns [[start, end]] in seconds, each at most max long.
+function segments(voice,fps,dur,max=28){const on=.25,gap=2.5*fps,pad=.4,out=[];let s=-1,last=-1;
+  for(let f=0;f<voice.length;f++)if(voice[f]>on){if(s<0||f-last>gap){if(s>=0)out.push([s,last]);s=f}last=f}
+  if(s>=0)out.push([s,last]);
+  const segs=[];
+  for(const [a,b] of out){if(b-a<.4*fps)continue;let x=Math.max(0,a/fps-pad);const y=Math.min(dur,(b+1)/fps+pad);
+    // Too long for one go: cut at the quietest moment between max-8 s and max s in.
+    while(y-x>max){let bf=-1,bv=Infinity;for(let f=Math.round((x+max-8)*fps);f<Math.round((x+max)*fps);f++){const v=voice[f]??1;if(v<bv){bv=v;bf=f}}
+      const c=bf/fps;segs.push([x,c]);x=c}
+    segs.push([x,y])}
+  return segs}
+// Things Whisper writes that aren't sung words.
+const JUNK=/^(thank(s| you) for watching|subtitles by|captions by|transcribed by|amara\.org|please subscribe)/i;
+function clean(words){const out=[];let skip=0;
+  for(const w of words){let t=String(w.text||'').trim();
+    if(/^[\[(]/.test(t))skip++;const was=skip;if(/[\])]$/.test(t))skip=Math.max(0,skip-1);if(was)continue;
+    t=t.replace(/[♪♫]/g,'').trim();if(!t||!/[\p{L}\p{N}]/u.test(t))continue;
+    // Stuck repeating one word: keep four.
+    const n=out.length;if(n>=4&&out.slice(n-4).every(o=>o.text.toLowerCase()===t.toLowerCase()))continue;
+    out.push({text:t,s:w.s,e:w.e})}
+  const all=out.map(w=>w.text).join(' ');return JUNK.test(all)&&out.length<12?[]:out}
+// Words with times -> lines for applyLines. A new line at a pause or the end of a sentence, or when it gets
+// too wide for the screen; a new screen after a long pause.
+function toLines(words,maxLen=30){const lines=[];let cur=null,prev=null;
+  for(const w of words){const g=prev?w.s-prev.e:1e9,len=cur?cur.raw.length+1+w.text.length:0;
+    if(!cur||g>.6||len>maxLen||(/[.?!;]$/.test(prev.text)&&cur.raw.length>=10)||(/,$/.test(prev.text)&&cur.raw.length>=18)){
+      cur={raw:'',ts:[],brk:!!prev&&g>4};lines.push(cur)}
+    cur.raw+=(cur.raw?' ':'')+w.text.replace(/\//g,'-');cur.ts.push(Math.round(Math.max(0,w.s)*1000)/1000);prev=w}
+  for(const l of lines){l.raw=l.raw.replace(/[.,;:]+$/,'');l.raw=l.raw.charAt(0).toUpperCase()+l.raw.slice(1);
+    for(let j=1;j<l.ts.length;j++)if(l.ts[j]<l.ts[j-1])l.ts[j]=l.ts[j-1]}
+  return {meta:{},lines:lines.filter(l=>l.raw.trim())}}
+return {segments,clean,toLines};
+})();
+
+const VR=(()=>{
+const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+function lev(a,b){if(a===b)return 0;let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const same=(a,b)=>{const x=norm(a),y=norm(b);return !!x&&!!y&&lev(x,y)<=Math.max(1,Math.floor(.2*Math.max(x.length,y.length)))};
+// What OCR read: keep lines that look like words (enough letters, read with some confidence).
+const good=l=>{const t=l.text.trim(),letters=(t.match(/\p{L}/gu)||[]).length;return letters>=2&&letters>=.6*t.replace(/\s/g,'').length&&(l.conf??100)>=55};
+// frames: [{t, lines:[{text, conf}]}] in time order, one per screen change. Lines new since the last
+// frame or two are lyrics that just appeared; the first new line of a frame gets its time.
+function toLines(frames){const out=[];let prev=[],prev2=[],shown=[];
+  for(const fr of frames){const ls=fr.lines.filter(good).map(l=>l.text.replace(/\s+/g,' ').replace(/(^|\s)\|(?=\s|$)/g,'$1I').trim());
+    const fresh=ls.filter(t=>!prev.some(p=>same(p,t))&&!prev2.some(p=>same(p,t)));
+    // A new screen when none of the last lyrics shown are still there.
+    const wipe=shown.length&&!ls.some(t=>shown.some(p=>same(p,t)));if(ls.length)shown=ls;
+    fresh.forEach((t,i)=>out.push({raw:t.replace(/\//g,'-'),ts:[i===0?fr.t:null],brk:i===0&&!!wipe}));
+    prev2=prev;prev=ls}
+  if(out.length)out[0].brk=false;
+  return {meta:{},lines:out}}
+
+// Lining the video's sound up with the MP3. Both become an "onset" curve at 50 per second (how sharply the
+// sound gets louder); for each 20 s stretch of the video, the best-matching place in the MP3 gives the
+// shift there. That copes with intro scenes, silence and extra scenes in a music video.
+const ER=50;
+function onsets(x,sr){const hop=Math.round(sr/ER),n=Math.floor(x.length/hop),e=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0;for(let j=i*hop,k=j+hop;j<k;j++)s+=x[j]*x[j];e[i]=Math.log(1e-6+s/hop)}
+  const o=new Float32Array(n);for(let i=1;i<n;i++)o[i]=Math.max(0,e[i]-e[i-1]);
+  let m=0;for(const v of o)m+=v;m/=n||1;for(let i=0;i<n;i++)o[i]-=m;return o}
+// Returns map(tVideo) -> time in the MP3, or null where the video doesn't match the song.
+function aligner(vid,mp3,win=20){const n=mp3.length,W=Math.max(ER*4,Math.min(win*ER,n>>1,vid.length>>1)),H=W>>1,sq=new Float64Array(n+1);win=W/ER;
+  for(let i=0;i<n;i++)sq[i+1]=sq[i]+mp3[i]*mp3[i];
+  const pts=[];
+  for(let a=0;a+W<=vid.length;a+=H){const w=vid.subarray(a,a+W),L=W;
+    let nw=0;for(const v of w)nw+=v*v;nw=Math.sqrt(nw);if(nw<1e-6||L>n)continue;
+    let best=-1,bl=0;
+    for(let lag=0;lag+L<=n;lag++){let c=0;for(let i=0;i<L;i+=1)c+=w[i]*mp3[lag+i];const nm=Math.sqrt(sq[lag+L]-sq[lag]);if(nm<1e-6)continue;c/=nw*nm;if(c>best){best=c;bl=lag}}
+    if(best>.35)pts.push({t:(a+L/2)/ER,d:(bl-a)/ER})}
+  // A shift that disagrees with both neighbours is a mismatch; drop it.
+  const ok=pts.filter((p,i)=>{const q=[pts[i-1],pts[i+1]].filter(Boolean);return !q.length||q.some(x=>Math.abs(x.d-p.d)<.15)});
+  // How well the sound around tVideo matches the MP3 at shift d (-1..1).
+  const at=(t,d,r=4)=>{const a0=Math.max(0,Math.round((t-r)*ER)),a1=Math.min(vid.length,Math.round((t+r)*ER)),o=Math.round(d*ER);
+    let c=0,x=0,y=0;for(let i=a0;i<a1;i++){const j=i+o;if(j<0||j>=n)continue;c+=vid[i]*mp3[j];x+=vid[i]*vid[i];y+=mp3[j]*mp3[j]}return x&&y?c/Math.sqrt(x*y):0};
+  // Each time takes the shift of a nearby stretch that also fits right there; none fits, no time.
+  return {pts:ok,at,map:t=>{const near=ok.filter(p=>Math.abs(p.t-t)<=win).sort((p,q)=>Math.abs(p.t-t)-Math.abs(q.t-t)).slice(0,3);
+    let b=null,bc=.3;for(const p of near){const c=at(t,p.d);if(c>bc){bc=c;b=p}}
+    return b?Math.round((t+b.d)*1000)/1000:null}}}
+return {toLines,same,onsets,aligner,ER};
+})();
+
+// Model files are kept in this browser (IndexedDB, like Accurate auto-time's), so they download once.
+const idbCache={async match(k){const b=await idbGet('tf:'+k);return b?new Response(b):undefined},
+  async put(k,r){try{idbPut('tf:'+k,new Uint8Array(await r.arrayBuffer()))}catch(e){}}};
+const TF_VER='4.3.2',WHISPER='onnx-community/whisper-large-v3-turbo_timestamped';
+let TF=null;
+async function loadTF(){if(TF)return TF;let url=`https://cdn.jsdelivr.net/npm/@huggingface/transformers@${TF_VER}/dist/transformers.min.js`;
+  if(local)try{if((await fetch('vendor/transformers/transformers.min.js',{method:'HEAD'})).ok)url=new URL('vendor/transformers/transformers.min.js',location.href).href}catch(e){}
+  const m=await import(url);
+  // A copy of the model next to this page (models/onnx-community/...) is used first; otherwise Hugging Face.
+  m.env.allowLocalModels=local;m.env.localModelPath='models/';m.env.useBrowserCache=false;m.env.useCustomCache=true;m.env.customCache=idbCache;
+  return TF=m}
+// WebGPU (Chrome, Edge) is many times faster; f16 halves the download where the graphics card supports it.
+async function whisperSetup(){try{const a=navigator.gpu&&await navigator.gpu.requestAdapter();
+  if(a)return a.features.has('shader-f16')?{device:'webgpu',dtype:'q4f16',mb:565}:{device:'webgpu',dtype:'q4',mb:760}}catch(e){}
+  return {device:'wasm',dtype:'q4',mb:760}}
+const GUESS={running:false,stop:false,asr:null};
+
+// The opt-in popup. Resolves true if they agree. Agreeing is remembered in this browser.
+function optIn(key,{title,body,yes}){
+  try{if(localStorage.getItem('cdg-optin-'+key)==='1')return Promise.resolve(true)}catch(e){}
+  const d=$('#optdlg');$('#opth').textContent=title;$('#optb').innerHTML=body;$('#optyes').textContent=yes;
+  return new Promise(res=>{const done=v=>{d.close();res(v)};
+    $('#optyes').onclick=()=>{try{localStorage.setItem('cdg-optin-'+key,'1')}catch(e){}done(true)};$('#optno').onclick=()=>done(false);
+    d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();$('#optyes').focus()})}
+const impSt=t=>{$('#impst').textContent=t};
+// The same popup with a few choices. Resolves with the chosen value, or null for Cancel.
+function askChoice({title,body,options,noCancel}){const d=$('#optdlg'),more=$('#optmore');$('#opth').textContent=title;$('#optb').innerHTML=body;$('#optno').hidden=!!noCancel;
+  $('#optyes').hidden=true;more.hidden=false;more.innerHTML=options.map((o,i)=>`<button type="button" data-ch="${i}"${o.pri?' class="pri"':''}>${esc(o.label)}</button>`).join('');
+  return new Promise(res=>{const done=v=>{d.close();$('#optyes').hidden=false;$('#optno').hidden=false;more.hidden=true;more.innerHTML='';res(v)};
+    more.onclick=e=>{const b=e.target.closest('[data-ch]');if(b)done(options[+b.dataset.ch].value)};$('#optno').onclick=()=>done(null);
+    d.oncancel=e=>{e.preventDefault();done(null)};d.showModal();more.querySelector('.pri')?.focus()})}
+// Stop buttons ask first, so a stray click doesn't throw work away.
+const confirmStop=what=>askChoice({title:`Stop ${what}?`,body:'<p>Your lyrics and timing stay as they were.</p>',noCancel:true,
+  options:[{label:'Keep going',value:false},{label:'Stop',value:true,pri:true}]});
+// Subtitle cues -> lines. When most cues are two lines, asks which to keep. null if cancelled.
+async function subLines(cues,cur=true){if(!SUB.twoLine(cues))return SUB.toLines(cues);
+  const c=cues.find(c=>c.lines.length===2),txt=l=>esc(l.map(p=>p.x).join('').trim());
+  const pick=await askChoice({title:'Two lines per subtitle',
+    body:`<p>Each subtitle has two lines, like:</p><p><b>${txt(c.lines[0])}</b><br><b>${txt(c.lines[1])}</b></p><p>Keep both, sung together, or just one?</p>`,
+    options:[{label:'First line',value:'first'},{label:'Second line',value:'second'},{label:'Both lines',value:'pair',pri:true}]});
+  // Pairs need an even number of lines per screen.
+  // For the song being edited (cur), pairs need an even number of lines per screen; a new song gets 4 (see addFiles).
+  if(cur&&pick==='pair'&&(+S.look.lines||5)%2){S.look.lines=4;relayout()}
+  return pick?SUB.toLines(cues,pick):null}
+async function guessLyrics(){
+  if(GUESS.running){if(await confirmStop('guessing')&&GUESS.running){GUESS.stop=true;impSt('Stopping…')}return}
+  if(!S.song){flash('Load the song first: guessing listens to it.');return}
+  const set=await whisperSetup();
+  const ok=await optIn('guess',{title:'Guess the lyrics?',yes:'Download and guess',
+    body:`<p>An AI speech model listens to the song on this computer and writes down the words it hears, with their timing. Nothing is uploaded.</p>
+<p>The first time, it downloads the model (about ${set.mb} MB) and keeps it in this browser. Expect some wrong words: it's a place to start.</p>
+<p class="mut">${set.device==='webgpu'?'Takes a minute or two.':'This browser can only use the processor, so it may take 10 minutes or more. Chrome or Edge is much faster.'}</p>`});
+  if(!ok)return;
+  const f=S.song;GUESS.running=true;GUESS.stop=false;$('#guessbtn').textContent='Stop guessing';$('#fl-guess').disabled=true;
+  try{
+    if(!GUESS.asr){impSt('Loading the speech model…');const T=await loadTF();
+      GUESS.asr=await T.pipeline('automatic-speech-recognition',WHISPER,{device:set.device,dtype:set.dtype,
+        progress_callback:p=>{if(p.status==='progress_total'&&p.total>5e6)impSt(`Downloading the speech model (${set.mb} MB, once)… ${Math.round(p.progress)}%`)}})}
+    impSt('Reading the song…');
+    const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,a16=(await new AC(1,1,16000).decodeAudioData(await f.arrayBuffer())).getChannelData(0),dur=a16.length/16000;
+    const F=await analyzeSong();
+    const segs=F?GL.segments(F.voice,F.fps,dur):GL.segments(new Float32Array(Math.ceil(dur*10)).fill(1),10,dur);
+    // The song's language, guessed from the browser's: Whisper does better when told.
+    const lang=(navigator.language||'').slice(0,2).toLowerCase(),words=[];
+    for(let i=0;i<segs.length;i++){if(GUESS.stop||S.song!==f)throw new Error('stopped');
+      impSt(`Listening for the words… ${Math.round(i/segs.length*100)}%`);
+      const [x,y]=segs[i],r=await GUESS.asr(a16.subarray(Math.floor(x*16000),Math.ceil(y*16000)),{return_timestamps:'word',task:'transcribe',...(/^[a-z]{2}$/.test(lang)?{language:lang}:{})});
+      for(const c of r.chunks||[]){const [s,e]=c.timestamp||[];if(s==null)continue;words.push({text:c.text,s:x+s,e:x+(e??s+.3)})}}
+    const L=GL.toLines(GL.clean(words));impSt('');
+    if(!L.lines.length){flash("Couldn't make out any words. Is this song instrumental?");return}
+    applyLines(L,'the song',`Guessed ${L.lines.length} lines, with word timing. Check the words, then the timing in the Timeline editor.`);
+}
+  catch(e){impSt('');if(e.message!=='stopped')flash('Guessing stopped: '+String(e.message||e).replace(/([^.])$/,'$1.')+' The first time needs internet.');else flash('Stopped guessing. Your lyrics are unchanged.')}
+  finally{GUESS.running=false;$('#guessbtn').textContent='Guess from the song';$('#fl-guess').disabled=false}}
+$('#guessbtn').addEventListener('click',guessLyrics);
+$('#fl-guess').addEventListener('click',()=>{openFind(false);guessLyrics()});
+
+// Reading a lyric video.
+const TS_VER='7.0.0';
+async function ocrWorker(){let base=`https://cdn.jsdelivr.net/npm/tesseract.js@${TS_VER}/dist/`;
+  if(local)try{if((await fetch('vendor/tesseract/tesseract.esm.min.js',{method:'HEAD'})).ok)base=new URL('vendor/tesseract/',location.href).href}catch(e){}
+  // A copy next to this page (vendor/tesseract/: the .js files, core/ and lang/) is used first, for working offline.
+  const T=(await import(base+'tesseract.esm.min.js')).default,mine=!base.includes('jsdelivr');
+  return T.createWorker('eng',1,mine?{workerPath:base+'worker.min.js',corePath:base+'core/',langPath:base+'lang/'}:{})}
+const seekTo=(v,t)=>new Promise(r=>{v.onseeked=()=>r();v.currentTime=t});
+// Reads the lyrics on screen. Returns lines with the video's own times.
+async function ocrVideo(file){
+  const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.preload='auto';v.src=url;
+  let w=null;
+  try{impSt('Opening the video…');
+    await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error("this browser can't play that video file"))});
+    const dur=v.duration;if(!isFinite(dur)||!v.videoWidth)throw new Error("this browser can't play that video file");
+    impSt('Loading the text reader…');w=await ocrWorker();vidCheck();
+    const SW=96,SH=Math.max(16,Math.round(96*v.videoHeight/v.videoWidth)),sm=document.createElement('canvas');sm.width=SW;sm.height=SH;
+    const sx=sm.getContext('2d',{willReadFrequently:true}),BW=Math.min(1280,Math.max(960,v.videoWidth)),BH=Math.round(BW*v.videoHeight/v.videoWidth),big=document.createElement('canvas');big.width=BW;big.height=BH;
+    const bx=big.getContext('2d',{willReadFrequently:true});
+    const grab=()=>{sx.drawImage(v,0,0,SW,SH);const d=sx.getImageData(0,0,SW,SH).data,g=new Uint8Array(SW*SH);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;return g};
+    const diff=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
+    const ocr=async()=>{bx.drawImage(v,0,0,BW,BH);const im=bx.getImageData(0,0,BW,BH),d=im.data;let mean=0;
+      for(let i=0;i<d.length;i+=4){const y=(d[i]*3+d[i+1]*6+d[i+2])/10;d[i]=d[i+1]=d[i+2]=y;mean+=y}
+      // Light text on a dark picture reads better flipped to dark on light.
+      if(mean/(d.length/4)<110)for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=255-d[i];
+      bx.putImageData(im,0,0);const r=await w.recognize(big,{},{text:true,blocks:true});
+      const ls=[];for(const b of r.data.blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[])ls.push({text:l.text.trim(),conf:l.confidence});return ls};
+    // Jump through the video twice a second. A screen is read once it has changed and then holds still.
+    const STEP=.5,frames=[];let prev=null,read=null,changeAt=null,moving=0;
+    for(let t=.1;t<dur;t+=STEP){await seekTo(v,t);const g=grab();
+      if(read&&diff(g,read)>5&&changeAt==null)changeAt=t-STEP/2;
+      const still=prev&&diff(g,prev)<3;moving=still?0:moving+STEP;
+      if(!read||(changeAt!=null&&(still||moving>=3))){frames.push({t:read?changeAt:t,lines:await ocr()});read=g;changeAt=null}
+      vidCheck();prev=g;impSt(`Reading the video… ${Math.round(t/dur*100)}%`);await new Promise(r=>setTimeout(r,0))}
+    const L=VR.toLines(frames);
+    return L}
+  finally{if(w)w.terminate();URL.revokeObjectURL(url)}}
+// Line the video's sound up with the song, so intros and extra scenes don't throw the times off.
+// Moves each line (and its word times) into the song's time; returns a note for the person.
+async function matchToSong(L,file){if(!S.song)return '';impSt('Matching the video to the song…');
+  const unt=()=>L.lines.forEach(l=>l.ts=l.ts.map(()=>null));
+  try{const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dec=async b=>(await new AC(1,1,8000).decodeAudioData(b)).getChannelData(0);
+    const A=VR.aligner(VR.onsets(await dec(await file.arrayBuffer()),8000),VR.onsets(await dec(await S.song.arrayBuffer()),8000));
+    if(!A.pts.length){unt();return " The video's sound didn't match the song, so the lines are untimed."}
+    let lost=0;const t0=A.pts[0].t-10,t1=A.pts[A.pts.length-1].t+10;
+    // Title cards before the song starts and credits after it ends aren't lyrics.
+    L.lines=L.lines.filter(l=>l.ts[0]==null||(l.ts[0]>=t0&&l.ts[0]<=t1)||A.map(l.ts[0])!=null);if(L.lines.length)L.lines[0].brk=false;
+    for(const l of L.lines){if(l.ts[0]==null)continue;const m=A.map(l.ts[0]);
+      if(m==null){l.ts=l.ts.map(()=>null);lost++}else{const d=m-l.ts[0];l.ts=l.ts.map(t=>t==null?null:Math.round((t+d)*1000)/1000)}}
+    return lost?` ${lost} line${lost===1?'':'s'} fell where the video doesn't match the song and ${lost===1?'was':'were'} left untimed.`:''}
+  catch(e){unt();return " Couldn't hear the video's sound, so the lines are untimed."}}
+const SUBEXT=/\.(srt|vtt|ass|ssa)$/i;
+// Read a lyric video: its subtitles when it has them (a subtitle file picked with it, or a track inside an MKV
+// or MP4), otherwise the words on screen. Either way the times are matched to the song.
+const VID={running:false,stop:false};
+const vidCheck=()=>{if(VID.stop)throw new Error('stopped')};
+$('#vidstop').addEventListener('click',async()=>{if(await confirmStop('reading the video')&&VID.running){VID.stop=true;impSt('Stopping…')}});
+async function readVideo(files){if(VID.running)return;VID.running=true;VID.stop=false;$('#vidlab').hidden=true;$('#vidstop').hidden=false;
+  try{await readVideo1(files)}finally{VID.running=false;$('#vidlab').hidden=false;$('#vidstop').hidden=true}}
+async function readVideo1(files){files=[...files];
+  const sub=files.find(f=>SUBEXT.test(f.name)),file=files.find(f=>!SUBEXT.test(f.name));
+  try{let L=null,from='';
+    if(sub){L=await subLines(SUB.parse(sub.name,await sub.text()));if(!L)return;from=sub.name;
+      if(!file){if(!applyLines(L,sub.name,`Imported ${L.lines.length} lines from ${sub.name}. If the times are off, pick the video with it.`))flash('No subtitles found in that file.');return}}
+    else{impSt('Looking for subtitles…');try{const c=SUB.fromVideo(new Uint8Array(await file.arrayBuffer()));if(c&&c.length){impSt('');L=await subLines(c);if(!L)return;from='its subtitles'}}catch(e){}impSt('')}
+    if(!L){const ok=await optIn('video',{title:'Read lyrics from a video?',yes:'Read the video',
+      body:`<p>CD+G Studio skims the video on this computer and reads the words on screen, with when each line shows. Nothing is uploaded, and only the text is kept.</p>
+<p>The first time, it downloads a text reader (about 7 MB). Works best on lyric videos with clear, steady text.</p>`});
+      if(!ok)return;L=await ocrVideo(file);from='the screen'}
+    if(!L.lines.length){impSt('');flash(from==='the screen'?"Couldn't find any lyrics on screen in that video.":'No lyrics in those subtitles.');return}
+    vidCheck();const note=await matchToSong(L,file);vidCheck();
+    if(!L.lines.length){impSt('');flash("Couldn't find any lyrics in that video.");return}
+    const msg=`Read ${L.lines.length} lines from ${from==='its subtitles'?"the video's subtitles":from==='the screen'?'the video':from}.${note} Check the words and screen breaks.`;applyLines(L,file.name,msg);impSt(msg)}
+  catch(e){impSt('');if(VID.stop){flash('Stopped. Your lyrics are unchanged.');return}flash("Couldn't read the video: "+String(e.message||e).replace(/([^.])$/,'$1.'))}}
+$('#vidin').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)readVideo(fs)});
 /* ---------- find lyrics online ---------- */
 // Looks up lyrics on LRCLIB (lrclib.net): free, open, no account or key, and it allows requests from web pages.
 // Prefers word timing, then line timing, then plain text. Other importers (such as an album import) can call
@@ -3556,11 +4063,11 @@ function openFind(on){$('#findpan').hidden=!on;$('#findbtn').setAttribute('aria-
   if(on){$('#fl-ar').value=S.artist||'';$('#fl-ti').value=S.title||'';setTimeout(flLinks);$('#fl-al').value=S.album||'';$('#fl-res').innerHTML='';$('#fl-st').textContent='';($('#fl-ti').value?$('#fl-go'):$('#fl-ti')).focus()}}
 async function runFind(){const q={artist:$('#fl-ar').value,title:$('#fl-ti').value,album:$('#fl-al').value,duration:S.song&&isFinite(au.duration)?au.duration:null};
   if(!q.title.trim()){$('#fl-st').textContent='Type the song title first.';$('#fl-ti').focus();return}
-  $('#fl-go').disabled=true;$('#fl-res').innerHTML='';$('#fl-st').textContent='Searching LRCLIB…';
+  $('#fl-go').disabled=true;$('#fl-guess').hidden=true;$('#fl-res').innerHTML='';$('#fl-st').textContent='Searching LRCLIB…';
   try{FL=(await LYR.find(q,{onStatus:m=>$('#fl-st').textContent=m})).slice(0,6)}
   catch(e){FL=[];$('#fl-st').textContent=e.message==='offline'?"Couldn't reach LRCLIB. Check your internet connection and try again.":e.message==='busy'?'LRCLIB is busy right now. Try again in a minute.':"Couldn't search: "+e.message+'.';$('#fl-go').disabled=false;return}
   $('#fl-go').disabled=false;
-  if(!FL.length){$('#fl-st').textContent='No lyrics found. Try Search the web, copy them there, and come back.';return}
+  if(!FL.length){$('#fl-st').textContent='No lyrics found. Search the web and copy them, or guess them from the song.';$('#fl-guess').hidden=false;return}
   $('#fl-st').textContent='';
   $('#fl-res').innerHTML=FL.map((r,i)=>{const d=r.lengthDiff,dd=d==null?'':Math.abs(d)<=2?' · same length as your MP3':` · ${Math.round(Math.abs(d))} s ${d>0?'longer':'shorter'} than your MP3`;
     return `<li><span><b>${esc(r.title)}</b> · ${esc(r.artist)}${r.album?' · '+esc(r.album):''}${r.duration?' · '+flLen(r.duration):''}<small>${i===0?'<span class="best">Best match</span> · ':''}${flKind[r.kind]}${dd} · from ${esc(r.source)}</small></span>${r.kind==='none'?'':`<button type="button" class="x" data-fl="${i}">Use</button>`}</li>`}).join('')}
@@ -3727,7 +4234,7 @@ const kbd=c=>KICON[c]?`<kbd aria-label="${keyName(c)}">${KSVG(KICON[c])}</kbd>`:
 const kbds=id=>KEYS[id].length?KEYS[id].slice(0,1).map(kbd).join(''):'<kbd>–</kbd>';
 let capture=null,instOpen=false;
 function renderKeys(){
-  const lab=id=>id==='inst'?(instOpen?'end instrumental':'start instrumental'):ACTS.find(a=>a[0]===id)[2],
+  const lab=id=>id==='inst'?(instOpen?'show next screen':'start instrumental'):ACTS.find(a=>a[0]===id)[2],
     leg=[['tap'],['word'],['syl'],['inst'],['screen'],['back','fwd'],['early','late'],['undo'],['replay'],['play']];
   $('#keyleg').innerHTML=leg.filter(g=>g.some(id=>KEYS[id].length)).map(g=>`<span>${g.map(kbds).join('')}${g[0]==='back'?'skip 5 s':lab(g[0])}</span>`).join('');
   $('#keylist').innerHTML=ACTS.map(([id,what])=>`<div class="krow"><span>${esc(what)}</span><button type="button" data-bind="${id}" class="${capture===id?'wait':''}" aria-label="${esc(what)}: ${capture===id?'press a key':KEYS[id].map(keyName).join(' or ')||'no key'}. Click to change.">${capture===id?'Press a key…':KEYS[id].length?KEYS[id].map(kbd).join(''):'None'}</button></div>`).join('')}
@@ -3750,7 +4257,7 @@ function tapSyl(){if(S.mode==='line'){flash('Syllables need Tap words.');return}
   const c=S.cur;if(!c){tap();return}
   if(wordStart(c)){flash(`"${S.lines[c.l].toks[c.k].s}" is a new word: press ${keyName(KEYS.word[0]||'Space')}.`);return}
   tap()}
-// C: first press ends the line just sung (the break starts), second press shows the next screen (the break ends).
+// C: one press ends the line just sung; the break lasts until the next line. A second press can show the next screen sooner.
 function instKey(){const t=Math.max(0,clk.t-S.offset*clk.rate);
   if(!instOpen){
     let li=S.cur?(S.mode==='word'&&S.cur.k>0?S.cur.l:S.cur.l-1):S.lines.length-1;
@@ -3759,12 +4266,13 @@ function instKey(){const t=Math.max(0,clk.t-S.offset*clk.rate);
     const l=S.lines[li],lastT=Math.max(...l.toks.map(k=>k.t??-1));
     if(t<=lastT+.05){flash('That line is still being sung.');return}
     snap();l.end=t;if(S.cur&&S.cur.l===li)S.cur=nextLine(li);instOpen=true;
-    flash(`Instrumental break from ${fmt(t)}. Press ${keyName(KEYS.inst[0])} when singing resumes.`);
+    flash(`Instrumental break from ${fmt(t)} to the next line. Press ${keyName(KEYS.inst[0])} again to show the next screen sooner.`);
     changed();renderKeys();return}
   instOpen=false;renderKeys();const c=S.cur;
   if(!c){flash('No lines left.');return}
   const pg=S.lines[c.l].page,first=S.pages[pg][0];
-  if(c.l!==first||(S.mode==='word'&&c.k>0)){flash('The next line is already on screen.');return}
+  if(c.l!==first||(S.mode==='word'&&c.k>0)){flash('The break ends at the next line.');return}
+  const st=S.lines[first].toks[0].t;if(st!=null&&clk.t>=st-.2){flash('The break ends at the next line.');return}
   snap();S.lines[first].show=clk.t;flash(`Screen ${pg+1} appears at ${fmt(clk.t)}.`);changed()}
 
 const held=new Set();
@@ -3850,7 +4358,7 @@ function renderTL(){if(!TLs.open)return;const T=getTL(),z=TLs.z,X=t=>(t*z).toFix
     hl+=`<div class="bx${sg}${sl&&sl.l===i?' sel':''}${dc('line',i)}" data-drag="line" data-l="${i}" style="left:${X(f.s)}px;width:${Math.max(4,(f.e-f.s)*z)}px" title="${esc(l.text)}"><span class="hd l${hc('line','l',i)}" data-drag="line" data-edge="l" data-l="${i}"></span>${esc(l.text)}<span class="hd r${hc('line','r',i)}" data-drag="line" data-edge="r" data-l="${i}"></span></div>`;
     const tb=tokTimes(i);
     l.toks.forEach((k,j)=>{const b=tb[j],e=j<tb.length-1?tb[j+1]:f.e,auto=j>0&&!(k.t!=null&&k.t>=f.s&&k.t<=f.e);
-      hw+=`<div class="bx${sg}${auto?' auto':''}${confLv(k)?' '+confLv(k):''}${sl&&sl.l===i&&sl.k===j?' sel':''}${dc('word',i,j)}" data-drag="word" data-l="${i}" data-k="${j}" style="left:${X(b)}px;width:${Math.max(3,(e-b)*z-1)}px" title="${esc(k.s)} ${fmt(b)}${confLv(k)?'. '+confTip[confLv(k)]:''}">${esc(k.s)}${j===tb.length-1?`<span class="hd r${hc('word','r',i,j)}" data-drag="word" data-edge="r" data-l="${i}" data-k="${j}"></span>`:''}</div>`})});
+      hw+=`<div class="bx${sg}${auto?' auto':''}${doubtful(k)?' doubt':''}${sl&&sl.l===i&&sl.k===j?' sel':''}${dc('word',i,j)}" data-drag="word" data-l="${i}" data-k="${j}" style="left:${X(b)}px;width:${Math.max(3,(e-b)*z-1)}px" title="${esc(k.s)} ${fmt(b)}${doubtful(k)?'. '+DOUBT_TIP:''}">${esc(k.s)}${j===tb.length-1?`<span class="hd r${hc('word','r',i,j)}" data-drag="word" data-edge="r" data-l="${i}" data-k="${j}"></span>`:''}</div>`})});
   $('#tl-ln').innerHTML=hl;$('#tl-wd').innerHTML=hw;drawWave();movePH();
   const tip=$('#tltip');if(!D){tip.hidden=true;return}
   const box=$('#tli .bx.drag');if(!box){tip.hidden=true;return}
@@ -4077,9 +4585,30 @@ function hue([r,g,b]){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)
 /* ---------- other audio formats: decode in the browser, encode to MP3 320 ---------- */
 // MP3+G needs an MP3, so FLAC, WAV, AIFF, AAC/ALAC (.m4a) and Ogg files are converted once, when
 // they're added. MP3s are used exactly as they are.
-const AUDIO_RE=/\.(mp3|flac|wav|wave|aiff?|aifc|m4a|mp4|aac|alac|ogg|oga|opus|webm)$/i;
+const AUDIO_RE=/\.(mp3|flac|wav|wave|aiff?|aifc|m4a|mp4|m4v|mov|mkv|aac|alac|ogg|oga|opus|webm)$/i;
 const isMP3=f=>/\.mp3$/i.test(f.name)||(!/\.[a-z0-9]{2,5}$/i.test(f.name)&&f.type==='audio/mpeg');
-const isAudio=f=>AUDIO_RE.test(f.name)||/^audio\//.test(f.type||'');
+const isAudio=f=>AUDIO_RE.test(f.name)||/^(audio|video)\//.test(f.type||''); // a video's sound track can be the song
+const isVideo=f=>/\.(mp4|m4v|mov|mkv|webm)$/i.test(f.name)||/^video\//.test(f.type||'');
+// Frames from a video, as JPEG blobs, leaving out flat ones (one color, fades). [] for sound-only files.
+function videoFrames(f,at=[.15,.3,.45,.6,.75]){return new Promise(res=>{const v=document.createElement('video'),url=URL.createObjectURL(f),out=[];let done=false;
+  const end=()=>{if(done)return;done=true;URL.revokeObjectURL(url);res(out)};setTimeout(end,20000);
+  v.muted=true;v.preload='auto';v.onerror=end;
+  v.onloadedmetadata=async()=>{if(!v.videoWidth||!isFinite(v.duration))return end();
+    const W=Math.min(640,v.videoWidth),H=Math.round(W*v.videoHeight/v.videoWidth),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+    for(const q of at){if(done)return;await new Promise(r=>{v.onseeked=r;v.currentTime=v.duration*q});x.drawImage(v,0,0,W,H);
+      const d=x.getImageData(0,0,W,H).data;let s=0,s2=0,n=0;for(let i=0;i<d.length;i+=16){const y=(d[i]*3+d[i+1]*6+d[i+2])/10;s+=y;s2+=y*y;n++}
+      const vr=s2/n-(s/n)**2;if(vr>20)out.push({blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.9)),vr})}
+    end()};v.src=url})}
+// With several videos at once: the most detailed frame, no questions.
+async function videoFrame(f){const fr=await videoFrames(f,[.3,.45,.6]);return fr.length?fr.reduce((a,b)=>b.vr>a.vr?b:a).blob:null}
+// With one video: let the person pick the cover or a frame for the background, or skip.
+async function pickVideoArt(f,cover){const pics=[...(cover?[cover]:[]),...(await videoFrames(f)).map(x=>x.blob)];if(!pics.length)return null;
+  const urls=pics.map(b=>URL.createObjectURL(b)),d=$('#optdlg');$('#opth').textContent='Pick a background';
+  $('#optb').innerHTML=`<p>From ${esc(f.name)}. It's also used for the colors.</p><div class="vpick">${urls.map((u,i)=>`<button type="button" data-ch="${i}" aria-label="${i===0&&cover?'Cover art':'Frame '+(i+1-(cover?1:0))}"><img src="${u}" alt=""></button>`).join('')}</div>`;
+  $('#optyes').hidden=true;$('#optno').textContent='Skip';
+  return new Promise(res=>{const done=v=>{d.close();$('#optyes').hidden=false;$('#optno').textContent='Cancel';setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),1000);res(v)};
+    $('#optb').onclick=e=>{const b=e.target.closest('[data-ch]');if(b)done(pics[+b.dataset.ch])};$('#optno').onclick=()=>done(null);
+    d.oncancel=e=>{e.preventDefault();done(null)};d.showModal();$('#optb [data-ch]')?.focus()}).finally(()=>{$('#optb').onclick=null})}
 // LAME (lamejs, LGPL) ships inside this page, unchanged, and starts only when a song needs converting.
 function loadLame(){if(!window.lamejs)(0,eval)($('#lamesrc').textContent);return Promise.resolve(window.lamejs)}
 // Browsers don't decode AIFF, so turn it into WAV first (same samples, little-endian).
@@ -4101,7 +4630,7 @@ function aiffToWav(buf){const v=new DataView(buf),u=new Uint8Array(buf);if(Strin
 async function decodeAudio(f){let buf=await f.arrayBuffer();if(/\.(aiff?|aifc)$/i.test(f.name))buf=aiffToWav(buf)||buf;
   const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   try{return await new AC(2,1,44100).decodeAudioData(buf)}
-  catch(e){throw new Error(/\.(m4a|mp4|alac)$/i.test(f.name)?"this browser can't read Apple Lossless. Use FLAC or MP3 320, or Safari":"this browser can't read that kind of audio file")}}
+  catch(e){throw new Error(/\.(m4a|alac)$/i.test(f.name)?"this browser can't read Apple Lossless. Use FLAC or MP3 320, or Safari":isVideo(f)?"this browser can't read the sound in that video. Try Chrome or Edge":"this browser can't read that kind of audio file")}}
 // Title, artist, album, track number, lyrics and cover from a FLAC file's Vorbis comments and picture.
 async function readFlacTags(f){const t={};try{const u=new Uint8Array(await f.slice(0,Math.min(f.size,16<<20)).arrayBuffer()),v=new DataView(u.buffer);
   if(String.fromCharCode(...u.subarray(0,4))!=='fLaC')return t;let p=4,last=false;
@@ -4156,7 +4685,7 @@ async function shiftStart(delta){if(!S.song){flash('Add the audio first.');retur
     const f=new File(out,(prev.name||'song').replace(/\.[^.]+$/,'')+'.mp3',{type:'audio/mpeg'});
     // Every tap moves with the audio, and auto-timing's marks stay on the words they were on.
     const sh=v=>Math.max(0,Math.round((v+delta)*1000)/1000);
-    S.lines.forEach(l=>{l.toks.forEach(k=>{if(k.t==null)return;const c=confOf(k);k.t=sh(k.t);if(c!=null)k.c={t:k.t,v:c}});if(l.show!=null)l.show=sh(l.show);if(l.end!=null)l.end=sh(l.end)});
+    S.lines.forEach(l=>{l.toks.forEach(k=>{if(k.t==null)return;const d=doubtful(k);k.t=sh(k.t);if(d)k.c={t:k.t}});if(l.show!=null)l.show=sh(l.show);if(l.end!=null)l.end=sh(l.end)});
     undoStack.length=0;setSong(f);const cs=DISC.songs.find(x=>x.id===DISC.cur);if(cs){await dbPut('audio',cs.id,f);cs.dur=await audioDur(f)}
     startBack=prev;changed();discSoon();flash(delta>0?`Added ${delta} s of silence at the start. Your timing moved with it.`:`Trimmed ${-delta} s from the start. Your timing moved with it.`)}
   catch(e){flash("That didn't work: the audio couldn't be changed.")}
@@ -4215,7 +4744,7 @@ function syncCur(){const s=curSong();if(!s)return;const T=getTL();
   s.mp3=!!S.song;if(S.song&&au.duration)s.dur=au.duration}
 let dsT=0;function discSoon(){if(!DISC.cur)return;clearTimeout(dsT);dsT=setTimeout(()=>{syncCur();dbPut('proj',DISC.cur,proj());saveDisc();renderSongs()},300)}
 async function stashCur(){if(!DISC.cur)return;clearTimeout(dsT);syncCur();await dbPut('proj',DISC.cur,proj());saveDisc()}
-function setSong(f){clk.pause();if(S.song)URL.revokeObjectURL(au.src);S.song=f||null;S.songName=f?f.name:'';
+function setSong(f,src){clk.pause();if(S.song)URL.revokeObjectURL(au.src);S.song=f||null;S.songName=f?f.name:'';S.songSrc=f?src||f.name:'';if(f)S.want='';
   if(f){au.src=URL.createObjectURL(f);au.playbackRate=+$('#rate').value}else{au.removeAttribute('src');au.load()}
   $('#songname').textContent=f?f.name:'No song loaded';$('#addaudio').hidden=!!f;vOn=false;vt=0;if(TLs.open)loadWave()}
 const metaReady=()=>new Promise(res=>{if(!S.song||au.readyState>=1)return res();const d=()=>{au.removeEventListener('loadedmetadata',d);au.removeEventListener('error',d);res()};
@@ -4332,20 +4861,35 @@ function folderArt(imgs){const named=re=>imgs.find(i=>re.test(stemOf(i.path)));
   const front=named(/^(cover|folder|front|album ?art\w*|albumart\w*|artwork|album|.*\bfront\b.*)$/i)||imgs.filter(i=>!/back|inlay|disc|cd\b|tray|booklet/i.test(stemOf(i.path))).sort((a,b)=>b.file.size-a.file.size)[0]||null;
   return {front:front?.file||null,back:named(/^(back|back ?cover|.*\bback\b.*)$/i)?.file||null}}
 // An .lrc file as a project's lyrics and timing, the same way Import .lrc file reads it.
-function lrcProj(txt){const L=importLRC(txt);if(!L.lines.length)return null;
+function lrcProj(txt){return linesProj(importLRC(txt))}
+// Same, from lines already split up (subtitles use this).
+function linesProj(L){if(!L.lines.length)return null;
   const text=L.lines.map((l,i)=>(i&&l.brk?'\n':'')+l.raw).join('\n'),{lines}=build(text);
   const times=lines.map((ln,i)=>{const src=L.lines[i];if(!src)return null;return src.ts.length===ln.toks.length?src.ts:ln.toks.map((k,j)=>j?null:src.ts[0])});
-  return {lyrics:text,times,mode:L.lines.some(l=>l.ts.slice(1).some(t=>t!=null))?'word':'line'}}
+  return {pairs:!!L.pairs,lyrics:text,times,ends:L.lines.some(l=>l.end!=null)?lines.map((_,i)=>L.lines[i]?.end??null):null,mode:L.lines.some(l=>l.ts.slice(1).some(t=>t!=null))?'word':'line'}}
 async function addFiles(list){let items=list;if(!items.length)return;flash('Reading '+(items.length>1?items.length+' files':(items[0].file||items[0]).name)+'…');
   items=await expandItems(items);
   const audio=items.filter(i=>isAudio(i.file)),imgs=items.filter(i=>/\.(jpe?g|png|gif|webp)$/i.test(i.file.name)),
-    lyrs=items.filter(i=>/\.(lrc|txt)$/i.test(i.file.name)),pages=items.filter(i=>/\.(html?|json)$/i.test(i.file.name));
-  if(!audio.length&&!pages.length&&!lyrs.length){flash('Add songs (MP3, FLAC, WAV, AIFF, AAC or Ogg), a folder or .zip of them, or a saved Bandcamp page.');return}
+    lyrs=items.filter(i=>/\.(lrc|txt|srt|vtt|ass|ssa)$/i.test(i.file.name)),pages=items.filter(i=>/\.(html?|json)$/i.test(i.file.name));
+  if(!audio.length&&!pages.length&&!lyrs.length){flash('Add songs (MP3, FLAC, WAV, AIFF, AAC, Ogg, or a video), a folder or .zip of them, or a saved Bandcamp page.');return}
   // Anything that isn't an MP3 is converted to MP3 320 once, here.
-  const failed=[];for(let i=0;i<audio.length;i++){const f=audio[i].file;if(isMP3(f))continue;
+  // Songs on the list without their audio (a reopened project): a file with the same name goes back on that song.
+  if(!DISC.cur&&!S.song&&S.want)await ensureCur();
+  const wants=new Map();for(const s of DISC.songs){const cur=s.id===DISC.cur;if(cur?S.song:s.mp3)continue;
+    const o=cur?{songSrc:S.want,songName:S.songName}:await dbGet('proj',s.id);for(const n of [o?.songSrc,o?.songName])if(n)wants.set(stemOf(n).toLowerCase(),s.id)}
+  const failed=[];for(let i=0;i<audio.length;i++){const f=audio[i].file,k=stemOf(f.name).toLowerCase(),relink=wants.get(k);wants.delete(k);
+    audio[i]={...audio[i],src:f.name,relink};if(isMP3(f))continue;
+    // A video: keep its subtitles and cover art (or a frame from it) before only its sound is kept.
+    if(isVideo(f)&&!relink){flash(`Reading ${f.name}…`);const v=SUB.videoInfo(new Uint8Array(await f.arrayBuffer())),cover=v.art?new Blob([v.art.bytes],{type:v.art.type}):null;
+      const chose=audio.length===1?await pickVideoArt(f,cover):null;audio[i]={...audio[i],cues:v.cues,chose,pic:audio.length===1?chose:cover||await videoFrame(f)}}
     try{audio[i]={...audio[i],file:await toMP3(f,q=>flash(`Converting ${f.name} to MP3 (${i+1} of ${audio.length})… ${Math.round(q*100)}%`))}}
     catch(err){failed.push(`${f.name}: ${err.message}`);audio[i]=null}}
-  const songs=audio.filter(Boolean);
+  let songs=audio.filter(Boolean);
+  const back=songs.filter(r=>r.relink);songs=songs.filter(r=>!r.relink);
+  for(const{file:f,src,relink:id}of back){await dbPut('audio',id,f);const s=DISC.songs.find(x=>x.id===id);s.mp3=true;s.dur=await audioDur(f);
+    if(id===DISC.cur){setSong(f,src);analyzeSong()}else{const p=await dbGet('proj',id);if(p){p.songSrc=src;p.songName=f.name;await dbPut('proj',id,p)}}}
+  if(back.length){saveDisc();renderSongs();changed();const t=DISC.songs.find(x=>x.id===back[0].relink)?.title;
+    flash(back.length>1?`Added the audio back to ${back.length} songs.`:`Added the audio back to ${t||'this song'}.`);if(!songs.length&&!pages.length&&!lyrs.length)return}
   if(failed.length){$('#bcres').textContent='Could not add '+failed.join('; ')+'.';if(!songs.length&&!pages.length){flash('Could not add '+failed[0]+'.');return}}
   // Saved songs (.json from a song download or Save this song) bring their lyrics, timing and look.
   const projs=[];for(const p of pages)if(/\.json$/i.test(p.file.name)){try{const o=JSON.parse(await p.file.text());if(isSongProj(o))projs.push({...p,o})}catch(e){}}
@@ -4354,20 +4898,27 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
   if(songs.length){
     const blank=!DISC.cur&&!S.song&&(S.lyrics===SAMPLE||!S.lyrics.trim());
     if(!blank)await ensureCur();else await stashCur();
-    const rows=[];for(const{file:f,path}of songs){const t=await readTags(f),stem=stemOf(f.name),parts=stem.split(' - ');
+    // One song and one lyrics or subtitle file picked together belong together, whatever their names.
+    const alone=songs.length===1&&lyrs.length===1?lyrs[0]:null;
+    const rows=[];for(const{file:f,path,cues,pic,src,chose}of songs){const t=await readTags(f);if(!t.pic&&pic)t.pic=pic;const stem=stemOf(f.name),parts=stem.split(' - ');
       // Bandcamp names files "Artist - Album - 01 Title.mp3"; folders often use "01 Title.mp3".
       const m=parts[parts.length-1].match(/^(\d{1,3})[\s._-]+(.*)$/);
       const r={file:f,dir:dirOf(path),stem,title:t.title||(m?m[2]:parts[parts.length-1]).trim(),artist:t.artist||(parts.length>1?parts[0].trim():''),album:t.album||(parts.length>2?parts[1].trim():'')||(dirOf(path).split('/').pop()||'').replace(/\s*\[[^\]]*\]$/,'').trim(),
-        trk:t.trk||(m?+m[1]:0),lyrics:cleanLyrics(t.lyrics),dur:await audioDur(f),pic:t.pic};
+        src,chose:!!chose,trk:t.trk||(m?+m[1]:0),lyrics:cleanLyrics(t.lyrics),dur:await audioDur(f),pic:t.pic};
       // A saved song with the same name (or the same title and artist) next to it.
       const pj=projs.find(x=>!x.used&&dirOf(x.path)===r.dir&&pstem(x)===stem.toLowerCase())||projs.find(x=>!x.used&&dirOf(x.path)===r.dir&&x.o.title&&normT(x.o.title)===normT(r.title)&&normT(x.o.artist||'')===normT(r.artist));
       if(pj){pj.used=true;r.pj=pj.o;r.lyrics=pj.o.lyrics;if(pj.o.title)r.title=String(pj.o.title);if(pj.o.artist)r.artist=String(pj.o.artist)}
       // A lyrics file next to the song: same name, or named after its title. .lrc brings timing too.
-      const mine=lyrs.filter(l=>dirOf(l.path)===r.dir&&(stemOf(l.path).toLowerCase()===stem.toLowerCase()||normT(stemOf(l.path).replace(/^\d{1,3}[\s._-]+/,''))===normT(r.title)))
-        .sort((a,b)=>(/\.lrc$/i.test(b.path)?1:0)-(/\.lrc$/i.test(a.path)?1:0));
+      // Subtitle files are often named like Song.en.srt.
+      const ls=l=>SUBEXT.test(l.path)?stemOf(l.path).replace(/\.[a-z]{2,3}(-[a-z0-9]+)?$/i,''):stemOf(l.path);
+      const mine=lyrs.filter(l=>l===alone||dirOf(l.path)===r.dir&&(ls(l).toLowerCase()===stem.toLowerCase()||normT(ls(l).replace(/^\d{1,3}[\s._-]+/,''))===normT(r.title)))
+        .sort((a,b)=>(/\.lrc$/i.test(b.path)||SUBEXT.test(b.path)?1:0)-(/\.lrc$/i.test(a.path)||SUBEXT.test(a.path)?1:0));
       if(!r.pj)for(const l of mine){const txt=await l.file.text();
         if(/\.lrc$/i.test(l.path)){const p=lrcProj(txt);if(p){r.lrc=p;r.lyrics=p.lyrics;usedLy.add(l);break}}
+        else if(SUBEXT.test(l.path)){const SL=await subLines(SUB.parse(l.path,txt),false),p=SL&&linesProj(SL);if(p){r.lrc=p;r.lyrics=p.lyrics;usedLy.add(l);break}}
         else if(txt.trim()){r.lyrics=cleanLyrics(txt);usedLy.add(l);break}}
+      // A video's own subtitle track, when nothing better came with it.
+      if(!r.lrc&&!r.pj&&cues){const SL=await subLines(cues,false),p=SL&&linesProj(SL);if(p){r.lrc=p;r.lyrics=p.lyrics}}
       rows.push(r)}
     // Pictures: each folder's own cover (and back), else the picture inside the song file.
     const art=new Map(),urls=new Map(),url=b=>b?(urls.get(b)||urls.set(b,new Promise(r=>{imgFromFile(b,r,false);setTimeout(()=>r(null),5000)})).get(b)):null;
@@ -4379,7 +4930,8 @@ async function addFiles(list){let items=list;if(!items.length)return;flash('Read
     let dup=0,first=null;
     // A song that's already in the list is added again as a copy: that's how one song gets two looks.
     for(const r of rows){if(DISC.songs.some(s=>normT(s.title)===normT(r.title)&&normT(s.artist)===normT(r.artist)&&Math.abs((s.dur||0)-r.dur)<1))dup++;
-      const p=r.pj?{...r.pj,songName:r.file.name}:freshProj(r,r.img,r.cols);if(r.lrc&&!r.pj)Object.assign(p,r.lrc);if(r.pj)withPj++;
+      const p=r.pj?{...r.pj,songName:r.file.name,songSrc:r.src||''}:freshProj(r,r.img,r.cols);if(!r.pj)p.songSrc=r.src||'';
+      if(r.lrc&&!r.pj){const{pairs,...lr}=r.lrc;Object.assign(p,lr);if(pairs&&(+p.look?.lines||5)%2)p.look={...p.look,lines:4}}if(r.pj)withPj++;
       const tm=r.pj?r.pj.times:r.lrc?r.lrc.times:[];
       const s={id:newId(),title:r.title,artist:r.artist,album:r.album,trk:r.trk,dur:r.dur,mp3:true,lyr:!!r.lyrics,lines:r.lyrics?r.lyrics.split('\n').filter(l=>l.trim()).length:0,
         timed:tm.filter(t=>t&&t[0]!=null).length};
