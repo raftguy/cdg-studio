@@ -113,7 +113,8 @@ def test_project_color_and_tab_title(editor):
     open_project(editor)
     editor.wait_for_timeout(700)
     assert editor.title() == "My CD+G songs · CD+G Studio"
-    editor.click("#pname")
+    editor.click("#projmenu > summary")     # the header's project name button went in the December 16 review
+    editor.click("#renproj")
     editor.check('#sdlg input[name="pcol"][value="#7c3aed"]', force=True)
     editor.fill("#pnin", "Album A")
     editor.click("#sdlg button.pri")
