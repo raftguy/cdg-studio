@@ -2031,23 +2031,10 @@ function tilePk(tg,md,row,col){let same=!!md;const cnt=new Map();
 function xorPk(tg,md,row,col){const m=new Map();
   for(let y=0;y<12;y++){const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++){const d=tg[o+x]^md[o+x];if(d){let b=m.get(d);if(!b)m.set(d,b=Array(12).fill(0));b[y]|=32>>x}}}
   return m.size?[...m].map(([d,b])=>tile(38,0,d,row,col,b)):null}
-// A repeat of one tile as it is now, for self-repair. Only bits in vm show (on instant screens
-// the color table ignores the hidden screen's bits). One packet draws the two commonest colors as
-// seen, then one XOR per other color as seen puts right what shows (at most 2 more packets, under
-// a hundredth of a second), and last, XOR packets put right the hidden bits, which nobody sees.
-function repairPk(st,row,col,vm){const px=[],g=new Map();
-  for(let y=0;y<12;y++){const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++){const v=st[o+x];px.push(v);const k=v&vm;let m=g.get(k);if(!m)g.set(k,m=new Map());m.set(v,(m.get(v)||0)+1)}}
-  const vs=[...g].map(([k,m])=>({k,n:[...m.values()].reduce((a,b)=>a+b,0),v:[...m].sort((a,b)=>b[1]-a[1])[0][0]})).sort((a,b)=>b.n-a.n);
-  const A=vs[0].v,B=vs.length>1?vs[1].v:A,Bk=vs.length>1?vs[1].k:-1,bm=Array(12).fill(0),cur=[],p1=new Map(),p2=new Map();
-  const put=(m,d,i)=>{let b=m.get(d);if(!b)m.set(d,b=Array(12).fill(0));b[(i/6)|0]|=32>>(i%6)};
-  px.forEach((v,i)=>{const on=(v&vm)===Bk;if(on)bm[(i/6)|0]|=32>>(i%6);cur[i]=on?B:A});
-  px.forEach((v,i)=>{const d=(v^cur[i])&vm;if(d){put(p1,d,i);cur[i]^=d}});
-  px.forEach((v,i)=>{const d=v^cur[i];if(d)put(p2,d,i)});
-  return {pk:[tile(6,A,B,row,col,bm),...[...p1,...p2].map(([d,b])=>tile(38,0,d,row,col,b))],seen:p1.size}}
 // For instant screens: the 2-bit code (0-3) for each color a screen uses, or null if it needs more
 // than 4 colors (it then draws in the usual way). A picture counts toward the 4, so only a two-tone
 // picture with no outline fits. Code 0 is the color in the border, so the border shows it too.
-function flatMap(g,buf){if(!S.look.instant)return null;const pic=segBase(g);if(pic&&S.look.roll)return null;
+function flatMap(g,buf){if(!S.look.instant||g.kind==='title')return null;const pic=segBase(g);if(pic&&S.look.roll)return null;
   const used=new Set(buf);
   if(g.kind==='page')for(const i of g.p.lines)if(getTL().info[i]){used.add(sungIdx(S.lines[i]));used.add(pcOf(S.lines[i]))}
   if(g.kind==='inst'&&S.look.instStyle==='bar')used.add(SUNG);
@@ -2202,13 +2189,28 @@ class Heap{constructor(){this.a=[]}get size(){return this.a.length}get top(){ret
   push(v){const a=this.a;a.push(v);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(this.lt(a[i],a[p])){[a[i],a[p]]=[a[p],a[i]];i=p}else break}}
   pop(){const a=this.a,top=a[0],l=a.pop();if(a.length){a[0]=l;let i=0;for(;;){let m=i;const L=2*i+1,R=L+1;
     if(L<a.length&&this.lt(a[L],a[m]))m=L;if(R<a.length&&this.lt(a[R],a[m]))m=R;if(m===i)break;[a[i],a[m]]=[a[m],a[i]];i=m}}return top}}
+// Players can miss the first moments of a track while they start playing it. So the colors, the
+// border and a clear screen are sent 9 times over the first 0.3 s instead of once (a player that
+// read the first set loses nothing), and the colors are sent again now and then afterwards.
+function startPk(pal){const o=[];for(let k=0;k<9;k++){o.push(palPk(30,pal,0),palPk(31,pal,8),pk(2,[BG]));for(let r=0;r<7;r++)o.push(pk(1,[BG,r]))}return o}
+// Repeats of the color table, written into free slots after the fact, so nothing else moves. Each
+// repeat is the table in force at that moment, sent as two packets in a row: a player that already
+// has it sees no change. Every color change is repeated a few slots later, for a player that drops a
+// packet while it applies one, and the table is sent again now and then (a smooth-scroll song
+// otherwise sends its colors only at the start).
+function refreshColors(out){const n=out.length/24,at=[.5,1,1.5,2,3,4,5,7,10];for(let t=15;t<n/PPS;t+=10)at.push(t);
+  let k=0,lo=null,hi=null,echo=-1;
+  for(let s=0;s+1<n;s++){const o=s*24;
+    if(out[o]){if(out[o]===9){const i=out[o+1]&63;if(i===30||i===31){if(i===30)lo=out.slice(o,o+24);else hi=out.slice(o,o+24);echo=s+8}}continue}
+    if(!lo||!hi||out[o+24]!==0)continue;
+    const due=(echo>=0&&s>=echo)||(k<at.length&&s/PPS>=at[k]);if(!due)continue;
+    out.set(lo,o);out.set(hi,o+24);s++;echo=-1;while(k<at.length&&s/PPS>=at[k])k++}}
 function encode(){
   const T=getTL(),dur=Math.max(S.song?(au.duration||0):0,T.end+1),jobs=[],cnt={},revealKey={};let seq=0;
   const add=(t,kind,pkt,page,key)=>jobs.push({t:Math.max(0,t),kind,pkt,page,key,seq:seq++});
   const EG=!!S.look.eg,smodel=new Uint8Array(W*H);
   if(EG)for(let k=0;k<4;k++)add(0,'set',egMem(),-1);
-  let pal=palette(null);add(0,'set',palPk(30,pal,0),-1);add(0,'set',palPk(31,pal,8),-1);
-  for(let r=0;r<16;r++)add(0,'set',pk(1,[BG,r]),-1);add(0,'set',pk(2,[BG]),-1);
+  let pal=palette(null);for(const p of startPk(pal))add(0,'set',p,-1);
   if(EG)for(const p of egPalPk(pal256(pal)))add(0,'set',p,-1);
   // CD+EG: the extra 4 bits of each pixel (the picture's shades), drawn with item-2 packets.
   // They go out only when nothing else is waiting, so they never hold up the lyrics; a clear
@@ -2277,13 +2279,21 @@ function encode(){
     // (Not over a picture, where hidden text would cover it, and not while lyrics scroll.)
     const np=palette(segPi(g)),hide=g.kind==='page'&&!segBase(g)&&!A&&!S.look.scroll&&!g._rolledIn,
       hp=hide?np.map((c,i)=>i<8&&i!==BG&&i!==TTL&&i<slots().base?np[BG]:c):np;
-    if(!pal||hp.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,hp,0),r);add(g.s,'pre',palPk(31,hp,8),r);if(EG)for(const p of egPalPk(pal256(hp)))add(g.s,'pre',p,r);pal=hp}
+    // Clear first, then change colors (the order commercial discs use): a player that is busy for a
+    // moment after a color change can't lose the clear that way.
     if(!segBase(g)&&!A&&!g._rolledIn){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG);smodel.fill(0)}
+    if(!pal||hp.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,hp,0),r);add(g.s,'pre',palPk(31,hp,8),r);if(EG)for(const p of egPalPk(pal256(hp)))add(g.s,'pre',p,r);pal=hp}
     // After an instrumental break, its message goes first, so the new screen doesn't draw in around it.
     {const pv=T.segs[r-1];if(g.kind==='page'&&pv?.kind==='inst'&&!g._rolledIn){const r0=rowStart(2),cl=new Uint8Array(W*H);setBase(cl,segBase(g));
       for(const[a,b]of[[r0,r0+2],...(S.look.instStyle==='bar'?[[BARROW(),BARROW()+1]]:[])])diff(g.s,cl,r,null,a,b)}}
     diff(g.s,tg,r,rk);sdiff(g.s,A?null:segS(g),r,rk);
-    if(hide){const key='rv'+r,rv=[palPk(30,np,0),...(EG?egPalPk(pal256(np)):[])];revealKey[g.p.pi]=key;cnt[key]=rv.length;for(const p of rv)add(g.s,'draw',p,r,key);pal=np}
+    // Skipping to a track, a player starts reading it a moment late and can miss the title as it
+    // is drawn. So once it's up, the title is drawn once more, tile by tile from scratch (with its
+    // border), when there's time before the next screen. It looks the same; nothing flickers.
+    if(g.kind==='title'&&!A&&!EG){const t1=g.s+1.2,ps=[pk(2,[tg[0]])],bm=new Uint8Array(W*H).fill(BG);
+      for(let row=1;row<17;row++)for(let c=1;c<49;c++){const q=tilePk(tg,bm,row,c);if(q)ps.push(...q)}
+      if(Math.max(t1,g.s+.3+(cnt['p'+r]||0)/PPS)+ps.length/PPS<g.e-.5)for(const p of ps)add(t1,'set',p,r)}
+    if(hide){const key='rv'+r,rv=[palPk(30,np,0),palPk(31,np,8),...(EG?egPalPk(pal256(np)):[])];revealKey[g.p.pi]=key;cnt[key]=rv.length;for(const p of rv)add(g.s,'draw',p,r,key);pal=np}
     if(g.kind==='page'){
       g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);
         inf.strips.forEach((st,k)=>{if(st>=dl)return;const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
@@ -2298,22 +2308,8 @@ function encode(){
     if(A)for(const f of A.plan.slice(1))diff(f.t,A.bufs[f.i],r,null)});
   jobs.sort((a,b)=>a.t-b.t||a.seq-b.seq);
   const total=Math.ceil(dur*PPS),out=new Uint8Array(total*24),Wq=new Heap(),Oq=new Heap(),Eq=new Heap(),last={};let ji=0,cur=-1;
-  // Self-repair: a player can misread a packet on a burned disc, and the damage would stay until
-  // that spot is drawn again (on instant screens, for the rest of the song). Slots with nothing
-  // else to send repeat what should be showing: the color table, then each tile in turn, so a
-  // misread mends within a few seconds. A player that read everything sees no change. The tile
-  // packets come from a decoder fed with this disc, so they always match the real screen.
-  const D=EG?null:new Dec(false),RT=[];for(let r=1;r<17;r++)for(let c=1;c<49;c++)RT.push([r,c]);
-  // A misread can only spoil what that packet drew, so tiles just drawn are repeated first
-  // (oldest first), and once more after that in case the repeat was misread too. Every fourth
-  // repeat goes to the rest of the screen in turn, as a backstop.
-  let rq=[],rt=0,rn=0,palD=false,vm=-1;const lastP={},dirty=new Set(),again=new Set();
   for(let s=0;s<total;s++){const now=s/PPS;
     while(ji<jobs.length&&jobs[ji].t<=now){const j=jobs[ji++];(j.kind==='wipe'?Wq:j.kind==='eg'?Eq:Oq).push(j)}
-    // The part of a tile repeat that changes what shows goes out in one run ahead of everything
-    // (3 slots at most), so the tile never looks half drawn. The fixes to hidden bits follow in
-    // free slots, but always before the next color-table change, which could bring them into view.
-    if(D&&rq.vis>0&&rq.length){out.set(rq.shift(),s*24);rq.vis--;D.run(out,s+1);continue}
     let pick=null;
     // Highlighting held up past the next screen is dropped, except between two instant screens:
     // there it lands in the screen that has just been hidden, and the model counted it.
@@ -2321,37 +2317,12 @@ function encode(){
       if(Wq.size&&!cnt[Wq.top.key]){pick=Wq.pop();break}
       if(Oq.size)pick=Oq.pop();else if(Eq.size)pick=Eq.pop();
       break}
-    if(pick&&D&&rq.length&&!rq.pal&&pick.pkt[0]===9&&((pick.pkt[1]&63)===30||(pick.pkt[1]&63)===31)){
-      (pick.kind==='wipe'?Wq:pick.kind==='eg'?Eq:Oq).push(pick);out.set(rq.shift(),s*24);D.run(out,s+1);continue}
     if(pick){if(pick.page>cur)cur=pick.page;
       if(pick.kind==='draw'){cnt[pick.key]--;last[pick.key]=now}
       if(pick.pkt[0]===9&&pick.pkt[1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
-      out.set(pick.pkt,s*24);
-      // A repeat half sent stops where the real packet would clash with the rest: a new color table
-      // (the old one must not come back), a clear screen, or a fresh drawing of the same tile.
-      // XOR packets mix with it in any order, so they never stop it.
-      if(D&&pick.pkt[0]===9){const ins=pick.pkt[1]&63,d=pick.pkt;
-        if(ins===2||ins===30||ins===31){lastP[ins]=d;palD=true;vm=-1;if(rq.pal)rq=[]}
-        else if(ins===1||(ins===6&&rq.length&&(d[6]&31)===rq.r&&(d[7]&63)===rq.c))rq=[];
-        if(ins===6||ins===38){const r=d[6]&31,c=d[7]&63;if(r>0&&r<17&&c>0&&c<49){dirty.add(r*64+c)}}}}
-    else if(D&&s>PPS){
-      if(!rq.length&&(palD||rn%150===0)){rq=[lastP[30],lastP[31],lastP[2]].filter(Boolean).map(p=>p.slice());rq.pal=true;palD=false;rn++}
-      // A tile is only repeated when the packets that change what shows (3 at most) fit before
-      // anything else is due, so it never looks half drawn; the hidden fixes can trail behind.
-      else if(!rq.length&&!Wq.size&&(ji>=jobs.length||jobs[ji].t>=now+3/PPS)){
-        const Q=rn%4===0?null:dirty.size?dirty:again.size?again:null,dk=Q?Q.values().next().value:-1;rn++;
-        // The sweep passes over one-color tiles (a lost repeat of one can't spoil it) except on
-        // every eighth round.
-        if(!Q&&Math.floor(rt/RT.length)%8)for(let n=0;n<48;n++){const [r,c]=RT[rt%RT.length],o=r*12*W+c*6,v=D.scr[o];let one=true;
-          for(let y=0;y<12&&one;y++)for(let x=0;x<6;x++)if(D.scr[o+y*W+x]!==v){one=false;break}
-          if(!one)break;rt++}
-        const [r,c]=Q?[dk>>6,dk&63]:RT[rt++%RT.length];
-        if(vm<0){const pl=D.pal.map(c=>c.join());vm=0;for(let bt=0;bt<4;bt++)if(pl.some((c,i)=>c!==pl[i^(1<<bt)]))vm|=1<<bt}
-        const R=repairPk(D.scr,r,c,vm);if(Q){Q.delete(dk);if(Q===dirty)again.add(dk)}
-        if(R.seen<=2&&R.pk.length<=17){rq=R.pk;rq.r=r;rq.c=c;rq.vis=1+R.seen}}
-      if(rq.length){out.set(rq.shift(),s*24);if(rq.vis)rq.vis--}}
-    if(D)D.run(out,s+1)}
+      out.set(pick.pkt,s*24)}}
   const late=[];T.shown.forEach(p=>{let m=0;const rv=last[revealKey[p.pi]];for(const i of p.lines){const inf=T.info[i],d=Math.max(last[i]??-1,rv??-1);if(inf&&d>=0)m=Math.max(m,d-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
+  refreshColors(out);
   return {bytes:out,late,dur,slow};
 }
 function getENC(){return ENC||(ENC=scrollOn()?encodeScroll():encode())}
@@ -2361,7 +2332,7 @@ function encodeScroll(){
   const T=getTL(),sc=scrollPlan(),dur=Math.max(S.song?(au.duration||0):0,T.end+1,sc.ee+2),total=Math.ceil(dur*PPS),out=new Uint8Array(total*24);
   const pal=palette(null);let s=0;const put=p=>{if(s<total)out.set(p,s*24);s++};
   if(S.look.eg)for(let k=0;k<4;k++)put(egMem());
-  put(palPk(30,pal,0));put(palPk(31,pal,8));for(let r=0;r<16;r++)put(pk(1,[BG,r]));put(pk(2,[BG]));
+  startPk(pal).forEach(put);
   if(S.look.eg)egPalPk(pal256(pal)).forEach(put);
   const bgm=new Uint8Array(W*H).fill(BG),tg=new Uint8Array(W*H);
   if(sc.s0>0){const g=T.segs.find(x=>x.kind==='title');if(g){drawSeg(g,0,tg,false);for(let r=1;r<17;r++)for(let c=1;c<49;c++)for(const p of tilePk(tg,bgm,r,c)||[])put(p)}}
@@ -2387,6 +2358,7 @@ function encodeScroll(){
     if(j&&j.vr+SC_F-C<=17){qi++;const p=j.p.slice();p[6]=j.vr+SC_F-C;put(p);if(!--left[j.i])done[j.i]=t;continue}
     s++}
   const late=[];sc.ls.forEach((i,k)=>{if(done[i]!=null&&done[i]>sc.st[k]+.05)late.push({pi:S.lines[i].page,by:done[i]-sc.st[k]})});
+  refreshColors(out);
   return {bytes:out,late,dur,slow:[]}}
 
 /* ---------- CD+G decoder (exact preview) ---------- */
@@ -2688,7 +2660,7 @@ function renderStrip(){const box=$('#strip');if(!box)return;const items=STRIP=st
   box.innerHTML=items.map(i=>`<button type="button" role="option" class="st${i.off?' off':''}${i.key===SEL?' sel':''}${i.key===nowKey?' now':''}" data-key="${i.key}" aria-selected="${i.key===SEL}" aria-label="${i.kind==='page'?i.label:{title:'Title screen',inst:'Instrumental break',end:'End screen'}[i.kind]}${i.note?', '+i.note.toLowerCase():''}"><canvas width="132" height="95"></canvas><span class="sl">${i.label}</span>${i.note?`<span class="sn">${i.note}</span>`:''}</button>`).join('');
   const cs=box.querySelectorAll('canvas'),d=tim.data;
   let iN=0,iOn=0,iPic=0;
-  items.forEach((it,n)=>{const pal=drawItem(it,tb);if(S.look.instant&&it.live&&!it.off&&it.g){iN++;try{if(flatMap(it.g,tb))iOn++;else if(segBase(it.g))iPic++}catch(e){}}for(let i=0;i<W*H;i++){const c=pal[tb[i]];d[i*4]=c[0]*17;d[i*4+1]=c[1]*17;d[i*4+2]=c[2]*17;d[i*4+3]=255}
+  items.forEach((it,n)=>{const pal=drawItem(it,tb);if(S.look.instant&&it.live&&!it.off&&it.g&&it.kind!=='title'){iN++;try{if(flatMap(it.g,tb))iOn++;else if(segBase(it.g))iPic++}catch(e){}}for(let i=0;i<W*H;i++){const c=pal[tb[i]];d[i*4]=c[0]*17;d[i*4+1]=c[1]*17;d[i*4+2]=c[2]*17;d[i*4+3]=255}
     tcx.putImageData(tim,0,0);const x=cs[n].getContext('2d');x.imageSmoothingQuality='high';x.drawImage(tcv,0,0,132,95)});
   // Say plainly how many screens Instant screens is really working on.
   {const h=$('#insthint'),col=iN-iOn-iPic,pl=n=>n===1?'':'s';h.hidden=!S.look.instant||!iN||scrollOn();
