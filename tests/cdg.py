@@ -27,6 +27,7 @@ class Screen:
         self.px = bytearray(W * H)
         self.palette = [(0, 0, 0)] * 16
         self.border = 0
+        self.fx = self.fy = 0     # fine scroll offsets
 
     def apply(self, p):
         if not is_graphics(p):
@@ -34,6 +35,17 @@ class Screen:
         ins, d = p[1] & 63, [b & 63 for b in p[4:20]]
         if ins == MEMORY_PRESET:
             self.px[:] = bytes([d[0] & 15]) * (W * H)
+            self.fx = self.fy = 0
+        elif ins in (SCROLL_PRESET, SCROLL_COPY):
+            # Fine offsets move the picture area by up to 5 / 11 pixels; a coarse step of 12 rows
+            # up (2) or down (1) moves the whole memory, the uncovered rows filled or wrapped round.
+            c, self.fx, self.fy, v = d[0] & 15, d[1] & 7, d[2] & 15, d[2] >> 4 & 3
+            if v in (1, 2):
+                old, band = bytes(self.px), 12 * W
+                if v == 2:
+                    self.px[:] = old[band:] + (bytes([c]) * band if ins == SCROLL_PRESET else old[:band])
+                else:
+                    self.px[:] = (bytes([c]) * band if ins == SCROLL_PRESET else old[-band:]) + old[:-band]
         elif ins == BORDER_PRESET:
             self.border = c = d[0] & 15
             for y in range(H):
@@ -55,6 +67,10 @@ class Screen:
             for k in range(8):
                 a, b = d[2 * k], d[2 * k + 1]
                 self.palette[base + k] = (a >> 2 & 15, (a & 3) << 2 | b >> 4 & 3, b & 15)
+
+    def view(self):
+        """The 288x192 picture area as the player shows it, fine scroll offsets applied."""
+        return [[self.px[(y + self.fy) * W + x + self.fx] for x in range(6, 294)] for y in range(12, 204)]
 
     def count(self, colors, y0=0, y1=H):
         colors = set(colors)
