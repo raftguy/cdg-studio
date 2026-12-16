@@ -202,8 +202,8 @@ def write_track(pcm, graphics, out_bin):
 
 
 def toc(names):
-    # RW = packed R-W subcode (what .cdg files contain); cdrdao interleaves it and adds the
-    # error-correction data.
+    # RW = packed R-W subcode (what .cdg files contain). cdrdao passes the packs on as they
+    # are, so their check bytes must already be in the .cdg (the editor fills them in).
     lines = ["CD_DA", ""]
     for name in names:
         lines += ["TRACK AUDIO RW", "NO COPY", f'DATAFILE "{name}"', ""]

@@ -101,3 +101,32 @@ def screen_at(data, seconds):
 def hex_to_cdg(color):
     """'#0000aa' -> (0, 0, 10): the 4-bit-per-channel color CD+G can show."""
     return tuple(round(int(color[i:i + 2], 16) / 17) for i in (1, 3, 5))
+
+
+# The R-W sub-code's check bytes, from the parity-check matrices of the CD standard (IEC 60908):
+# GF(64) with x^6 + x + 1. Q: bytes 0-3 times [1 1 1 1; a^3 a^2 a 1] give 0. P: all 24 bytes times
+# rows a^(j*(23-i)) for j = 0..3 give 0.
+_EXP, _LOG = [0] * 63, [0] * 64
+_v = 1
+for _i in range(63):
+    _EXP[_i], _LOG[_v] = _v, _i
+    _v <<= 1
+    if _v & 64:
+        _v ^= 0b1000011
+
+
+def _syndromes(symbols, rows):
+    n = len(symbols)
+    out = []
+    for j in range(rows):
+        s = 0
+        for i, v in enumerate(symbols):
+            if v:
+                s ^= _EXP[(_LOG[v] + j * (n - 1 - i)) % 63]
+        out.append(s)
+    return out
+
+
+def check_bytes_ok(p):
+    s = [b & 63 for b in p]
+    return not any(_syndromes(s[:4], 2)) and not any(_syndromes(s, 4))
