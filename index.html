@@ -292,10 +292,14 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}
 .seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}.gi{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:light-dark(#fde7ef,#3a1826);color:var(--acc);font-weight:800;font-size:14px;letter-spacing:-.02em}
 #lk-song .grp{border:0;margin-top:10px}#lk-song .grp>summary,#lk-song .grow{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;min-height:56px;gap:12px}#lk-song .grp>summary:hover,#lk-song .grow:hover{border-color:var(--fld)}#lk-song .grp[open]>summary{border-color:var(--fld)}#lk-song .grow{margin-top:10px}#lk-song .gb{padding:14px 2px 14px}
+#lk-song{container-type:inline-size}#lk-song .gt{flex:none}#lk-song .gs{text-wrap:balance}
+@container (max-width:520px){#lk-song .grp>summary,#lk-song .grow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-content:center;column-gap:12px;row-gap:2px;text-align:left}
+  #lk-song .gi{grid-row:1/span 2}#lk-song .gt{grid-column:2}#lk-song .gs{grid-column:2;margin:0;max-width:none;text-align:left}#lk-song .gs:empty{display:none}
+  #lk-song .grp>summary::after{grid-column:3;grid-row:1/span 2}}
 #ipbox .row{margin-top:10px}#ipbox .note{margin-top:10px}#ip-warn .lnk{min-height:0;padding:0;display:inline}
 .fixb{min-height:0;padding:0;display:inline;font-size:inherit;text-decoration:underline}
 .help.note{color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-left:3px solid var(--warn);border-radius:8px;padding:8px 12px}
-.setcard{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 14px 12px;margin-top:10px}.setcard label.f{margin-top:10px}.setcard .more{margin-top:10px}.setcard>.help{margin:10px 0 0}.sch{display:block;font-size:14px}.sch.sgap{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln)}.stybox{background:var(--bg);border:1px solid var(--ln);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px 14px;margin-top:12px}.stybox>.help{margin-top:6px}.stybox>select{width:100%}.stysub{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln)}.stypane>label.f:first-child,.stypane>div>label.f:first-child{margin-top:8px}.stypane label.f{margin-top:10px}.stypane>.help,.stypane .help{margin-top:6px}.stypane .note{margin-top:8px}#ipbox{margin-top:16px}.stymore{border-radius:8px;margin:0 -8px;padding:0 8px 4px}@keyframes styflash{from{background:var(--hi)}to{background:transparent}}.stybox.flash .stymore{animation:styflash 1.2s ease-out}#g-img #icolw{padding-top:2px;border-bottom:0;border-radius:12px 12px 0 0;margin-top:16px}#g-img #icolw+#budget{margin-top:0;border-radius:0 0 12px 12px}#g-img #icolw[hidden]+#budget{margin-top:16px;border-radius:12px}.imgown{margin-top:10px}.owndep{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:2px 14px 10px;margin:4px 0 8px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
+.setcard{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 14px 12px;margin-top:10px}.setcard label.f{margin-top:10px}.setcard .more{margin-top:10px}.setcard>.help{margin:10px 0 0}.sch{display:block;font-size:14px}.stybox>select{width:100%}.stybox>.help{margin:6px 0 0}.stysub{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln)}.stypane label.f{margin-top:10px}.stypane .help{margin-top:6px}.stypane .note{margin-top:10px}#ipbox{margin-top:16px}#g-img #icolw{padding-top:2px;border-bottom:0;border-radius:12px 12px 0 0;margin-top:16px}#g-img #icolw+#budget{margin-top:0;border-radius:0 0 12px 12px}#g-img #icolw[hidden]+#budget{margin-top:16px;border-radius:12px}.imgown{margin-top:10px}.owndep{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:2px 14px 10px;margin:4px 0 8px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
 
 textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
@@ -553,19 +557,18 @@ textarea.bcpaste{min-height:64px}
       </details>
     </div></details>
     <details class="grp" id="g-adv" name="lkgrp"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h2 class="gt">Lyrics style and timing</h2><span class="gs" id="gs-adv"></span></summary><div class="gb">
-      <b class="sch">Lyrics style</b>
-      <div class="stybox">
-      <select id="lstyle" class="sel" aria-label="Lyrics style">
+      <h3 id="lstyle-h">Lyrics style</h3>
+      <div class="setcard stybox">
+      <select id="lstyle" class="sel" aria-labelledby="lstyle-h">
         <option value="draw">Standard screens</option>
         <option value="instant">Instant screens</option>
         <option value="roll">Replace sung lines</option>
         <option value="scroll">Smooth scroll</option></select>
       <p class="help" id="lstyle-help"></p>
-      <div class="stymore">
       <b class="sch stysub" id="stysub"></b>
       <div class="stypane" id="sty-draw">
         <label class="f">Screen change<select id="trans" class="sel"></select></label>
-        <label class="f" id="dep-trans">Wipe time: <span id="transv"></span>
+        <label class="f" id="dep-trans"><span class="rl"><span>Wipe time</span><span id="transv"></span></span>
           <input class="r" type="range" id="transtime" min="0.3" max="2" step="0.1"></label>
         <p class="help" id="transhelp"></p>
       </div>
@@ -593,18 +596,17 @@ textarea.bcpaste{min-height:64px}
         </div>
       </div>
       <div class="stypane" id="sty-roll">
-        <label class="f">Start replacing: <span id="rollwv"></span>
+        <label class="f"><span class="rl"><span>Start replacing</span><span id="rollwv"></span></span>
           <input class="r" type="range" id="rollwait" min="0" max="100" step="10"></label>
         <p class="help">Right away, or as late as possible before the new line is needed.</p>
       </div>
       <div class="stypane" id="sty-scroll">
-        <label class="f">Scroll text size: <span id="ssizev"></span>
+        <label class="f"><span class="rl"><span>Scroll text size</span><span id="ssizev"></span></span>
           <input class="r" type="range" id="ssize" min="16" max="34" step="2"></label>
       </div>
       </div>
-      </div>
       <div id="lay-screens">
-        <b class="sch sgap">Layout</b>
+        <h3>Layout</h3>
         <label class="f">Lines per screen<select id="nlines" class="sel"><option value="5">Up to 5</option><option value="4">Up to 4</option><option value="3">Up to 3</option><option value="2">Up to 2</option><option value="6">6, in close pairs</option></select></label>
         <p class="help">Even numbers keep paired lines (like Japanese over romaji) together.</p>
         <label class="chk"><input type="checkbox" class="tg" role="switch" id="box-on"> Keep the lyrics inside an area of the screen</label>
@@ -613,10 +615,16 @@ textarea.bcpaste{min-height:64px}
           <div class="row"><button type="button" id="box-reset">Use the whole screen</button></div>
         </div>
       </div>
-      <b class="sch sgap">Timing</b>
-      <label class="f"><span id="leadlbl">Show each screen before its first line:</span> <span id="leadv"></span>
+      <h3>Timing</h3>
+      <label class="f"><span class="rl"><span id="leadlbl">Show each screen before its first line</span><span id="leadv"></span></span>
         <input class="r" type="range" id="lead" min="1" max="6" step="0.5"></label>
       <p class="help" id="leadhelp"></p>
+      <details class="more"><summary>More about lyrics styles</summary>
+        <p>Standard screens: on a plain background each screen is drawn out of sight and appears once it's ready, so you see the background for a moment, then the lyrics. A picture can't be hidden that way, so you watch it draw in.</p>
+        <p>Instant screens: each pixel holds two screens at once, so a screen can have 4 colors in all, counting the lyrics, sung and outline colors. Plain screens fit as they are; pictures need two colors, or can draw in or replace sung lines instead.</p>
+        <p>Replace sung lines works with any colors and pictures, when the next screen has the same number of lines. Paired lines (like Japanese over romaji) are swapped together.</p>
+        <p>Smooth scroll needs a plain background, so screen pictures, instrumental screens and the end screen are left out.</p>
+        <p>Wipes (Standard screens): a player has one set of colors for the whole screen, so a screen with its own colors appears as usual. A wipe takes at most half the time before the screen's first line, so it never makes lyrics late.</p></details>
     </div></details>
     <button type="button" class="grow" id="lk-inst"><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></span><span class="gt">Instrumental breaks</span><span class="gs" id="gs-inst"></span></button>
     <p class="help">To change the title screen, the end screen or one lyrics screen, pick it under the TV.</p>
@@ -2160,6 +2168,7 @@ function drawSeg(g,t,buf,wipe){
 // screen, so a wipe needs both screens to use the same colors; otherwise the screen changes as
 // usual. Not used for the first screen (nothing to wipe from), animated pictures, Replace sung
 // lines, Instant screens (whose point is a screen that appears whole) or Smooth scroll.
+const WIPE_SHORT={right:'left-to-right wipe',left:'right-to-left wipe',down:'top-down wipe',up:'bottom-up wipe',diag:'diagonal wipe',iris:'circle opening',irisin:'circle closing',dissolve:'dissolve'};
 const TRANS=[['none','Cut (no wipe)'],['right','Wipe left to right'],['left','Wipe right to left'],['down','Wipe top to bottom'],['up','Wipe bottom to top'],
   ['diag','Diagonal wipe'],['iris','Circle opening from the middle'],['irisin','Circle closing to the middle'],['dissolve','Dissolve']];
 // When tile (row 1-16, column 1-48) changes, from 0 (start of the wipe) to 1 (end).
@@ -2694,17 +2703,17 @@ function renderPC(){const pal=palette(),sl=slots(),css=c=>`rgb(${c[0]*17},${c[1]
       ...IMG.pal.map((_,n)=>['i'+n,'Image color '+(n+1),sl.base+n])].filter(o=>o[2]!==sg),now=pcOf(cur);
     g.innerHTML='<span>Pattern with</span>'+opts.map(([v,n,i])=>`<button type="button" data-pcv="${v}" data-pckey="${pk}" style="background:${css(pal[i])}" title="${n}" aria-label="${n}" aria-pressed="${i===now}"></button>`).join('')}}
 // The four lyrics styles, and what each one says about itself under the menu.
-const STYLES={draw:{name:'Standard screens',help:'Each screen replaces the last. On a plain background it is drawn out of sight and appears once it\'s ready; over a picture you watch it draw in.'},
-  instant:{name:'Instant screens',help:'Each screen appears all at once. A screen can have 4 colors in all (background, lyrics, sung and outline), so it works as it is on plain screens.'},
-  roll:{name:'Replace sung lines',help:'As each line is sung, it is swapped for the next screen\'s line, so the next screen builds up while you sing. Paired lines are swapped together. Works with any colors and pictures.'},
-  scroll:{name:'Smooth scroll',help:'The lyrics glide up a pixel at a time and each line reaches the middle of the screen as it starts. It needs a plain background, so screen pictures, instrumental screens and the end screen are left out.'}};
+const STYLES={draw:{name:'Standard screens',help:'Each screen replaces the last one.'},
+  instant:{name:'Instant screens',help:'Each screen appears all at once, with up to 4 colors.'},
+  roll:{name:'Replace sung lines',help:'Each sung line is swapped for the next screen\'s line.'},
+  scroll:{name:'Smooth scroll',help:'The lyrics glide up, each line reaching the middle as it starts.'}};
 const lstyleOf=k=>k.scroll?'scroll':k.instant?'instant':k.roll?'roll':'draw';
 function syncStyle(){const k=S.look,st=lstyleOf(k);$('#lstyle').value=st;$('#lstyle-help').textContent=STYLES[st].help;
   for(const x of Object.keys(STYLES))$('#sty-'+x).hidden=x!==st;
   $('#stysub').textContent='Settings for '+STYLES[st].name;
   $('#lay-screens').hidden=st==='scroll';instCard();
-  const w=k.trans&&k.trans!=='none';$('#transhelp').textContent=w?'Only between screens with the same colors, and in at most half the time before the screen\'s first line, so lyrics are never late.':'The next screen simply replaces the last one.';
-  $('#leadlbl').textContent=st==='scroll'?'Start scrolling before the first line:':'Show each screen before its first line:';
+  const w=k.trans&&k.trans!=='none';$('#transhelp').textContent='Only between screens with the same colors. Never makes lyrics late.';$('#transhelp').hidden=!w;
+  $('#leadlbl').textContent=st==='scroll'?'Start scrolling before the first line':'Show each screen before its first line';
   $('#leadhelp').innerHTML=st==='scroll'?'The title screen gives way to the lyrics this long before they\'re sung.':'For screens you didn\'t mark with <b>B</b> while tapping.'}
 // Instant screens' settings are a note on how many screens it works on and, for songs with
 // pictures, the Picture screens menu: hide the pane (and its heading) when neither is showing.
@@ -2821,7 +2830,7 @@ function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
   $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Hidden';
   const d=S.lines.filter(l=>(l.singer||1)>1).length;$('#gs-duet').textContent=d?`Used on ${d} line${d>1?'s':''}`:'Not used';
   {const st=lstyleOf(k),w=st==='draw'&&k.trans&&k.trans!=='none'&&TRANS.find(x=>x[0]===k.trans);
-    $('#gs-adv').textContent=[STYLES[st].name+(w?' with '+w[1].replace(/^Wipe /,'').toLowerCase()+(/^Wipe /.test(w[1])?' wipe':''):''),st!=='scroll'&&(+k.lines||5)!==5&&`${k.lines==6?'6 (pairs)':k.lines} lines`,st!=='scroll'&&k.boxOn&&'custom area',`${k.lead} s lead`].filter(Boolean).join(', ')}
+    $('#gs-adv').textContent=[STYLES[st].name,w&&WIPE_SHORT[w[0]],st!=='scroll'&&(+k.lines||5)!==5&&`${k.lines==6?'6 (pairs)':k.lines} lines`,st!=='scroll'&&k.boxOn&&'custom area',`${k.lead}\u00a0s lead`].filter(Boolean).join(', ')}
   $('#dep-title').hidden=!k.card;$('#dep-end').hidden=k.endOn===false;$('#dep-inst').hidden=!k.instOn;$('#dep-box').hidden=!k.boxOn}
 function imagesChanged(){processImages();renderImgUI();changed()}
 
@@ -3469,8 +3478,7 @@ $('#g-duet').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');
 $('#inst-on').addEventListener('change',e=>{S.look.instOn=e.target.checked;lookChanged()});
 // Lyrics style: one of four, stored as the instant, roll and scroll switches projects have always had.
 // Instant screens keep roll and instPic for picture screens (set under Picture screens).
-$('#lstyle').addEventListener('change',e=>{const k=S.look,v=e.target.value,pic=ipOn(),bx=e.target.closest('.stybox');
-  bx.classList.remove('flash');void bx.offsetWidth;bx.classList.add('flash');
+$('#lstyle').addEventListener('change',e=>{const k=S.look,v=e.target.value,pic=ipOn();
   k.scroll=v==='scroll';k.instant=v==='instant';k.roll=v==='roll';
   if(pic!==ipOn()){IMG.warm=null;syncLook();imagesChanged()}else lookChanged()});
 $('#picmode').addEventListener('change',e=>{const k=S.look,v=e.target.value;k.roll=v==='roll';k.instPic=v==='two';IMG.warm=null;imagesChanged()});
