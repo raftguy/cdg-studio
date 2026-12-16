@@ -2205,6 +2205,19 @@ function refreshColors(out){const n=out.length/24,at=[.5,1,1.5,2,3,4,5,7,10];for
     if(!lo||!hi||out[o+24]!==0)continue;
     const due=(echo>=0&&s>=echo)||(k<at.length&&s/PPS>=at[k]);if(!due)continue;
     out.set(lo,o);out.set(hi,o+24);s++;echo=-1;while(k<at.length&&s/PPS>=at[k])k++}}
+// A player that skips to a track can miss its start, clear screen included, and then shows the
+// last song's leftovers wherever this song hasn't drawn yet. So, twice from 0.4 s (the second
+// time for a player that joined during the first), the whole screen is written again into free
+// slots, tile by tile, exactly as it is at that moment (with the border and the scroll offset
+// first). A player that read everything sees no change; for one
+// that missed the start, each tile is right from then on. A tile that needs several packets gets
+// them in a row, so nothing changes it halfway.
+function resync(out){const n=out.length/24,d=new Dec(false);let s=Math.round(.4*PPS),k=0;
+  const free=(a,m)=>{for(let j=a;j<a+m;j++)if(j>=n||out[j*24])return false;return true};
+  for(;s<n&&k<2*770;s++){if(!free(s,1))continue;d.run(out,s);let ps;const m=k%770;
+    if(m===0)ps=[pk(2,[d.border])];else if(m===1)ps=[pk(24,[d.border,d.fx,d.fy])];
+    else ps=tilePk(d.scr,null,1+Math.floor((m-2)/48),1+(m-2)%48);
+    if(!free(s,ps.length))continue;ps.forEach((p,j)=>out.set(p,(s+j)*24));s+=ps.length-1;k++}}
 // A long redraw fills every slot, leaving none for the color repeats, so it carries its own:
 // the color table goes out before it and after every 120 of its packets.
 function withColors(ps,pal){const o=[];ps.forEach((p,i)=>{if(i%120===0)o.push(palPk(30,pal,0),palPk(31,pal,8));o.push(p)});return o}
@@ -2329,7 +2342,7 @@ function encode(){
       if(pick.pkt[0]===9&&pick.pkt[1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
       out.set(pick.pkt,s*24)}}
   const late=[];T.shown.forEach(p=>{let m=0;const rv=last[revealKey[p.pi]];for(const i of p.lines){const inf=T.info[i],d=Math.max(last[i]??-1,rv??-1);if(inf&&d>=0)m=Math.max(m,d-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
-  refreshColors(out);
+  refreshColors(out);if(!EG)resync(out);
   return {bytes:out,late,dur,slow};
 }
 function getENC(){return ENC||(ENC=scrollOn()?encodeScroll():encode())}
@@ -2359,8 +2372,11 @@ function encodeScroll(){
     if(inf.xs>=0)inf.strips.forEach((st,n)=>{const x=inf.xs+n*STEP,c=Math.floor(x/6),a=x%6;
       for(let tr=0;tr<R;tr++){const b0=bits(inf.rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==TXT&&patBits(b0,pf,tr,c,true);if(b)wipes.push({t:st,i,vr:k*(R+1)+tr,p:tile(38,0,TXT^sg,0,c+1,b)});if(o)wipes.push({t:st,i,vr:k*(R+1)+tr,p:tile(38,0,TXT^pc,0,c+1,o)})}})});
   wipes.sort((a,b)=>a.t-b.t);
-  let C=0,f=0,qi=0,wi=0;
+  let C=0,f=0,qi=0,wi=0,ci=0;const CT=[.5,1,1.5,2,3];
   while(s<total){const t=s/PPS,P=scrollPos(sc,t),wc=Math.floor(P/12),wf=P%12;
+    // Lines are drawn back to back at first, leaving no free slots for the color repeats, so the
+    // first few go out here (a smooth-scroll song keeps one color table).
+    if(ci<CT.length&&t>=CT[ci]){ci++;put(palPk(30,pal,0));put(palPk(31,pal,8));continue}
     if(C<wc){C++;put(pk(20,[BG,0,(2<<4)|(C<wc?0:wf)]));f=C<wc?0:wf;continue}
     if(f!==wf){f=wf;put(pk(24,[BG,0,f]));continue}
     const w=wipes[wi];
@@ -2370,7 +2386,7 @@ function encodeScroll(){
     if(j&&j.vr+SC_F-C<=17){qi++;const p=j.p.slice();p[6]=j.vr+SC_F-C;put(p);if(!--left[j.i])done[j.i]=t;continue}
     s++}
   const late=[];sc.ls.forEach((i,k)=>{if(done[i]!=null&&done[i]>sc.st[k]+.05)late.push({pi:S.lines[i].page,by:done[i]-sc.st[k]})});
-  refreshColors(out);
+  refreshColors(out);if(!S.look.eg)resync(out);
   return {bytes:out,late,dur,slow:[]}}
 
 /* ---------- CD+G decoder (exact preview) ---------- */

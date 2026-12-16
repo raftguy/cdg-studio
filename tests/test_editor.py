@@ -351,11 +351,13 @@ def test_instant_screens_leave_no_ghost_words(editor, tmp_path):
     assert stray == 0
 
 
-@pytest.mark.parametrize("look", [{}, {"instant": True}, {"scroll": True}])
+@pytest.mark.parametrize("look", [{}, {"instant": True}, {"scroll": True},
+                                  {"card": False}, {"card": False, "instant": True}, {"card": False, "scroll": True}])
 def test_skipping_to_a_track_wipes_the_last_songs_screen(editor, tmp_path, look):
     # A player that skips to a track starts reading it a moment late, and can miss the clear
-    # screen at its start. The title screen is written again tile by tile, empty tiles too,
-    # so whatever the last song left on screen is gone before the lyrics start.
+    # screen at its start. The screen is written again tile by tile, empty tiles too (and the
+    # title screen, if there is one, as well), so whatever the last song left on screen is gone
+    # before the lyrics start.
     lines = ["Hello there my friend", "How are you today", "Now the second singer"]
     o = json.load(open(PROJECT))
     o.update(lyrics="\n".join(lines), shows=[None] * 3,
@@ -368,12 +370,13 @@ def test_skipping_to_a_track_wipes_the_last_songs_screen(editor, tmp_path, look)
     _, data = download(editor, lambda: editor.click("#dlzip"))
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         cdg = z.read([n for n in z.namelist() if n.endswith(".cdg")][0])
-    want = screen_at(cdg, 5)
+    want = screen_at(cdg, 7.5)                       # just before the first words are sung
     s = Screen()
     s.px[:] = bytes(range(16)) * (300 * 216 // 16)    # the last song's screen, in other colors
     s.palette = [(15 - k, k, 7) for k in range(16)]
-    for i, p in enumerate(packets(cdg[:5 * 300 * 24])):
+    for i, p in enumerate(packets(cdg[:int(7.5 * 300) * 24])):
         if i >= 300:                                   # the player missed the first second
             s.apply(p)
     assert s.palette == want.palette
-    assert s.px == want.px
+    bad = [i for i in range(300 * 216) if s.px[i] != want.px[i]]
+    assert not bad, (len(bad), sorted({(i // 300 // 12, i % 300 // 6) for i in bad})[:20])
