@@ -1879,7 +1879,10 @@ function processImages(){
   let nx=0;free.filter(e=>e.slot<0).sort((a,b)=>b.n-a.n).forEach(e=>{while(taken.has(nx))nx++;taken.add(nx);e.slot=base+nx});
   const order=free.slice().sort((a,b)=>a.slot-b.slot);order.forEach((e,j)=>e.slot=base+j);
   IMG.warm={k:wk,c:cen.slice(ns+nl),s:order.map(e=>e.lab)};
-  ent.forEach(e=>{IMG.slot.set(e.slot,e.rgb);if(e.lock)IMG.locked.add(e.slot);if(e.slot>=base)IMG.pal.push(e.rgb);else{IMG.shared.push(e.slot);
+  // IMG.pal[n] is the color in slot base+n: Image color n+1, and Picture color n+1 with Instant screens,
+  // which is what an outline set to that picture color draws with.
+  IMG.pal=order.map(e=>e.rgb);
+  ent.forEach(e=>{IMG.slot.set(e.slot,e.rgb);if(e.lock)IMG.locked.add(e.slot);if(e.slot<base){IMG.shared.push(e.slot);
     const u=q4(S.look[roleOf(e.slot)[0]]);if(u.join()!==e.rgb.join())IMG.moved.set(e.slot,u)}});
   // 6. Draw each picture with those colors. Optional dithering mixes two close colors in a fine
   // checker pattern to suggest the shades in between.
