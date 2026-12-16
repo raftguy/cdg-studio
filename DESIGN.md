@@ -66,6 +66,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.35
 rounded:
+  dot: "2px"
   tick: "4px"
   key: "6px"
   control: "10px"
@@ -210,7 +211,13 @@ A neutral bench with one confident pink, a warm timing yellow and a dark TV. Eve
 - **Rule Line** (#dcdcd8 light, #2e2e37 dark): borders, dividers and unselected button outlines.
 - **Field Border** (#85858f light, #6c6c78 dark): the outline of text fields, dropdowns and the lyrics box, at least 3:1 against both the field and the bench so fields are easy to find.
 - **Quiet Text** (#62626e light, #a0a0ad dark): help text, labels, timestamps and unselected tabs.
-- **TV Bezel** (#1b1b22): the frame around the karaoke preview in both themes.
+- **TV Bezel** (#1b1b22): the frame around the karaoke preview in both themes. In dark mode it gets a faint 1px light ring (#ffffff1f) so it still lifts off the page.
+
+### Supporting tints
+Pale washes that only ever sit behind Ink text:
+- **Live wash** (#fff4f8 light, #2a1720 dark): the live lyric line, and (#fff1f6) the current song in the song menu.
+- **Timeline lanes:** screens #e2e2ea / #2c2c36, title and end screens #efe5cf / #3b3220, singer 2 #bfe9ff / #0d4a66 with #063a52 / #d9f3ff text, both singers #c9f2d0 / #14512a with #0f3d1b / #dcf8e2 text.
+- **Duet defaults** (#33ccff singer 2, #66ff66 both): karaoke screen colors, not interface colors.
 
 ### Named Rules
 **The One Spotlight Rule.** Spotlight Pink marks the one thing that is selected, live or moving, and the one button to press next. It is never a background fill for large areas, and never a warning: warnings are Heads-Up Amber, and plain status text is Ink with a small pink dot.
@@ -241,7 +248,10 @@ Motion is reserved for two things: feedback on tapping, and milestones. Everythi
 - **Body** (400, 16px, line-height 1.5): lyrics, inputs and the main text.
 - **Control** (500, 16px): button, tab and select labels.
 - **Help** (400, 14px, Quiet Text): field labels, help lines and status text, up to about 70 characters per line.
-- **Label Small** (400, 12–13px): timeline labels, screen headers, chip text and timestamps, which use tabular numbers.
+- **Label Small** (400, 12–13px): timeline labels, screen headers, chip text and timestamps, which use tabular numbers. 12px is the floor: nothing in the interface is smaller.
+- **Check text** (400, 15px): the Finish checks and small section headings inside a group.
+- **Dialog title** (700, 20px): the heading of a popup.
+- **Page title** (700, 26px): the Songs page heading.
 
 Karaoke lyrics inside the preview use their own fonts (chosen in Look), drawn as CD+G pixels. They are content, not interface type.
 
@@ -263,7 +273,7 @@ Flat and tonal. The bench is built from tone (Paper on Bench Gray) and 1px Rule 
 
 ## Shapes
 
-Gently rounded everywhere, getting rounder as things get bigger: 4px for tapped-word highlights and swatches, 6px for keycaps, 10px for buttons, inputs and selects, 12px for cards, 16px for the bench panel, and 22px for the TV bezel. Chips are full pills. Borders are 1px Rule Line. Dashed outlines mean "empty" or "not yet": an empty picture slot, a free color in the budget, an untapped word in the timeline, the current line being tapped and the lyrics area box.
+Gently rounded everywhere, getting rounder as things get bigger: 2px for the tiny color dots in the TV bar and budget key, 4px for tapped-word highlights, swatches and screen thumbnails, 6px for keycaps, 10px for buttons, inputs and selects, 12px for cards, 16px for menus, popovers, the Songs page cards and the bench panel, and 22px for the TV bezel. Chips are full pills. Borders are 1px Rule Line. Dashed outlines mean "empty" or "not yet": an empty picture slot, a free color in the budget, an untapped word in the timeline, the current line being tapped and the lyrics area box.
 
 ## Components
 
