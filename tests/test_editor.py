@@ -559,3 +559,49 @@ def test_a_skip_never_shows_up_on_a_later_screen(editor, tmp_path, look):
     for lose in [(8.3, 8.6), (10.9, 11.2), (13.4, 13.7), (16.0, 16.3)]:
         for t in (19.5, 29.5, 39.5):           # the next three screens, while their first lines are sung
             assert _shown(_play(cdg, t, lose)) == _shown(_play(cdg, t)), (lose, t)
+
+
+def test_lyrics_style_menu_shows_only_that_styles_settings(editor, tmp_path):
+    # The four lyrics styles can't be combined, so they are one menu; a saved project's
+    # instant/roll/scroll switches pick its entry.
+    o = json.load(open(PROJECT))
+    o["look"] = dict(o["look"], scroll=True)
+    path = tmp_path / "scroll.json"
+    path.write_text(json.dumps(o))
+    open_project(editor, str(path))
+    tab(editor, "look")
+    editor.evaluate("document.querySelector('#g-adv').open = true")
+    assert editor.input_value("#lstyle") == "scroll"
+    assert editor.is_visible("#ssize") and not editor.is_visible("#nlines") and not editor.is_visible("#trans")
+    editor.select_option("#lstyle", "draw")
+    assert editor.is_visible("#trans") and editor.is_visible("#nlines") and not editor.is_visible("#ssize")
+    assert not editor.is_visible("#transtime")
+    editor.select_option("#trans", "diag")
+    assert editor.is_visible("#transtime")
+    editor.select_option("#lstyle", "roll")
+    assert editor.is_visible("#rollwait") and not editor.is_visible("#trans")
+    editor.select_option("#lstyle", "instant")
+    assert not editor.is_visible("#rollwait") and editor.is_visible("#nlines")
+    assert editor.inner_text("#gs-adv").startswith("Instant screens")
+
+
+def test_instrumental_breaks_are_a_whole_song_section(editor):
+    # The break settings cover every break, so they sit in Whole song with the other sections;
+    # picking a break in the strip shows the same settings under This screen.
+    open_project(editor)
+    tab(editor, "look")
+    editor.click("#g-inst>summary")
+    assert editor.is_visible("#inst-style") and editor.is_visible("#lk-song")
+    editor.wait_for_selector("#strip .st[data-key^='i']")
+    n = editor.locator("#strip .st[data-key^='i']").count()
+    assert n >= 1
+    assert editor.locator("#ps-inst-n [data-brk]").count() == n
+    editor.locator("#ps-inst-n [data-brk]").first.click()  # jumps the preview, stays in Whole song
+    assert editor.is_visible("#lk-song") and editor.is_visible("#inst-style")
+    editor.locator("#strip .st[data-key^='i']").first.click()
+    assert editor.is_visible("#lk-scr") and editor.is_visible("#ps-inst #inst-style")
+    assert editor.inner_text("#ps-name").startswith("Instrumental break")
+    editor.select_option("#inst-style", "bar")
+    editor.click("[data-lk='song']")
+    assert editor.is_visible("#g-inst #inst-style") and editor.input_value("#inst-style") == "bar"
+    assert editor.inner_text("#gs-inst") == "Progress bar"

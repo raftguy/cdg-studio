@@ -495,8 +495,8 @@ def test_instant_screens_outline_can_use_a_picture_color(editor, media):
     editor.set_input_files("#f-bg", str(media / "cover.jpg"))
     editor.wait_for_selector("#bgimg.has", state="attached")
     editor.evaluate("document.querySelector('#g-adv').open = true")
-    editor.check("#instant")
-    editor.check("#instpic")
+    editor.select_option("#lstyle", "instant")
+    editor.select_option("#picmode", "two")
     editor.wait_for_selector("#ip-out", state="visible")
     assert editor.is_visible("#ip-warn")  # its own outline color is a fifth color
     editor.select_option("#ip-out", "a")
@@ -504,3 +504,37 @@ def test_instant_screens_outline_can_use_a_picture_color(editor, media):
     assert editor.input_value("#ip-out") == "a"
     editor.select_option("#ip-out", "off")
     assert editor.input_value("#outline") == "0"
+
+
+def test_instant_picture_colors_keep_their_numbers_after_picking(editor, media):
+    # Picture color 1 and 2 above the Outline menu are the colors the outline draws with
+    # (the song's first two image colors), also after a color is picked from the image.
+    img = media / "two-tone.png"
+    if not img.exists():
+        ffmpeg("-f", "lavfi", "-i", "color=c=0x777777:s=300x216,drawbox=x=0:y=0:w=110:h=216:color=black:t=fill",
+               "-frames:v", "1", str(img))
+    if editor.is_visible("#songspage"):
+        editor.click("#trysample")
+    tab(editor, "look")
+    editor.set_input_files("#f-bg", str(img))
+    editor.wait_for_selector("#bgimg.has", state="attached")
+    editor.evaluate("document.querySelector('#g-adv').open = true")
+    editor.select_option("#lstyle", "instant")
+    editor.select_option("#picmode", "two")
+    editor.wait_for_selector("#ip-a", state="visible")
+
+    def swatches():
+        return [editor.input_value("#ip-a"), editor.input_value("#ip-b")]
+
+    def image_slots():  # the budget lists colors by slot; image colors follow the 5 text colors
+        return editor.evaluate("""[...document.querySelectorAll('#budget [data-slot]')].filter(b => +b.dataset.slot >= 5)
+            .map(b => '#' + getComputedStyle(b).backgroundColor.match(/\\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join(''))""")
+
+    before = swatches()
+    assert before == image_slots() and before[1] == "#000000"  # gray covers more, so it comes first
+    editor.click("#ip-pick")
+    box = editor.locator("#pkcv").bounding_box()
+    editor.mouse.click(box["x"] + box["width"] * 0.15, box["y"] + box["height"] * 0.5)  # the black part
+    editor.wait_for_function("document.querySelector('#pkmsg').textContent.startsWith('Added')")
+    editor.click("#pkx")
+    assert swatches() == image_slots() == before
