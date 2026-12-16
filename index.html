@@ -482,7 +482,7 @@ textarea.bcpaste{min-height:64px}
   <div class="tab" id="t-look">
     <div class="seg lkseg" role="group" aria-label="What to change"><button type="button" data-lk="song" aria-pressed="true">Whole song</button><button type="button" data-lk="scr" aria-pressed="false">This screen</button></div>
     <div id="lk-song">
-    <details class="grp" id="g-text" open><summary><span class="gi" aria-hidden="true">Aa</span><h2 class="gt">Font and size</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
+    <details class="grp" id="g-text" name="lkgrp" open><summary><span class="gi" aria-hidden="true">Aa</span><h2 class="gt">Font and size</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
       <div class="grid2 two">
         <label class="f">Font<select id="font"></select></label>
         <label class="f">Outline<select id="outline"><option value="0">None</option><option value="1">Thin</option><option value="2">Thick</option></select></label>
@@ -494,7 +494,7 @@ textarea.bcpaste{min-height:64px}
       <p class="help note ov" id="ov-size" hidden></p>
       <p class="help note ov" id="ov-out" hidden></p>
     </div></details>
-    <details class="grp" id="g-img" open><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><h2 class="gt">Colors and background</h2><span class="gs" id="gs-img"></span></summary><div class="gb">
+    <details class="grp" id="g-img" name="lkgrp"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><h2 class="gt">Colors and background</h2><span class="gs" id="gs-img"></span></summary><div class="gb">
       <div class="row prow"><div class="f psel"><span id="pslab">Color preset</span><div class="pdd"><button type="button" id="presets" aria-haspopup="listbox" aria-expanded="false" aria-controls="preslist" aria-labelledby="pslab presets"><span class="pn"></span><span class="pdots" aria-hidden="true"></span><svg class="ic chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div id="preslist" role="listbox" aria-labelledby="pslab" hidden></div></div></div><button type="button" id="artcol">Colors from image</button></div>
       <h3>Text</h3>
       <div class="cols list">
@@ -541,7 +541,7 @@ textarea.bcpaste{min-height:64px}
         <p>To change colors for one screen, or give the title screen, the end screen or a lyrics screen its own image, pick it under the TV and choose <b>This screen</b>.</p>
       </details>
     </div></details>
-    <details class="grp" id="g-duet"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17" cy="9" r="2.500"/><path d="M16 14.200c2.900.300 5 2.700 5 5.800"/></svg></span><h2 class="gt">Second singer</h2><span class="gs" id="gs-duet"></span></summary><div class="gb">
+    <details class="grp" id="g-duet" name="lkgrp"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17" cy="9" r="2.500"/><path d="M16 14.200c2.900.300 5 2.700 5 5.800"/></svg></span><h2 class="gt">Second singer</h2><span class="gs" id="gs-duet"></span></summary><div class="gb">
       <div class="cols list">
         <label class="sw"><input type="color" id="c-sung2"><button type="button" class="pcb" id="pc-sung2" data-pc="sung2" aria-label="Singer 2 pattern color" aria-expanded="false" hidden></button><select class="pat" id="p-sung2" aria-label="Singer 2 fill"><option value="">Solid</option><option value="stripes">Stripes</option><option value="diag">Diagonal</option><option value="checks">Checks</option></select> Singer 2 sung</label><div class="pcgrid" id="pg-sung2" hidden></div>
         <label class="sw"><input type="color" id="c-sungb"><button type="button" class="pcb" id="pc-sungb" data-pc="sungb" aria-label="Both singers pattern color" aria-expanded="false" hidden></button><select class="pat" id="p-sungb" aria-label="Both singers fill"><option value="">Solid</option><option value="stripes">Stripes</option><option value="diag">Diagonal</option><option value="checks">Checks</option></select> Both singers sung</label><div class="pcgrid" id="pg-sungb" hidden></div>
@@ -552,7 +552,7 @@ textarea.bcpaste{min-height:64px}
         <p>These colors use a slot in the color budget only when a line uses them.</p>
       </details>
     </div></details>
-    <details class="grp" id="g-adv"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h2 class="gt">Lyrics area and screen timing</h2><span class="gs" id="gs-adv"></span></summary><div class="gb">
+    <details class="grp" id="g-adv" name="lkgrp"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h2 class="gt">Lyrics area and screen timing</h2><span class="gs" id="gs-adv"></span></summary><div class="gb">
       <label class="chk"><input type="checkbox" class="tg" role="switch" id="box-on"> Keep the lyrics inside an area of the screen</label>
       <div id="dep-box">
         <p class="help" id="boxhelp"></p>
@@ -3386,6 +3386,12 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-addimg]'),
 $('#c-sung2').addEventListener('input',e=>{S.look.sung2=e.target.value;changed()});
 $('#c-sungb').addEventListener('input',e=>{S.look.sungb=e.target.value;changed()});
 $('#p-sung2').addEventListener('change',e=>{S.look.pat2=e.target.value;changed()});$('#p-sungb').addEventListener('change',e=>{S.look.patb=e.target.value;changed()});
+// Whole song: one section open at a time, so there's never a long run of settings to scroll
+// through. (The name attribute does this in current browsers; this covers older ones.) The
+// section that opens is brought into view, since closing the one above it moves it up.
+$$('#lk-song details.grp').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;
+  $$('#lk-song details.grp').forEach(o=>{if(o!==d&&o.open)o.open=false});
+  requestAnimationFrame(()=>{const r=d.getBoundingClientRect();if(r.top<0||r.top>innerHeight-80)d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}));
 $('#g-duet').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){e.preventDefault();const g=$('#pg-'+b.dataset.pc);g.hidden=!g.hidden;renderPC();return}
   const v=e.target.closest('[data-pcv]');if(v){S.look[v.dataset.pckey]=v.dataset.pcv;changed()}});
 $('#inst-on').addEventListener('change',e=>{S.look.instOn=e.target.checked;lookChanged()});
