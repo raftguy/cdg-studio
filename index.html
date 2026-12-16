@@ -290,10 +290,10 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .gb>label.f,.gb>div>label.f{margin-top:12px}
 .gb{padding:0 0 20px}
 .gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}
-.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.grow{width:100%;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;min-height:56px;padding:8px 0;justify-content:flex-start}.grow:hover .gs{color:var(--ink)}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}.gi{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:light-dark(#fde7ef,#3a1826);color:var(--acc);font-weight:800;font-size:14px;letter-spacing:-.02em}
-#lk-song .grp{border:0;margin-top:10px}#lk-song .grp>summary,#lk-song .grow{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;min-height:56px;gap:12px}#lk-song .grp>summary:hover,#lk-song .grow:hover{border-color:var(--fld)}#lk-song .grp[open]>summary{border-color:var(--fld)}#lk-song .grow{margin-top:10px}#lk-song .gb{padding:14px 2px 14px}
+.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}.gi{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:light-dark(#fde7ef,#3a1826);color:var(--acc);font-weight:800;font-size:14px;letter-spacing:-.02em}
+#lk-song .grp{border:0;margin-top:10px}#lk-song .grp>summary{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;min-height:56px;gap:12px}#lk-song .grp>summary:hover{border-color:var(--fld)}#lk-song .grp[open]>summary{border-color:var(--fld)}#lk-song .gb{padding:14px 2px 14px}
 #lk-song{container-type:inline-size}#lk-song .gt{flex:none}#lk-song .gs{text-wrap:balance}
-@container (max-width:520px){#lk-song .grp>summary,#lk-song .grow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-content:center;column-gap:12px;row-gap:2px;text-align:left}
+@container (max-width:520px){#lk-song .grp>summary{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-content:center;column-gap:12px;row-gap:2px;text-align:left}
   #lk-song .gi{grid-row:1/span 2}#lk-song .gt{grid-column:2}#lk-song .gs{grid-column:2;margin:0;max-width:none;text-align:left}#lk-song .gs:empty{display:none}
   #lk-song .grp>summary::after{grid-column:3;grid-row:1/span 2}}
 #ipbox .row{margin-top:10px}#ipbox .note{margin-top:10px}#ip-warn .lnk{min-height:0;padding:0;display:inline}
@@ -626,7 +626,22 @@ textarea.bcpaste{min-height:64px}
         <p>Smooth scroll needs a plain background, so screen pictures, instrumental screens and the end screen are left out.</p>
         <p>Wipes (Standard screens): a player has one set of colors for the whole screen, so a screen with its own colors appears as usual. A wipe takes at most half the time before the screen's first line, so it never makes lyrics late.</p></details>
     </div></details>
-    <button type="button" class="grow" id="lk-inst"><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></span><span class="gt">Instrumental breaks</span><span class="gs" id="gs-inst"></span></button>
+    <details class="grp" id="g-inst" name="lkgrp"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></span><h2 class="gt">Instrumental breaks</h2><span class="gs" id="gs-inst"></span></summary><div class="gb">
+      <div id="inst-set">
+        <label class="chk"><input type="checkbox" class="tg" role="switch" id="inst-on"> Show a screen during instrumental breaks</label>
+        <p class="help" id="ps-inst-n"></p>
+        <p class="help note ov" id="ov-break" hidden></p>
+        <div id="dep-inst">
+          <div class="grid2">
+            <label class="f">Style<select id="inst-style"><option value="dots">Countdown dots</option><option value="bar">Progress bar</option><option value="text">Message only</option></select></label>
+            <label class="f">Message<input type="text" id="inst-text" autocomplete="off"></label>
+          </div>
+          <p class="help" id="insthelp"></p>
+          <label class="f"><span class="rl"><span>Shortest break</span><span id="instv"></span></span><input class="r" type="range" id="inst-min" min="5" max="30" step="1"></label>
+          <p class="help">A gap between lines this long or longer gets a break screen.</p>
+        </div>
+      </div>
+    </div></details>
     <p class="help">To change the title screen, the end screen or one lyrics screen, pick it under the TV.</p>
     <div id="cfwrap" hidden>
       <button type="button" id="cfbtn" aria-expanded="false" aria-controls="cfpanel">Copy this look to other songs</button>
@@ -678,19 +693,7 @@ textarea.bcpaste{min-height:64px}
           </div>
         </div>
       </div>
-      <div id="ps-inst" hidden>
-        <label class="chk"><input type="checkbox" class="tg" role="switch" id="inst-on"> Show a screen during instrumental breaks</label>
-        <p class="help" id="ps-inst-n"></p>
-        <p class="help note ov" id="ov-break" hidden></p>
-      <div id="dep-inst">
-      <div class="grid2">
-        <label class="f">Style<select id="inst-style"><option value="dots">Countdown dots</option><option value="bar">Progress bar</option><option value="text">Message only</option></select></label>
-        <label class="f">Message<input type="text" id="inst-text" autocomplete="off"></label>
-        <label class="f">Shortest break: <span id="instv"></span><input class="r" type="range" id="inst-min" min="5" max="30" step="1"></label>
-      </div>
-        <p class="help" id="insthelp"></p>
-      </div>
-      </div>
+      <div id="ps-inst" hidden></div>
       <div id="ps-end" hidden>
         <label class="chk"><input type="checkbox" class="tg" role="switch" id="end-on"> Show the end screen</label>
         <p class="help note ov" id="ov-end" hidden></p>
@@ -2780,8 +2783,10 @@ function renderStrip(){const box=$('#strip');if(!box)return;const items=STRIP=st
 const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(renderStrip,160)};
 function renderScrPanel(){const it=STRIP.find(i=>i.key===SEL),kind=it?it.kind:SEL==='inst'?'inst':null,T=getTL();
   for(const k of ['page','title','inst','end'])$('#ps-'+k).hidden=k!==kind;
-  $('#ps-name').textContent=!kind?'Pick a screen under the TV':kind==='page'?it.label:{title:'Title screen',inst:'Instrumental breaks',end:'End screen'}[kind];
+  const nb=STRIP.filter(i=>i.kind==='inst').length;
+  $('#ps-name').textContent=!kind?'Pick a screen under the TV':kind==='page'?it.label:kind==='inst'?(it&&nb>1?`Instrumental break ${it.n+1} of ${nb}`:'Instrumental break'):{title:'Title screen',end:'End screen'}[kind];
   let sub='';if(kind==='page'){const t=S.lines[S.pages[it.pi][0]].text;sub='“'+(t.length>32?t.slice(0,31)+'…':t)+'”'}
+  else if(kind==='inst'&&it)sub=`${fmt(it.g.s)} to ${fmt(it.g.e)}`;
   $('#ps-sub').textContent=sub;
   if(kind==='page')renderScrEdit(it.pi);csRender();
   if(kind==='title'){const first=T.shown[0],has=S.img.title||((S.title||S.artist)&&S.look.titleText!==false);
@@ -2789,13 +2794,21 @@ function renderScrPanel(){const it=STRIP.find(i=>i.key===SEL),kind=it?it.kind:SE
     const a=S.look.card?startAdvice():null;
     $('#ps-title-why').innerHTML=a&&a.pad?esc(a.shows?`It has ${a.first.toFixed(1)} s before the first lyrics, and ${a.pic?'its picture needs':'it needs'} about ${a.need} s.`:`No room for it yet: the first lyrics appear at ${fmt(a.first)}, and it needs about ${a.need} s before them.`)+(S.song?` <button type="button" class="lnk fixb" data-fix="pad:${a.pad}">Add ${a.pad} s of silence at the start</button>`:''):esc(why);
     $('#ps-title-why').hidden=!(why||(a&&a.pad))}
-  if(kind==='inst'){const n=STRIP.filter(i=>i.kind==='inst').length;
-    $('#ps-inst-n').textContent=n?`This song has ${n} break${n>1?'s':''} of ${S.look.instMin} s or longer. These settings cover ${n>1?'all of them':'it'}.`:`This song has no break of ${S.look.instMin} s or longer yet.`}}
-function setLk(m){lkMode=m;$$('[data-lk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lk===m));$('#lk-song').hidden=m!=='song';$('#lk-scr').hidden=m!=='scr';placeBox()}
-function pickScr(key){SEL=key;const it=STRIP.find(i=>i.key===key);PEEK=null;
+  instCount();placeInst()}
+function setLk(m){lkMode=m;$$('[data-lk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lk===m));$('#lk-song').hidden=m!=='song';$('#lk-scr').hidden=m!=='scr';placeBox();placeInst()}
+// Instrumental break settings cover every break, so there is one set of them. It lives in Whole song
+// and moves into This screen while a break is picked there.
+function placeInst(){const it=STRIP.find(i=>i.key===SEL),on=lkMode==='scr'&&(it?it.kind==='inst':SEL==='inst'),box=on?$('#ps-inst'):$('#g-inst>.gb'),el=$('#inst-set');
+  if(el.parentNode!==box)box.append(el)}
+// How many breaks the settings cover, each with its time to jump to.
+function instCount(){const br=STRIP.filter(i=>i.kind==='inst'),n=br.length,at=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},
+    list=br.map(i=>`<button type="button" class="lnk fixb" data-brk="${i.key}" aria-label="Show the break at ${at(i.g.s)}">${at(i.g.s)}</button>`),
+    and=list.length>1?list.slice(0,-1).join(', ')+' and '+list[n-1]:list[0];
+  $('#ps-inst-n').innerHTML=n?`This song has ${n===1?'one break':n+' breaks'} of ${S.look.instMin} s or longer, at ${and}. These settings cover ${n>1?'all of them':'it'}.`:`This song has no break of ${S.look.instMin} s or longer yet.`}
+function pickScr(key,stay){SEL=key;const it=STRIP.find(i=>i.key===key);PEEK=null;
   if(it){if(it.live&&!it.off)clk.seek(it.g.s+.05);else if(it.kind==='end')clk.seek(it.g.s+.05);else{clk.pause();PEEK=it}}
   need=true;$$('#strip .st').forEach(b=>{const on=b.dataset.key===key;b.classList.toggle('sel',on);b.setAttribute('aria-selected',on)});
-  if($('#t-look').classList.contains('on'))setLk('scr');
+  if(!stay&&$('#t-look').classList.contains('on'))setLk('scr');
   renderScrPanel();$('#strip .sel')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 function stepTicks(){const T=getTL(),n=S.lines.length,own=n>0&&S.lyrics!==SAMPLE,done={lyrics:own,timing:own&&T.info.every(Boolean),look:!!S.look.seen,export:exported};
   $$('[data-tab]').forEach(b=>{const d=!!done[b.dataset.tab];b.classList.toggle('done',d);b.setAttribute('aria-label',b.querySelector('.tl').textContent+(d?', done':''))})}
@@ -5136,7 +5149,8 @@ $('#trysample').addEventListener('click',()=>goStep('lyrics'));
 $('#toburn').addEventListener('click',()=>{goStep('export');$('#burnh').scrollIntoView({block:'start'})});
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)pickScr(b.dataset.key)});
 $$('[data-lk]').forEach(b=>b.addEventListener('click',()=>{setLk(b.dataset.lk);if(b.dataset.lk==='song'&&PEEK){PEEK=null;need=true}else stripSoon()}));
-$('#lk-inst').addEventListener('click',()=>{const it=STRIP.find(i=>i.kind==='inst');if(it)pickScr(it.key);else{SEL='inst';PEEK=null;$$('#strip .st').forEach(b=>{b.classList.remove('sel');b.setAttribute('aria-selected',false)});setLk('scr');renderScrPanel()}});
+// A break's time in the settings shows that break: in the preview from Whole song, or picked in This screen.
+$('#inst-set').addEventListener('click',e=>{const b=e.target.closest('[data-brk]');if(b)pickScr(b.dataset.brk,lkMode!=='scr')});
 // Moving a track keeps the open song's place in it.
 function moveTrack(d,from,to){const cur=DISC.ctx===d.id?DISC.ctxPos:-1,[x]=d.tracks.splice(from,1);d.tracks.splice(to,0,x);
   if(cur>=0)DISC.ctxPos=cur===from?to:cur>from&&cur<=to?cur-1:cur<from&&cur>=to?cur+1:cur}

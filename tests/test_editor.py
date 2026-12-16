@@ -506,3 +506,25 @@ def test_lyrics_style_menu_shows_only_that_styles_settings(editor, tmp_path):
     editor.select_option("#lstyle", "instant")
     assert not editor.is_visible("#rollwait") and editor.is_visible("#nlines")
     assert editor.inner_text("#gs-adv").startswith("Instant screens")
+
+
+def test_instrumental_breaks_are_a_whole_song_section(editor):
+    # The break settings cover every break, so they sit in Whole song with the other sections;
+    # picking a break in the strip shows the same settings under This screen.
+    open_project(editor)
+    tab(editor, "look")
+    editor.click("#g-inst>summary")
+    assert editor.is_visible("#inst-style") and editor.is_visible("#lk-song")
+    editor.wait_for_selector("#strip .st[data-key^='i']")
+    n = editor.locator("#strip .st[data-key^='i']").count()
+    assert n >= 1
+    assert editor.locator("#ps-inst-n [data-brk]").count() == n
+    editor.locator("#ps-inst-n [data-brk]").first.click()  # jumps the preview, stays in Whole song
+    assert editor.is_visible("#lk-song") and editor.is_visible("#inst-style")
+    editor.locator("#strip .st[data-key^='i']").first.click()
+    assert editor.is_visible("#lk-scr") and editor.is_visible("#ps-inst #inst-style")
+    assert editor.inner_text("#ps-name").startswith("Instrumental break")
+    editor.select_option("#inst-style", "bar")
+    editor.click("[data-lk='song']")
+    assert editor.is_visible("#g-inst #inst-style") and editor.input_value("#inst-style") == "bar"
+    assert editor.inner_text("#gs-inst") == "Progress bar"
