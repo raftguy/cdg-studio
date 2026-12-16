@@ -306,6 +306,24 @@ textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:1
 #next b{background:var(--hi);color:var(--hit);padding:1px 6px;border-radius:5px}
 #list{max-height:min(62vh,640px);overflow:auto;border:1px solid var(--ln);border-radius:10px;background:var(--bg)}
 .pg{border-bottom:1px solid var(--ln);padding:6px 0}
+.pg.over{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 6%,transparent)}
+.bang{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bad);color:#fff;font-weight:800;font-size:13px}
+.ovr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 12px 10px;font-size:14px}.ovr p{margin:0;flex-basis:100%;color:var(--bad)}
+.ovr .x,.psl .x{min-height:32px;padding:0 10px;font-size:14px}
+.brk{position:relative;height:14px;margin:-7px 0;z-index:1;cursor:ns-resize;touch-action:none;outline:none}
+.brk::before{content:'';position:absolute;left:12px;right:12px;top:6px;border-top:2px dashed transparent}
+.brk span{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:11px;line-height:14px;padding:0 8px;border-radius:7px;background:var(--pan);color:var(--mut);opacity:0;pointer-events:none}
+.brk:hover::before,.brk:focus-visible::before,.brk.drag::before{border-top-color:var(--acc)}
+.brk:hover span,.brk:focus-visible span,.brk.drag span{opacity:1}
+.ln.brkat{box-shadow:inset 0 3px 0 var(--acc)}
+.psl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:2px 12px 10px}.pslh{flex-basis:100%;font-size:13px;color:var(--mut)}
+.pslb{display:flex;flex-direction:column;gap:3px;width:min(260px,100%)}.pslb.pairs .slot:nth-child(2n):not(:last-child){margin-bottom:6px}
+.slot{min-height:26px;padding:0 8px;border:1px dashed var(--fld);border-radius:6px;background:transparent;color:var(--mut);font-size:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.slot.on{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--ink)}
+.brkmenu{position:fixed;z-index:50;display:flex;flex-direction:column;min-width:200px;padding:4px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.brkmenu[hidden]{display:none}
+.brkmenu button{min-height:34px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
+.brkmenu button:hover,.brkmenu button:focus-visible{background:var(--pan)}
 .instr{display:flex;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--ln);font-size:13px;color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent)}.instr span:first-child{font-weight:600}
 .pgh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);padding:2px 12px}
 .pgh b{color:var(--ink)}
@@ -1552,7 +1570,7 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',img:{bg:null,title:null,end:null}};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',manual:false,over:[],autoLyr:null,img:{bg:null,title:null,end:null}};
 // The look every new song starts with. A song's saved look is laid over this, never over another song's.
 const LOOK0=(()=>{const j=JSON.stringify(S.look);return()=>JSON.parse(j)})();
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],slot:new Map(),shared:[],locked:new Set(),cover:new Map(),moved:new Map(),base:5,key:''};
@@ -1569,27 +1587,34 @@ function mkLine(raw){
     sy.forEach(s=>{toks.push({s,off:text.length,t:null,sp:false});text+=s});
     toks[toks.length-1].sp=true});
   if(toks.length)toks[toks.length-1].sp=false;
-  return {raw,text,toks,show:null,img:null,singer:1,colors:null,end:null,page:0};
+  return {raw,text,toks,show:null,img:null,singer:1,colors:null,end:null,page:0,slots:null};
 }
 function build(text){
-  const blocks=[];let cur=[];
-  for(const r of text.replace(/\r/g,'').split('\n')){const s=r.trim();if(s)cur.push(s);else if(cur.length){blocks.push(cur);cur=[]}}
+  const blocks=[],lines=[];let cur=[];
+  for(const r of text.replace(/\r/g,'').split('\n')){const s=r.trim();
+    if(s){const ln=mkLine(s);if(ln.toks.length){cur.push(lines.length);lines.push(ln)}}else if(cur.length){blocks.push(cur);cur=[]}}
   if(cur.length)blocks.push(cur);
-  const lines=[],pages=[];
-  // With an even number per screen, long verses split into even screens, so paired lines stay together.
-  const MAXL=maxLines();for(const b of blocks){const n=Math.ceil(b.length/MAXL);let per=Math.ceil(b.length/n);if(MAXL%2===0&&per%2)per=Math.min(MAXL,per+1);
-    for(let i=0;i<b.length;i+=per){const pg=[];
-      for(const raw of b.slice(i,i+per)){const ln=mkLine(raw);if(!ln.toks.length)continue;ln.page=pages.length;pg.push(lines.length);lines.push(ln)}
-      if(pg.length)pages.push(pg)}}
-  return {lines,pages};
+  return {lines,blocks,...paginate(blocks,lines)};
+}
+// Blocks (runs of line numbers between blank lines) become screens. A block longer than a screen
+// is split evenly; with an even number per screen, so paired lines stay together. Once screens are
+// placed by hand (S.manual), every block is one screen, and a block that's too long is still split
+// so it can be drawn, but listed in over so the Timing list can flag it with a red !.
+function paginate(blocks,lines=S.lines){const pages=[],over=[],MAXL=maxLines();
+  for(const b of blocks){const n=Math.ceil(b.length/MAXL);let per=Math.ceil(b.length/n);if(MAXL%2===0&&per%2)per=Math.min(MAXL,per+1);
+    const from=pages.length;
+    for(let i=0;i<b.length;i+=per){const pg=b.slice(i,i+per);for(const x of pg)lines[x].page=pages.length;pages.push(pg)}
+    if(S.manual&&b.length>MAXL)over.push({from,to:pages.length-1,n:b.length})}
+  return {pages,over};
 }
 function setLyrics(text,keep){
-  const old=S.lines,{lines,pages}=build(text),used=new Set();let last=-1;
+  if(!keep){S.manual=false;S.autoLyr=null}
+  const old=S.lines,{lines,pages,over}=build(text),used=new Set();let last=-1;
   if(keep)for(const nl of lines){
     let j=-1;for(let a=last+1;a<old.length;a++)if(!used.has(a)&&old[a].raw===nl.raw){j=a;break}
     if(j<0)for(let a=0;a<old.length;a++)if(!used.has(a)&&old[a].raw===nl.raw){j=a;break}
-    if(j>=0){used.add(j);last=j;nl.toks.forEach((k,x)=>{k.t=old[j].toks[x].t;k.c=old[j].toks[x].c});nl.show=old[j].show;nl.img=old[j].img;nl.singer=old[j].singer;nl.colors=old[j].colors;nl.end=old[j].end}}
-  S.lyrics=text;S.lines=lines;S.pages=pages;
+    if(j>=0){used.add(j);last=j;nl.toks.forEach((k,x)=>{k.t=old[j].toks[x].t;k.c=old[j].toks[x].c});nl.show=old[j].show;nl.img=old[j].img;nl.singer=old[j].singer;nl.colors=old[j].colors;nl.end=old[j].end;nl.slots=old[j].slots}}
+  S.lyrics=text;S.lines=lines;S.pages=pages;S.over=over;
   if(!S.cur||S.cur.l>=lines.length)S.cur=lines.length?{l:0,k:0}:null;
   else if(S.cur.k>=lines[S.cur.l].toks.length)S.cur.k=0;
   S.sel=null;changed();
@@ -1717,6 +1742,17 @@ function computeTL(){
   return {info,P,shown,title,segs,end};
 }
 const rowStart=n=>{const b=lbox();if(fullBox())return 2+Math.floor((14-span(n))/2);return b.r0+Math.max(0,Math.floor((b.r1-b.r0+1-span(n))/2))};
+// Line positions (This screen's More menu in Timing): a screen with fewer lines than fit can put them in
+// chosen places of a full screen, say lines 2 and 4 of 6. Kept on the screen's first line as 0-based places,
+// top to bottom. They only count while they still fit (one place per line, all inside Lines per screen);
+// otherwise the screen is centered as usual. Empty places cost nothing: nothing is drawn there.
+function slotsOf(pi){const pg=S.pages[pi];if(!pg)return null;const s=S.lines[pg[0]]?.slots,N=maxLines();
+  if(!Array.isArray(s)||s.length!==pg.length||pg.length>=N)return null;
+  for(let k=0;k<s.length;k++)if(!Number.isInteger(s[k])||s[k]<0||s[k]>=N||(k&&s[k]<=s[k-1]))return null;return s}
+// The tile row of each line of a screen (p: a screen from the timeline, with pi and lines).
+function rowsOf(p){const n=p.lines.length,s=slotsOf(p.pi);
+  if(s){const N=maxLines(),r0=rowStart(N);return s.map(k=>lineRow(r0,k,N))}
+  const r0=rowStart(n);return p.lines.map((_,k)=>lineRow(r0,k,n))}
 
 /* ---------- palette ---------- */
 const q4=h=>[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)/17));
@@ -2111,7 +2147,7 @@ function drawBar(buf,k){const row=BARROW(),{c0,n}=barCols(),fill=Math.round(k/BA
 const barFill=(g,t)=>Math.max(0,Math.min(BARN,Math.floor((t-g.s)/Math.max(.01,g.e-g.s)*BARN)));
 // Countdown: three dots above the lyrics; one disappears each second until the first word.
 const dotsLeft=(g,t)=>Math.max(0,Math.min(3,Math.ceil(g.p.fs-t)));
-const dotRow=g=>Math.max(1,rowStart(g.p.lines.length)-1);
+const dotRow=g=>Math.max(1,rowsOf(g.p)[0]-1);
 function drawDots(buf,n,row){const b=lbox(),cc=Math.round((b.c0+b.c1)/2);for(let d=3-n;d<3;d++){const cx=(cc-2+2*d)*6+3,cy=row*12+6;
   for(let y=cy-3;y<cy+3;y++)for(let x=cx-3;x<cx+3;x++)if((x+.5-cx)**2+(y+.5-cy)**2<=7.3)buf[y*W+x]=ipOn()?TXT:TTL}}
 // Title and end screens may animate (GIF). Frames are paced so each finishes drawing before the next.
@@ -2131,7 +2167,7 @@ function animPlan(g){if(g._plan!==undefined)return g._plan;g._plan=null;
 function rollNext(g){if(g._roll!==undefined)return g._roll;g._roll=null;
   if(!S.look.roll||g.kind!=='page')return null;
   const sg=getTL().segs,n=sg[sg.indexOf(g)+1];
-  if(!n||n.kind!=='page'||n.s>g.e+.01||n.p.lines.length!==g.p.lines.length||segBase(n)!==segBase(g))return null;
+  if(!n||n.kind!=='page'||n.s>g.e+.01||rowsOf(n.p).join()!==rowsOf(g.p).join()||segBase(n)!==segBase(g))return null;
   if(palette(g.p.pi).join()!==palette(n.p.pi).join())return null;
   // Plain 4-color screens already appear whole when Instant screens is on.
   const cs=p=>new Set([...(S.look.outline>0?[outIdx()]:[]),TXT,...p.lines.flatMap(i=>[sungIdx(S.lines[i]),pcOf(S.lines[i])])]).size;
@@ -2152,10 +2188,10 @@ function drawSeg(g,t,buf,wipe){
     if(A){let i=0;for(const f of A.plan){if(f.t<=t)i=f.i;else break}buf.set(A.bufs[i]);return}}
   setBase(buf,segBase(g));
   if(g.kind!=='page'){overlay(g,buf);if(g.kind==='inst'&&S.look.instStyle==='bar')drawBar(buf,barFill(g,t));return}
-  const T=getTL(),p=g.p,r0=rowStart(p.lines.length);
-  p.lines.forEach((i,k)=>{const inf=T.info[i];paint(buf,inf?inf.rs:raster(S.lines[i].text),lineRow(r0,k,p.lines.length),TXT,wipe?inf:null,t,sungIdx(S.lines[i]),patOf(S.lines[i]),pcOf(S.lines[i]))});
+  const T=getTL(),p=g.p,rows=rowsOf(p);
+  p.lines.forEach((i,k)=>{const inf=T.info[i];paint(buf,inf?inf.rs:raster(S.lines[i].text),rows[k],TXT,wipe?inf:null,t,sungIdx(S.lines[i]),patOf(S.lines[i]),pcOf(S.lines[i]))});
   const nx=rollNext(g);
-  if(nx){const base=segBase(g);p.lines.forEach((i,k)=>{const out=rollOut(g,k);if(out==null||t<out)return;const row=lineRow(r0,k,p.lines.length),a=row*12*W,b=(row+2)*12*W;
+  if(nx){const base=segBase(g);p.lines.forEach((i,k)=>{const out=rollOut(g,k);if(out==null||t<out)return;const row=rows[k],a=row*12*W,b=(row+2)*12*W;
     if(base)buf.set(base.subarray(a,b),a);else buf.fill(BG,a,b);const at=rollAt(g,k);if(at==null||t<at)return;
     const j=nx.p.lines[k],inf=T.info[j];paint(buf,inf?inf.rs:raster(S.lines[j].text),row,TXT,wipe?inf:null,t,sungIdx(S.lines[j]),patOf(S.lines[j]),pcOf(S.lines[j]))})}
   if(p.dots)drawDots(buf,dotsLeft(g,t),dotRow(g))}
@@ -2355,8 +2391,8 @@ function encode(){
     // only counts highlighting that is sent, so it always matches what the player has.
     const dl=r+1<T.segs.length?T.segs[r+1].s-1/PPS:Infinity;
     drawSeg(g,g.s,tg,false);
-    const rk={},r0=g.kind==='page'?rowStart(g.p.lines.length):0;
-    if(g.kind==='page')g.p.lines.forEach((i,j)=>{const rw=lineRow(r0,j,g.p.lines.length);rk[rw]=rk[rw+1]=i});
+    const rk={},rows=g.kind==='page'?rowsOf(g.p):null;
+    if(g.kind==='page')g.p.lines.forEach((i,j)=>{const rw=rows[j];rk[rw]=rk[rw+1]=i});
     const fm=!A&&flatMap(g,tg);
     if(fm){const pi=segPi(g);IP.add(r);
       if(pm){const hp=1-vis;xdiff(prevS,planeBuf(tg,fm,hp),Math.max(0,r-1),rk,1,17,true);for(const p of planePal(fm,hp,pi))add(g.s,'pre',p,r);vis=hp}
@@ -2364,7 +2400,7 @@ function encode(){
         for(const p of planePal(fm,0,pi))add(g.s,'pre',p,r);vis=0;pm=true;xdiff(g.s,planeBuf(tg,fm,0),r,rk)}
       pal=null;prevS=g.s;const sh=shift(),keep=sh?3:12;
       if(g.kind==='page'){
-        g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0,pf=patOf(S.lines[i]),pc=fm.get(pcOf(S.lines[i]))??tx;
+        g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=rows[j],rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0,pf=patOf(S.lines[i]),pc=fm.get(pcOf(S.lines[i]))??tx;
           inf.strips.forEach((st,k)=>{if(st>=dl)return;const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
             for(let y=0;y<LH;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx]){const q=(row*12+y)*W+6+xx;model[q]=(model[q]&keep)|((!pf||pf(xx,y)?sg:pc)<<sh)}
             for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==tx&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,(tx^sg)<<sh,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,(tx^pc)<<sh,row+tr,c+1,o),r,i)}})});
@@ -2402,13 +2438,13 @@ function encode(){
       if(fit(ps.length))for(const p of withColors(ps,pal))add(t1,'set',p,r)}
     if(hide){const key='rv'+r,rv=[palPk(30,np,0),palPk(31,np,8),...(EG?egPalPk(pal256(np)):[])];revealKey[g.p.pi]=key;cnt[key]=rv.length;for(const p of rv)add(g.s,'draw',p,r,key);pal=np}
     if(g.kind==='page'){
-      g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);
+      g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=rows[j],rs=inf.rs,sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);
         inf.strips.forEach((st,k)=>{if(st>=dl)return;const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
           for(let y=0;y<LH;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx])model[(row*12+y)*W+6+xx]=!pf||pf(xx,y)?sg:pc;
           for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==TXT&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,TXT^sg,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,TXT^pc,row+tr,c+1,o),r,i)}})});
       if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,dotRow(g),dotRow(g)+1)}
       // Replace sung lines: draw the next screen's lines into place as these ones finish.
-      const nx=rollNext(g);if(nx){nx._rolledIn=true;g.p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null)return;const row=lineRow(r0,k,g.p.lines.length),j=nx.p.lines[k];
+      const nx=rollNext(g);if(nx){nx._rolledIn=true;g.p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null)return;const row=rows[k],j=nx.p.lines[k];
         const out=rollOut(g,k),rr={[row]:j,[row+1]:j};
         if(at>out+.02){drawSeg(g,out+1e-4,tg,false);diff(out,tg,r,rr,row,row+2)}drawSeg(g,at+1e-4,tg,false);diff(at,tg,r,rr,row,row+2)})}}
     if(g.kind==='inst'&&S.look.instStyle==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,BARROW(),BARROW()+1)}
@@ -2553,7 +2589,7 @@ function frame(){
     if(live!==lastLive){$$('.ln.live').forEach(e=>e.classList.remove('live','pulse'));if(live>=0){const el=$(`.ln[data-l="${live}"]`);if(el){el.classList.add('live','pulse');el.addEventListener('animationend',()=>el.classList.remove('pulse'),{once:true})}}lastLive=live;if(live>=0&&instOpen){instOpen=false;renderKeys()}if(live>=0&&playing&&$('#follow').checked)listTo(live)}
     if(!S.song&&vOn&&t>=clk.dur)clk.pause()}
   requestAnimationFrame(frame)}
-const fmt=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
+const fmt=t=>{t=Math.round(Math.max(0,t||0)*10)/10;const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- timing panel ---------- */
@@ -2569,10 +2605,16 @@ function renderTiming(){
   // Instrumental breaks: long gaps before a screen's first line (the same rule as instrumental screens).
   const brk=new Map(),sh=T.P.filter(p=>p.shown).sort((a,b)=>a.show-b.show||a.pi-b.pi),gap=S.look.instMin||8;
   sh.forEach((b,r)=>{const a=sh[r-1],from=a?a.le:0;if(b.fs-from>=gap)brk.set(b.pi,[from,b.fs])});
-  S.pages.forEach((pg,pi)=>{const P=T.P[pi];
+  const N=maxLines(),overAt=pi=>S.over.find(o=>pi>=o.from&&pi<=o.to);
+  S.pages.forEach((pg,pi)=>{const P=T.P[pi],ov=overAt(pi),inBlock=ov&&pi>ov.from;
+    // The break between two screens: drag it, or focus it and use the arrow keys, to move lines across.
+    if(pi>0&&!inBlock)h+=`<div class="brk" role="separator" tabindex="0" data-brk="${pg[0]}" aria-label="Break between screens ${pi} and ${pi+1}. Up and down arrows move lines across." title="Drag up or down to move lines between screens ${pi} and ${pi+1}"><span>Screen ${pi+1}</span></div>`;
     if(brk.has(pi)){const[a,b]=brk.get(pi);h+=`<div class="instr"><span>${pi===sh[0]?.pi?'Intro':'Instrumental'}</span><span>${fmt(a)} to ${fmt(b)} · ${Math.round(b-a)} s</span></div>`}
-    h+=`<div class="pg"><div class="pgh"><b>Screen ${pi+1}</b><span>${P.shown?'appears at '+fmt(P.show)+(P.marked?' (marked)':''):'not timed yet'}</span>${P.shown&&P.early>=0?`<span class="warn">timed before screen ${P.early+1}</span>`:''}${S.lines[pg[0]].colors?`<i class="pcs" title="This screen has its own colors" style="background:${esc(colorsFor(pi).bg)};box-shadow:inset -7px 0 0 ${esc(colorsFor(pi).sung)}"></i>`:''}<span class="sp"></span>${S.lines[pg[0]].img?`<img class="mini" alt="" src="${thumbURL(S.lines[pg[0]].img)}">`:''}<button type="button" class="x" data-pmenu="${pi}" aria-expanded="${openMenu===pi}" aria-label="More for screen ${pi+1}">More<svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
-    if(openMenu===pi)h+=`<div class="pma">${P.shown?`<button type="button" class="x" data-clrpg="${pi}">Clear timing</button>`:''}${P.marked?`<button type="button" class="x" data-unmark="${pg[0]}">Unmark screen</button>`:''}<button type="button" class="x" data-pcol="${pi}" aria-expanded="${openCol===pi}">Colors</button>${S.lines[pg[0]].img?`<button type="button" class="x" data-addimg="${pg[0]}">Change image</button><button type="button" class="x" data-rmimg="${pg[0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" class="x" data-addimg="${pg[0]}">Add image</button>`}</div>`;
+    h+=`<div class="pg${ov?' over':''}"><div class="pgh">${ov?`<span class="bang" title="Too many lines for one screen">!</span>`:''}<b>Screen ${pi+1}</b><span>${P.shown?'appears at '+fmt(P.show)+(P.marked?' (marked)':''):'not timed yet'}</span>${P.shown&&P.early>=0?`<span class="warn">timed before screen ${P.early+1}</span>`:''}${S.lines[pg[0]].colors?`<i class="pcs" title="This screen has its own colors" style="background:${esc(colorsFor(pi).bg)};box-shadow:inset -7px 0 0 ${esc(colorsFor(pi).sung)}"></i>`:''}<span class="sp"></span>${S.lines[pg[0]].img?`<img class="mini" alt="" src="${thumbURL(S.lines[pg[0]].img)}">`:''}<button type="button" class="x" data-pmenu="${pi}" aria-expanded="${openMenu===pi}" aria-label="More for screen ${pi+1}">More<svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+    if(openMenu===pi)h+=`<div class="pma">${P.shown?`<button type="button" class="x" data-clrpg="${pi}">Clear timing</button>`:''}${P.marked?`<button type="button" class="x" data-unmark="${pg[0]}">Unmark screen</button>`:''}<button type="button" class="x" data-pcol="${pi}" aria-expanded="${openCol===pi}">Colors</button>${S.lines[pg[0]].img?`<button type="button" class="x" data-addimg="${pg[0]}">Change image</button><button type="button" class="x" data-rmimg="${pg[0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" class="x" data-addimg="${pg[0]}">Add image</button>`}${pi>0&&!inBlock?`<button type="button" class="x" data-join="${pg[0]}">Join with screen above</button>`:''}${pg.length<N&&!scrollOn()?`<button type="button" class="x" data-pslot="${pi}" aria-expanded="${openSlot===pi}">Line places</button>`:''}${S.manual&&S.autoLyr!=null?`<button type="button" class="x" data-autoscr="1">Automatic screens</button>`:''}</div>`;
+    if(ov&&pi===ov.from){const k=ov.to-ov.from+1;h+=`<div class="ovr" role="alert"><p><b>Too many lines:</b> ${ov.n} lines, and ${N} fit on a screen. For now it's shown as ${k} screens.</p><button type="button" class="x" data-ovkeep="${pi}">Keep as ${k} screens</button><button type="button" class="x" data-ovsend="${pi}">Move the last ${ov.n-N} to the next screen</button></div>`}
+    if(openSlot===pi&&pg.length<N){const sl=S.lines[pg[0]].slots||[],ok=!!slotsOf(pi);
+      h+=`<div class="psl"><span class="pslh">${ok?'Lines go in the places picked.':`Pick ${pg.length} of ${N} places, top to bottom${sl.length?` (${sl.length} picked)`:''}. Until then the lines are centered.`}</span><div class="pslb${N===6?' pairs':''}" role="group" aria-label="Line places on screen ${pi+1}">${[...Array(N)].map((_,k)=>{const at=sl.indexOf(k);return `<button type="button" class="slot${at>=0?' on':''}" data-slot="${k}" data-pi="${pi}" aria-pressed="${at>=0}" aria-label="Place ${k+1}">${at>=0&&ok?esc(S.lines[pg[at]].text):k+1}</button>`}).join('')}</div><button type="button" class="x" data-slotclr="${pi}"${sl.length?'':' disabled'}>Centered</button></div>`}
     if(openCol===pi){const k=colorsFor(pi);h+=`<div class="pce">${[['bg','Background'],['text','Lyrics'],['sung','Sung'],['out','Outline']].map(([c,n])=>`<label class="sw"><input type="color" data-pck="${c}" data-pi="${pi}" value="${esc(k[c])}"> ${n}</label>`).join('')}<button type="button" class="x" data-pcreset="${pi}"${S.lines[pg[0]].colors?'':' disabled'}>Use song colors</button></div>`}
     for(const i of pg){const l=S.lines[i],inf=T.info[i];
       h+=`<div class="ln${c&&S.mode==='line'&&c.l===i?' curl':''}${i===lastLive?' live':''}${popTok&&popTok.l===i&&popTok.k<0?' pop':''}" data-l="${i}"><button type="button" class="sg s${l.singer||1}" data-sing="${i}" aria-label="Singer for this line: ${['','1','2','both'][l.singer||1]}">${['','1','2','1+2'][l.singer||1]}</button><span class="tm">${inf?fmt(inf.s):'–'}</span><span class="tx">`+
@@ -2590,7 +2632,7 @@ function renderTiming(){
   $('#tstat').textContent=`${timed} of ${S.lines.length} lines timed`;
   const K=id=>esc(keyName(KEYS[id][0]||'none'));
   $('#modehelp').innerHTML=S.mode==='line'
-    ?`<p>Play the song and press <b>${K('tap')}</b> as each line starts.</p><details class="more"><summary>More about tapping</summary><p>Press <b>${K('screen')}</b> at the moment the next screen should appear. It's optional; screens appear on their own otherwise.</p><p>For a closer color wipe, switch to <b>Tap words</b>, click a line's first word, and tap through it.</p></details>`
+    ?`<p>Play the song and press <b>${K('tap')}</b> as each line starts.</p><details class="more"><summary>More about tapping</summary><p>Press <b>${K('screen')}</b> at the moment the next screen should appear. It's optional; screens appear on their own otherwise.</p><p><b>Right-click</b> a line to start a new screen there, or drag the line between two screens to move lines across. Later screens keep their lines.</p><p>For a closer color wipe, switch to <b>Tap words</b>, click a line's first word, and tap through it.</p></details>`
     :`<p>Play the song and press <b>${K('tap')}</b> on each word or syllable.</p><details class="more"><summary>More about tapping words</summary><p>Tapping a line's first word also sets when the line starts.</p><p><b>${K('word')}</b> jumps to the next word; <b>${K('syl')}</b> stays in the same word.</p><p>Words you skip are spread evenly between the ones you tap.</p></details>`;
   $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
 }
@@ -2598,6 +2640,7 @@ function renderChecks(){
   const T=getTL(),items=[];
   const un=S.lines.length-T.info.filter(Boolean).length;
   if(!S.song)items.push(['bad','No MP3 loaded. The .zip will only hold the .cdg.']);
+  if(S.over.length){const o=S.over[0];items.push(['bad',`Screen ${o.from+1} has ${o.n} lines, more than fit on a screen, so it's shown as ${o.to-o.from+1} screens${S.over.length>1?` (and ${S.over.length-1} more like it)`:''}. Fix it with the red ! in the Timing tab.`])}
   if(un)items.push(['bad',`${un} line${un>1?'s are':' is'} not timed and won't appear.`]);
   {leadSilence();const a=startAdvice();
     if(a&&a.pad)items.push(['bad',a.shows?`The title screen has ${a.first.toFixed(1)} s before the first lyrics, and ${a.pic?'its picture needs':'it needs'} about ${a.need} s to draw and be read.`:`The title screen isn't showing: the first lyrics appear at ${fmt(a.first)}, and it needs about ${a.need} s before them.`,S.song?`Add ${a.pad} s of silence at the start`:'',`pad:${a.pad}`]);
@@ -2707,8 +2750,70 @@ $('#pkbud').addEventListener('click',e=>{const u=e.target.closest('[data-pkun]')
   // Keys typed in the popup must not reach the timing shortcuts behind it.
   for(const ev of ['keydown','keyup'])$('#pickdlg').addEventListener(ev,e=>e.stopPropagation())}
 function changed(){{const w=$('#slantw'),c=!CJK.test(S.lyrics||'');if(w.hidden!==c)w.hidden=c}TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}else if(IMG.pal.length&&textKey()!==IMG.tkey)imgSoon();renderTiming();renderChecks();renderBudget();renderPC();renderTL();stepTicks();renderPub();saveSoon()}
-function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
-function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
+// Undo also keeps the screens: where they break, and each screen's colors, image and line places.
+// Images are kept by number (IMGREF), so a snapshot doesn't copy them.
+const IMGREF=[],imgRef=v=>{if(v==null)return null;let i=IMGREF.indexOf(v);if(i<0)i=IMGREF.push(v)-1;return i};
+const scrState=()=>({rw:S.lines.map(l=>l.raw).join('\n'),lyr:S.lyrics,man:S.manual,al:S.autoLyr,pg:S.pages,ov:S.over,
+  pc:S.lines.map(l=>l.colors||null),pim:S.lines.map(l=>imgRef(l.img)),psl:S.lines.map(l=>l.slots||null)});
+function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel,scr:scrState()}));if(undoStack.length>300)undoStack.shift()}
+function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);
+  // Screens come back only if the lines are the same and the screens were changed since; otherwise
+  // colors or images set after this step (which Undo doesn't track) would be lost.
+  const c=o.scr;if(c&&c.rw===S.lines.map(l=>l.raw).join('\n')&&(c.man!==S.manual||JSON.stringify(c.pg)!==JSON.stringify(S.pages)||JSON.stringify(c.psl)!==JSON.stringify(S.lines.map(l=>l.slots||null)))){
+    S.lyrics=c.lyr;S.manual=c.man;S.autoLyr=c.al;S.pages=c.pg;S.over=c.ov||[];S.pages.forEach((pg,pi)=>pg.forEach(i=>S.lines[i].page=pi));
+    S.lines.forEach((l,i)=>{l.colors=c.pc[i];l.img=c.pim[i]==null?null:IMGREF[c.pim[i]];l.slots=c.psl[i]});
+    $('#lyr').value=S.lyrics;openMenu=null;openCol=null;openSlot=null}
+  applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
+
+/* ---------- screen breaks placed by hand (Timing list) ---------- */
+// Lyrics play in order, so a screen is the lines between two breaks. These change only the breaks:
+// a split renumbers the screens after it and leaves them as they are; nothing is bumped along.
+// The first change writes every screen as its own block (blank lines in the Lyrics tab), so from then
+// on nothing is re-split automatically. A screen's colors, image and marked time stay with the screen.
+let openSlot=null;
+// Runs of lines between breaks. Before the first hand-placed break, every screen is its own block.
+function blocksNow(){const out=[];S.pages.forEach((pg,pi)=>{const g=S.manual&&S.over.find(o=>pi>o.from&&pi<=o.to);if(g)out[out.length-1].push(...pg);else out.push(pg.slice())});return out}
+const blockOf=(bl,i)=>bl.findIndex(b=>b.includes(i));
+const PPROPS=['show','colors','img','slots'];
+// Apply new blocks. moved: [[from line, to line]] whose screen settings move (a screen whose first line changed).
+function setBlocks(bl,moved=[],copy=[]){const pp=new Map();
+  for(const[a,b]of moved){const l=S.lines[a];pp.set(b,{show:l.show,colors:l.colors,img:l.img,slots:null})}
+  for(const[a,b]of copy){const l=S.lines[a];pp.set(b,{show:null,colors:l.colors,img:l.img,slots:null})}
+  if(!S.manual){S.autoLyr=S.lyrics;S.manual=true}
+  const r=paginate(bl);S.pages=r.pages;S.over=r.over;const firsts=new Set(S.pages.map(pg=>pg[0]));
+  S.lines.forEach((l,i)=>{if(pp.has(i))Object.assign(l,pp.get(i));else if(!firsts.has(i))for(const k of PPROPS)l[k]=null});
+  S.lyrics=bl.map(b=>b.map(i=>S.lines[i].raw).join('\n')).join('\n\n');$('#lyr').value=S.lyrics;
+  openMenu=null;openCol=null;openSlot=null;changed()}
+const scrOf=i=>S.lines[i].page+1;
+// A new screen starts at line i.
+function splitAt(i){const bl=blocksNow(),b=blockOf(bl,i),k=bl[b].indexOf(i);if(k<=0)return;
+  const pg=S.pages[S.lines[i].page];snap();const f=bl[b][0];S.lines[f].slots=null;
+  setBlocks([...bl.slice(0,b),bl[b].slice(0,k),bl[b].slice(k),...bl.slice(b+1)],[],pg[0]===i?[]:[[pg[0],i]]);
+  flash(`Screen ${scrOf(i)} now starts with this line. Later screens moved down one; Undo puts it back.`)}
+// Join the screen that starts at line i with the one above, if they fit on one screen.
+function joinAbove(i){const bl=blocksNow(),b=blockOf(bl,i);if(b<=0||bl[b][0]!==i)return;const n=bl[b-1].length+bl[b].length,N=maxLines();
+  if(n>N){flash(`Together they'd have ${n} lines, and only ${N} fit on a screen.`);return}
+  snap();S.lines[bl[b-1][0]].slots=null;setBlocks([...bl.slice(0,b-1),[...bl[b-1],...bl[b]],...bl.slice(b+1)]);
+  flash(`Joined into screen ${scrOf(i)}. Later screens moved up one; Undo splits it again.`)}
+// Move the break above the screen that starts at line i by d lines (negative: up, so lines move down a screen).
+// Refused, not bumped along, if the screen getting the lines would have too many.
+function moveBreak(i,d,quiet){const bl=blocksNow(),b=blockOf(bl,i);if(b<=0||bl[b][0]!==i||!d)return false;
+  const A=bl[b-1],B=bl[b],N=maxLines(),na=A.length+d,nb=B.length-d;
+  if(na<1||nb<1){if(!quiet)flash(d<0?'A screen needs at least one line. To join the two screens, use Join with screen above.':'A screen needs at least one line.');return false}
+  if((d>0&&na>N)||(d<0&&nb>N)){if(!quiet)flash(`Screen ${d>0?S.lines[A[0]].page+1:S.lines[i].page+1} is full: ${N} lines fit.`);return false}
+  const all=[...A,...B],nf=all[na];snap();S.lines[A[0]].slots=null;
+  setBlocks([...bl.slice(0,b-1),all.slice(0,na),all.slice(na),...bl.slice(b+1)],[[i,nf]]);return true}
+// Red !: a screen with more lines than fit (after Lines per screen went down, or lyrics were added).
+// Keep the split it's drawn with for now, or keep the first lines and send the rest to the next screen.
+function overKeep(o){snap();setBlocks(S.pages.map(pg=>pg.slice()))}
+function overSend(o){const bl=blocksNow(),b=blockOf(bl,S.pages[o.from][0]),N=maxLines(),A=bl[b],rest=A.slice(N);snap();
+  const nb=bl[b+1],out=[...bl.slice(0,b),A.slice(0,N)];
+  if(nb){out.push([...rest,...nb],...bl.slice(b+2));setBlocks(out,[[nb[0],rest[0]]])}else{out.push(rest);setBlocks(out,[],[[A[0],rest[0]]])}
+  const n=nb?rest.length+nb.length:rest.length;flash(n>N?`Moved. The next screen now has ${n} lines, so it's marked too.`:'Moved to the next screen; Undo puts them back.')}
+// Back to the screens worked out from the verses, if the lyrics haven't changed since.
+function autoScreens(){const a=S.autoLyr;if(a==null)return;
+  if(build(a).lines.map(l=>l.raw).join('\n')!==S.lines.map(l=>l.raw).join('\n')){flash("The lyrics changed since screens were placed by hand, so the automatic screens can't come back. Undo still works.");return}
+  snap();S.manual=false;S.autoLyr=null;$('#lyr').value=a;openMenu=null;openCol=null;openSlot=null;setLyrics(a,true);flash('Screens are automatic again. Undo brings back yours.')}
 const nextLine=i=>i+1<S.lines.length?{l:i+1,k:0}:null;
 const nextTok=c=>c.k+1<S.lines[c.l].toks.length?{l:c.l,k:c.k+1}:nextLine(c.l);
 let popTok=null;
@@ -2858,7 +2963,7 @@ function imagesChanged(){processImages();renderImgUI();changed()}
 
 /* ---------- saving ---------- */
 const KEY='cdg-studio-v1';let st=0;
-const proj=()=>({v:1,lyrics:S.lyrics,times:times(),shows:shows(),title:S.title,artist:S.artist,mode:S.mode,offset:S.offset,look:S.look,songName:S.songName||S.want,songSrc:S.songSrc||(S.song?'':S.want),img:S.img,pimgs:S.lines.map(l=>l.img||null),ends:ends(),singers:S.lines.map(l=>l.singer||1),pcolors:S.lines.map(l=>l.colors||null),marks:S.lines.map(l=>l.toks.map(k=>doubtful(k)?1:0))});
+const proj=()=>({v:1,lyrics:S.lyrics,times:times(),shows:shows(),title:S.title,artist:S.artist,mode:S.mode,offset:S.offset,look:S.look,songName:S.songName||S.want,songSrc:S.songSrc||(S.song?'':S.want),img:S.img,pimgs:S.lines.map(l=>l.img||null),ends:ends(),singers:S.lines.map(l=>l.singer||1),pcolors:S.lines.map(l=>l.colors||null),manual:S.manual,autoLyr:S.manual?S.autoLyr:null,pslots:S.lines.map(l=>l.slots||null),marks:S.lines.map(l=>l.toks.map(k=>doubtful(k)?1:0))});
 let warnedSave=false;
 function saveSoon(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(proj()))}catch(e){if(!warnedSave&&!DISC.cur){warnedSave=true;flash('Too big to keep automatically. Use Save project to keep your work.')}}discSoon()},500)}
 function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');SEL=null;PEEK=null;lookBack=null;undoShow(false);csFor='';
@@ -2869,10 +2974,12 @@ function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD
   const okImg=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(u)?u:null;
   S.img={bg:okImg(o.img?.bg),title:okImg(o.img?.title),end:okImg(o.img?.end)};
   S.lines=[];setLyrics(o.lyrics,false);applyTimes(o.times,o.shows,o.ends);
+  if(o.manual===true){S.manual=true;S.autoLyr=typeof o.autoLyr==='string'?o.autoLyr:null;Object.assign(S,paginate(build(S.lyrics).blocks))}
   if(Array.isArray(o.marks))S.lines.forEach((l,i)=>{const c=o.marks[i];if(Array.isArray(c)&&c.length===l.toks.length)l.toks.forEach((k,x)=>{if(c[x]===1&&k.t!=null)k.c={t:k.t}})});
   const okCol=c=>c&&typeof c==='object'?Object.fromEntries(Object.entries(c).filter(([k,v])=>['bg','text','sung','out'].includes(k)&&/^#[0-9a-f]{6}$/i.test(v))):null;
   S.lines.forEach((l,i)=>{l.singer=[1,2,3].includes(o.singers?.[i])?o.singers[i]:1;l.colors=okCol(o.pcolors?.[i])});
   if(Array.isArray(o.pimgs))S.lines.forEach((l,i)=>l.img=okImg(o.pimgs[i]));
+  if(Array.isArray(o.pslots))S.lines.forEach((l,i)=>{const v=o.pslots[i];l.slots=Array.isArray(v)&&v.length&&v.length<=6&&v.every(Number.isInteger)?v:null});
   for(const u of new Set([S.img.bg,S.img.title,S.img.end,...S.lines.map(l=>l.img)]))if(u)restoreImg(u,imagesChanged);
   processImages();$('#lyr').value=o.lyrics;$('#sampnote').hidden=true;
   undoStack=[];rcache.clear();syncLook();changed();
@@ -3445,6 +3552,44 @@ $('#list').addEventListener('click',e=>{const cp=e.target.closest('[data-clrpg]'
   S.sel={l,k};S.cur=S.mode==='line'?{l,k:0}:{l,k};
   if(!clk.playing){const ln=S.lines[l],tt=ln.toks[k].t??ln.toks[0].t;if(tt!=null)clk.seek(Math.max(0,tt-.5))}
   renderTiming()});
+// Screen breaks: join, line places, the red ! fixes, and back to automatic screens.
+$('#list').addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']'),d=x=>x.dataset;let b;
+  if((b=q('data-join')))joinAbove(+d(b).join);
+  else if((b=q('data-pslot'))){const pi=+d(b).pslot;openSlot=openSlot===pi?null:pi;renderTiming()}
+  else if((b=q('data-autoscr')))autoScreens();
+  else if((b=q('data-ovkeep'))){const o=S.over.find(o=>o.from===+d(b).ovkeep);if(o){overKeep(o);flash('Kept as separate screens.')}}
+  else if((b=q('data-ovsend'))){const o=S.over.find(o=>o.from===+d(b).ovsend);if(o)overSend(o)}
+  else if((b=q('data-slotclr'))){const l=S.lines[S.pages[+d(b).slotclr][0]];if(l.slots){snap();l.slots=null;changed()}}
+  else if((b=q('data-slot'))){const pi=+d(b).pi,k=+d(b).slot,pg=S.pages[pi],l=S.lines[pg[0]],sl=(Array.isArray(l.slots)?l.slots:[]).filter(x=>x<maxLines());
+    const at=sl.indexOf(k);if(at<0&&sl.length>=pg.length){flash(`This screen has ${pg.length} line${pg.length>1?'s':''}. Click a picked place to free it first.`);return}
+    snap();if(at>=0)sl.splice(at,1);else sl.push(k);sl.sort((a,b)=>a-b);l.slots=sl.length?sl:null;changed();
+    $(`#list [data-slot="${k}"][data-pi="${pi}"]`)?.focus({preventScroll:true})}});
+// Right-click a line: start a new screen there, or join its screen with the one above.
+{const m=document.createElement('div');m.id='brkmenu';m.className='brkmenu';m.setAttribute('role','menu');m.hidden=true;document.body.append(m);
+  const close=()=>{m.hidden=true};
+  $('#list').addEventListener('contextmenu',e=>{const ln=e.target.closest('.ln');if(!ln)return;const i=+ln.dataset.l,bl=blocksNow(),b=blockOf(bl,i),k=bl[b].indexOf(i);
+    const items=[];if(k>0)items.push(['split','New screen starts here']);if(k===0&&b>0)items.push(['join','Join with screen above']);
+    if(!items.length)return;e.preventDefault();
+    m.innerHTML=items.map(([a,t])=>`<button type="button" role="menuitem" data-bm="${a}" data-l="${i}">${t}</button>`).join('');m.hidden=false;
+    const w=m.offsetWidth,hh=m.offsetHeight;m.style.left=Math.min(e.clientX,innerWidth-w-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-hh-8)+'px';m.querySelector('button').focus()});
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)return;close();const i=+b.dataset.l;if(b.dataset.bm==='split')splitAt(i);else joinAbove(i)});
+  m.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+  document.addEventListener('pointerdown',e=>{if(!m.hidden&&!m.contains(e.target))close()},true);}
+// Drag a break between screens, or move it a line at a time with the arrow keys.
+{let D=null;const lnEl=i=>$(`#list .ln[data-l="${i}"]`),clr=()=>$$('#list .brkat').forEach(x=>x.classList.remove('brkat'));
+  $('#list').addEventListener('pointerdown',e=>{const el=e.target.closest('.brk');if(!el||e.button!==0)return;e.preventDefault();
+    const i=+el.dataset.brk,bl=blocksNow(),b=blockOf(bl,i);if(b<=0)return;
+    D={i,A:bl[b-1],B:bl[b],na:bl[b-1].length,want:bl[b-1].length,el};el.classList.add('drag');el.setPointerCapture(e.pointerId)});
+  $('#list').addEventListener('pointermove',e=>{if(!D)return;const all=[...D.A,...D.B],N=maxLines();let n=0;
+    for(const i of all){const r=lnEl(i)?.getBoundingClientRect();if(r&&r.top+r.height/2<e.clientY)n++}
+    n=Math.max(1,Math.min(all.length-1,n));D.want=n;n=Math.min(n,Math.max(N,D.A.length));n=Math.max(n,all.length-Math.max(N,D.B.length));D.na=n;
+    clr();if(n!==D.A.length)lnEl(all[n])?.classList.add('brkat')});
+  const up=e=>{if(!D)return;const d=D;D=null;clr();d.el.classList.remove('drag');
+    if(d.want!==d.na)flash(`That screen is full: ${maxLines()} lines fit.`);if(d.na!==d.A.length)moveBreak(d.i,d.na-d.A.length,true)};
+  $('#list').addEventListener('pointerup',up);$('#list').addEventListener('pointercancel',up);
+  $('#list').addEventListener('keydown',e=>{const el=e.target.closest('.brk');if(!el||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();
+    const i=+el.dataset.brk,bl=blocksNow(),b=blockOf(bl,i),up=e.key==='ArrowUp',nf=up?bl[b-1][bl[b-1].length-1]:bl[b][1];
+    if(moveBreak(i,up?-1:1))$(`#list .brk[data-brk="${nf}"]`)?.focus({preventScroll:true})})}
 // Per-screen colors: update live while dragging the picker, rebuild the list once it closes.
 $('#list').addEventListener('input',e=>{const k=e.target.dataset.pck;if(!k)return;const l=S.lines[S.pages[+e.target.dataset.pi][0]];
   l.colors={...(l.colors||{}),[k]:e.target.value};TL=null;ENC=null;DEC=null;need=true;renderBudget();saveSoon()});
@@ -4941,7 +5086,7 @@ async function applyBC(info){if(!DISC.songs.length){flash('Add the songs first, 
     if(s.id===DISC.cur){if(S.lyrics.trim()&&getTL().info.some(Boolean)){kept.push(s.title);continue}
       $('#lyr').value=ly;$('#sampnote').hidden=true;S.lines=[];setLyrics(ly,false);S.cur=S.lines.length?{l:0,k:0}:null}
     else{const p=(await dbGet('proj',s.id))||freshProj(s);if(p.lyrics.trim()&&hasTimes(p)){kept.push(s.title);continue}
-      Object.assign(p,{lyrics:ly,times:null,shows:null,ends:null,singers:null,pcolors:null,pimgs:null});await dbPut('proj',s.id,p);s.lyr=true;s.lines=ly.split('\n').filter(l=>l.trim()).length;s.timed=0}
+      Object.assign(p,{lyrics:ly,times:null,shows:null,ends:null,singers:null,pcolors:null,pimgs:null,manual:false,autoLyr:null,pslots:null});await dbPut('proj',s.id,p);s.lyr=true;s.lines=ly.split('\n').filter(l=>l.trim()).length;s.timed=0}
     got++}
   const miss=DISC.songs.filter(s=>!s.lyr&&!used.has(s.id)).map(s=>s.title||'Untitled');
   saveDisc();renderSongs();
