@@ -294,7 +294,7 @@ A 12 × 12 pixel disc drawn in square "tiles": Spotlight Pink body, four Shine Y
 One family: 24px grid, 2px round-capped strokes in currentColor, drawn as inline SVG (play and pause are filled shapes). Used for Play/Pause, back and forward 5 s, Undo, the Backspace and arrow keycaps, and moving songs up and down in the burn list. Text glyphs and emoji are not used as icons.
 
 ### Tabs
-Text-only tabs with a 3px bottom border. A finished step shows a 18px Spotlight Pink circle with a white tick after its label: Lyrics when the lyrics are your own, Timing when every line is timed, Look once you've opened it, and Finish after a download or burn, cleared again by any later change. Unselected tabs use Quiet Text; the selected one uses Ink with a Spotlight Pink underline. They're numbered "1 · Lyrics" through "4 · Finish" to show the order of the work.
+Text-only tabs with a 3px bottom border. A finished step shows a 18px Spotlight Pink circle with a white tick after its label: Lyrics when the lyrics are your own, Timing when every line is timed, Look and Screens once you've opened either, and Finish after a download or burn, cleared again by any later change. Unselected tabs use Quiet Text; the selected one uses Ink with a Spotlight Pink underline. They're numbered "1 · Lyrics" through "5 · Finish" to show the order of the work; when the panel is narrower than 640px the numbers drop so all five fit.
 
 ### Numbered steps
 When a tab is a sequence, its headings are numbered ("1. Check", "2. Download", "3. Burn to CD"), with one primary button in the whole sequence. Extras that aren't part of the sequence come after it, marked with a small Quiet Text "optional".
