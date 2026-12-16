@@ -42,7 +42,7 @@ A free, private, browser-based CD+G editor that runs from a single HTML file wit
 
 **CD+G limits the design must respect:** a 300 × 216 screen of 6 × 12-pixel tiles, with a 288 × 192 picture area inside a one-color border; 16 colors on screen at once, from 4-bit RGB; drawing is slow (a full screen takes about 2 seconds), so animation is limited to non-singing screens.
 
-**Technical constraints:** one self-contained HTML file with no outside connections (system fonts only, no CDNs, no analytics), except for features the user opts into: finding lyrics online (LRCLIB, then lyrics.ovh; sends only the song's details), publishing lyrics to LRCLIB (off until turned on in Export), the Accurate auto-time model download, and the Guess from the song and Read a lyric video downloads (each asks in a short popup first; the song and video never leave the computer). Burning uses cdrdao in raw mode; it is confirmed on a Mac only. Windows and Linux users can use the editor but burn with other CD+G software. The burn flow does not use a test run (simulate), because on some drives it leaves the disc marked as written.
+**Technical constraints:** one self-contained HTML file with no outside connections (system fonts only, no CDNs, no analytics), except for features the user opts into: finding lyrics online (LRCLIB, then lyrics.ovh; sends only the song's details), publishing lyrics to LRCLIB (off until turned on in Finish), the Accurate auto-time model download, and the Guess from the song and Read a lyric video downloads (each asks in a short popup first; the song and video never leave the computer). Burning uses cdrdao in raw mode; it is confirmed on a Mac only. Windows and Linux users can use the editor but burn with other CD+G software. The burn flow does not use a test run (simulate), because on some drives it leaves the disc marked as written.
 
 **Terminology:** screen, title screen, end screen, instrumental break, lyrics area, singer 1 / singer 2 / both, color budget, border, Burn CD+G helper. Say "image" (not "picture"), "song files" for the .cdg and .mp3 pair (mentioning MP3+G once where it helps), and "Draw like a real CD+G disc" for the exact-output preview.
 
@@ -72,7 +72,7 @@ A free, private, browser-based CD+G editor that runs from a single HTML file wit
 2. **The preview is the truth.** It shows what the karaoke screen will show, including the border, color limits, black-and-white monitors and drawing delays.
 3. **Tap, don't type.** Timing comes from listening and pressing a key; fixing comes from dragging. Nobody types a timestamp.
 4. **Private and local.** Songs, lyrics and pictures stay on the user's computer, with no accounts. The only outside connections are features the user opts into (see Technical constraints).
-5. **Simple first, power when reached for.** The four tabs follow the order of the work (Lyrics, Timing, Look, Export). Advanced tools such as the timeline, lyrics area and duets stay out of the way until needed.
+5. **Simple first, power when reached for.** The four tabs follow the order of the work (Lyrics, Timing, Look, Finish). Advanced tools such as the timeline, lyrics area and duets stay out of the way until needed.
 
 ## Accessibility & Inclusion
 

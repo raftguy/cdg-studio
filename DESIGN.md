@@ -66,6 +66,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.35
 rounded:
+  dot: "2px"
   tick: "4px"
   key: "6px"
   control: "10px"
@@ -168,7 +169,7 @@ components:
 
 **Creative North Star: "The Song Workbench"**
 
-CD+G Studio is a clean, well-organized bench for making a karaoke disc. Every tool sits where you'd expect it, in the order the work happens: Lyrics, Timing, Look, Export. The bench itself is quiet: white paper, a soft gray work surface, thin rule lines and the system's own font. The only thing on it that glows is the karaoke TV, because that's the real product and the place people should look.
+CD+G Studio is a clean, well-organized bench for making a karaoke disc. Every tool sits where you'd expect it, in the order the work happens: Lyrics, Timing, Look, Finish. The bench itself is quiet: white paper, a soft gray work surface, thin rule lines and the system's own font. The only thing on it that glows is the karaoke TV, because that's the real product and the place people should look.
 
 The mood is transparent, fun and clean. The fun is a seasoning, not a theme: it shows up when something good just happened (a tap landed, a step is done, a disc is ready) and is otherwise quiet. Transparent: the preview shows exactly what the disc will show, and the color budget, drawing times and checks are on the bench, not hidden in a manual. Fun: the karaoke itself brings the play (the wipe across tapped words, the TV with its chunky bezel, Spotlight Pink marking what's live), not decoration around it. Clean: flat surfaces, one primary action per area, and explanations short enough that they don't crowd the tools.
 
@@ -210,7 +211,13 @@ A neutral bench with one confident pink, a warm timing yellow and a dark TV. Eve
 - **Rule Line** (#dcdcd8 light, #2e2e37 dark): borders, dividers and unselected button outlines.
 - **Field Border** (#85858f light, #6c6c78 dark): the outline of text fields, dropdowns and the lyrics box, at least 3:1 against both the field and the bench so fields are easy to find.
 - **Quiet Text** (#62626e light, #a0a0ad dark): help text, labels, timestamps and unselected tabs.
-- **TV Bezel** (#1b1b22): the frame around the karaoke preview in both themes.
+- **TV Bezel** (#1b1b22): the frame around the karaoke preview in both themes. In dark mode it gets a faint 1px light ring (#ffffff1f) so it still lifts off the page.
+
+### Supporting tints
+Pale washes that only ever sit behind Ink text:
+- **Live wash** (#fff4f8 light, #2a1720 dark): the live lyric line, and (#fff1f6) the current song in the song menu.
+- **Timeline lanes:** screens #e2e2ea / #2c2c36, title and end screens #efe5cf / #3b3220, singer 2 #bfe9ff / #0d4a66 with #063a52 / #d9f3ff text, both singers #c9f2d0 / #14512a with #0f3d1b / #dcf8e2 text.
+- **Duet defaults** (#33ccff singer 2, #66ff66 both): karaoke screen colors, not interface colors.
 
 ### Named Rules
 **The One Spotlight Rule.** Spotlight Pink marks the one thing that is selected, live or moving, and the one button to press next. It is never a background fill for large areas, and never a warning: warnings are Heads-Up Amber, and plain status text is Ink with a small pink dot.
@@ -241,13 +248,16 @@ Motion is reserved for two things: feedback on tapping, and milestones. Everythi
 - **Body** (400, 16px, line-height 1.5): lyrics, inputs and the main text.
 - **Control** (500, 16px): button, tab and select labels.
 - **Help** (400, 14px, Quiet Text): field labels, help lines and status text, up to about 70 characters per line.
-- **Label Small** (400, 12–13px): timeline labels, screen headers, chip text and timestamps, which use tabular numbers.
+- **Label Small** (400, 12–13px): timeline labels, screen headers, chip text and timestamps, which use tabular numbers. 12px is the floor: nothing in the interface is smaller.
+- **Check text** (400, 15px): the Finish checks and small section headings inside a group.
+- **Dialog title** (700, 20px): the heading of a popup.
+- **Page title** (700, 26px): the Songs page heading.
 
 Karaoke lyrics inside the preview use their own fonts (chosen in Look), drawn as CD+G pixels. They are content, not interface type.
 
 ## Layout
 
-Two columns on screens wider than 900px: the TV preview and playback controls on the left (about 53%), and the tabbed bench on the right. The left column stays put while the right one scrolls. The page is capped at 1400px wide, with outer padding of max(16px, 3vw) and a 24px gap between columns. Below 900px, the columns stack with the preview first. Below 600px (phones) the header becomes two rows (logo and name, then Load MP3, Save and Open), the tabs drop their "1 ·" numbers so all four fit, and the outer padding tightens to 12px. The tab bar sticks to the top of the window while the bench scrolls, at every size.
+Two columns on screens wider than 900px: the TV preview and playback controls on the left (about 53%), and the tabbed bench on the right. The left column stays put while the right one scrolls. The page is capped at 1400px wide, with outer padding of max(16px, 3vw) and a 24px gap between columns. Below 900px, the columns stack with the preview first. Below 600px (phones) the header becomes two rows (logo and name, then Songs, Save and Open), the tabs drop their "1 ·" numbers so all four fit, and the outer padding tightens to 12px. The tab bar sticks to the top of the window while the bench scrolls, at every size.
 
 Inside the bench, the four numbered tabs follow the order of the work. Sections inside a tab use a Title heading, then a grid of fields (two or three across at 170px minimum, or 120px for color swatches), then short help text. Spacing builds from 4px: 8–10px inside rows of controls, 12px between fields, 14–16px between sections. Section headings get about 28px above and 8px below, so they belong to what follows, not to the block above. The timeline editor opens as a drawer fixed to the bottom of the window.
 
@@ -263,14 +273,14 @@ Flat and tonal. The bench is built from tone (Paper on Bench Gray) and 1px Rule 
 
 ## Shapes
 
-Gently rounded everywhere, getting rounder as things get bigger: 4px for tapped-word highlights and swatches, 6px for keycaps, 10px for buttons, inputs and selects, 12px for cards, 16px for the bench panel, and 22px for the TV bezel. Chips are full pills. Borders are 1px Rule Line. Dashed outlines mean "empty" or "not yet": an empty picture slot, a free color in the budget, an untapped word in the timeline, the current line being tapped and the lyrics area box.
+Gently rounded everywhere, getting rounder as things get bigger: 2px for the tiny color dots in the TV bar and budget key, 4px for tapped-word highlights, swatches and screen thumbnails, 6px for keycaps, 10px for buttons, inputs and selects, 12px for cards, 16px for menus, popovers, the Songs page cards and the bench panel, and 22px for the TV bezel. Chips are full pills. Borders are 1px Rule Line. Dashed outlines mean "empty" or "not yet": an empty picture slot, a free color in the budget, an untapped word in the timeline, the current line being tapped and the lyrics area box.
 
 ## Components
 
 ### Buttons
 Friendly and roomy: 44px tall, 16px side padding, 10px corners and weight 500.
 - **Default:** Paper fill, Rule Line border, Ink text. On hover, the border darkens to Ink. Focus shows a 3px Spotlight Pink ring, offset 2px.
-- **Primary:** Spotlight Pink fill (#d4004f) with white text in light mode; Button Pink (#ff8fb4) with Plum Ink text (#2a0612) in dark mode. One per area, for the main action: Load MP3, Play, Download MP3+G. (Decided December 2026; the editor switches from Ink-filled primaries as part of the button hierarchy fixes.)
+- **Primary:** Spotlight Pink fill (#d4004f) with white text in light mode; Button Pink (#ff8fb4) with Plum Ink text (#2a0612) in dark mode. One per area, for the main action: Add songs, Play, Download MP3+G. (Decided December 2026; the editor switches from Ink-filled primaries as part of the button hierarchy fixes.)
 - **Primary hover:** a deeper pink (#b80044) in light mode, a lighter pink (#ffa3c2) in dark mode.
 - **Disabled:** 45% opacity with a not-allowed cursor; no hover change.
 - **Small:** 30–32px tall and 13–14px text, used inside screen headers, screen menus and lists (More, Clear timing, Colors, Add image, Remove).
@@ -284,7 +294,7 @@ A 12 × 12 pixel disc drawn in square "tiles": Spotlight Pink body, four Shine Y
 One family: 24px grid, 2px round-capped strokes in currentColor, drawn as inline SVG (play and pause are filled shapes). Used for Play/Pause, back and forward 5 s, Undo, the Backspace and arrow keycaps, and moving songs up and down in the burn list. Text glyphs and emoji are not used as icons.
 
 ### Tabs
-Text-only tabs with a 3px bottom border. A finished step shows a 18px Spotlight Pink circle with a white tick after its label: Lyrics when the lyrics are your own, Timing when every line is timed, Look once you've opened it, and Export after a download or burn, cleared again by any later change. Unselected tabs use Quiet Text; the selected one uses Ink with a Spotlight Pink underline. They're numbered "1 · Lyrics" through "4 · Export" to show the order of the work.
+Text-only tabs with a 3px bottom border. A finished step shows a 18px Spotlight Pink circle with a white tick after its label: Lyrics when the lyrics are your own, Timing when every line is timed, Look once you've opened it, and Finish after a download or burn, cleared again by any later change. Unselected tabs use Quiet Text; the selected one uses Ink with a Spotlight Pink underline. They're numbered "1 · Lyrics" through "4 · Finish" to show the order of the work.
 
 ### Numbered steps
 When a tab is a sequence, its headings are numbered ("1. Check", "2. Download", "3. Burn to CD"), with one primary button in the whole sequence. Extras that aren't part of the sequence come after it, marked with a small Quiet Text "optional".
@@ -306,7 +316,7 @@ Space and Enter work normally on a control reached with the keyboard; after a mo
 Flat Paper cards with a 1px Rule Line and 12px corners: the burn steps, the color budget and the checks. Each check has a round 20px badge: a green "✓" when it passes, and a Heads-Up Amber "!" with an amber border when it needs attention. The timing list is one bordered Paper list split by screen, each with a small header row.
 
 ### Setting groups
-Long tabs are split into folding groups separated by 1px Rule Lines, with no cards around them. Each group's summary row is at least 56px tall: the group title as an 18px bold heading on the left, a 14px Quiet Text status on the right that sums up the current settings (such as "Countdown dots" or "Not used"), and a small chevron drawn with two borders that points down when closed and up when open. Only the settings most people need start open. Settings that depend on a switch stay hidden until the switch is on.
+Long tabs are split into folding groups. In Look, each group's summary row is a flat Paper row with a 1px Rule Line border and 12px corners, at least 56px tall: a 32px Bench Gray tile with the group's icon in Quiet Text (never pink), the group title as an 18px bold heading, a 14px Quiet Text status on the right that sums up the current settings (such as "Countdown dots" or "Not used"), and a small chevron drawn with two borders that points down when closed and up when open. Only the settings most people need start open. Settings that depend on a switch stay hidden until the switch is on.
 
 ### Help text and "More about" disclosures
 Help is one line of 14px Quiet Text under the setting it explains. Anything longer goes in a disclosure, closed by default: a "More about [topic]" summary (44px tall, Ink, weight 500, with a Spotlight Pink triangle marker) that opens to short 14px Quiet Text paragraphs up to 68 characters wide.
