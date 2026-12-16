@@ -10,7 +10,7 @@ import zipfile
 
 import pytest
 
-from cdg import KNOWN, hex_to_cdg, is_graphics, packets, screen_at
+from cdg import KNOWN, Screen, hex_to_cdg, is_graphics, packets, screen_at
 from conftest import FIXTURES, ROOT
 
 PROJECT = os.path.join(FIXTURES, "two-screens.json")
@@ -349,3 +349,31 @@ def test_instant_screens_leave_no_ghost_words(editor, tmp_path):
     (_, _), (b0, b1) = s.bands(LYRICS)
     stray = sum(1 for y in range(b0 - 4, b1 + 4) for x in range(210, 290) if s.palette[s.px[y * 300 + x]] != bg)
     assert stray == 0
+
+
+@pytest.mark.parametrize("look", [{}, {"instant": True}, {"scroll": True}])
+def test_skipping_to_a_track_wipes_the_last_songs_screen(editor, tmp_path, look):
+    # A player that skips to a track starts reading it a moment late, and can miss the clear
+    # screen at its start. The title screen is written again tile by tile, empty tiles too,
+    # so whatever the last song left on screen is gone before the lyrics start.
+    lines = ["Hello there my friend", "How are you today", "Now the second singer"]
+    o = json.load(open(PROJECT))
+    o.update(lyrics="\n".join(lines), shows=[None] * 3,
+             times=[[8 + 2.5 * i + .3 * k for k in range(len(l.split()))] for i, l in enumerate(lines)])
+    o["look"] = dict(o["look"], **look)
+    path = tmp_path / "skip.json"
+    path.write_text(json.dumps(o))
+    open_project(editor, str(path))
+    tab(editor, "export")
+    _, data = download(editor, lambda: editor.click("#dlzip"))
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        cdg = z.read([n for n in z.namelist() if n.endswith(".cdg")][0])
+    want = screen_at(cdg, 5)
+    s = Screen()
+    s.px[:] = bytes(range(16)) * (300 * 216 // 16)    # the last song's screen, in other colors
+    s.palette = [(15 - k, k, 7) for k in range(16)]
+    for i, p in enumerate(packets(cdg[:5 * 300 * 24])):
+        if i >= 300:                                   # the player missed the first second
+            s.apply(p)
+    assert s.palette == want.palette
+    assert s.px == want.px

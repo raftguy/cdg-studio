@@ -2205,6 +2205,9 @@ function refreshColors(out){const n=out.length/24,at=[.5,1,1.5,2,3,4,5,7,10];for
     if(!lo||!hi||out[o+24]!==0)continue;
     const due=(echo>=0&&s>=echo)||(k<at.length&&s/PPS>=at[k]);if(!due)continue;
     out.set(lo,o);out.set(hi,o+24);s++;echo=-1;while(k<at.length&&s/PPS>=at[k])k++}}
+// A long redraw fills every slot, leaving none for the color repeats, so it carries its own:
+// the color table goes out before it and after every 120 of its packets.
+function withColors(ps,pal){const o=[];ps.forEach((p,i)=>{if(i%120===0)o.push(palPk(30,pal,0),palPk(31,pal,8));o.push(p)});return o}
 function encode(){
   const T=getTL(),dur=Math.max(S.song?(au.duration||0):0,T.end+1),jobs=[],cnt={},revealKey={};let seq=0;
   const add=(t,kind,pkt,page,key)=>jobs.push({t:Math.max(0,t),kind,pkt,page,key,seq:seq++});
@@ -2288,11 +2291,15 @@ function encode(){
       for(const[a,b]of[[r0,r0+2],...(S.look.instStyle==='bar'?[[BARROW(),BARROW()+1]]:[])])diff(g.s,cl,r,null,a,b)}}
     diff(g.s,tg,r,rk);sdiff(g.s,A?null:segS(g),r,rk);
     // Skipping to a track, a player starts reading it a moment late and can miss the title as it
-    // is drawn. So once it's up, the title is drawn once more, tile by tile from scratch (with its
-    // border), when there's time before the next screen. It looks the same; nothing flickers.
-    if(g.kind==='title'&&!A&&!EG){const t1=g.s+1.2,ps=[pk(2,[tg[0]])],bm=new Uint8Array(W*H).fill(BG);
-      for(let row=1;row<17;row++)for(let c=1;c<49;c++){const q=tilePk(tg,bm,row,c);if(q)ps.push(...q)}
-      if(Math.max(t1,g.s+.3+(cnt['p'+r]||0)/PPS)+ps.length/PPS<g.e-.5)for(const p of ps)add(t1,'set',p,r)}
+    // is drawn, and the clear screen before it, so the last song's screen stays behind it. So once
+    // it's up, the title is drawn once more, tile by tile from scratch (with its border), and then
+    // every empty tile is written too, which wipes anything left over. It looks the same; nothing
+    // flickers. The empty tiles are left out if there isn't time for them before the next screen.
+    if(g.kind==='title'&&!A&&!EG){const t1=g.s+1.2,ps=[pk(2,[tg[0]])],bl=[],bm=new Uint8Array(W*H).fill(BG);
+      for(let row=1;row<17;row++)for(let c=1;c<49;c++){const q=tilePk(tg,bm,row,c);if(q)ps.push(...q);else bl.push(...tilePk(tg,null,row,c))}
+      const t0=Math.max(t1,g.s+.3+(cnt['p'+r]||0)/PPS),fit=n=>t0+n/PPS<g.e-.5;
+      if(fit(ps.length+bl.length))ps.push(...bl);
+      if(fit(ps.length))for(const p of withColors(ps,pal))add(t1,'set',p,r)}
     if(hide){const key='rv'+r,rv=[palPk(30,np,0),palPk(31,np,8),...(EG?egPalPk(pal256(np)):[])];revealKey[g.p.pi]=key;cnt[key]=rv.length;for(const p of rv)add(g.s,'draw',p,r,key);pal=np}
     if(g.kind==='page'){
       g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);
@@ -2335,7 +2342,12 @@ function encodeScroll(){
   startPk(pal).forEach(put);
   if(S.look.eg)egPalPk(pal256(pal)).forEach(put);
   const bgm=new Uint8Array(W*H).fill(BG),tg=new Uint8Array(W*H);
-  if(sc.s0>0){const g=T.segs.find(x=>x.kind==='title');if(g){drawSeg(g,0,tg,false);for(let r=1;r<17;r++)for(let c=1;c<49;c++)for(const p of tilePk(tg,bgm,r,c)||[])put(p)}}
+  if(sc.s0>0){const g=T.segs.find(x=>x.kind==='title');if(g){drawSeg(g,0,tg,false);for(let r=1;r<17;r++)for(let c=1;c<49;c++)for(const p of tilePk(tg,bgm,r,c)||[])put(p)
+    // A player that skips to this track can miss the start, so the last song's screen would stay
+    // behind the title. From 1.2 s the whole title screen is written again, every tile including
+    // the empty ones, as far as it gets before the lyrics start. It looks the same; nothing flickers.
+    const e=Math.round(sc.s0*PPS)-PPS/2,s1=Math.max(s,Math.round(1.2*PPS));
+    if(s1<e){const ps=[pk(2,[BG])];for(let r=1;r<17;r++)for(let c=1;c<49;c++)ps.push(...tilePk(tg,null,r,c));s=s1;for(const p of withColors(ps,pal)){if(s>=e)break;put(p)}}}}
   s=Math.max(s,Math.round(sc.s0*PPS));
   if(sc.s0>0)for(let r=0;r<16;r++)put(pk(1,[BG,r]));
   put(pk(24,[BG,0,0]));
