@@ -137,6 +137,7 @@ def test_guess_asks_first_and_cancel_changes_nothing(editor, media):
     editor.route(TF_URL, lambda r: r.fulfill(body=FAKE_TF, content_type="text/javascript"))
     open_editor(editor, media)
     before = editor.input_value("#lyr")
+    editor.evaluate("document.querySelector('#moreget').open = true")
     editor.click("#guessbtn")
     editor.wait_for_selector("#optdlg[open]")
     body = editor.inner_text("#optdlg")
@@ -150,6 +151,7 @@ def test_guess_asks_first_and_cancel_changes_nothing(editor, media):
 def test_guess_uses_the_models_word_timing(editor, media):
     editor.route(TF_URL, lambda r: r.fulfill(body=FAKE_TF, content_type="text/javascript"))
     open_editor(editor, media)
+    editor.evaluate("document.querySelector('#moreget').open = true")
     editor.click("#guessbtn")
     editor.click("#optyes")
     editor.wait_for_function("document.querySelector('#lyr').value.startsWith('Hello little star')", timeout=30000)
@@ -161,6 +163,7 @@ def test_guess_uses_the_models_word_timing(editor, media):
     assert "with word timing" in editor.text_content("#flash")
     # Agreed once: the next guess doesn't ask again.
     calls = len(tf["calls"])
+    editor.evaluate("document.querySelector('#moreget').open = true")
     editor.click("#guessbtn")
     editor.wait_for_function(f"window.__tf.calls.length > {calls}")
     assert not editor.is_visible("#optdlg")
@@ -337,6 +340,7 @@ def test_stop_reading_a_video_asks_first(editor, media):
     editor.click("#optmore button:text-is('Stop')")
     editor.wait_for_function("document.querySelector('#flash').textContent.startsWith('Stopped')", timeout=30000)
     assert editor.input_value("#lyr") == before
+    editor.evaluate("document.querySelector('#moreget').open = true")
     assert editor.is_visible("#vidlab") and not editor.is_visible("#vidstop")
 
 

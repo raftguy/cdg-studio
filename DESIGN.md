@@ -168,7 +168,7 @@ components:
 
 **Creative North Star: "The Song Workbench"**
 
-CD+G Studio is a clean, well-organized bench for making a karaoke disc. Every tool sits where you'd expect it, in the order the work happens: Lyrics, Timing, Look, Export. The bench itself is quiet: white paper, a soft gray work surface, thin rule lines and the system's own font. The only thing on it that glows is the karaoke TV, because that's the real product and the place people should look.
+CD+G Studio is a clean, well-organized bench for making a karaoke disc. Every tool sits where you'd expect it, in the order the work happens: Lyrics, Timing, Look, Finish. The bench itself is quiet: white paper, a soft gray work surface, thin rule lines and the system's own font. The only thing on it that glows is the karaoke TV, because that's the real product and the place people should look.
 
 The mood is transparent, fun and clean. The fun is a seasoning, not a theme: it shows up when something good just happened (a tap landed, a step is done, a disc is ready) and is otherwise quiet. Transparent: the preview shows exactly what the disc will show, and the color budget, drawing times and checks are on the bench, not hidden in a manual. Fun: the karaoke itself brings the play (the wipe across tapped words, the TV with its chunky bezel, Spotlight Pink marking what's live), not decoration around it. Clean: flat surfaces, one primary action per area, and explanations short enough that they don't crowd the tools.
 
@@ -247,7 +247,7 @@ Karaoke lyrics inside the preview use their own fonts (chosen in Look), drawn as
 
 ## Layout
 
-Two columns on screens wider than 900px: the TV preview and playback controls on the left (about 53%), and the tabbed bench on the right. The left column stays put while the right one scrolls. The page is capped at 1400px wide, with outer padding of max(16px, 3vw) and a 24px gap between columns. Below 900px, the columns stack with the preview first. Below 600px (phones) the header becomes two rows (logo and name, then Load MP3, Save and Open), the tabs drop their "1 ·" numbers so all four fit, and the outer padding tightens to 12px. The tab bar sticks to the top of the window while the bench scrolls, at every size.
+Two columns on screens wider than 900px: the TV preview and playback controls on the left (about 53%), and the tabbed bench on the right. The left column stays put while the right one scrolls. The page is capped at 1400px wide, with outer padding of max(16px, 3vw) and a 24px gap between columns. Below 900px, the columns stack with the preview first. Below 600px (phones) the header becomes two rows (logo and name, then Songs, Save and Open), the tabs drop their "1 ·" numbers so all four fit, and the outer padding tightens to 12px. The tab bar sticks to the top of the window while the bench scrolls, at every size.
 
 Inside the bench, the four numbered tabs follow the order of the work. Sections inside a tab use a Title heading, then a grid of fields (two or three across at 170px minimum, or 120px for color swatches), then short help text. Spacing builds from 4px: 8–10px inside rows of controls, 12px between fields, 14–16px between sections. Section headings get about 28px above and 8px below, so they belong to what follows, not to the block above. The timeline editor opens as a drawer fixed to the bottom of the window.
 
@@ -270,7 +270,7 @@ Gently rounded everywhere, getting rounder as things get bigger: 4px for tapped-
 ### Buttons
 Friendly and roomy: 44px tall, 16px side padding, 10px corners and weight 500.
 - **Default:** Paper fill, Rule Line border, Ink text. On hover, the border darkens to Ink. Focus shows a 3px Spotlight Pink ring, offset 2px.
-- **Primary:** Spotlight Pink fill (#d4004f) with white text in light mode; Button Pink (#ff8fb4) with Plum Ink text (#2a0612) in dark mode. One per area, for the main action: Load MP3, Play, Download MP3+G. (Decided December 2026; the editor switches from Ink-filled primaries as part of the button hierarchy fixes.)
+- **Primary:** Spotlight Pink fill (#d4004f) with white text in light mode; Button Pink (#ff8fb4) with Plum Ink text (#2a0612) in dark mode. One per area, for the main action: Add songs, Play, Download MP3+G. (Decided December 2026; the editor switches from Ink-filled primaries as part of the button hierarchy fixes.)
 - **Primary hover:** a deeper pink (#b80044) in light mode, a lighter pink (#ffa3c2) in dark mode.
 - **Disabled:** 45% opacity with a not-allowed cursor; no hover change.
 - **Small:** 30–32px tall and 13–14px text, used inside screen headers, screen menus and lists (More, Clear timing, Colors, Add image, Remove).
@@ -284,7 +284,7 @@ A 12 × 12 pixel disc drawn in square "tiles": Spotlight Pink body, four Shine Y
 One family: 24px grid, 2px round-capped strokes in currentColor, drawn as inline SVG (play and pause are filled shapes). Used for Play/Pause, back and forward 5 s, Undo, the Backspace and arrow keycaps, and moving songs up and down in the burn list. Text glyphs and emoji are not used as icons.
 
 ### Tabs
-Text-only tabs with a 3px bottom border. A finished step shows a 18px Spotlight Pink circle with a white tick after its label: Lyrics when the lyrics are your own, Timing when every line is timed, Look once you've opened it, and Export after a download or burn, cleared again by any later change. Unselected tabs use Quiet Text; the selected one uses Ink with a Spotlight Pink underline. They're numbered "1 · Lyrics" through "4 · Export" to show the order of the work.
+Text-only tabs with a 3px bottom border. A finished step shows a 18px Spotlight Pink circle with a white tick after its label: Lyrics when the lyrics are your own, Timing when every line is timed, Look once you've opened it, and Finish after a download or burn, cleared again by any later change. Unselected tabs use Quiet Text; the selected one uses Ink with a Spotlight Pink underline. They're numbered "1 · Lyrics" through "4 · Finish" to show the order of the work.
 
 ### Numbered steps
 When a tab is a sequence, its headings are numbered ("1. Check", "2. Download", "3. Burn to CD"), with one primary button in the whole sequence. Extras that aren't part of the sequence come after it, marked with a small Quiet Text "optional".
@@ -306,7 +306,7 @@ Space and Enter work normally on a control reached with the keyboard; after a mo
 Flat Paper cards with a 1px Rule Line and 12px corners: the burn steps, the color budget and the checks. Each check has a round 20px badge: a green "✓" when it passes, and a Heads-Up Amber "!" with an amber border when it needs attention. The timing list is one bordered Paper list split by screen, each with a small header row.
 
 ### Setting groups
-Long tabs are split into folding groups separated by 1px Rule Lines, with no cards around them. Each group's summary row is at least 56px tall: the group title as an 18px bold heading on the left, a 14px Quiet Text status on the right that sums up the current settings (such as "Countdown dots" or "Not used"), and a small chevron drawn with two borders that points down when closed and up when open. Only the settings most people need start open. Settings that depend on a switch stay hidden until the switch is on.
+Long tabs are split into folding groups. In Look, each group's summary row is a flat Paper row with a 1px Rule Line border and 12px corners, at least 56px tall: a 32px Bench Gray tile with the group's icon in Quiet Text (never pink), the group title as an 18px bold heading, a 14px Quiet Text status on the right that sums up the current settings (such as "Countdown dots" or "Not used"), and a small chevron drawn with two borders that points down when closed and up when open. Only the settings most people need start open. Settings that depend on a switch stay hidden until the switch is on.
 
 ### Help text and "More about" disclosures
 Help is one line of 14px Quiet Text under the setting it explains. Anything longer goes in a disclosure, closed by default: a "More about [topic]" summary (44px tall, Ink, weight 500, with a Spotlight Pink triangle marker) that opens to short 14px Quiet Text paragraphs up to 68 characters wide.
