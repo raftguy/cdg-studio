@@ -295,7 +295,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 #ipbox .row{margin-top:10px}#ipbox .note{margin-top:10px}#ip-warn .lnk{min-height:0;padding:0;display:inline}
 .fixb{min-height:0;padding:0;display:inline;font-size:inherit;text-decoration:underline}
 .help.note{color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-left:3px solid var(--warn);border-radius:8px;padding:8px 12px}
-.setcard{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 14px 12px;margin-top:10px}.setcard label.f{margin-top:10px}.setcard .more{margin-top:10px}.setcard>.help{margin:10px 0 0}.sch{display:block;font-size:14px}#g-img #icolw{padding-top:2px;border-bottom:0;border-radius:12px 12px 0 0;margin-top:16px}#g-img #icolw+#budget{margin-top:0;border-radius:0 0 12px 12px}#g-img #icolw[hidden]+#budget{margin-top:16px;border-radius:12px}.imgown{margin-top:10px}.owndep{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:2px 14px 10px;margin:4px 0 8px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
+.setcard{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 14px 12px;margin-top:10px}.setcard label.f{margin-top:10px}.setcard .more{margin-top:10px}.setcard>.help{margin:10px 0 0}.sch{display:block;font-size:14px}.sch.sgap{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln)}#g-img #icolw{padding-top:2px;border-bottom:0;border-radius:12px 12px 0 0;margin-top:16px}#g-img #icolw+#budget{margin-top:0;border-radius:0 0 12px 12px}#g-img #icolw[hidden]+#budget{margin-top:16px;border-radius:12px}.imgown{margin-top:10px}.owndep{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:2px 14px 10px;margin:4px 0 8px}#imgset .more{margin-top:8px}.nextrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}#lk-scr .chk{margin-top:4px}.scrthumb{height:44px;border-radius:6px}.psel{max-width:320px;margin-bottom:10px}.bdpick{align-self:end;min-height:44px}#bdhelp i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px;box-shadow:inset 0 0 0 1px #0004}#scr-pick{width:100%}#g-scr .psel{max-width:none}.scrthumb{height:44px;aspect-ratio:300/216;border-radius:6px;object-fit:cover}
 
 textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
@@ -552,56 +552,65 @@ textarea.bcpaste{min-height:64px}
         <p>These colors use a slot in the color budget only when a line uses them.</p>
       </details>
     </div></details>
-    <details class="grp" id="g-adv" name="lkgrp"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h2 class="gt">Lyrics area and screen timing</h2><span class="gs" id="gs-adv"></span></summary><div class="gb">
-      <label class="chk"><input type="checkbox" class="tg" role="switch" id="box-on"> Keep the lyrics inside an area of the screen</label>
-      <div id="dep-box">
-        <p class="help" id="boxhelp"></p>
-        <div class="row"><button type="button" id="box-reset">Use the whole screen</button></div>
+    <details class="grp" id="g-adv" name="lkgrp"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h2 class="gt">Lyrics style and timing</h2><span class="gs" id="gs-adv"></span></summary><div class="gb">
+      <label class="f">Lyrics style<select id="lstyle" class="sel">
+        <option value="draw">Standard screens</option>
+        <option value="instant">Instant screens</option>
+        <option value="roll">Replace sung lines</option>
+        <option value="scroll">Smooth scroll</option></select></label>
+      <p class="help" id="lstyle-help"></p>
+      <div class="setcard" id="sty-draw">
+        <label class="f">Screen change<select id="trans" class="sel"></select></label>
+        <label class="f" id="dep-trans">Wipe time: <span id="transv"></span>
+          <input class="r" type="range" id="transtime" min="0.3" max="2" step="0.1"></label>
+        <p class="help" id="transhelp"></p>
       </div>
-      <label class="f">Show each screen before its first line: <span id="leadv"></span>
-        <input class="r" type="range" id="lead" min="1" max="6" step="0.5"></label>
-      <p class="help">For screens you didn't mark with <b>B</b> while tapping.</p>
-      <label class="f">Screen changes<select id="trans" class="sel"></select></label>
-      <p class="help">How each screen gives way to the next. A wipe only happens between screens with the same colors.</p>
-      <label class="f" id="dep-trans">Wipe time: <span id="transv"></span>
-        <input class="r" type="range" id="transtime" min="0.3" max="2" step="0.1"></label>
-      <p class="help note ov" id="ov-trans" hidden></p>
-      <label class="chk"><input type="checkbox" class="tg" role="switch" id="scroll"> Smooth scroll</label>
-      <p class="help">Lyrics glide up line by line instead of changing screens.</p>
-      <label class="f" id="dep-scroll">Scroll text size: <span id="ssizev"></span>
-        <input class="r" type="range" id="ssize" min="16" max="34" step="2"></label>
-      <label class="f">Lines per screen<select id="nlines" class="sel"><option value="5">Up to 5</option><option value="4">Up to 4</option><option value="3">Up to 3</option><option value="2">Up to 2</option><option value="6">6, in close pairs</option></select></label>
-      <p class="help">Even numbers keep paired lines (like Japanese over romaji) together.</p>
-      <label class="chk"><input type="checkbox" class="tg" role="switch" id="roll"> Replace sung lines</label>
-      <p class="help">Each sung line is swapped for the next screen's line. Paired lines are swapped together.</p>
-      <label class="f" id="dep-roll">Start replacing: <span id="rollwv"></span>
-        <input class="r" type="range" id="rollwait" min="0" max="100" step="10"></label>
-      <p class="help note ov" id="ov-roll" hidden></p>
-      <label class="chk"><input type="checkbox" class="tg" role="switch" id="instant"> Instant screens</label>
-      <p class="help">Screens appear all at once instead of drawing in. A screen can have 4 colors in all, so pictures need the two-color switch that appears below.</p>
       <p class="help note" id="insthint" role="status" hidden></p>
-      <p class="help note ov" id="ov-inst" hidden></p>
-      <div id="ipwrap" hidden>
-        <label class="chk"><input type="checkbox" class="tg" role="switch" id="instpic"> Make pictures two-color, so picture screens are instant too</label>
-        <div id="ipbox" class="setcard" hidden>
-          <b class="sch">The 4 colors of an instant screen</b>
-          <div class="cols list">
-            <label class="sw"><input type="color" id="ip-a"> Picture color 1</label>
-            <label class="sw"><input type="color" id="ip-b"> Picture color 2</label>
-            <label class="sw"><input type="color" id="ip-text"> Lyrics</label>
-            <label class="sw"><input type="color" id="ip-sung"> Sung</label>
+      <div class="setcard" id="sty-instant">
+        <div id="ipwrap" hidden>
+          <label class="f">Picture screens<select id="picmode" class="sel">
+            <option value="draw">Draw in as usual</option>
+            <option value="roll">Replace sung lines</option>
+            <option value="two">Make pictures two-color, so they're instant too</option></select></label>
+          <p class="help" id="picmodehelp"></p>
+          <div id="ipbox" class="setcard" hidden>
+            <b class="sch">The 4 colors of an instant screen</b>
+            <div class="cols list">
+              <label class="sw"><input type="color" id="ip-a"> Picture color 1</label>
+              <label class="sw"><input type="color" id="ip-b"> Picture color 2</label>
+              <label class="sw"><input type="color" id="ip-text"> Lyrics</label>
+              <label class="sw"><input type="color" id="ip-sung"> Sung</label>
+            </div>
+            <div class="row"><button type="button" id="ip-pick">Pick picture colors from the image</button><button type="button" id="ip-auto">Let the app pick</button></div>
+            <label class="f" id="ip-outw">Outline<select id="ip-out" class="sel"><option value="">Its own color (a fifth color)</option><option value="a">Picture color 1</option><option value="b">Picture color 2</option><option value="off">None</option></select></label>
+            <p class="help note" id="ip-warn" hidden>The outline's own color is a fifth color, so picture screens still draw in. Use a picture color for it, or none.</p>
+            <p class="help">Every picture in the song is redrawn with the two picture colors. The title screen uses the Title color where lyrics screens use Sung, and countdown dots take the Lyrics color.</p>
           </div>
-          <div class="row"><button type="button" id="ip-pick">Pick picture colors from the image</button><button type="button" id="ip-auto">Let the app pick</button></div>
-          <label class="f" id="ip-outw">Outline<select id="ip-out" class="sel"><option value="">Its own color (a fifth color)</option><option value="a">Picture color 1</option><option value="b">Picture color 2</option><option value="off">None</option></select></label>
-          <p class="help note" id="ip-warn" hidden>The outline's own color is a fifth color, so picture screens still draw in. Use a picture color for it, or none.</p>
-          <p class="help">Every picture in the song is redrawn with the two picture colors. The title screen uses the Title color where lyrics screens use Sung, and countdown dots take the Lyrics color.</p>
         </div>
       </div>
-      <details class="more"><summary>More about these options</summary>
-        <p>Smooth scroll needs a plain background, so screen images, instrumental screens and the end screen are left out.</p>
-        <p>Instant screens works on screens with up to 4 colors in all, because each pixel has to hold two screens at once. The lyrics, sung and outline colors count, so a picture only fits if it has two tones and the outline uses one of them or is off. Other screens draw in as usual.</p>
-        <p>Replace sung lines works with any colors and images, when the next screen has the same number of lines.</p>
-        <p>Screen changes: a wipe replaces the old screen with the new one tile by tile, in its pattern. On a plain background you see the lyrics change in that pattern; with pictures, the picture changes with them. A player has one set of colors for the whole screen, so when the next screen has its own colors it appears as usual. A wipe takes at most half the time before the screen's first line, so it never makes lyrics late.</p></details>
+      <div class="setcard" id="sty-roll">
+        <label class="f">Start replacing: <span id="rollwv"></span>
+          <input class="r" type="range" id="rollwait" min="0" max="100" step="10"></label>
+        <p class="help">Right away, or as late as possible before the new line is needed.</p>
+      </div>
+      <div class="setcard" id="sty-scroll">
+        <label class="f">Scroll text size: <span id="ssizev"></span>
+          <input class="r" type="range" id="ssize" min="16" max="34" step="2"></label>
+      </div>
+      <div id="lay-screens">
+        <b class="sch sgap">Layout</b>
+        <label class="f">Lines per screen<select id="nlines" class="sel"><option value="5">Up to 5</option><option value="4">Up to 4</option><option value="3">Up to 3</option><option value="2">Up to 2</option><option value="6">6, in close pairs</option></select></label>
+        <p class="help">Even numbers keep paired lines (like Japanese over romaji) together.</p>
+        <label class="chk"><input type="checkbox" class="tg" role="switch" id="box-on"> Keep the lyrics inside an area of the screen</label>
+        <div id="dep-box">
+          <p class="help" id="boxhelp"></p>
+          <div class="row"><button type="button" id="box-reset">Use the whole screen</button></div>
+        </div>
+      </div>
+      <b class="sch sgap">Timing</b>
+      <label class="f"><span id="leadlbl">Show each screen before its first line:</span> <span id="leadv"></span>
+        <input class="r" type="range" id="lead" min="1" max="6" step="0.5"></label>
+      <p class="help" id="leadhelp"></p>
     </div></details>
     <button type="button" class="grow" id="lk-inst"><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></span><span class="gt">Instrumental breaks</span><span class="gs" id="gs-inst"></span></button>
     <p class="help">To change the title screen, the end screen or one lyrics screen, pick it under the TV.</p>
@@ -2145,7 +2154,7 @@ function drawSeg(g,t,buf,wipe){
 // screen, so a wipe needs both screens to use the same colors; otherwise the screen changes as
 // usual. Not used for the first screen (nothing to wipe from), animated pictures, Replace sung
 // lines, Instant screens (whose point is a screen that appears whole) or Smooth scroll.
-const TRANS=[['none','Cut (draw the next screen in)'],['right','Wipe left to right'],['left','Wipe right to left'],['down','Wipe top to bottom'],['up','Wipe bottom to top'],
+const TRANS=[['none','Cut (no wipe)'],['right','Wipe left to right'],['left','Wipe right to left'],['down','Wipe top to bottom'],['up','Wipe bottom to top'],
   ['diag','Diagonal wipe'],['iris','Circle opening from the middle'],['irisin','Circle closing to the middle'],['dissolve','Dissolve']];
 // When tile (row 1-16, column 1-48) changes, from 0 (start of the wipe) to 1 (end).
 function wipeU(kind,row,c){const dx=c*6+3-150,dy=row*12+6-108,R=Math.hypot(147,102);
@@ -2154,7 +2163,7 @@ function wipeU(kind,row,c){const dx=c*6+3-150,dy=row*12+6-108,R=Math.hypot(147,1
     case 'dissolve':{let h=Math.imul(row*131+c,2654435761);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return (h>>>0)/4294967296}}return 0}
 // How long segment g's wipe from prev takes, in seconds, or null for no wipe. It takes at most
 // half the time before the screen's first line, so lyrics are never drawn late because of it.
-function wipeTime(g,prev){const k=S.look.trans;if(!k||k==='none'||!prev||prev.kind==='blank'||S.look.instant||S.look.scroll)return null;
+function wipeTime(g,prev){const k=S.look.trans;if(!k||k==='none'||!prev||prev.kind==='blank'||S.look.instant||S.look.scroll||S.look.roll)return null;
   if(g._rolledIn||animPlan(g)||animPlan(prev))return null;
   if(palette(segPi(g)).join()!==palette(segPi(prev)).join())return null;
   const room=(g.kind==='page'?g.p.fs:g.e)-g.s,D=Math.min(+S.look.transTime||.8,room/2);
@@ -2678,6 +2687,20 @@ function renderPC(){const pal=palette(),sl=slots(),css=c=>`rgb(${c[0]*17},${c[1]
     const opts=[['','Lyrics',TXT],['bg','Background',BG],['out','Outline',OUT],['sung','Sung',SUNG],['title','Title',TTL],...(k==='sungb'&&sl.S2!=null?[['sung2','Singer 2 sung',sl.S2]]:[]),...(k==='sung2'&&sl.SB!=null?[['sungb','Both singers sung',sl.SB]]:[]),
       ...IMG.pal.map((_,n)=>['i'+n,'Image color '+(n+1),sl.base+n])].filter(o=>o[2]!==sg),now=pcOf(cur);
     g.innerHTML='<span>Pattern with</span>'+opts.map(([v,n,i])=>`<button type="button" data-pcv="${v}" data-pckey="${pk}" style="background:${css(pal[i])}" title="${n}" aria-label="${n}" aria-pressed="${i===now}"></button>`).join('')}}
+// The four lyrics styles, and what each one says about itself under the menu.
+const STYLES={draw:{name:'Standard screens',help:'Each screen replaces the last. On a plain background it is drawn out of sight and appears once it\'s ready; over a picture you watch it draw in.'},
+  instant:{name:'Instant screens',help:'Each screen appears all at once. A screen can have 4 colors in all (background, lyrics, sung and outline), so it works as it is on plain screens.'},
+  roll:{name:'Replace sung lines',help:'As each line is sung, it is swapped for the next screen\'s line, so the next screen builds up while you sing. Paired lines are swapped together. Works with any colors and pictures.'},
+  scroll:{name:'Smooth scroll',help:'The lyrics glide up a pixel at a time and each line reaches the middle of the screen as it starts. It needs a plain background, so screen pictures, instrumental screens and the end screen are left out.'}};
+const lstyleOf=k=>k.scroll?'scroll':k.instant?'instant':k.roll?'roll':'draw';
+function syncStyle(){const k=S.look,st=lstyleOf(k);$('#lstyle').value=st;$('#lstyle-help').textContent=STYLES[st].help;
+  for(const x of Object.keys(STYLES))$('#sty-'+x).hidden=x!==st;
+  $('#lay-screens').hidden=st==='scroll';instCard();
+  const w=k.trans&&k.trans!=='none';$('#transhelp').textContent=w?'Only between screens with the same colors, and in at most half the time before the screen\'s first line, so lyrics are never late.':'The next screen simply replaces the last one.';
+  $('#leadlbl').textContent=st==='scroll'?'Start scrolling before the first line:':'Show each screen before its first line:';
+  $('#leadhelp').innerHTML=st==='scroll'?'The title screen gives way to the lyrics this long before they\'re sung.':'For screens you didn\'t mark with <b>B</b> while tapping.'}
+// The Instant screens card holds only the Picture screens menu: hide it when that is.
+const instCard=()=>{$('#sty-instant').hidden=lstyleOf(S.look)!=='instant'||$('#ipwrap').hidden};
 function syncLook(){const k=S.look;
   $('#font').innerHTML=FONTS.map(f=>`<option${f===k.font?' selected':''}>${esc(f)}</option>`).join('');
   $('#outline').value=k.outline;$('#size').value=k.size;$('#sizev').textContent=k.size+' px';$('#bold').checked=k.bold;$('#italic').checked=!!k.italic;$('#under').checked=!!k.under;$('#slant').checked=k.slant!==false;
@@ -2685,7 +2708,7 @@ function syncLook(){const k=S.look;
   ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).value=k[c]);
   $('#title').value=S.title;$('#artist').value=S.artist;
   $('#offset').value=S.offset;$('#offv').textContent=S.offset.toFixed(2)+' s';
-  $('#trans').value=k.trans||'none';$('#transtime').value=k.transTime||.8;$('#transv').textContent=(+(k.transTime||.8)).toFixed(1)+' s';$('#dep-trans').hidden=!k.trans||k.trans==='none'||!!k.scroll||!!k.instant;$('#box-on').checked=k.boxOn;$('#nlines').value=String(k.lines||5);placeBox();$('#instant').checked=!!k.instant;$('#ssize').value=k.scrollSize||28;$('#ssizev').textContent=(k.scrollSize||28)+' px';$('#dep-scroll').hidden=!k.scroll;$('#roll').checked=!!k.roll;$('#dep-roll').hidden=!k.roll||!!k.scroll;$('#rollwait').value=k.rollWait||0;$('#rollwv').textContent=rollWord(k.rollWait||0);$('#roll').disabled=!!k.scroll;$('#fmt').value=k.eg?'cdeg':'cdg';$('#fmthelp').textContent=k.eg?'Few machines show CD+EG (Sega Saturn); the rest show 16 colors.':'Plays on every karaoke machine.';$('#scroll').checked=!!k.scroll;$('#instant').disabled=!!k.scroll;$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idith').checked=!!k.imgDither;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
+  $('#trans').value=k.trans||'none';$('#transtime').value=k.transTime||.8;$('#transv').textContent=(+(k.transTime||.8)).toFixed(1)+' s';$('#dep-trans').hidden=!k.trans||k.trans==='none';$('#box-on').checked=k.boxOn;$('#nlines').value=String(k.lines||5);placeBox();$('#ssize').value=k.scrollSize||28;$('#ssizev').textContent=(k.scrollSize||28)+' px';$('#rollwait').value=k.rollWait||0;$('#rollwv').textContent=rollWord(k.rollWait||0);$('#fmt').value=k.eg?'cdeg':'cdg';$('#fmthelp').textContent=k.eg?'Few machines show CD+EG (Sega Saturn); the rest show 16 colors.':'Plays on every karaoke machine.';syncStyle();$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idith').checked=!!k.imgDither;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
   $('#c-sung2').value=k.sung2;$('#c-sungb').value=k.sungb;$('#p-sung2').value=k.pat2||'';$('#p-sungb').value=k.patb||'';$('#inst-on').checked=k.instOn;$('#inst-style').value=k.instStyle;
   $('#end-on').checked=k.endOn!==false;$('#inst-text').value=k.instText;$('#inst-min').value=k.instMin;$('#instv').textContent=k.instMin+' s';$('#end-text').value=k.endText;
   $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
@@ -2733,8 +2756,9 @@ function renderStrip(){const box=$('#strip');if(!box)return;const items=STRIP=st
     tcx.putImageData(tim,0,0);const x=cs[n].getContext('2d');x.imageSmoothingQuality='high';x.drawImage(tcv,0,0,132,95)});
   // Say plainly how many screens Instant screens is really working on.
   {const h=$('#insthint'),col=iN-iOn-iPic,pl=n=>n===1?'':'s';h.hidden=!S.look.instant||!iN||scrollOn();
-    h.textContent=iOn===iN?`Working on all ${iN} screens.`:!iOn&&iPic===iN?'Not working on this song: every screen has a picture with too many colors, so they draw in as usual.'+(S.look.instPic?'':' Turn on the two-color switch below to include them.')
-      :`Working on ${iOn} of ${iN} screens. The rest draw in as usual: `+[iPic&&`${iPic} ha${iPic===1?'s':'ve'} a picture with too many colors`,col&&`${col} use${col===1?'s':''} more than 4 colors`].filter(Boolean).join(', ')+'.'+(iPic&&!S.look.instPic?' Turn on the two-color switch below to include pictures.':'')}
+    h.textContent=iOn===iN?`Working on all ${iN} screens.`:!iOn&&iPic===iN?'Not working on this song: every screen has a picture with too many colors, so they draw in as usual.'+(S.look.instPic?'':' Set Picture screens to two-color below to include them.')
+      :`Working on ${iOn} of ${iN} screens. The rest draw in as usual: `+[iPic&&`${iPic} ha${iPic===1?'s':'ve'} a picture with too many colors`,col&&`${col} use${col===1?'s':''} more than 4 colors`].filter(Boolean).join(', ')+'.'+(iPic&&!S.look.instPic?' Set Picture screens to two-color below to include them.':'')}
+  instCard()
   renderScrPanel()}
 const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(renderStrip,160)};
 function renderScrPanel(){const it=STRIP.find(i=>i.key===SEL),kind=it?it.kind:SEL==='inst'?'inst':null,T=getTL();
@@ -2771,27 +2795,25 @@ function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
     for(const r of ['title','end']){const el=$(`[data-own=${r}]`),O=imgOpt(r),on=!!(S.look.imgOpt?.[r]);el.hidden=!S.img[r];el.querySelector('[data-ownon]').checked=on;el.querySelector('.owndep').hidden=!on;
       const v=O||{dark:k.imgDark,detail:k.imgDetail,dither:k.imgDither};el.querySelector('[data-owndark]').value=v.dark;el.querySelector('[data-ownv]').textContent=v.dark+'%';el.querySelector('[data-owndetail]').value=v.detail;el.querySelector('[data-owndither]').checked=!!v.dither;
       el.querySelector('[data-ownhelp]').textContent=on?'Image colors and Image fit are still shared by the whole song.':"It uses the song's image settings (Look, Whole song)."}
-    {const ip=ipOn(),p=palette(),hx=i=>IMG.pal[i]?toHex(IMG.pal[i]):'#000000';$('#ipwrap').hidden=!k.instant||!!k.scroll||!any;$('#instpic').checked=!!k.instPic;$('#ipbox').hidden=!ip;
+    {const ip=ipOn(),p=palette(),hx=i=>IMG.pal[i]?toHex(IMG.pal[i]):'#000000';$('#ipwrap').hidden=!any;$('#picmode').value=k.instPic?'two':k.roll?'roll':'draw';
+      $('#picmodehelp').textContent={draw:'A picture screen usually has too many colors to be instant, so it draws in.',roll:'Picture screens replace each sung line with the next screen\'s line instead.',two:''}[$('#picmode').value];$('#picmodehelp').hidden=!!k.instPic;instCard();$('#ipbox').hidden=!ip;
       if(ip){$('#ip-a').value=hx(0);$('#ip-b').value=hx(1);$('#ip-b').closest('label').hidden=IMG.pal.length<2;$('#ip-text').value=k.text;$('#ip-sung').value=k.sung;$('#ip-out').value=k.outline>0?(k.ipOut==='b'&&IMG.pal.length<2?'a':k.ipOut||''):'off';$('#ip-out').querySelector('[value=b]').hidden=IMG.pal.length<2;$('#ip-warn').hidden=!(k.outline>0&&!k.ipOut)}
       $('#icol').disabled=ip;$('#icv').textContent=icvText()}
     // Say, in each setting's own box, when Smooth scroll or Instant screens is overriding it.
-    {const sc=!!k.scroll,ip=ipOn(),ins=!!k.instant&&!sc,on='Smooth scroll is on',set=(id,t)=>{const e=$('#ov-'+id);e.textContent=t||'';e.hidden=!t};
-      set('size',sc&&`${on}: it uses its own text size, set under Lyrics area and screen timing.`);
-      set('out',ip&&k.outline>0&&!k.ipOut&&'Instant screens is making pictures two-color. An outline is a fifth color, so picture screens will draw in as usual.');
-      set('bg',sc&&bg?`${on}: pictures aren't shown, and the background is the Background color.`:ip&&`Instant screens is on: this picture is drawn with two colors.`);
+    {const sc=!!k.scroll,ip=ipOn(),on='The lyrics style is Smooth scroll',set=(id,t)=>{const e=$('#ov-'+id);e.textContent=t||'';e.hidden=!t};
+      set('size',sc&&`${on}: it uses its own text size, set under Lyrics style and timing.`);
+      set('out',ip&&k.outline>0&&!k.ipOut&&'Instant screens are making pictures two-color. An outline is a fifth color, so picture screens will draw in as usual.');
+      set('bg',sc&&bg?`${on}: pictures aren't shown, and the background is the Background color.`:ip&&`Instant screens are making pictures two-color: this picture is drawn with two colors.`);
       set('icol',ip&&'Set to 2 by Instant screens (two-color pictures). Your own number and your locked colors come back when you turn that off.');
-      set('roll',sc?`${on}, so this is off.`:ins&&k.roll&&'With Instant screens also on, plain screens are instant and this is used on picture screens.');
-      set('inst',sc?`${on}, so this is off.`:'');
-      set('trans',k.trans&&k.trans!=='none'&&(sc?`${on}, so screens don't change.`:ins&&'Instant screens is on, so each screen appears all at once.'));
       set('page',sc&&`${on}: a screen's own colors and image aren't used.`);
-      set('break',sc?`${on}: instrumental screens are left out.`:ip&&k.instStyle==='dots'&&'Instant screens (two-color pictures) is on: countdown dots take the Lyrics color.');
-      set('end',sc&&`${on}: the end screen is left out.`);
-      $('#instant').disabled=sc}
+      set('break',sc?`${on}: instrumental screens are left out.`:ip&&k.instStyle==='dots'&&'Instant screens are making pictures two-color: countdown dots take the Lyrics color.');
+      set('end',sc&&`${on}: the end screen is left out.`)}
     $('#bgcolrow').hidden=bg&&!k.scroll;$('#th-bg').hidden=!bg;$('#bgimg').classList.toggle('has',bg);$('#bgpick').textContent=bg?'Change image':'Use an image instead';
     $('#bghelp').textContent=bg?'It covers the whole screen, so the background color is not used.':'';$('#bghelp').hidden=!bg;$('#imgset').hidden=!any;$('#icolw').hidden=!any}
   $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Hidden';
   const d=S.lines.filter(l=>(l.singer||1)>1).length;$('#gs-duet').textContent=d?`Used on ${d} line${d>1?'s':''}`:'Not used';
-  $('#gs-adv').textContent=`${k.boxOn?'Custom area':'Whole screen'}, ${k.lead} s lead${k.scroll?', smooth scroll':(k.roll?', replace sung lines':'')+(k.instant?', instant screens':'')+(k.trans&&k.trans!=='none'&&!k.instant?', '+TRANS.find(x=>x[0]===k.trans)[1].toLowerCase():'')}`;
+  {const st=lstyleOf(k),w=st==='draw'&&k.trans&&k.trans!=='none'&&TRANS.find(x=>x[0]===k.trans);
+    $('#gs-adv').textContent=[STYLES[st].name+(w?' with '+w[1].replace(/^Wipe /,'').toLowerCase()+(/^Wipe /.test(w[1])?' wipe':''):''),st!=='scroll'&&(+k.lines||5)!==5&&`${k.lines==6?'6 (pairs)':k.lines} lines`,st!=='scroll'&&k.boxOn&&'custom area',`${k.lead} s lead`].filter(Boolean).join(', ')}
   $('#dep-title').hidden=!k.card;$('#dep-end').hidden=k.endOn===false;$('#dep-inst').hidden=!k.instOn;$('#dep-box').hidden=!k.boxOn}
 function imagesChanged(){processImages();renderImgUI();changed()}
 
@@ -3437,8 +3459,12 @@ $$('#lk-song details.grp').forEach(d=>d.addEventListener('toggle',()=>{if(!d.ope
 $('#g-duet').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){e.preventDefault();const g=$('#pg-'+b.dataset.pc);g.hidden=!g.hidden;renderPC();return}
   const v=e.target.closest('[data-pcv]');if(v){S.look[v.dataset.pckey]=v.dataset.pcv;changed()}});
 $('#inst-on').addEventListener('change',e=>{S.look.instOn=e.target.checked;lookChanged()});
-$('#instant').addEventListener('change',e=>{S.look.instant=e.target.checked;if(S.look.instPic)imagesChanged();else lookChanged()});
-$('#instpic').addEventListener('change',e=>{S.look.instPic=e.target.checked;IMG.warm=null;imagesChanged()});
+// Lyrics style: one of four, stored as the instant, roll and scroll switches projects have always had.
+// Instant screens keep roll and instPic for picture screens (set under Picture screens).
+$('#lstyle').addEventListener('change',e=>{const k=S.look,v=e.target.value,pic=ipOn();
+  k.scroll=v==='scroll';k.instant=v==='instant';k.roll=v==='roll';
+  if(pic!==ipOn()){IMG.warm=null;syncLook();imagesChanged()}else lookChanged()});
+$('#picmode').addEventListener('change',e=>{const k=S.look,v=e.target.value;k.roll=v==='roll';k.instPic=v==='two';IMG.warm=null;imagesChanged()});
 // Changing one picture color keeps the other where it is: both become fixed choices.
 for(const[id,i]of[['ip-a',0],['ip-b',1]])$('#'+id).addEventListener('change',e=>{const t=[0,1].map(j=>IMG.pal[j]?toHex(IMG.pal[j]):null);t[i]=toHex(q4(e.target.value));S.look.instTones=[...new Set(t.filter(Boolean))];IMG.warm=null;imagesChanged()});
 $('#ip-text').addEventListener('input',e=>{S.look.text=e.target.value;changed()});
@@ -3448,13 +3474,11 @@ $('#ip-auto').addEventListener('click',()=>{S.look.instTones=[];IMG.warm=null;im
 $('#ip-out').addEventListener('change',e=>{const v=e.target.value;if(v==='off'){S.look.outline=0}else{S.look.ipOut=v;if(!(S.look.outline>0))S.look.outline=1}rcache.clear();lookChanged()});
 $('#fmt').addEventListener('change',e=>{S.look.eg=e.target.value==='cdeg';syncLook();imagesChanged()});
 $('#ssize').addEventListener('input',e=>{S.look.scrollSize=+e.target.value;lookChanged()});
-$('#roll').addEventListener('change',e=>{S.look.roll=e.target.checked;$('#dep-roll').hidden=!e.target.checked;lookChanged()});
 $('#trans').innerHTML=TRANS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 $('#trans').addEventListener('change',e=>{S.look.trans=e.target.value;lookChanged()});
 $('#transtime').addEventListener('input',e=>{S.look.transTime=+e.target.value;$('#transv').textContent=S.look.transTime.toFixed(1)+' s';lookChanged()});
 $('#rollwait').addEventListener('input',e=>{S.look.rollWait=+e.target.value;$('#rollwv').textContent=rollWord(S.look.rollWait);lookChanged()});
 $('#nlines').addEventListener('change',e=>{S.look.lines=+e.target.value;relayout()});
-$('#scroll').addEventListener('change',e=>{S.look.scroll=e.target.checked;lookChanged()});
 $('#inst-style').addEventListener('change',e=>{S.look.instStyle=e.target.value;e.target.blur();lookChanged()});
 $('#inst-min').addEventListener('input',e=>{S.look.instMin=+e.target.value;$('#instv').textContent=S.look.instMin+' s';changed()});
 $('#inst-text').addEventListener('input',e=>{S.look.instText=e.target.value;changed()});
@@ -5214,7 +5238,7 @@ const APG=[['text','Text style (font, size, outline)',['font','size','bold','out
   ['title','Title screen',['card','titleText'],'title'],
   ['inst','Instrumental breaks',['instOn','instMin','instStyle','instText'],null],
   ['end','End screen',['endOn','endText'],'end'],
-  ['layout','Lyrics area and screen timing',['lead','boxOn','box','instant','instPic','scroll','roll','scrollSize','trans','transTime'],null]];
+  ['layout','Lyrics style and timing',['lead','boxOn','box','instant','instPic','scroll','roll','scrollSize','trans','transTime'],null]];
 $('#apwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-apg="${g[0]}" checked> ${g[1]}</label>`).join('');
 function applyParts(from,parts,look,img){for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}
   for(const[id]of parts)if(id==='title'||id==='end'){const o=from.look.imgOpt?.[id];look.imgOpt={...(look.imgOpt||{})};if(o)look.imgOpt[id]={...o};else delete look.imgOpt[id]}}

@@ -482,3 +482,27 @@ def test_a_skip_mid_song_heals_within_a_refresh(editor, tmp_path, look):
             s.apply(p)
     assert s.palette == want.palette
     assert s.px == want.px
+
+
+def test_lyrics_style_menu_shows_only_that_styles_settings(editor, tmp_path):
+    # The four lyrics styles can't be combined, so they are one menu; a saved project's
+    # instant/roll/scroll switches pick its entry.
+    o = json.load(open(PROJECT))
+    o["look"] = dict(o["look"], scroll=True)
+    path = tmp_path / "scroll.json"
+    path.write_text(json.dumps(o))
+    open_project(editor, str(path))
+    tab(editor, "look")
+    editor.evaluate("document.querySelector('#g-adv').open = true")
+    assert editor.input_value("#lstyle") == "scroll"
+    assert editor.is_visible("#ssize") and not editor.is_visible("#nlines") and not editor.is_visible("#trans")
+    editor.select_option("#lstyle", "draw")
+    assert editor.is_visible("#trans") and editor.is_visible("#nlines") and not editor.is_visible("#ssize")
+    assert not editor.is_visible("#transtime")
+    editor.select_option("#trans", "diag")
+    assert editor.is_visible("#transtime")
+    editor.select_option("#lstyle", "roll")
+    assert editor.is_visible("#rollwait") and not editor.is_visible("#trans")
+    editor.select_option("#lstyle", "instant")
+    assert not editor.is_visible("#rollwait") and editor.is_visible("#nlines")
+    assert editor.inner_text("#gs-adv").startswith("Instant screens")

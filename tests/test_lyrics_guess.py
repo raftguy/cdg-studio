@@ -495,8 +495,8 @@ def test_instant_screens_outline_can_use_a_picture_color(editor, media):
     editor.set_input_files("#f-bg", str(media / "cover.jpg"))
     editor.wait_for_selector("#bgimg.has", state="attached")
     editor.evaluate("document.querySelector('#g-adv').open = true")
-    editor.check("#instant")
-    editor.check("#instpic")
+    editor.select_option("#lstyle", "instant")
+    editor.select_option("#picmode", "two")
     editor.wait_for_selector("#ip-out", state="visible")
     assert editor.is_visible("#ip-warn")  # its own outline color is a fifth color
     editor.select_option("#ip-out", "a")
