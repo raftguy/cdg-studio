@@ -380,3 +380,79 @@ def test_skipping_to_a_track_wipes_the_last_songs_screen(editor, tmp_path, look)
     assert s.palette == want.palette
     bad = [i for i in range(300 * 216) if s.px[i] != want.px[i]]
     assert not bad, (len(bad), sorted({(i // 300 // 12, i % 300 // 6) for i in bad})[:20])
+
+
+def _export(editor, tmp_path, o, name):
+    path = tmp_path / name
+    path.write_text(json.dumps(o))
+    open_project(editor, str(path))
+    tab(editor, "export")
+    _, data = download(editor, lambda: editor.click("#dlzip"))
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return z.read(z.namelist()[0])
+
+
+@pytest.mark.parametrize("size", [20, 28])
+def test_smooth_scroll_leaves_no_sliver_of_a_line_at_the_edges(editor, tmp_path, size):
+    # Between glides each line is wholly on screen or wholly off it: the tails of g, y and
+    # commas of a line that has gone past the top used to stay showing with large text.
+    from cdg import Screen, PACKET, PER_SECOND
+    lines = ["I'm a ghost in a sheet", "I come down the street", "to a nu metal beat", "Gggg yyyy pppp, jjjj",
+             "You were wearing a smile", "In the midst of a song", "Jumping, gypsy jig", "Last line, quickly"]
+    o = json.load(open(PROJECT))
+    o.update(lyrics="\n".join(lines), shows=[None] * 8,
+             times=[[3 + 3 * i + .3 * k for k in range(len(l.split()))] for i, l in enumerate(lines)])
+    o["look"] = dict(o["look"], scroll=True, scrollSize=size)
+    cdg = _export(editor, tmp_path, o, "scroll.json")
+    end = len(cdg) // PACKET / PER_SECOND - .1
+    rest = [3 * i + .6 for i in range(2, 9)] + [end]   # each line settled, and the very end
+    s, seen = Screen(), []
+    for i in range(0, len(cdg), PACKET):
+        s.apply(cdg[i:i + PACKET])
+        if rest and i // PACKET >= rest[0] * PER_SECOND:
+            t = rest.pop(0)
+            lit = [y for y, row in enumerate(s.view()) if any(c != BG for c in row)]
+            seen.append((t, lit[:1], lit[-1:]))
+            if t == end:
+                assert not lit, "the last line didn't glide all the way off"
+            else:
+                assert lit and lit[0] > 0 and lit[-1] < 191, seen
+    assert not rest
+
+
+@pytest.mark.parametrize("kind", ["right", "iris"])
+def test_screen_wipe_replaces_the_screen_in_its_pattern(editor, tmp_path, kind):
+    from cdg import PACKET, PER_SECOND
+    lines = ["First screen line one", "First screen line two", "Second screen, gypsy", "Second screen bottom"]
+    o = json.load(open(PROJECT))
+    o.update(lyrics="\n".join(lines), shows=[None] * 4,
+             times=[[3 + 6 * (i // 2) + 2 * (i % 2) + .3 * k for k in range(len(l.split()))] for i, l in enumerate(lines)])
+    o["look"] = dict(o["look"], lines=2, trans=kind, transTime=1.0)
+    cdg = _export(editor, tmp_path, o, "wipe.json")
+    # When each column (or ring) of the lyrics first changes during the second screen's change.
+    s, first = screen_at(cdg, 5.5), {}
+    n, n1 = int(5.5 * PER_SECOND), int(9 * PER_SECOND)
+    while n < n1:
+        p, before = cdg[n * PACKET:(n + 1) * PACKET], bytes(s.px)
+        s.apply(p)
+        n += 1
+        if not (p[0] & 63 == 9 and p[1] & 63 == 6):
+            continue
+        # A tile can take a few packets in a row; count it only if it ends up changed (the
+        # skip-safety rewrite resends tiles just as they are).
+        row, col = p[6] & 31, p[7] & 63
+        while n < n1 and cdg[n * PACKET + 1] & 63 == 38 and cdg[n * PACKET + 6] & 31 == row and cdg[n * PACKET + 7] & 63 == col:
+            s.apply(cdg[n * PACKET:(n + 1) * PACKET])
+            n += 1
+        if s.px != before:
+            key = col if kind == "right" else round(((col * 6 + 3 - 150) ** 2 + (row * 12 + 6 - 108) ** 2) ** .5 / 12)
+            first.setdefault(key, n - 1)
+    keys = sorted(first)
+    assert len(keys) > 5
+    order = [first[k] for k in keys]
+    assert order == sorted(order), first          # left to right / from the middle outward
+    assert order[-1] - order[0] > .4 * PER_SECOND  # spread over the wipe, not all at once
+    # The screen isn't cleared for a wipe: no memory preset while it happens.
+    assert not any(cdg[n * PACKET + 1] & 63 == 1 and cdg[n * PACKET] & 63 == 9 for n in range(int(5.5 * PER_SECOND), int(9 * PER_SECOND)))
+    s = screen_at(cdg, 9.5)
+    assert s.count([TEXT, SUNG, OUTLINE]) > 0
