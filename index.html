@@ -105,11 +105,11 @@ details.card.grp{border:0;padding:4px 18px}details.card .gt{font-size:16px}
 .tapbar{display:none}
 @media (hover:none) and (pointer:coarse){.keys{display:none!important}
   .tapbar{display:flex;gap:8px;position:sticky;bottom:8px;z-index:5;margin:10px 0;padding:8px;background:var(--pan);border:1px solid var(--ln);border-radius:16px;flex-wrap:wrap}
-  .tapbar button{min-height:52px;touch-action:manipulation;-webkit-user-select:none;user-select:none}.tapbar .tapbig{flex:1 1 140px;font-size:20px;min-height:64px}
+  .tapbar button{min-height:52px;touch-action:manipulation;-webkit-user-select:none;user-select:none}.tapbar .tapbig{flex:1 1 140px;justify-content:center;font-size:20px;min-height:64px}
   #t-timing:not(.wordmode) .tsyl{display:none}}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.kfocus{outline:3px solid var(--acc);outline-offset:2px}
 main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:20px max(16px,3vw);max-width:1400px;margin:0 auto}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.trans{gap:8px}.trans #time{order:4}.trans #seek{order:5;flex:1 1 150px;height:36px}#left{gap:10px}}
 @media(max-width:600px){header{padding:10px 16px;gap:8px 10px}header h1{font-size:18px;flex:0 1 auto;margin:0}#navsongs{padding:0 8px}#projmenu{order:3}#projmenu>summary{padding:0 10px}.logo{width:24px;height:24px}
   .hsp{display:none}.swrap{order:5;flex:1 1 100%}#songsw{width:100%}#swof,#swartist{display:none}#songsw b{flex:1;text-align:left}#songspage{padding:14px 12px;gap:16px}#songspage h2{font-size:22px}
   header .btn,header button{min-height:40px;padding:0 12px}.wide{display:none}
@@ -267,7 +267,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
     <button id="fwd" type="button" aria-label="Forward 5 seconds"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4.5v5h-5M19.7 15a8 8 0 1 1-1.9-8.3l2.7 2.8"/></svg>5 s</button>
     <span id="time">0:00.0 / 0:00.0</span>
     <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Song position">
-    <select id="rate" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="0.5">0.5×</option></select>
+    <select id="rate" aria-label="Playback speed" title="Playback speed"><option value="1">1×</option><option value="0.75">0.75×</option><option value="0.5">0.5×</option></select>
   </div>
   <div class="keys"><span id="keyleg" class="keyleg"></span><details class="more" id="keyset"><summary>Change keys</summary><div id="keylist"></div><button type="button" id="keyreset">Reset to defaults</button></details></div>
   <div id="flash" role="status"></div>
@@ -489,15 +489,15 @@ textarea.bcpaste{min-height:64px}
     <p class="help" id="autonote"></p>
     <div class="help" id="modehelp"></div>
     <div id="next"></div>
+    <div class="row" id="confrow" hidden><span id="conftxt"></span><button type="button" class="x" id="confnext">Show next</button><button type="button" class="x" id="confok" hidden>Looks right</button><button type="button" class="x" id="confclr">Clear marks</button></div>
+    <div class="row" id="listbar"><button type="button" class="x" id="jumpnow">Jump to playing line</button><label class="chk"><input type="checkbox" id="follow"> Follow playback</label></div>
+    <div id="list"></div>
     <div class="tapbar" id="tapbar" role="group" aria-label="Tap along">
       <button type="button" class="pri tapbig" data-tact="tap">Tap</button>
       <button type="button" data-tact="syl" class="tsyl">Next syllable</button>
       <button type="button" data-tact="play" id="tapplay">Play</button>
       <button type="button" data-tact="undo">Undo</button>
     </div>
-    <div class="row" id="confrow" hidden><span id="conftxt"></span><button type="button" class="x" id="confnext">Show next</button><button type="button" class="x" id="confok" hidden>Looks right</button><button type="button" class="x" id="confclr">Clear marks</button></div>
-    <div class="row" id="listbar"><button type="button" class="x" id="jumpnow">Jump to playing line</button><label class="chk"><input type="checkbox" id="follow"> Follow playback</label></div>
-    <div id="list"></div>
     <div class="row tstat"><span class="mut" id="tstat"></span><button type="button" class="x" id="clear">Clear all timing</button></div>
     <label class="f"><span class="rl"><span>Move every tap earlier by</span><span id="offv"></span></span>
       <input class="r" type="range" id="offset" min="0" max="0.3" step="0.01"></label>
@@ -791,13 +791,13 @@ textarea.bcpaste{min-height:64px}
 #tlp{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--pan);border-top:2px solid var(--ln);box-shadow:0 -10px 28px -14px #0007}
 .tlh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px max(16px,3vw)}
 .tlh b{font-size:18px;margin-right:4px}
-.tlh .sp{flex:1}
+.tlh .sp{flex:1}.tlh .tlhow{margin:0}.tlh .tlhow summary{min-height:36px}.tlh .tlhow[open]{flex-basis:100%;order:9}.tlh .tlhow p{margin:4px 0;font-size:14px;color:var(--mut);max-width:80ch}
 .tlz{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
 .tlz input{width:140px;accent-color:var(--acc)}
 #tls{overflow-x:auto;overflow-y:hidden;position:relative;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 #tli{position:relative;min-width:100%}
 .lane{position:relative;height:36px;border-top:1px solid var(--ln)}
-.lane .lab{position:sticky;left:0;z-index:5;display:inline-block;font-size:12px;color:var(--mut);background:var(--pan);padding:0 6px;border-radius:0 6px 6px 0;line-height:16px;pointer-events:none}
+.lane .lab{position:sticky;left:0;z-index:7;display:flex;align-items:center;width:68px;height:100%;box-sizing:border-box;font-size:12px;color:var(--mut);background:var(--pan);padding:0 8px;border-right:1px solid var(--ln);pointer-events:none}
 #tl-ru{height:22px;border-top:0;cursor:pointer}
 #tl-ru i{position:absolute;top:3px;font-size:12px;font-style:normal;color:var(--mut);border-left:1px solid var(--ln);padding-left:3px;line-height:16px}
 #tlwave{display:block;position:sticky;left:0;height:56px;color:var(--mut);cursor:pointer}
@@ -830,7 +830,7 @@ textarea.bcpaste{min-height:64px}
     <label class="tlz">Zoom<input type="range" id="tlzoom" min="15" max="300" step="5" aria-label="Timeline zoom"></label>
     <label class="chk"><input type="checkbox" class="tg" role="switch" id="tlfollow" checked> Follow playback</label>
     <button type="button" id="tlundo"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
-    <span class="mut" id="tlhint">Drag a box to move it, or its edge to change its start or end; a line's words stretch evenly. Double-click to clear a word or unmark a screen. Dashed words aren't tapped yet.</span>
+    <details class="more tlhow" id="tlhint"><summary>How to edit</summary><p>Drag a box to move it, or its edge to change its start or end; a line's words stretch evenly. Double-click to clear a word or unmark a screen. Dashed words aren't tapped yet.</p><p>With the keyboard: Tab to a box, then ← → move it (Shift for bigger steps), Alt+← → move a line's end, and Enter selects it.</p></details>
     <span class="sp"></span>
     <button type="button" id="tlclose">Close</button>
   </div>
@@ -2569,6 +2569,7 @@ function stripFollow(){if(!$('#t-timing').classList.contains('on'))return;const 
   const box=$('#strip'),el=$('#strip .sel');if(el){const l=el.offsetLeft-box.offsetLeft;if(l<box.scrollLeft)box.scrollLeft=l-8;else if(l+el.offsetWidth>box.scrollLeft+box.clientWidth)box.scrollLeft=l+el.offsetWidth-box.clientWidth+8}
   renderScrPanel()}
 let lastSing=null,keepList=false;
+const TOUCH=matchMedia('(hover:none) and (pointer:coarse)');
 function renderTiming(){
   stripFollow();const T=getTL();let h='';const c=S.cur,sl=S.sel;
   // Instrumental breaks: long gaps before a screen's first line (the same rule as instrumental screens).
@@ -2593,7 +2594,7 @@ function renderTiming(){
     $('#conftxt').innerHTML=fl.length?`<span class="cf">${fl.length} to double-check</span>`:''}
   const timed=T.info.filter(Boolean).length;
   $('#tstat').textContent=`${timed} of ${S.lines.length} lines timed`;
-  const K=id=>esc(keyName(KEYS[id][0]||'none'));
+  const K=id=>id==='tap'&&TOUCH.matches?'the Tap button':esc(keyName(KEYS[id][0]||'none'));
   $('#modehelp').innerHTML=S.mode==='line'
     ?`<p>Play the song and press <b>${K('tap')}</b> as each line starts.</p><details class="more"><summary>More about tapping</summary><p>Press <b>${K('screen')}</b> at the moment the next screen should appear. It's optional; screens appear on their own otherwise.</p><p>For a closer color wipe, switch to <b>Tap words</b>, click a line's first word, and tap through it.</p></details>`
     :`<p>Play the song and press <b>${K('tap')}</b> on each word or syllable.</p><details class="more"><summary>More about tapping words</summary><p>Tapping a line's first word also sets when the line starts.</p><p><b>${K('word')}</b> jumps to the next word; <b>${K('syl')}</b> stays in the same word.</p><p>Words you skip are spread evenly between the ones you tap.</p></details>`;
@@ -4499,24 +4500,26 @@ const WAVE={peaks:null,rate:200,file:null,busy:false};
 // When each word starts: tapped words keep their time, the rest are spread between them.
 function tokTimes(i){const f=getTL().info[i],l=S.lines[i];if(!f)return null;const tb=[];
   l.toks.forEach((k,j)=>{let b=j===0?f.s:(k.t!=null&&k.t>=f.s&&k.t<=f.e?k.t:interp(f.an,k.off));if(j)b=Math.max(b,tb[j-1]);tb.push(Math.min(b,f.e))});return tb}
-function renderTL(){if(!TLs.open)return;const T=getTL(),z=TLs.z,X=t=>(t*z).toFixed(1),d=Math.max(clk.dur||0,T.end+2),D=TLs.drag&&TLs.drag.moved?TLs.drag:null;
+// Lane labels sit in a gutter at the left of the timeline; time 0 starts after it.
+const TLG=72;
+function renderTL(){if(!TLs.open)return;const T=getTL(),z=TLs.z,X=t=>(t*z+TLG).toFixed(1),d=Math.max(clk.dur||0,T.end+2),D=TLs.drag&&TLs.drag.moved?TLs.drag:null;
   const dc=(type,a,b)=>!D?'':D.type===type&&(type==='show'?D.pi===a:type==='line'?D.l===a:D.l===a&&D.k===b)?' drag':D.type==='line'&&type==='word'&&D.l===a?' with':'';
   const hc=(type,edge,a,b)=>D&&D.type===type&&D.edge===edge&&(type==='show'?D.pi===a:D.l===a&&(type!=='word'||D.k===b))?' on':'';
-  $('#tli').style.width=Math.ceil(d*z+60)+'px';
+  $('#tli').style.width=Math.ceil(d*z+60+TLG)+'px';
   const step=[.5,1,2,5,10,15,30,60].find(s=>s*z>=64)||60;let h='';
   for(let t=0;t<=d;t+=step)h+=`<i style="left:${X(t)}px">${fmt(t).replace(/\.0$/,'')}</i>`;$('#tl-ru').innerHTML=h;
   h='<span class="lab">Screens</span>';let mk='';
   for(const g of T.segs){if(g.kind==='blank')continue;const w=Math.max(3,(g.e-g.s)*z);
     if(g.kind==='page'){const pi=g.p.pi;mk+=`<div class="mk" style="left:${X(g.s)}px"></div>`;
-      h+=`<div class="bx sc pg${dc('show',pi)}" data-drag="show" data-pi="${pi}" style="left:${X(g.s)}px;width:${w}px" title="Screen ${pi+1}: drag to change when it appears">Screen ${pi+1}${g.p.marked?' (marked)':''}<span class="hd l${D&&D.type==='show'&&D.pi===pi?' on':''}" data-drag="show" data-pi="${pi}"></span></div>`}
+      h+=`<div class="bx sc pg${dc('show',pi)}" tabindex="0" role="button" aria-label="Screen ${pi+1}, appears at ${fmt(g.s)}" data-drag="show" data-pi="${pi}" style="left:${X(g.s)}px;width:${w}px" title="Screen ${pi+1}: drag to change when it appears">Screen ${pi+1}${g.p.marked?' (marked)':''}<span class="hd l${D&&D.type==='show'&&D.pi===pi?' on':''}" data-drag="show" data-pi="${pi}"></span></div>`}
     else h+=`<div class="bx sc ${g.kind}" style="left:${X(g.s)}px;width:${w}px">${segLabel(g)}</div>`}
   $('#tl-sc').innerHTML=h;$('#tl-mk').innerHTML=mk;
   let hl='<span class="lab">Lines</span>',hw='<span class="lab">Words</span>';const sl=S.sel;
   S.lines.forEach((l,i)=>{const f=T.info[i];if(!f)return;const sg=l.singer>1?' s'+l.singer:'';
-    hl+=`<div class="bx${sg}${sl&&sl.l===i?' sel':''}${dc('line',i)}" data-drag="line" data-l="${i}" style="left:${X(f.s)}px;width:${Math.max(4,(f.e-f.s)*z)}px" title="${esc(l.text)}"><span class="hd l${hc('line','l',i)}" data-drag="line" data-edge="l" data-l="${i}"></span>${esc(l.text)}<span class="hd r${hc('line','r',i)}" data-drag="line" data-edge="r" data-l="${i}"></span></div>`;
+    hl+=`<div class="bx${sg}${sl&&sl.l===i?' sel':''}${dc('line',i)}" tabindex="0" role="button" aria-label="Line: ${esc(l.text)}, ${fmt(f.s)} to ${fmt(f.e)}" data-drag="line" data-l="${i}" style="left:${X(f.s)}px;width:${Math.max(4,(f.e-f.s)*z)}px" title="${esc(l.text)}"><span class="hd l${hc('line','l',i)}" data-drag="line" data-edge="l" data-l="${i}"></span>${esc(l.text)}<span class="hd r${hc('line','r',i)}" data-drag="line" data-edge="r" data-l="${i}"></span></div>`;
     const tb=tokTimes(i);
     l.toks.forEach((k,j)=>{const b=tb[j],e=j<tb.length-1?tb[j+1]:f.e,auto=j>0&&!(k.t!=null&&k.t>=f.s&&k.t<=f.e);
-      hw+=`<div class="bx${sg}${auto?' auto':''}${doubtful(k)?' doubt':''}${sl&&sl.l===i&&sl.k===j?' sel':''}${dc('word',i,j)}" data-drag="word" data-l="${i}" data-k="${j}" style="left:${X(b)}px;width:${Math.max(3,(e-b)*z-1)}px" title="${esc(k.s)} ${fmt(b)}${doubtful(k)?'. '+DOUBT_TIP:''}">${esc(k.s)}${j===tb.length-1?`<span class="hd r${hc('word','r',i,j)}" data-drag="word" data-edge="r" data-l="${i}" data-k="${j}"></span>`:''}</div>`})});
+      hw+=`<div class="bx${sg}${auto?' auto':''}${doubtful(k)?' doubt':''}${sl&&sl.l===i&&sl.k===j?' sel':''}${dc('word',i,j)}" tabindex="0" role="button" aria-label="Word: ${esc(k.s)}, ${fmt(b)}" data-drag="word" data-l="${i}" data-k="${j}" style="left:${X(b)}px;width:${Math.max(3,(e-b)*z-1)}px" title="${esc(k.s)} ${fmt(b)}${doubtful(k)?'. '+DOUBT_TIP:''}">${esc(k.s)}${j===tb.length-1?`<span class="hd r${hc('word','r',i,j)}" data-drag="word" data-edge="r" data-l="${i}" data-k="${j}"></span>`:''}</div>`})});
   $('#tl-ln').innerHTML=hl;$('#tl-wd').innerHTML=hw;drawWave();movePH();
   const tip=$('#tltip');if(!D){tip.hidden=true;return}
   const box=$('#tli .bx.drag');if(!box){tip.hidden=true;return}
@@ -4525,7 +4528,7 @@ function renderTL(){if(!TLs.open)return;const T=getTL(),z=TLs.z,X=t=>(t*z).toFix
   else{const tb=tokTimes(D.l),f=T.info[D.l],k=D.k,e=k<tb.length-1?tb[k+1]:f.e;txt=`${S.lines[D.l].toks[k].s} · ${D.edge==='r'?'ends '+fmt(e):fmt(tb[k])}`}
   tip.textContent=txt;const br=box.getBoundingClientRect(),ir=$('#tli').getBoundingClientRect();
   tip.style.left=(D.edge==='r'?br.right:D.edge==='l'?br.left:br.left+br.width/2)-ir.left+'px';tip.style.top=br.top-ir.top+'px';tip.hidden=false}
-function movePH(){if(!TLs.open)return;const x=clk.t*TLs.z;$('#tlph').style.transform=`translateX(${x}px)`;
+function movePH(){if(!TLs.open)return;const x=clk.t*TLs.z+TLG;$('#tlph').style.transform=`translateX(${x}px)`;
   const sc=$('#tls');if(TLs.drag||!clk.playing||!$('#tlfollow').checked)return;
   if(x<sc.scrollLeft+20||x>sc.scrollLeft+sc.clientWidth-60)sc.scrollLeft=x-sc.clientWidth*.25}
 async function loadWave(){if(!S.song||WAVE.file===S.song||WAVE.busy)return;WAVE.busy=true;drawWave();
@@ -4541,11 +4544,11 @@ function drawWave(){if(!TLs.open)return;const c=$('#tlwave'),sc=$('#tls'),w=sc.c
   const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);x.fillStyle=getComputedStyle(c).color;
   if(!WAVE.peaks||WAVE.file!==S.song){x.font='13px system-ui,sans-serif';x.fillText(!S.song?'Add a song to see its waveform here.':WAVE.busy?'Reading the waveform…':'',10,32);return}
   const z=TLs.z,sl=sc.scrollLeft,P=WAVE.peaks,R=WAVE.rate;
-  for(let px=0;px<w;px++){const i0=Math.floor((sl+px)/z*R),i1=Math.max(i0+1,Math.ceil((sl+px+1)/z*R));let m=0;
+  for(let px=0;px<w;px++){const i0=Math.floor((sl+px-TLG)/z*R),i1=Math.max(i0+1,Math.ceil((sl+px-TLG+1)/z*R));if(i1<=0)continue;let m=0;
     for(let i=i0;i<i1&&i<P.length;i++)if(P[i]>m)m=P[i];const hh=Math.max(1,m*(h-8));x.fillRect(px,(h-hh)/2,1,hh)}}
 function openTL(on){TLs.open=on;$('#tlp').hidden=!on;$('#tlopen').setAttribute('aria-expanded',on);
   document.body.style.paddingBottom=on?($('#tlp').offsetHeight+12)+'px':'';
-  if(on){$('#tlzoom').value=TLs.z;renderTL();loadWave();const sc=$('#tls');sc.scrollLeft=Math.max(0,clk.t*TLs.z-sc.clientWidth*.25)}}
+  if(on){$('#tlzoom').value=TLs.z;renderTL();loadWave();const sc=$('#tls');sc.scrollLeft=Math.max(0,clk.t*TLs.z+TLG-sc.clientWidth*.25)}}
 function tlRefresh(){if(TLs.raf)return;TLs.raf=requestAnimationFrame(()=>{TLs.raf=0;TL=null;ENC=null;DEC=null;need=true;renderTL()})}
 function tlApply(d,dt){const l=S.lines[d.l],o=d.o;
   if(d.type==='show'){S.lines[S.pages[d.pi][0]].show=Math.max(0,Math.min(o.fs-.1,o.show+dt));return}
@@ -4558,8 +4561,10 @@ function tlApply(d,dt){const l=S.lines[d.l],o=d.o;
   if(d.edge==='r')l.end=Math.max(o.t+.05,o.end+dt);
   else l.toks[d.k].t=Math.max(o.lo,Math.min(o.hi,o.t+dt))}
 $('#tli').addEventListener('pointerdown',e=>{if(e.button)return;const el=e.target.closest('[data-drag]'),T=getTL();
-  if(!el){if(e.target.closest('#tl-ru')||e.target===$('#tlwave')||e.target.classList.contains('lane'))clk.seek((e.clientX-$('#tli').getBoundingClientRect().left)/TLs.z);return}
-  e.preventDefault();const d={type:el.dataset.drag,edge:el.dataset.edge||'body',l:+el.dataset.l,k:+el.dataset.k,pi:+el.dataset.pi,x0:e.clientX,moved:false};
+  if(!el){if(e.target.closest('#tl-ru')||e.target===$('#tlwave')||e.target.classList.contains('lane'))clk.seek((e.clientX-$('#tli').getBoundingClientRect().left-TLG)/TLs.z);return}
+  e.preventDefault();const d=tlDragFor(el,el.dataset.edge||'body',T);d.x0=e.clientX;
+  snap();TLs.drag=d;el.setPointerCapture(e.pointerId)});
+function tlDragFor(el,edge,T){const d={type:el.dataset.drag,edge,l:+el.dataset.l,k:+el.dataset.k,pi:+el.dataset.pi,moved:false};
   if(d.type==='show'){const P=T.P[d.pi];d.o={show:P.show,fs:P.fs}}
   else{const l=S.lines[d.l],f=T.info[d.l],ts=l.toks.map(k=>k.t);
     const timed=l.toks.map((k,j)=>j===0||(k.t!=null&&k.t>=f.s&&k.t<=f.e)?(j===0?f.s:k.t):null);
@@ -4568,7 +4573,17 @@ $('#tli').addEventListener('pointerdown',e=>{if(e.button)return;const el=e.targe
       for(let j=d.k-1;j>=0;j--)if(timed[j]!=null){lo=timed[j]+.03;break}
       for(let j=d.k+1;j<timed.length;j++)if(timed[j]!=null){hi=timed[j]-.03;break}
       if(d.k===0)lo=0;d.o={t:tb[d.k],lo,hi,end:f.e}}}
-  snap();TLs.drag=d;el.setPointerCapture(e.pointerId)});
+  return d}
+// Keyboard: arrows move the focused box, Shift for bigger steps, Alt moves a line's (or last word's) end; Enter selects it.
+$('#tli').addEventListener('keydown',e=>{const el=e.target.closest?.('.bx[data-drag]');if(!el||!el.matches(':focus-visible'))return;
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const d=tlDragFor(el,'body',getTL());if(d.type==='show'){clk.seek(getTL().P[d.pi].show);return}
+    S.sel={l:d.l,k:d.type==='word'?d.k:0};S.cur=S.mode==='line'?{l:d.l,k:0}:{...S.sel};const tb=tokTimes(d.l);if(tb&&!clk.playing)clk.seek(Math.max(0,tb[S.sel.k]-.3));renderTiming();renderTL();tlRefocus(el);return}
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();e.stopPropagation();
+  const last=el.dataset.drag==='word'&&+el.dataset.k===S.lines[+el.dataset.l].toks.length-1,edge=e.altKey&&(el.dataset.drag==='line'||last)?'r':'body';
+  const d=tlDragFor(el,edge,getTL()),dt=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.25:.05);
+  snap();tlApply(d,dt);const l=S.lines[d.type==='show'?S.pages[d.pi][0]:d.l];l.toks.forEach(k=>k.t=r3(k.t));l.end=r3(l.end);l.show=r3(l.show);changed();tlRefocus(el)});
+function tlRefocus(el){const q=`.bx[data-drag="${el.dataset.drag}"]`+['l','k','pi'].filter(a=>el.dataset[a]!=null).map(a=>`[data-${a}="${el.dataset[a]}"]`).join('');
+  const go=()=>{renderTL();$('#tli').querySelector(q)?.focus({preventScroll:false})};requestAnimationFrame(()=>requestAnimationFrame(go))}
 $('#tli').addEventListener('pointermove',e=>{const d=TLs.drag;if(!d)return;
   if(!d.moved&&Math.abs(e.clientX-d.x0)<4)return;d.moved=true;tlApply(d,(e.clientX-d.x0)/TLs.z);tlRefresh()});
 const r3=v=>v==null?v:Math.round(v*1000)/1000;
@@ -4584,7 +4599,7 @@ $('#tli').addEventListener('dblclick',e=>{const el=e.target.closest('[data-drag]
   else if(el.dataset.drag==='word'&&+el.dataset.k>0){snap();S.lines[+el.dataset.l].toks[+el.dataset.k].t=null;changed()}});
 $('#tls').addEventListener('scroll',()=>drawWave(),{passive:true});
 window.addEventListener('resize',()=>{if(TLs.open){document.body.style.paddingBottom=($('#tlp').offsetHeight+12)+'px';drawWave()}});
-$('#tlzoom').addEventListener('input',e=>{const sc=$('#tls'),mid=(sc.scrollLeft+sc.clientWidth/2)/TLs.z;TLs.z=+e.target.value;renderTL();sc.scrollLeft=mid*TLs.z-sc.clientWidth/2;drawWave()});
+$('#tlzoom').addEventListener('input',e=>{const sc=$('#tls'),mid=(sc.scrollLeft+sc.clientWidth/2-TLG)/TLs.z;TLs.z=+e.target.value;renderTL();sc.scrollLeft=mid*TLs.z+TLG-sc.clientWidth/2;drawWave()});
 $('#tlopen').addEventListener('click',e=>{openTL(!TLs.open);e.currentTarget.blur()});
 $('#tlclose').addEventListener('click',()=>openTL(false));
 $('#tlundo').addEventListener('click',e=>{undo();e.currentTarget.blur()});
