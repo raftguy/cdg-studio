@@ -102,7 +102,13 @@ details.card.grp{border:0;padding:4px 18px}details.card .gt{font-size:16px}
 .pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pill{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--pan);color:var(--mut);white-space:nowrap}.pill:empty{display:none}.pill.ok{color:var(--ok)}.pill.ok::before{content:"✓ "}.pill.part{color:var(--warn)}
 #songs li.dragging{opacity:.5}#songs li.over{box-shadow:0 -3px 0 var(--acc)}
 .empty{display:grid;gap:4px;margin:0 0 12px}.empty b{font-size:18px}.empty p{margin:0;color:var(--mut)}
-input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+/* On touch screens (no mouse or trackpad), an on-screen Tap button replaces the keyboard. */
+.tapbar{display:none}
+@media (hover:none) and (pointer:coarse){.keys{display:none!important}
+  .tapbar{display:flex;gap:8px;position:sticky;bottom:8px;z-index:5;margin:10px 0;padding:8px;background:var(--pan);border:1px solid var(--ln);border-radius:16px;flex-wrap:wrap}
+  .tapbar button{min-height:52px;touch-action:manipulation;-webkit-user-select:none;user-select:none}.tapbar .tapbig{flex:1 1 140px;font-size:20px;min-height:64px}
+  #t-timing:not(.wordmode) .tsyl{display:none}}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.kfocus{outline:3px solid var(--acc);outline-offset:2px}
 main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:20px max(16px,3vw);max-width:1400px;margin:0 auto}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){header{padding:10px 16px;gap:8px 10px}header h1{font-size:18px;flex:0 1 auto;margin:0}#pname{display:none!important}.pmenu .pmh:not([hidden]){display:block!important}#navsongs{padding:0 8px}#projmenu{order:3}#projmenu>summary{padding:0 10px}.logo{width:24px;height:24px}
@@ -424,6 +430,10 @@ textarea.bcpaste{min-height:64px}
 #checks li.bad{border-color:var(--warn)}#checks li.bad::before{content:"!";background:var(--warn)}
 #checks li.ok::before{content:"";background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 #checks li.ok{color:var(--mut)}
+.bwread{margin:8px 0 4px;font-size:14px}.bwread ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:4px}.bwread li{display:flex;gap:8px;align-items:center;color:var(--mut)}
+.bwread li::before{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--bg)}
+.bwread li.ok::before{content:"✓";background:var(--ok)}.bwread li.bad{color:var(--ink)}.bwread li.bad::before{content:"!";background:var(--warn)}
+#checks li.pend::before{content:"";border:2px dashed var(--mut);box-sizing:border-box}#checks li.pend{color:var(--mut)}
 </style>
 <section id="right">
   <div class="tabs" role="tablist">
@@ -434,6 +444,8 @@ textarea.bcpaste{min-height:64px}
   </div>
 
   <div class="tab on" id="t-lyrics">
+    <div class="grid2 two songid"><label class="f">Song title<input type="text" id="ltitle" autocomplete="off"></label><label class="f">Artist<input type="text" id="lartist" autocomplete="off"></label></div>
+    <p class="help">These name the song's files and show on the title screen.</p>
     <p class="mut" id="sampnote">These are sample lyrics. Paste your song's lyrics here.</p>
     <textarea id="lyr" spellcheck="false" aria-label="Lyrics" placeholder="Paste the lyrics here, then head to Timing to tap along.&#10;&#10;Each line here is a line on screen.&#10;Leave a blank line to start a new screen."></textarea>
     <p class="help">Each line here is a line on screen. Leave a blank line to start a new screen.</p>
@@ -473,6 +485,12 @@ textarea.bcpaste{min-height:64px}
     <p class="help" id="autonote"></p>
     <div class="help" id="modehelp"></div>
     <div id="next"></div>
+    <div class="tapbar" id="tapbar" role="group" aria-label="Tap along">
+      <button type="button" class="pri tapbig" data-tact="tap">Tap</button>
+      <button type="button" data-tact="syl" class="tsyl">Next syllable</button>
+      <button type="button" data-tact="play" id="tapplay">Play</button>
+      <button type="button" data-tact="undo">Undo</button>
+    </div>
     <div class="row" id="confrow" hidden><span id="conftxt"></span><button type="button" class="x" id="confnext">Show next</button><button type="button" class="x" id="confok" hidden>Looks right</button><button type="button" class="x" id="confclr">Clear marks</button></div>
     <div class="row" id="listbar"><button type="button" class="x" id="jumpnow">Jump to playing line</button><label class="chk"><input type="checkbox" id="follow"> Follow playback</label></div>
     <div id="list"></div>
@@ -508,6 +526,7 @@ textarea.bcpaste{min-height:64px}
         <label class="sw"><input type="color" id="c-title"> Title</label>
       </div>
       <p class="help">The preview shows each color as the disc will.</p>
+      <div class="bwread" id="bwread" aria-live="polite"></div>
       <p class="help" id="sharenote" hidden></p>
       <h3>Background</h3>
       <div class="cols list" id="bgcolrow"><label class="sw"><input type="color" id="c-bg"> Background color</label></div>
@@ -731,7 +750,7 @@ textarea.bcpaste{min-height:64px}
     <h2 id="burnh">3. Burn to CD</h2>
     <div id="burnbox"></div>
     <h2>Lyrics file <span class="opt">optional</span></h2>
-    <p class="help" id="fmthelp"></p>
+    <p class="help" id="lyrfmthelp"></p>
     <p class="help">Saves as <b id="lrcname">Artist - Title.lrc</b>.</p>
     <div class="row">
       <select id="lyrfmt" aria-label="Lyrics file format" class="sel"><option value="lrc">LRC</option><option value="srt">SRT subtitles</option><option value="ttml">TTML</option></select>
@@ -814,7 +833,7 @@ textarea.bcpaste{min-height:64px}
   </div></div>
 </section>
 
-<input id="f-scr" type="file" accept="image/*" aria-label="Image for a screen">
+<input id="f-scr" type="file" accept="image/*" aria-label="Image for a screen" tabindex="-1">
 <audio id="au" preload="auto"></audio>
 <script type="text/plain" id="burnsh">
 #!/bin/bash
@@ -1566,7 +1585,7 @@ const BG=0,OUT=1,TXT=2,SUNG=3,TTL=4;
 // The outline's color slot: its own, or with two-color pictures one of the picture colors, so instant screens keep to 4 colors.
 const outIdx=()=>{const v=S.look.ipOut;if(!v||!ipOn()||!IMG.pal.length)return OUT;return slots().base+(v==='b'&&IMG.pal.length>1?1:0)};
 const FONTS=['Arial Black','Arial','Helvetica Neue','Verdana','Trebuchet MS','Futura','Avenir Next','Georgia','Courier New','Marker Felt','Chalkboard SE','Comic Sans MS'];
-const PRESETS={'Classic blue':{bg:'#0000aa',text:'#ffffff',sung:'#ffdd00',out:'#000000',title:'#66ddff'},'Black & gold':{bg:'#000000',text:'#ffffff',sung:'#ffaa00',out:'#444444',title:'#ffcc44'},'Deep red':{bg:'#440011',text:'#ffeeee',sung:'#ff5588',out:'#000000',title:'#ffaacc'},'Green room':{bg:'#003322',text:'#ffffff',sung:'#66ff99',out:'#000000',title:'#aaffdd'},'Black & white TV':{bg:'#000000',text:'#ffffff',sung:'#ff6600',out:'#000000',title:'#ffcc00'}};
+const PRESETS={'High contrast':{bg:'#000055',text:'#ffffff',sung:'#ff5500',out:'#000000',title:'#ffdd00'},'Classic blue':{bg:'#0000aa',text:'#ffffff',sung:'#ffdd00',out:'#000000',title:'#66ddff'},'Black & gold':{bg:'#000000',text:'#ffffff',sung:'#ffaa00',out:'#444444',title:'#ffcc44'},'Deep red':{bg:'#440011',text:'#ffeeee',sung:'#ff5588',out:'#000000',title:'#ffaacc'},'Green room':{bg:'#003322',text:'#ffffff',sung:'#66ff99',out:'#000000',title:'#aaffdd'},'Black & white TV':{bg:'#000000',text:'#ffffff',sung:'#ff6600',out:'#000000',title:'#ffcc00'}};
 const SAMPLE=`Twin/kle, twin/kle, lit/tle star,
 How I won/der what you are!
 Up a/bove the world so high,
@@ -1578,7 +1597,7 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['Classic blue']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',img:{bg:null,title:null,end:null}};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['High contrast']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',img:{bg:null,title:null,end:null}};
 // The look every new song starts with. A song's saved look is laid over this, never over another song's.
 const LOOK0=(()=>{const j=JSON.stringify(S.look);return()=>JSON.parse(j)})();
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],slot:new Map(),shared:[],locked:new Set(),cover:new Map(),moved:new Map(),base:5,key:''};
@@ -2517,7 +2536,7 @@ function frame(){
     $('#screeninfo').textContent=label;$('#tvhint').hidden=!!S.song||playing||t>0.05||!!PEEK||segAt(t).kind!=='blank';
     const d=clk.dur||0;$('#time').textContent=fmt(t)+' / '+fmt(d);
     if(document.activeElement!==$('#seek'))$('#seek').value=d?Math.round(t/d*1000):0;
-    $('#play').innerHTML=$('#tlplay').innerHTML=playing?ICON.pause+'Pause':ICON.play+'Play';$('#play').setAttribute('aria-label',playing?'Pause':'Play');movePH();
+    $('#play').innerHTML=$('#tlplay').innerHTML=playing?ICON.pause+'Pause':ICON.play+'Play';$('#tapplay').textContent=playing?'Pause':'Play';$('#play').setAttribute('aria-label',playing?'Pause':'Play');movePH();
     const T=getTL();let live=-1;T.info.forEach((f,i)=>{if(f&&t>=f.s&&t<f.e)live=i});
     if(live!==lastLive){$$('.ln.live').forEach(e=>e.classList.remove('live','pulse'));if(live>=0){const el=$(`.ln[data-l="${live}"]`);if(el){el.classList.add('live','pulse');el.addEventListener('animationend',()=>el.classList.remove('pulse'),{once:true})}}lastLive=live;if(live>=0&&instOpen){instOpen=false;renderKeys()}if(live>=0&&playing&&$('#follow').checked)listTo(live)}
     if(!S.song&&vOn&&t>=clk.dur)clk.pause()}
@@ -2561,12 +2580,12 @@ function renderTiming(){
   $('#modehelp').innerHTML=S.mode==='line'
     ?`<p>Play the song and press <b>${K('tap')}</b> as each line starts.</p><details class="more"><summary>More about tapping</summary><p>Press <b>${K('screen')}</b> at the moment the next screen should appear. It's optional; screens appear on their own otherwise.</p><p>For a closer color wipe, switch to <b>Tap words</b>, click a line's first word, and tap through it.</p></details>`
     :`<p>Play the song and press <b>${K('tap')}</b> on each word or syllable.</p><details class="more"><summary>More about tapping words</summary><p>Tapping a line's first word also sets when the line starts.</p><p><b>${K('word')}</b> jumps to the next word; <b>${K('syl')}</b> stays in the same word.</p><p>Words you skip are spread evenly between the ones you tap.</p></details>`;
-  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));$('#t-timing').classList.toggle('wordmode',S.mode==='word');
 }
 function renderChecks(){
   const T=getTL(),items=[];
   const un=S.lines.length-T.info.filter(Boolean).length;
-  if(!S.song)items.push(['bad','No MP3 loaded. The .zip will only hold the .cdg.']);
+  if(!S.song)items.push(['bad',"This song has no audio yet, so the .zip will only hold the .cdg.",'Add audio','audio']);
   if(un)items.push(['bad',`${un} line${un>1?'s are':' is'} not timed and won't appear.`]);
   {leadSilence();const a=startAdvice();
     if(a&&a.pad)items.push(['bad',a.shows?`The title screen has ${a.first.toFixed(1)} s before the first lyrics, and ${a.pic?'its picture needs':'it needs'} about ${a.need} s to draw and be read.`:`The title screen isn't showing: the first lyrics appear at ${fmt(a.first)}, and it needs about ${a.need} s before them.`,S.song?`Add ${a.pad} s of silence at the start`:'',`pad:${a.pad}`]);
@@ -2579,15 +2598,15 @@ function renderChecks(){
   if(S.look.eg&&!imgURLs().length)items.push(['ok','CD+EG only changes images, and this song has none.']);
   if(ENC&&ENC.slow.length){const n=ENC.slow.length;items.push(['ok',`Instant screens: ${n} screen${n>1?'s have':' has'} more than 4 colors, so ${n>1?'they draw':'it draws'} in as usual (screen ${ENC.slow.slice(0,6).map(i=>i+1).join(', ')}${n>6?', …':''}).`])}
   if(ENC){ENC.late.forEach(x=>items.push(['bad',`Screen ${x.pi+1} is still drawing ${x.by.toFixed(1)} s after its first line starts. Show it earlier (press B sooner) or use a thinner outline.`]))}
-  else items.push(['ok','The drawing-speed check runs when you download, or when Draw like a real CD+G disc is on.']);
+  else items.push(['pend',"The drawing-speed check hasn't run yet. It runs when you download, or you can run it now.",'Check now','speed']);
   {const p=palette(),L=i=>luma(p[i]),pairs=[[TXT,SUNG,'sung and unsung lyrics','the color wipe'],[TXT,BG,'the lyrics and the background','the lyrics'],[SUNG,BG,'sung lyrics and the background','sung lines']];
     const sl=slots();if(sl.S2!=null)pairs.push([TXT,sl.S2,"singer 2's sung and unsung lyrics",'their color wipe'],[SUNG,sl.S2,'singer 1 and singer 2','who is singing']);
     if(sl.SB!=null)pairs.push([TXT,sl.SB,'"both" sung and unsung lyrics','the color wipe on shared lines']);
-    for(const[a,b,what,hard]of pairs)if(Math.abs(L(a)-L(b))<60){items.push(['bad',`On a black-and-white screen, ${what} look almost the same, so ${hard} will be hard to see. Pick a darker or lighter color in the Look tab (turn on Black & white under the preview to check).`]);break}
+    for(const[a,b,what,hard]of pairs)if(Math.abs(L(a)-L(b))<60){items.push(['bad',`On a black-and-white screen, ${what} look almost the same, so ${hard} will be hard to see. Pick a darker or lighter color.`,'Fix colors','colors']);break}
     S.pages.forEach((pg,pi)=>{if(!S.lines[pg[0]].colors)return;const q=palette(pi),M=i=>luma(q[i]);
-      if(Math.abs(M(TXT)-M(SUNG))<60||Math.abs(M(TXT)-M(BG))<60)items.push(['bad',`Screen ${pi+1}'s own colors will be hard to tell apart on a black-and-white screen.`])})}
+      if(Math.abs(M(TXT)-M(SUNG))<60||Math.abs(M(TXT)-M(BG))<60)items.push(['bad',`Screen ${pi+1}'s own colors will be hard to tell apart on a black-and-white screen.`,'Fix colors',`scolors:${pi}`])})}
   {const d=ctxDisc();if(d&&d.tracks.length>1)items.push(...discIssues(d,false))}
-  if(!items.some(i=>i[0]==='bad'))items.unshift(['ok','Everything looks ready.']);
+  if(!items.some(i=>i[0]==='bad'))items.unshift(['ok',items.some(i=>i[0]==='pend')?'Everything checked so far looks ready.':'Everything looks ready.']);
   $('#checks').innerHTML=items.map(([c,t,bl,fx])=>`<li class="${c}">${esc(t)}${bl?` <button type="button" class="lnk fixb" data-fix="${fx}">${esc(bl)}</button>`:''}</li>`).join('');
   $('#fname').textContent=baseName();$('#lrcname').textContent=baseName()+'.'+$('#lyrfmt').value;
 }
@@ -2729,13 +2748,13 @@ function syncLook(){const k=S.look;
   $('#outline').value=k.outline;$('#size').value=k.size;$('#sizev').textContent=k.size+' px';$('#bold').checked=k.bold;$('#italic').checked=!!k.italic;$('#under').checked=!!k.under;$('#slant').checked=k.slant!==false;
   $('#lead').value=k.lead;$('#leadv').textContent=k.lead+' s';$('#card').checked=k.card;$('#ttext').checked=k.titleText!==false;
   ['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).value=k[c]);
-  $('#title').value=S.title;$('#artist').value=S.artist;
+  $('#title').value=$('#ltitle').value=S.title;$('#artist').value=$('#lartist').value=S.artist;
   $('#offset').value=S.offset;$('#offv').textContent=S.offset.toFixed(2)+' s';
   $('#trans').value=k.trans||'none';$('#transtime').value=k.transTime||.8;$('#transv').textContent=(+(k.transTime||.8)).toFixed(1)+' s';$('#dep-trans').hidden=!k.trans||k.trans==='none';$('#box-on').checked=k.boxOn;$('#nlines').value=String(k.lines||5);placeBox();$('#ssize').value=k.scrollSize||28;$('#ssizev').textContent=(k.scrollSize||28)+' px';$('#rollwait').value=k.rollWait||0;$('#rollwv').textContent=rollWord(k.rollWait||0);$('#fmt').value=k.eg?'cdeg':'cdg';$('#fmthelp').textContent=k.eg?'Few machines show CD+EG (Sega Saturn); the rest show 16 colors.':'Plays on every karaoke machine.';syncStyle();$('#ifit').value=k.imgFit;$('#icol').value=k.imgColors;$('#idith').checked=!!k.imgDither;$('#idark').value=k.imgDark;$('#idet').value=k.imgDetail;
   $('#c-sung2').value=k.sung2;$('#c-sungb').value=k.sungb;$('#p-sung2').value=k.pat2||'';$('#p-sungb').value=k.patb||'';$('#inst-on').checked=k.instOn;$('#inst-style').value=k.instStyle;
   $('#end-on').checked=k.endOn!==false;$('#inst-text').value=k.instText;$('#inst-min').value=k.instMin;$('#instv').textContent=k.instMin+' s';$('#end-text').value=k.endText;
   $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
-  renderImgUI();lookStatus()}
+  renderImgUI();lookStatus();renderBW()}
 function lookChanged(){rcache.clear();syncLook();changed()}
 let exported=false,cheerT=0;
 function celebrate(){const c=$('#cheer');[...c.querySelectorAll('i')].forEach(i=>i.remove());c.hidden=true;void c.offsetWidth;
@@ -2808,6 +2827,13 @@ function instCount(){const br=STRIP.filter(i=>i.kind==='inst'),n=br.length,at=t=
     list=br.map(i=>`<button type="button" class="lnk fixb" data-brk="${i.key}" aria-label="Show the break at ${at(i.g.s)}">${at(i.g.s)}</button>`),
     and=list.length>1?list.slice(0,-1).join(', ')+' and '+list[n-1]:list[0];
   $('#ps-inst-n').innerHTML=n?`This song has ${n===1?'one break':n+' breaks'} of ${S.look.instMin} s or longer, at ${and}. These settings cover ${n>1?'all of them':'it'}.`:`This song has no break of ${S.look.instMin} s or longer yet.`}
+// Fix colors from a check: open Look on the colors, for the whole song or one screen.
+function goColors(){$('[data-tab=look]').click();setLk('song');if(PEEK){PEEK=null;need=true}const g=$('#g-img');g.open=true;g.scrollIntoView({block:'start',behavior:'smooth'});$('#c-sung').focus({preventScroll:true})}
+function goScreenColors(pi){$('[data-tab=look]').click();pickScr('p'+pi);$('#scr-edit')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
+// How far apart two colors are on a black-and-white screen, for the readout under the color swatches.
+function renderBW(){const el=$('#bwread');if(!el)return;const p=palette(),L=i=>luma(p[i]),
+    row=(a,b,what)=>{const d=Math.abs(L(a)-L(b)),ok=d>=60;return `<li class="${ok?'ok':'bad'}">${what}: ${ok?(d>=110?'easy to tell apart':'different enough'):'too close'}</li>`};
+  el.innerHTML=`<b>On a black-and-white screen</b><ul>${row(TXT,SUNG,'Lyrics and sung lyrics')}${row(TXT,BG,'Lyrics and background')}${row(SUNG,BG,'Sung lyrics and background')}</ul>`}
 function pickScr(key,stay){SEL=key;const it=STRIP.find(i=>i.key===key);PEEK=null;
   if(it){if(it.live&&!it.off)clk.seek(it.g.s+.05);else if(it.kind==='end')clk.seek(it.g.s+.05);else{clk.pause();PEEK=it}}
   need=true;$$('#strip .st').forEach(b=>{const on=b.dataset.key===key;b.classList.toggle('sel',on);b.setAttribute('aria-selected',on)});
@@ -3115,8 +3141,8 @@ function analyzeSong(){const f=S.song;if(!f)return Promise.resolve(null);
     catch(e){if(AUTO.file===f)AUTO.err=true;return null}
     finally{if(AUTO.file===f){AUTO.busy=null;paintAuto()}}})();
   paintAuto();return AUTO.busy}
-function paintAuto(){const b=$('#autot'),st=$('#autost');if(!b)return;
-  st.textContent=!S.song?'Load the song to use this.':AUTO.file===S.song&&AUTO.busy?`Listening to the song… ${Math.round(AUTO.pct*100)}%`:AUTO.err&&AUTO.file===S.song?"Couldn't read this song.":'';
+function paintAuto(){const b=$('#autot'),st=$('#autost');if(!b)return;if(!AUTO.running)b.disabled=!S.song;
+  st.textContent=!S.song?"Add the song's audio to use auto-time.":AUTO.file===S.song&&AUTO.busy?`Listening to the song… ${Math.round(AUTO.pct*100)}%`:AUTO.err&&AUTO.file===S.song?"Couldn't read this song.":'';
   const g=AUTO.guessed.filter(i=>i<S.lines.length);$('#autonote').textContent=g.length?`Check line${g.length>1?'s':''} ${g.map(i=>i+1).join(', ')} first: ${g.length>1?'they are':'it is'} a rough guess.`:''}
 /* ---------- AI timing: vocal isolation + speech-model alignment ---------- */
 // Needs ONNX Runtime (ort) and two models:
@@ -3305,7 +3331,7 @@ async function aiTime(redo,iso){
 // words you've tapped stay unless redo is set. Undo puts everything back.
 async function autoTime(redo,fromImport){
   const meth=$('#autometh').value,ai=meth!=='quick';
-  if(!S.song){if(!fromImport)flash('Load the song first: auto-timing listens to it.');return}
+  if(!S.song){if(!fromImport)flash("Add the song's audio first: auto-timing listens to it.");return}
   if(!ai&&!S.lines.some(l=>l.toks[0].t!=null)){if(!fromImport)flash('Quick needs the lines timed first. Tap lines, import an .lrc, or choose Accurate.');return}
   if(!redo&&S.lines.every(l=>l.toks.every(k=>k.t!=null))){if(!fromImport)flash('Every word is timed. Tick "Redo timed words" to redo them.');return}
   if(AUTO.running)return;AUTO.running=true;AUTO.stop=false;if(ai)$('#autot').textContent='Stop auto-time';else $('#autot').disabled=true;
@@ -3329,6 +3355,9 @@ try{const m=localStorage.getItem('cdg-autotime-method');if(m&&$(`#autometh optio
 $('#autometh').addEventListener('change',e=>{try{localStorage.setItem('cdg-autotime-method',e.target.value)}catch(err){}});
 
 /* ---------- events ---------- */
+// File pickers are hidden inputs behind labels styled as buttons: keyboard focus rings the label instead.
+document.addEventListener('focusin',e=>{const i=e.target;if(i.matches?.('input[type=file]')&&i.matches(':focus-visible'))$$(`label[for="${i.id}"]`).forEach(l=>l.classList.add('kfocus'))});
+document.addEventListener('focusout',e=>{const i=e.target;if(i.matches?.('input[type=file]'))$$(`label[for="${i.id}"]`).forEach(l=>l.classList.remove('kfocus'))});
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   $$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));
   if(b.dataset.tab==='look'&&!S.look.seen){S.look.seen=true;saveSoon();stepTicks()}
@@ -3454,8 +3483,7 @@ $('#confnext').addEventListener('click',confGo);
 $('#confok').addEventListener('click',()=>{const sl=S.sel;if(!sl)return;S.lines[sl.l].toks[sl.k].c=null;if(flagged().length)confGo();else{renderTiming();renderTL()}saveSoon();discSoon()});
 $('#confclr').addEventListener('click',()=>{S.lines.forEach(l=>l.toks.forEach(k=>k.c=null));renderTiming();renderTL();saveSoon();discSoon();flash('Marks cleared.')});
 $('#offset').addEventListener('input',e=>{S.offset=+e.target.value;$('#offv').textContent=S.offset.toFixed(2)+' s';saveSoon()});
-$('#title').addEventListener('input',e=>{S.title=e.target.value;changed()});
-$('#artist').addEventListener('input',e=>{S.artist=e.target.value;changed()});
+[['title','ltitle'],['artist','lartist']].forEach(([a,b])=>[a,b].forEach((id,i)=>$('#'+id).addEventListener('input',e=>{S[a]=e.target.value;$('#'+[a,b][1-i]).value=e.target.value;changed()})));
 $('#card').addEventListener('change',e=>{S.look.card=e.target.checked;lookChanged()});
 $('#ttext').addEventListener('change',e=>{S.look.titleText=e.target.checked;lookChanged()});
 $('#font').addEventListener('change',e=>{S.look.font=e.target.value;lookChanged()});
@@ -3466,7 +3494,7 @@ $('#italic').addEventListener('change',e=>{S.look.italic=e.target.checked;lookCh
 $('#under').addEventListener('change',e=>{S.look.under=e.target.checked;lookChanged()});
 $('#slant').addEventListener('change',e=>{S.look.slant=e.target.checked;lookChanged()});
 $('#lead').addEventListener('input',e=>{S.look.lead=+e.target.value;lookChanged()});
-['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).addEventListener('input',e=>{S.look[c]=e.target.value;changed()}));
+['bg','text','sung','out','title'].forEach(c=>$('#c-'+c).addEventListener('input',e=>{S.look[c]=e.target.value;changed();renderBW()}));
 for(const k of ['bg','title','end']){
   $('#f-'+k).addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;
     // A video: pick its cover art or one of its frames.
@@ -3609,7 +3637,7 @@ const FMT={lrc:{make:w=>makeLRC(w),help:'<b>LRC</b>: timed lyrics for music play
   srt:{make:()=>makeSRT(),help:'<b>SRT</b>: subtitles for video editors, YouTube and media players, one line per caption.'},
   ttml:{make:w=>makeTTML(w),help:'<b>TTML</b>: the timed-lyrics format Apple Music uses; some distributors accept it for your own releases. Screens become stanzas, and the second singer is included if you used one.'}};
 function lyrFile(){const f=$('#lyrfmt').value;return {...FMT[f].make($('#lrcmode').value==='word'),ext:f}}
-function syncFmt(){const f=$('#lyrfmt').value;$('#fmthelp').innerHTML=FMT[f].help;$('#lrcmode').disabled=f==='srt';$('#lrcname').textContent=baseName()+'.'+f}
+function syncFmt(){const f=$('#lyrfmt').value;$('#lyrfmthelp').innerHTML=FMT[f].help;$('#lrcmode').disabled=f==='srt';$('#lrcname').textContent=baseName()+'.'+f}
 function lrcNote(n){const un=S.lines.length-n;$('#lrcinfo').textContent=`${n} timed line${n===1?'':'s'}${un?`; ${un} untimed line${un===1?' was':'s were'} left out`:''}.`}
 $('#lyrfmt').addEventListener('change',e=>{e.target.blur();syncFmt()});syncFmt();
 $('#lrcmode').addEventListener('change',e=>e.target.blur());
@@ -3949,7 +3977,7 @@ async function subLines(cues,cur=true){if(!SUB.twoLine(cues))return SUB.toLines(
   return pick?SUB.toLines(cues,pick):null}
 async function guessLyrics(){
   if(GUESS.running){if(await confirmStop('guessing')&&GUESS.running){GUESS.stop=true;impSt('Stopping…')}return}
-  if(!S.song){flash('Load the song first: guessing listens to it.');return}
+  if(!S.song){flash("Add the song's audio first: guessing listens to it.");return}
   const set=await whisperSetup();
   const ok=await optIn('guess',{title:'Guess the lyrics?',yes:'Download and guess',
     body:`<p>An AI speech model listens to the song on this computer and writes down the words it hears, with their timing. Nothing is uploaded.</p>
@@ -4281,7 +4309,7 @@ let PUB=null;
 function openPub(on){$('#pubpan').hidden=!on;$('#pubbtn').setAttribute('aria-expanded',on);if(!on)return;
   PUB={stage:'check'};$('#pubok').checked=false;$('#pubst').textContent='';$('#pub-al').value=$('#pub-al').value||S.album||'';renderPub()}
 function renderPub(){if($('#pubpan').hidden)return;const why=[];
-  if(!S.song||!isFinite(au.duration))why.push('load the MP3');
+  if(!S.song||!isFinite(au.duration))why.push("add the song's audio");
   if(!S.title.trim()||!S.artist.trim())why.push('add the title and artist');
   if(!$('#pub-al').value.trim())why.push('add the album');
   const P=why.length?null:lrclibPayload();if(P&&P.untimed)why.push(`time every line (${P.untimed} still untimed)`);
@@ -4414,6 +4442,11 @@ document.addEventListener('keydown',e=>{
     case'early':case'late':nudge((act==='early'?-1:1)*(e.shiftKey?.25:.05));break;
     case'replay':replay();break;
     case'clear':if(S.sel){snap();S.lines[S.sel.l].toks[S.sel.k].t=null;changed()}break}});
+// The on-screen Tap bar (touch screens): pointerdown, not click, so a tap lands the moment the finger does.
+$('#tapbar').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-tact]');if(!b)return;e.preventDefault();
+  const a=b.dataset.tact;if(a==='play'){clk.playing?clk.pause():clk.play()}else if(a==='undo')undo();else if(!clk.playing)clk.play();else a==='syl'?tapSyl():tap();
+  b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)});
+$('#tapbar').addEventListener('click',e=>e.preventDefault());
 const kbControl=e=>e.target.matches?.('button,summary,select,a[href],input[type=checkbox],input[type=range],label.btn')&&e.target.matches(':focus-visible');
 document.addEventListener('keyup',e=>{held.delete(e.code);if(e.code==='Space'&&!typing(e.target)&&!kbControl(e))e.preventDefault()});
 // Click anywhere on the TV (screen or bezel, not its switches) to play or pause, with a quick icon to show it worked.
@@ -4631,10 +4664,10 @@ function paintBurn(){const box=$('#burnbox');if(!box||!DESK?.childProcess||IS_WI
       `<span>Needs Homebrew, then cdrdao. Paste this into Terminal, then press Check again:</span><code class="cmd">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" &amp;&amp; brew install cdrdao</code><button type="button" id="bcopy">Copy</button><button type="button" id="bcheck">Check again</button>`}</div>
     <div class="bstep"><b>2. Songs on this disc</b> <span class="mut">${BURN.songs.length} song${BURN.songs.length===1?'':'s'}, ${fmt(tot).replace(/\.\d$/,'')} of 80:00</span>
       <div class="bbar"><i style="width:${Math.min(100,tot/48)}%" class="${over?'over':''}"></i></div>
-      <ol class="blist">${BURN.songs.map((s,i)=>`<li><span>${esc(s.title)}${s.mp3?'':' <em>(MP3 missing)</em>'}</span><span class="mut">${fmt(s.secs).replace(/\.\d$/,'')}</span>
+      <ol class="blist">${BURN.songs.map((s,i)=>`<li><span>${esc(s.title)}${s.mp3?'':' <em>(no audio)</em>'}</span><span class="mut">${fmt(s.secs).replace(/\.\d$/,'')}</span>
         <button type="button" class="x" data-bmv="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="x" data-bmv="${i}" data-d="1" aria-label="Move down"${i<BURN.songs.length-1?'':' disabled'}><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M18 13l-6 6-6-6"/></svg></button><button type="button" class="x" data-brm="${i}">Remove</button></li>`).join('')}</ol>
       <div class="row"><button type="button" id="badd">Add this song</button><button type="button" id="bshow">Show folder</button></div>
-      ${over?'<p class="warnp">That\'s more than fits on one CD-R. Remove a song.</p>':''}${miss?'<p class="warnp">Songs marked MP3 missing will be skipped.</p>':''}</div>
+      ${over?'<p class="warnp">That\'s more than fits on one CD-R. Remove a song.</p>':''}${miss?'<p class="warnp">Songs with no audio will be skipped.</p>':''}</div>
     <div class="bstep"><b>3. Burner</b> ${BURN.drives==null?(BURN.tool?'<span class="mut">Looking…</span>':''):BURN.drives.length?
       (BURN.drives.length>1?`<select id="bdev" class="sel">${BURN.drives.map(d=>`<option value="${esc(d.dev)}"${d.dev===BURN.dev?' selected':''}>${esc(d.name)}</option>`).join('')}</select>`:`<span class="okk">${esc(BURN.drives[0].name)}</span>`):
       '<span>No burner found. Plug it in (straight into the Mac if you can).</span>'} ${BURN.tool?'<button type="button" id="bfind">Look again</button>':''}</div>
@@ -4799,7 +4832,7 @@ async function shiftStart(delta){if(!S.song){flash('Add the audio first.');retur
   catch(e){flash("That didn't work: the audio couldn't be changed.")}
   shiftStart.busy=false;renderChecks()}
 async function startUndo(){const b=startBack;if(!b)return;startBack=null;setSong(b.file);if(DISC.cur)await dbPut('audio',DISC.cur,b.file);loadProj(JSON.parse(b.proj));discSoon();flash('Start of the song put back.')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;const[k,v]=b.dataset.fix.split(':');if(k==='pad')shiftStart(+v);else if(k==='trim')shiftStart(-v);else if(k==='undostart')startUndo()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;const[k,v]=b.dataset.fix.split(':');if(k==='pad')shiftStart(+v);else if(k==='trim')shiftStart(-v);else if(k==='undostart')startUndo();else if(k==='speed'){b.disabled=true;b.textContent='Checking…';setTimeout(()=>{getENC();renderChecks()},30)}else if(k==='colors')goColors();else if(k==='audio')$('#song').click();else if(k==='scolors')goScreenColors(+v)});
 async function toMP3(f,onp){
   const tags=/\.flac$/i.test(f.name)?await readFlacTags(f):{};
   const[lj,ab]=await Promise.all([loadLame(),decodeAudio(f)]);
@@ -4854,7 +4887,7 @@ let dsT=0;function discSoon(){if(!DISC.cur)return;clearTimeout(dsT);dsT=setTimeo
 async function stashCur(){if(!DISC.cur)return;clearTimeout(dsT);syncCur();await dbPut('proj',DISC.cur,proj());saveDisc()}
 function setSong(f,src){clk.pause();if(S.song)URL.revokeObjectURL(au.src);S.song=f||null;S.songName=f?f.name:'';S.songSrc=f?src||f.name:'';if(f)S.want='';
   if(f){au.src=URL.createObjectURL(f);au.playbackRate=+$('#rate').value}else{au.removeAttribute('src');au.load()}
-  $('#songname').textContent=f?f.name:'No song loaded';$('#addaudio').hidden=!!f;vOn=false;vt=0;if(TLs.open)loadWave()}
+  $('#songname').textContent=f?f.name:'No song loaded';$('#addaudio').hidden=!!f;vOn=false;vt=0;if(TLs.open)loadWave();paintAuto()}
 const metaReady=()=>new Promise(res=>{if(!S.song||au.readyState>=1)return res();const d=()=>{au.removeEventListener('loadedmetadata',d);au.removeEventListener('error',d);res()};
   au.addEventListener('loadedmetadata',d);au.addEventListener('error',d)});
 const audioDur=f=>new Promise(res=>{const a=new Audio(),u=URL.createObjectURL(f),done=v=>{URL.revokeObjectURL(u);a.removeAttribute('src');res(v)};
@@ -5076,7 +5109,16 @@ async function buildZip(ids,name,numbered,info,btn){if(!ids.length)return;
   catch(e){flash('Could not build the files: '+e.message);info.textContent=''}
   if(btn)btn.disabled=false}
 const songStem=s=>cleanName((s.artist?s.artist+' - ':'')+(s.title||'Untitled')).trim()||'Song';
-async function downloadAll(btn){const d=discOf(DISC.view);if(!d||!d.tracks.length)return;await buildZip(d.tracks,cleanName(d.name).trim()||'CD+G disc',true,$('#dlallinfo'),btn)}
+// Before a download from the Songs page, the same basic checks as the Finish step: audio, lyrics and timing.
+// Resolves true to go ahead. "Fix" opens the first song with a problem.
+async function okToDownload(ids){const bad=[];ids.forEach(id=>{const s=songOf(id);if(!s)return;const n=s.title||'Untitled',w=!s.mp3?'has no audio, so only its lyrics will be in the .zip':!s.lyr?'has no lyrics':!fullT(s)?`has ${s.lines-s.timed} line${s.lines-s.timed===1?'':'s'} that aren't timed and won't appear`:null;if(w)bad.push([id,n,w])});
+  if(!bad.length)return true;
+  const v=await askChoice({title:bad.length===1&&ids.length===1?'This song isn\'t ready yet':`${bad.length} song${bad.length===1?' isn\'t':'s aren\'t'} ready yet`,
+    body:`<ul>${bad.slice(0,6).map(([,n,w])=>`<li><b>${esc(n)}</b> ${esc(w)}.</li>`).join('')}${bad.length>6?`<li>and ${bad.length-6} more</li>`:''}</ul><p>Open the song to fix it, or download anyway.</p>`,
+    options:[{label:'Download anyway',value:'go'},{label:bad.length===1?'Fix it':'Fix the first one',value:'fix',pri:true}]});
+  if(v==='fix')$(`[data-sopen="${bad[0][0]}"]`)?.click();
+  return v==='go'}
+async function downloadAll(btn){const d=discOf(DISC.view);if(!d||!d.tracks.length)return;if(!await okToDownload([...new Set(d.tracks)]))return;await buildZip(d.tracks,cleanName(d.name).trim()||'CD+G disc',true,$('#dlallinfo'),btn)}
 let SELMODE=null;
 const fullT=s=>!!s.lines&&s.timed>=s.lines;
 const stepOf=s=>!s.lyr?'lyrics':!fullT(s)?'timing':'look';
@@ -5218,12 +5260,12 @@ $('#smore').addEventListener('click',async e=>{e.stopPropagation();const id=more
   else if(a==='again')add(discOf(e.target.closest('[data-d]').dataset.d));
   else if(a==='newd'){const d=newDisc([id],s.album||'New disc');DISC.view=d.id;saveDisc();closeMore();renderSongs();flash(`Made ${d.name} with ${s.title||'the song'} on it.`);renameDisc()}
   else if(a==='title'){closeMore();changeTitle(id)}
-  else if(a==='dl'){closeMore();await buildZip([id],songStem(s),false,$('#dlsongsinfo'))}
+  else if(a==='dl'){closeMore();if(!await okToDownload([id]))return;await buildZip([id],songStem(s),false,$('#dlsongsinfo'))}
   else if(a==='del'){closeMore();askDelete(id)}});
 function changeTitle(id){const s=songOf(id);if(!s)return;
   dlg(`<h2 id="sdlgh">Change title</h2><label class="f">Song title<input type="text" id="ntitle" value="${esc(s.title||'')}" autocomplete="off"></label><p class="help">The title shows on the title screen and names the song's files, on every disc it's on.</p><div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Save</button></div>`,
     async(v,g)=>{const t=g.querySelector('#ntitle').value.trim();if(v!=='yes'||t===s.title)return;
-      if(id===DISC.cur){S.title=t;$('#title').value=t;changed()}else{const p=(await dbGet('proj',id))||freshProj(s);p.title=t;await dbPut('proj',id,p)}
+      if(id===DISC.cur){S.title=t;$('#title').value=$('#ltitle').value=t;changed()}else{const p=(await dbGet('proj',id))||freshProj(s);p.title=t;await dbPut('proj',id,p)}
       s.title=t;saveDisc();renderSongs()},g=>{const i=g.querySelector('#ntitle');i.select();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();g.querySelector('button.pri').click()}})})}
 // Deleting always asks, and says which discs (and tracks) the song comes off.
 function askDelete(id){const s=songOf(id);if(!s)return;const on=onDiscs(id);
@@ -5231,7 +5273,7 @@ function askDelete(id){const s=songOf(id);if(!s)return;const on=onDiscs(id);
     <div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Delete song</button></div>`,v=>{if(v==='yes')removeSong(id)})}
 /* ---------- downloading songs without a disc ---------- */
 $('#dlsongs').addEventListener('click',async e=>{const ids=SELMODE?DISC.songs.filter(s=>SELMODE.has(s.id)).map(s=>s.id):DISC.songs.map(s=>s.id);if(!ids.length)return;
-  const one=ids.length===1?songOf(ids[0]):null;await buildZip(ids,one?songStem(one):'CD+G songs',false,$('#dlsongsinfo'),e.currentTarget);if(SELMODE){SELMODE=null;renderSongs()}});
+  const one=ids.length===1?songOf(ids[0]):null;if(!await okToDownload(ids))return;await buildZip(ids,one?songStem(one):'CD+G songs',false,$('#dlsongsinfo'),e.currentTarget);if(SELMODE){SELMODE=null;renderSongs()}});
 $('#selsongs').addEventListener('click',()=>{SELMODE=SELMODE?null:new Set();renderSongs()});
 $('#ssearch').addEventListener('input',()=>renderSongs());
 $('#ssearch').addEventListener('keydown',e=>e.stopPropagation());
