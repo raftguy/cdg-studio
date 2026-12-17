@@ -607,3 +607,103 @@ def test_last_word_keeps_filling_while_the_next_screen_draws_over_a_picture(edit
         s = screen_at(cdg, t)
         return sum(1 for y in range(b0, b1) for x in range(225, 294) if s.px[y * 300 + x] == SUNG)
     assert sung(7.95) > sung(7.6) + 20     # "here" keeps filling in after the next screen starts
+
+
+def _gif(frames, w, h):
+    """A minimal two-color animated GIF: each frame is a list of 0/1 rows. The LZW data is sent
+    as plain codes with a clear code every two pixels, so the code size never grows."""
+    import struct
+    out = bytearray(b"GIF89a" + struct.pack("<HH", w, h) + bytes([0x80, 0, 0]) + bytes([0, 0, 0, 255, 255, 255]))
+    out += b"\x21\xff\x0bNETSCAPE2.0\x03\x01\x00\x00\x00"
+    for f in frames:
+        out += b"\x21\xf9\x04\x00\x0a\x00\x00\x00" + b"\x2c" + struct.pack("<HHHH", 0, 0, w, h) + b"\x00\x02"
+        px = [v for row in f for v in row]
+        codes = []
+        for i in range(0, len(px), 2):
+            codes += [4] + px[i:i + 2]
+        codes.append(5)
+        bits, n, data = 0, 0, bytearray()
+        for c in codes:
+            bits |= c << n
+            n += 3
+            while n >= 8:
+                data.append(bits & 255)
+                bits >>= 8
+                n -= 8
+        if n:
+            data.append(bits & 255)
+        for i in range(0, len(data), 255):
+            out += bytes([len(data[i:i + 255])]) + data[i:i + 255]
+        out += b"\x00"
+    return bytes(out + b"\x3b")
+
+
+def _anim_project(n_frames, fps=3, nlines=12):
+    import base64
+    # A block that moves across a 48x20 picture: it fills the 288x120 picture area exactly.
+    frames = [[[1 if 8 * k <= x < 8 * k + 8 or y == 0 else 0 for x in range(48)] for y in range(20)] for k in range(n_frames)]
+    lines = [f"line number {i} goes here" for i in range(nlines)]
+    o = json.load(open(PROJECT))
+    o.update(lyrics="\n".join(lines), shows=[None] * nlines,
+             times=[[6 + 3 * i + .4 * k for k in range(len(l.split()))] for i, l in enumerate(lines)])
+    o["look"] = dict(o["look"], boxOn=True, box={"c0": 1, "c1": 48, "r0": 12, "r1": 16}, lines=2,
+                     animOn=True, animFps=fps, animShade="solid", animInk="#ffffff")
+    o["img"] = {"anim": "data:image/gif;base64," + base64.b64encode(_gif(frames, 48, 20)).decode()}
+    return o
+
+
+@pytest.mark.parametrize("n_frames", [3, 6])
+def test_animated_gif_plays_whole_frames_above_the_lyrics(editor, tmp_path, n_frames):
+    # Up to three frames are kept on screen, one per bit of colors 8-15, and one color-table load
+    # switches between them; longer GIFs load each next frame into the hidden bit. Either way the
+    # picture area only ever shows a whole frame, and the lyrics under it carry on as usual.
+    from cdg import PACKET, PER_SECOND
+    cdg = _export(editor, tmp_path, _anim_project(n_frames), "anim.json")
+    fr = editor.evaluate("animFrames().fr.map(f=>Array.from(f))")
+    assert len(fr) == n_frames
+    ink, s, seen, lyr = (15, 15, 15), Screen(), set(), 0
+    times = [8 + .37 * k for k in range(80)]
+    for i in range(0, len(cdg), PACKET):
+        if times and i // PACKET >= times[0] * PER_SECOND:
+            times.pop(0)
+            got = [1 if s.palette[s.px[(12 + y) * 300 + 6 + x]] == ink else 0 for y in range(120) for x in range(288)]
+            match = [k for k, f in enumerate(fr) if f == got]
+            assert match, f"part of a frame showing at {i // PACKET / PER_SECOND:.2f} s"
+            seen.add(match[0])
+            lyr = max(lyr, s.count([TEXT, SUNG], 144, 204))
+            if not times:
+                break
+        s.apply(cdg[i:i + PACKET])
+    assert seen == set(range(n_frames))
+    assert lyr > 0
+
+
+def test_animated_gif_heals_after_a_skip_and_leaves_the_end_screen_alone(editor, tmp_path):
+    from cdg import PACKET, PER_SECOND
+    cdg = _export(editor, tmp_path, _anim_project(6, nlines=14), "anim.json")
+    # Joining mid-song, with the last song's screen still showing: right within a refresh.
+    want, s = screen_at(cdg, 40), Screen()
+    s.px[:] = bytes(range(16)) * (300 * 216 // 16)
+    s.palette = [(15 - k, k, 7) for k in range(16)]
+    for p in packets(cdg[int(18 * PER_SECOND) * PACKET:40 * PER_SECOND * PACKET]):
+        s.apply(p)
+    assert s.palette == want.palette
+    assert s.px == want.px
+    # The end screen shows no picture: the area above the lyrics is plain background.
+    end = len(cdg) // PACKET / PER_SECOND - .2
+    e = screen_at(cdg, end)
+    bg = e.palette[e.px[0]]
+    assert all(e.palette[e.px[(12 + y) * 300 + 6 + x]] == bg for y in range(120) for x in range(288))
+
+
+def test_animated_gif_size_and_placement(editor, tmp_path):
+    # Half size, top right: the picture keeps to that corner of the space above the lyrics.
+    o = _anim_project(3)
+    o["look"].update(animSize=50, animX="r", animY="t")
+    cdg = _export(editor, tmp_path, o, "anim.json")
+    fr = editor.evaluate("animFrames().fr.map(f=>Array.from(f))")
+    ink = [(i // 288, i % 288) for f in fr for i, v in enumerate(f) if v]
+    assert ink and min(x for _, x in ink) >= 144 and max(y for y, _ in ink) < 60
+    s = screen_at(cdg, 15)
+    got = [1 if s.palette[s.px[(12 + y) * 300 + 6 + x]] == (15, 15, 15) else 0 for y in range(120) for x in range(288)]
+    assert got in fr
