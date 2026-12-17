@@ -703,6 +703,32 @@ textarea.bcpaste{min-height:64px}
           <input class="r" type="range" id="ssize" min="16" max="34" step="2"></label>
       </div>
       </div>
+      <h3 id="anim-h">Animated picture</h3>
+      <label class="chk"><input type="checkbox" class="tg" role="switch" id="anim-on"> Play an animated GIF above the lyrics</label>
+      <div id="dep-anim">
+        <p class="help note" id="anim-why" role="status" hidden></p>
+        <div class="row"><label class="btn" for="f-anim" id="lb-anim">Choose a GIF</label><input id="f-anim" type="file" accept="image/gif,.gif"><button type="button" id="x-anim" hidden>Remove</button></div>
+        <p class="help" id="anim-info"></p>
+        <label class="f"><span class="rl"><span>Frames per second</span><span id="anim-fpsv"></span></span>
+          <input class="r" type="range" id="anim-fps" min="0.5" max="12" step="0.5"></label>
+        <label class="f">Frames to use<select id="anim-step" class="sel"><option value="1">All of them</option><option value="2">Every other frame</option><option value="3">Every third frame</option><option value="4">Every fourth frame</option></select></label>
+        <p class="help">Fewer frames make a long GIF move faster, in bigger steps.</p>
+        <label class="f"><span class="rl"><span>Size</span><span id="anim-sizev"></span></span>
+          <input class="r" type="range" id="anim-size" min="20" max="100" step="5"></label>
+        <div class="grid2">
+          <label class="f">Across<select id="anim-x" class="sel"><option value="l">Left</option><option value="c">Center</option><option value="r">Right</option></select></label>
+          <label class="f">Up and down<select id="anim-y" class="sel"><option value="t">Top</option><option value="m">Middle</option><option value="b">Bottom</option></select></label>
+        </div>
+        <p class="help">The picture stays in the space above the lyrics area. A smaller picture has less to draw, so a long GIF's frames can come faster.</p>
+        <div class="cols list"><label class="sw"><input type="color" id="anim-ink"> Picture color</label></div>
+        <label class="f">Shading<select id="anim-shade" class="sel"><option value="dots">Dots, for shades of gray</option><option value="solid">Solid, two colors only</option></select></label>
+        <label class="f">Use the picture color for<select id="anim-inv" class="sel"><option value="">The light parts of the GIF</option><option value="1">The dark parts of the GIF</option></select></label>
+        <details class="more"><summary>More about animated pictures</summary>
+          <p>The GIF plays in the space above the lyrics area, in the picture color on the background color. Each frame appears all at once: up to three frames are kept on screen, out of sight, and switching between them takes a single color change.</p>
+          <p>A GIF with three frames or fewer plays at any speed. With more frames, each next frame is drawn out of sight while another one shows, in the time the lyrics leave free, so frames that change a lot can't come as fast. If a frame isn't ready in time, the one showing stays up a little longer.</p>
+          <p>It needs Standard screens or Replace sung lines, a plain background behind the lyrics, and CD+G (not CD+EG). The title and end screens show as usual.</p>
+        </details>
+      </div>
       <div id="lay-screens">
         <h3>Layout</h3>
         <label class="f">Lines per screen<select id="nlines" class="sel"><option value="5">Up to 5</option><option value="4">Up to 4</option><option value="3">Up to 3</option><option value="2">Up to 2</option><option value="6">6, in close pairs</option></select></label>
@@ -1697,7 +1723,7 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,...PRESETS['High contrast']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',manual:false,over:[],autoLyr:null,img:{bg:null,title:null,end:null}};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,animOn:false,animFps:4,animStep:1,animSize:100,animX:'c',animY:'m',animInk:'#ffffff',animShade:'dots',animInv:false,...PRESETS['High contrast']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',manual:false,over:[],autoLyr:null,img:{bg:null,title:null,end:null,anim:null}};
 // The look every new song starts with. A song's saved look is laid over this, never over another song's.
 const LOOK0=(()=>{const j=JSON.stringify(S.look);return()=>JSON.parse(j)})();
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],slot:new Map(),shared:[],locked:new Set(),cover:new Map(),moved:new Map(),base:5,key:''};
@@ -2489,6 +2515,91 @@ function resync(out,plan=[]){const n=out.length/24,d=new Dec(false),GAP=15*PPS,s
 // A long redraw fills every slot, leaving none for the color repeats, so it carries its own:
 // the color table goes out before it and after every 120 of its packets.
 function withColors(ps,pal){const o=[];ps.forEach((p,i)=>{if(i%120===0)o.push(palPk(30,pal,0),palPk(31,pal,8));o.push(p)});return o}
+// Animated picture: a GIF that plays above the lyrics area (Look > Lyrics style and timing).
+// Each frame is one bit a pixel: the picture color or the background. Color numbers 8-15 hold
+// three frames at once, one in each of bits 0-2 (bit 3 marks the picture). One color-table
+// packet for colors 8-15 picks which bit shows, so each frame appears whole. The lyrics keep to
+// colors 0-7, which the frame changes never touch. A GIF with more than three frames loads each
+// next frame into the bit that was just hidden, in the data the lyrics leave free.
+const ANIM={key:'',v:null};
+// The picture's tile rows: from the top to two rows above the lyrics area (a row is left between).
+const animRows=()=>S.look.boxOn&&S.look.box?Math.min(15,S.look.box.r0-2):0;
+// Why the picture can't play with the current settings, or '' if it can (null: turned off).
+function animWhy(){const k=S.look;if(!k.animOn)return null;
+  if(!S.img.anim)return 'Choose a GIF to play.';
+  if(k.scroll)return "Smooth scroll doesn't leave room for it. Pick Standard screens or Replace sung lines.";
+  if(k.instant)return 'Instant screens already use every color number. Pick Standard screens or Replace sung lines.';
+  if(k.eg)return 'It works on CD+G discs only. Set the format to CD+G under Finish.';
+  if(S.img.bg||S.lines.some(l=>l.img))return 'It needs a plain background behind the lyrics. Use a color instead of the background image, and take off screens\' own images.';
+  if(animRows()<2)return 'Move the lyrics area down to leave room above it: the picture fills the space over the area.';
+  if(!animFrames())return "Couldn't read that GIF.";
+  return ''}
+const animOn=()=>animWhy()===''?ANIM.v:null;
+// The GIF's frames, fitted inside the picture rows and made one bit a pixel (cached).
+function animFrames(){const u=S.img.anim,k=S.look,rows=animRows();if(!u||rows<2)return null;
+  const step=Math.max(1,Math.min(4,+k.animStep||1)),sz=Math.max(20,Math.min(100,+k.animSize||100))/100,key=[u.length,u.slice(-48),rows,k.animShade,!!k.animInv,step,sz,k.animX,k.animY].join('|');if(ANIM.key===key)return ANIM.v;
+  ANIM.key=key;ANIM.v=null;let G;try{G=decodeGIF(b64toU8(u),80)}catch(e){return null}if(!G.frames.length)return null;
+  const PH=rows*12,src=document.createElement('canvas'),dst=document.createElement('canvas');src.width=G.w;src.height=G.h;dst.width=TW;dst.height=PH;
+  const sx=src.getContext('2d'),dx=dst.getContext('2d',{willReadFrequently:true}),f=Math.min(TW/G.w,PH/G.h)*sz,w=G.w*f,h=G.h*f,
+    ox=k.animX==='l'?0:k.animX==='r'?TW-w:(TW-w)/2,oy=k.animY==='t'?0:k.animY==='b'?PH-h:(PH-h)/2;dx.imageSmoothingQuality='high';
+  const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],fr=G.frames.filter((_,i)=>i%step===0).map(px=>{const g=new Uint8ClampedArray(px.length);
+    for(let i=0;i<px.length;i+=4){const l=.299*px[i]+.587*px[i+1]+.114*px[i+2],v=(k.animInv?255-l:l)*px[i+3]/255;g[i]=g[i+1]=g[i+2]=v;g[i+3]=255}
+    sx.putImageData(new ImageData(g,G.w,G.h),0,0);dx.fillStyle='#000';dx.fillRect(0,0,TW,PH);dx.drawImage(src,ox,oy,w,h);
+    const d=dx.getImageData(0,0,TW,PH).data,o=new Uint8Array(TW*PH);
+    for(let y=0;y<PH;y++)for(let x=0;x<TW;x++){const v=d[(y*TW+x)*4],th=k.animShade==='solid'?128:(B4[(y&3)*4+(x&3)]+.5)*16;o[y*TW+x]=v>th?1:0}
+    return o});
+  // How many packets each next frame takes to load (tiles that change in its bit), for the help text.
+  const cost=fr.map((a,i)=>{const b=fr[(i+3)%fr.length];let n=0;for(let r=0;r<rows;r++)for(let c=0;c<48;c++){let d=0;for(let y=0;y<12&&!d;y++)for(let x=0;x<6;x++)if(a[(r*12+y)*TW+c*6+x]!==b[(r*12+y)*TW+c*6+x]){d=1;break}n+=d}return n});
+  // A next frame loads at about 135 packets a second (the lyrics and the skip rewrites take the
+  // rest), one packet a changed tile. Up to three frames need no loading, so any pace works.
+  const avg=cost.reduce((a,b)=>a+b,0)/fr.length,top=fr.length>3?135/Math.max(1,avg):Infinity;
+  return ANIM.v={fr,n:fr.length,rows,cost,top}}
+// The pace frames actually switch at: the one set, or as fast as they can load if that's slower.
+const animRate=A=>Math.min(Math.max(.5,+S.look.animFps||4),A.top);
+// The lyrics' part of the song: the picture plays from the first lyrics (or break) screen until the end screen.
+function animSpan(){const g=getTL().segs,a=g.findIndex(x=>x.kind==='page'||x.kind==='inst'),b=g.findIndex(x=>x.kind==='end');return a<0?null:{w0:a,w1:b<0?g.length:b}}
+// For the preview: draws the frame that shows at time t (as color 16) and gives its color, or null.
+function animPreview(t,buf){const A=animOn(),sp=A&&animSpan();if(!sp)return null;const g=getTL().segs;if(t<g[sp.w0].s||(sp.w1<g.length&&t>=g[sp.w1].s))return null;
+  const f=A.fr[A.n>1?Math.floor((t-g[sp.w0].s)*animRate(A))%A.n:0];
+  for(let y=0;y<A.rows*12;y++)for(let x=0;x<TW;x++)buf[(y+12)*W+6+x]=f[y*TW+x]?16:BG;
+  return q4(S.look.animInk||'#ffffff')}
+// Adds the picture to a finished stream, in its free slots, so nothing the lyrics send moves.
+// From the first lyrics screen, every picture tile is brought to what it should hold (checked
+// against a decoder, so it's right whatever came before). A third of the slots are left in runs
+// of 8 for the skip rewrites, whose picture tiles can take several packets in a row. Then frames
+// switch at the set pace, each once it's loaded. The lyrics' own loads of colors 8-15 are turned
+// into the picture's, and at the end screen the lyrics' colors come back.
+function animPass(out,A,sp){const T=getTL(),N=out.length/24,PR=A.rows,fr=A.fr,n=A.n,np=Math.min(3,n),ink=q4(S.look.animInk||'#ffffff');
+  const a0=Math.round(T.segs[sp.w0].s*PPS),a1=sp.w1<T.segs.length?Math.min(N,Math.round(T.segs[sp.w1].s*PPS)):N,per=PPS/animRate(A),d=new Dec(false);
+  const held=[-1,-1,-1],jobs=[],queue=i=>{held[i%np]=i%n;jobs.push({i,k:0})};
+  let vis=null,cur=-1,loaded=-1,next=null,start=a0,orig=null;
+  // Start once the first lyrics screen's clear has gone out, so it can't wipe what is drawn.
+  for(let s=a0;s<Math.min(a1,a0+PPS);s++)if(out[s*24]===9&&(out[s*24+1]&63)===1)start=s+1;
+  for(let i=0;i<np;i++)queue(i);
+  const hiPk=()=>{const p=d.pal.slice(),pa=d.pal[BG];for(let i=8;i<16;i++)p[i]=vis!=null&&((i-8)>>vis)&1?ink:pa;return palPk(31,p,8)};
+  const free=(s,m)=>{for(let j=s;j<s+m;j++)if(j>=a1||out[j*24])return false;return true};
+  // The packets that bring tile (row, c) from what is on screen to what it should hold.
+  const fix=(row,c)=>{const tv=new Uint8Array(72),av=new Uint8Array(72);let low=false,dif=0;
+    for(let y=0;y<12;y++)for(let x=0;x<6;x++){const q=((row-1)*12+y)*TW+(c-1)*6+x;let v=8;for(let b=0;b<np;b++)if(held[b]>=0&&fr[held[b]][q])v|=1<<b;
+      const a=d.scr[(row*12+y)*W+c*6+x];tv[y*6+x]=v;av[y*6+x]=a;if(a<8)low=true;dif|=a^v}
+    if(!dif)return null;const b0=vis??0,mk=f=>{const o=[];for(let y=0;y<12;y++){let m=0;for(let x=0;x<6;x++)m=(m<<1)|(f(tv[y*6+x],av[y*6+x])?1:0);o.push(m)}return o},ps=[];
+    // Not yet a picture tile: write it whole, the showing bit first.
+    if(low){ps.push(tile(6,8,8|1<<b0,row,c,mk(v=>v>>b0&1)));for(let b=0;b<3;b++)if(b!==b0){const m=mk(v=>v>>b&1);if(m.some(Boolean))ps.push(tile(38,0,1<<b,row,c,m))}}
+    else for(const b of[b0,0,1,2].filter((b,i,a)=>a.indexOf(b)===i)){const m=mk((v,a)=>(v^a)>>b&1);if(m.some(Boolean))ps.push(tile(38,0,1<<b,row,c,m))}
+    return ps};
+  for(let s=a0;s<N;s++){const o=s*24,hi=out[o]===9&&(out[o+1]&63)===31;
+    if(s>=a1){if(!orig||hi)break;if(!out[o]){out.set(orig,o);break}continue}
+    if(!orig){d.run(out,s);orig=palPk(31,d.pal,8)}
+    if(hi){orig=out.slice(o,o+24);d.run(out,s);out.set(hiPk(),o);continue}
+    if(out[o]||s<start)continue;
+    d.run(out,s);
+    if(next!=null&&s>=next&&loaded>cur&&(n>1||cur<0)){cur++;vis=cur%np;out.set(hiPk(),o);
+      const lag=s-next;next=lag<=per/2?next+per:s+per;if(n>3&&cur>=1)queue(cur+2);continue}
+    if(s%24>=16||!jobs.length)continue;
+    const J=jobs[0];
+    while(J.k<PR*48){const ps=fix(1+Math.floor(J.k/48),1+J.k%48);if(!ps){J.k++;continue}
+      if(free(s,ps.length)){ps.forEach((p,j)=>out.set(p,(s+j)*24));s+=ps.length-1;J.k++}break}
+    if(J.k>=PR*48){jobs.shift();loaded=n>3?J.i:Infinity;if(next==null&&!jobs.length)next=s+1}}}
 function encode(){
   const T=getTL(),dur=Math.max(S.song?(au.duration||0):0,T.end+1),jobs=[],cnt={},revealKey={};let seq=0;
   // WR[r]: the tiles screen r redraws in full. LOK: screens that don't clear the last one first.
@@ -2501,6 +2612,8 @@ function encode(){
   // The tiles drawn for each screen, in the order they were drawn: rewritten first once it is up.
   const drawnFor=[];let dset=new Set(),dlist=[];
   const EG=!!S.look.eg,smodel=new Uint8Array(W*H);
+  // Animated picture: in the lyrics' part of the song its rows are left alone (skipR rows from the top).
+  const AN=animOn(),ASP=AN&&animSpan();let skipR=0;
   if(EG)for(let k=0;k<4;k++)add(0,'set',egMem(),-1);
   let pal=palette(null);for(const p of startPk(pal))add(0,'set',p,-1);
   if(EG)for(const p of egPalPk(pal256(pal)))add(0,'set',p,-1);
@@ -2516,7 +2629,7 @@ function encode(){
   const model=new Uint8Array(W*H).fill(BG),tg=new Uint8Array(W*H);
   let border=BG;
   const setBorder=(t,b,page)=>{if(b!==border){add(t,'draw',pk(2,[b]),page,'p'+page);cnt['p'+page]=(cnt['p'+page]||0)+1;border=b;for(let i=0;i<model.length;i++)if(inBorder(i))model[i]=b}};
-  const diff=(t,buf,page,rk,r0=1,r1=17)=>{r0=Math.max(1,r0);r1=Math.min(17,r1);
+  const diff=(t,buf,page,rk,r0=1,r1=17)=>{r0=Math.max(1+skipR,r0);r1=Math.min(17,r1);
     setBorder(t,buf[0],page);
     const put=(row,c)=>{const ps=tilePk(buf,model,row,c,pal,model);if(ps)addTile(t,ps,page,rk?.[row]??('p'+page),row,c)};
     // A lyric line is two tile rows tall. Draw it column by column, top and bottom together,
@@ -2527,9 +2640,9 @@ function encode(){
     for(let y=r0*12;y<r1*12;y++)model.set(buf.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
   // A wipe: the tiles that change are queued in the wipe's order, each at its moment in it.
   const wdiff=(t,D,buf,page,rk)=>{setBorder(t,buf[0],page);const k=S.look.trans,ts=[];
-    for(let row=1;row<17;row++)for(let c=1;c<49;c++)ts.push([wipeU(k,row,c),row,c]);ts.sort((a,b)=>a[0]-b[0]);
+    for(let row=1+skipR;row<17;row++)for(let c=1;c<49;c++)ts.push([wipeU(k,row,c),row,c]);ts.sort((a,b)=>a[0]-b[0]);
     for(const[u,row,c]of ts){const ps=tilePk(buf,model,row,c,pal,model);if(ps)addTile(t+u*D,ps,page,rk?.[row]??('p'+page),row,c)}
-    for(let y=12;y<204;y++)model.set(buf.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
+    for(let y=12+skipR*12;y<204;y++)model.set(buf.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
   // Instant screens: a plain screen with up to 4 colors only needs 2 bits per pixel, so the
   // 4-bit color numbers hold two screens at once (bits 2-3 and bits 0-1). The color table decides
   // which pair of bits shows. The next screen is drawn into the hidden pair with XOR (which leaves
@@ -2543,6 +2656,9 @@ function encode(){
     for(let row=r0;row<r1;row++)for(let c=1;c<49;c++){const ps=xorPk(target,model,row,c);if(ps)addTile(t,ps,page,rk?.[row]??('p'+page),row,c,bg)}
     for(let y=r0*12;y<r1*12;y++)model.set(target.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
   T.segs.forEach((g,r)=>{drawnFor[r]=dlist=[];dset=new Set();
+    const inA=!!ASP&&r>=ASP.w0&&r<ASP.w1;skipR=inA?AN.rows:0;
+    // After the picture's part, its rows hold whatever it left: redraw them all.
+    if(ASP&&r===ASP.w1)for(let y=12;y<(AN.rows+1)*12;y++)model.fill(255,y*W+IX,y*W+W-IX);
     const A=(g.kind==='title'||g.kind==='end')&&animPlan(g);
     // Highlighting that would start after the next screen appears is left out, and the model
     // only counts highlighting that is sent, so it always matches what the player has.
@@ -2578,7 +2694,7 @@ function encode(){
     // Clear first, then change colors (the order commercial discs use): a player that is busy for a
     // moment after a color change can't lose the clear that way.
     if(segBase(g)&&!g._rolledIn||WD)LOK.add(r);
-    if(!segBase(g)&&!A&&!g._rolledIn&&!WD){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG);smodel.fill(0)}
+    if(!segBase(g)&&!A&&!g._rolledIn&&!WD&&!(inA&&r>ASP.w0)){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG);smodel.fill(0)}
     if(!pal||hp.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,hp,0),r);add(g.s,'pre',palPk(31,hp,8),r);if(EG)for(const p of egPalPk(pal256(hp)))add(g.s,'pre',p,r);pal=hp}
     // After an instrumental break, its message goes first, so the new screen doesn't draw in around it.
     {const pv=T.segs[r-1];if(g.kind==='page'&&pv?.kind==='inst'&&!g._rolledIn&&!WD){const r0=rowStart(2),cl=new Uint8Array(W*H);setBase(cl,segBase(g));
@@ -2647,6 +2763,7 @@ function encode(){
     // next screen is being drawn meanwhile, so they get the whole-screen rewrites only.
     if(g.kind!=='page'||IP.has(r))return;const rows=rowsOf(g.p);
     g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(inf&&inf.e<g.e-.3){const row=rows[j];rw.push({at:Math.round((inf.e+.15)*PPS),tiles:tiles([row,row+2])})}})});
+  if(ASP)animPass(out,AN,ASP);
   refreshColors(out);if(!EG)resync(out,rw);
   return {bytes:out,late,dur,slow};
 }
@@ -2747,7 +2864,7 @@ function frame(){
     // The exact view shows the real disc while it plays or after a seek; a picked screen, or the very start, shows the plain preview.
     if($('#exact').checked&&!((PEEK||PICKED)&&!playing)&&(playing||t>.5)){const E=getENC(),n=Math.floor(t*PPS)+1;if(!DEC||DEC.n>n||DEC.eg!==!!S.look.eg)DEC=new Dec(S.look.eg);DEC.run(E.bytes,n);const v=DEC.view();blit(v.buf,v.pal);label=S.look.eg?'Drawn like a real CD+EG disc':'Drawn like a real CD+G disc'}
     else if(PEEK&&!playing){blit(sbuf,drawItem(PEEK,sbuf));label=({title:'Title screen',inst:'Instrumental',end:'End screen'}[PEEK.kind]||PEEK.label)+(PEEK.note?' · '+PEEK.note.toLowerCase():'')}
-    else{label=scene(t,sbuf);const eg=egScene(t);if(eg)blit(eg.buf,eg.pal);else blit(sbuf,palette(scenePi))}
+    else{label=scene(t,sbuf);const eg=egScene(t),ai=!eg&&animPreview(t,sbuf);if(eg)blit(eg.buf,eg.pal);else blit(sbuf,ai?palette(scenePi).concat([ai]):palette(scenePi))}
     {const ck=curKey();if(ck!==nowKey){nowKey=ck;$$('#strip .st').forEach(b=>b.classList.toggle('now',b.dataset.key===ck))}}
     $('#screeninfo').textContent=label;
     {const h=$('#tvhint'),nt=!!S.song&&S.lines.length>0&&!getTL().info.some(Boolean),k=nt?'nt':'start';
@@ -3044,7 +3161,20 @@ function syncLook(){const k=S.look;
   $('#c-sung2').value=k.sung2;$('#c-sungb').value=k.sungb;$('#p-sung2').value=k.pat2||'';$('#p-sungb').value=k.patb||'';$('#inst-on').checked=k.instOn;$('#inst-style').value=k.instStyle;
   $('#end-on').checked=k.endOn!==false;$('#inst-text').value=k.instText;$('#inst-min').value=k.instMin;$('#instv').textContent=k.instMin+' s';$('#end-text').value=k.endText;
   $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
-  renderImgUI();lookStatus();renderBW()}
+  renderImgUI();lookStatus();renderBW();renderAnim()}
+// Look > Animated picture: its settings, why it can't play (if so), and how fast its frames can come.
+const rateText=r=>String(r>=1?Math.floor(r*2)/2:Math.max(.1,Math.round(r*10)/10));
+function renderAnim(){const k=S.look,w=animWhy(),A=w===''?ANIM.v:null,fps=+(k.animFps||4);
+  $('#anim-on').checked=!!k.animOn;$('#dep-anim').hidden=!k.animOn;$('#anim-why').hidden=!w;$('#anim-why').textContent=w||'';
+  $('#lb-anim').textContent=S.img.anim?'Change GIF':'Choose a GIF';$('#x-anim').hidden=!S.img.anim;
+  $('#anim-fps').value=fps;$('#anim-fpsv').textContent=A&&A.top<fps?`${fps}, plays at about ${rateText(A.top)}`:String(fps);$('#anim-step').value=String(k.animStep||1);
+  $('#anim-size').value=k.animSize||100;$('#anim-sizev').textContent=(k.animSize||100)+'%';$('#anim-x').value=k.animX||'c';$('#anim-y').value=k.animY||'m';$('#anim-ink').value=k.animInk||'#ffffff';
+  $('#anim-shade').value=k.animShade||'dots';$('#anim-inv').value=k.animInv?'1':'';
+  let info='';
+  if(A){info=`${A.n} frame${A.n>1?'s':''}, in the ${TW} × ${A.rows*12} pixels above the lyrics.`;
+    if(A.n>3)info+=` Frames after the first three are drawn while the picture plays, so they can come about ${rateText(A.top)} a second at most.`
+    else if(A.n>1)info+=' All of them are kept on screen, so they can play at any speed.'}
+  $('#anim-info').textContent=info;$('#anim-info').hidden=!info}
 function lookChanged(){rcache.clear();syncLook();changed()}
 let exported=false,cheerT=0;
 function celebrate(){const c=$('#cheer');[...c.querySelectorAll('i')].forEach(i=>i.remove());c.hidden=true;void c.offsetWidth;
@@ -3172,9 +3302,9 @@ function lookStatus(){const k=S.look;if(!$('#gs-text'))return;paintBorderUI();
   $('#gs-inst').textContent=k.instOn?{dots:'Countdown dots',bar:'Progress bar',text:'Message only'}[k.instStyle]:'Hidden';
   const d=S.lines.filter(l=>(l.singer||1)>1).length;$('#gs-duet').textContent=d?`Used on ${d} line${d>1?'s':''}`:'Not used';
   {const st=lstyleOf(k),w=st==='draw'&&k.trans&&k.trans!=='none'&&TRANS.find(x=>x[0]===k.trans);
-    $('#gs-adv').textContent=[STYLES[st].name,w&&WIPE_SHORT[w[0]],st!=='scroll'&&(+k.lines||5)!==5&&`${k.lines==6?'6 (pairs)':k.lines} lines`,st!=='scroll'&&k.boxOn&&'custom area',`screens show ${k.lead}\u00a0s early`].filter(Boolean).join(', ')}
+    $('#gs-adv').textContent=[STYLES[st].name,w&&WIPE_SHORT[w[0]],st!=='scroll'&&(+k.lines||5)!==5&&`${k.lines==6?'6 (pairs)':k.lines} lines`,st!=='scroll'&&k.boxOn&&'custom area',k.animOn&&S.img.anim&&'animated picture',`screens show ${k.lead}\u00a0s early`].filter(Boolean).join(', ')}
   $('#dep-title').hidden=!k.card;$('#dep-end').hidden=k.endOn===false;$('#dep-inst').hidden=!k.instOn;$('#dep-box').hidden=!k.boxOn}
-function imagesChanged(){processImages();renderImgUI();changed()}
+function imagesChanged(){processImages();renderImgUI();renderAnim();changed()}
 
 /* ---------- saving ---------- */
 const KEY='cdg-studio-v1';let st=0;
@@ -3189,7 +3319,7 @@ function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD
   if(!FONTS.includes(S.look.font))S.look.font='Arial';
   {const b=S.look.box||{},c=(v,lo,hi,d)=>Number.isInteger(v)?Math.max(lo,Math.min(hi,v)):d;const c0=c(b.c0,1,41,1),r0=c(b.r0,1,15,1);S.look.box={c0,c1:c(b.c1,c0+7,48,48),r0,r1:c(b.r1,r0+1,16,16)}}
   const okImg=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(u)?u:null;
-  S.img={bg:okImg(o.img?.bg),title:okImg(o.img?.title),end:okImg(o.img?.end)};
+  S.img={bg:okImg(o.img?.bg),title:okImg(o.img?.title),end:okImg(o.img?.end),anim:/^data:image\/gif;/.test(okImg(o.img?.anim)||'')?o.img.anim:null};
   S.lines=[];setLyrics(o.lyrics,false);applyTimes(o.times,o.shows,o.ends);
   if(o.manual===true){S.manual=true;S.autoLyr=typeof o.autoLyr==='string'?o.autoLyr:null;Object.assign(S,paginate(build(S.lyrics).blocks))}
   if(Array.isArray(o.marks))S.lines.forEach((l,i)=>{const c=o.marks[i];if(Array.isArray(c)&&c.length===l.toks.length)l.toks.forEach((k,x)=>{if(c[x]===1&&k.t!=null)k.c={t:k.t}})});
@@ -4810,7 +4940,7 @@ function placeBox(){const ov=$('#boxov'),on=S.look.boxOn&&$('#t-look').classList
   Object.assign(ov.style,{left:b.c0*6/W*100+'%',top:b.r0*12/H*100+'%',width:(b.c1-b.c0+1)*6/W*100+'%',height:(b.r1-b.r0+1)*12/H*100+'%'})}
 let lastML=null;
 // Re-split screens only if the number of lines per screen changed; timing stays with each line.
-function relayout(){rcache.clear();const ml=maxLines();if(ml!==lastML){lastML=ml;setLyrics(S.lyrics,true)}else changed();placeBox()}
+function relayout(){rcache.clear();const ml=maxLines();if(ml!==lastML){lastML=ml;setLyrics(S.lyrics,true)}else changed();placeBox();renderAnim()}
 let BX=null;
 $('#boxov').addEventListener('pointerdown',e=>{e.preventDefault();const r=$('#cv').getBoundingClientRect();
   BX={h:e.target.dataset.h||'move',x:e.clientX,y:e.clientY,b:{...lbox()},cw:r.width/50,ch:r.height/18};e.currentTarget.setPointerCapture(e.pointerId)});
@@ -4824,6 +4954,26 @@ const boxUp=()=>{if(!BX)return;BX=null;relayout()};
 $('#boxov').addEventListener('pointerup',boxUp);$('#boxov').addEventListener('pointercancel',boxUp);
 $('#box-on').addEventListener('change',e=>{S.look.boxOn=e.target.checked;e.target.blur();relayout()});
 $('#box-reset').addEventListener('click',e=>{S.look.box={c0:1,c1:48,r0:1,r1:16};e.currentTarget.blur();relayout()});
+// Animated picture. Turning it on makes room above the lyrics if there is none.
+$('#anim-on').addEventListener('change',e=>{const k=S.look;k.animOn=e.target.checked;e.target.blur();
+  if(k.animOn&&animRows()<2){k.boxOn=true;k.box={c0:1,c1:48,r0:12,r1:16};syncLook();relayout();flash('The lyrics now keep to the bottom of the screen, so the picture fits above them.')}
+  else lookChanged()});
+$('#f-anim').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/gif$/i.test(f.type||f.name)){flash('Pick a GIF file.');return}
+  f.arrayBuffer().then(buf=>{const u8=new Uint8Array(buf);let G=null;try{G=decodeGIF(u8,1)}catch(x){}
+    if(!G||!G.frames.length){flash("Couldn't read that GIF.");return}
+    if(u8.length>3e6)flash('That GIF is large, so it may not be kept automatically. Use Save project to keep it.');
+    let b='';for(let i=0;i<u8.length;i+=8192)b+=String.fromCharCode(...u8.subarray(i,i+8192));
+    S.img.anim='data:image/gif;base64,'+btoa(b);lookChanged()})});
+$('#x-anim').addEventListener('click',()=>{S.img.anim=null;lookChanged()});
+$('#anim-fps').addEventListener('input',e=>{S.look.animFps=+e.target.value;renderAnim();changed()});
+$('#anim-step').addEventListener('change',e=>{S.look.animStep=+e.target.value;lookChanged()});
+$('#anim-size').addEventListener('input',e=>{S.look.animSize=+e.target.value;lookChanged()});
+$('#anim-x').addEventListener('change',e=>{S.look.animX=e.target.value;lookChanged()});
+$('#anim-y').addEventListener('change',e=>{S.look.animY=e.target.value;lookChanged()});
+$('#anim-ink').addEventListener('input',e=>{S.look.animInk=e.target.value;changed()});
+$('#anim-shade').addEventListener('change',e=>{S.look.animShade=e.target.value;lookChanged()});
+$('#anim-inv').addEventListener('change',e=>{S.look.animInv=e.target.value==='1';lookChanged()});
 
 /* ---------- timeline editor ---------- */
 const TLs={open:false,z:110,drag:null,raf:0};
@@ -5691,7 +5841,7 @@ const APG=[['text','Text style (font, size, outline)',['font','size','bold','out
   ['title','Title screen',['card','titleText'],'title'],
   ['inst','Instrumental breaks',['instOn','instMin','instStyle','instText'],null],
   ['end','End screen',['endOn','endText'],'end'],
-  ['layout','Lyrics style and timing',['lead','boxOn','box','instant','instPic','scroll','roll','scrollSize','trans','transTime'],null]];
+  ['layout','Lyrics style and timing',['lead','boxOn','box','instant','instPic','scroll','roll','scrollSize','trans','transTime','animOn','animFps','animStep','animSize','animX','animY','animInk','animShade','animInv'],'anim']];
 $('#apwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-apg="${g[0]}" checked> ${g[1]}</label>`).join('');
 function applyParts(from,parts,look,img){for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}
   for(const[id]of parts)if(id==='title'||id==='end'){const o=from.look.imgOpt?.[id];look.imgOpt={...(look.imgOpt||{})};if(o)look.imgOpt[id]={...o};else delete look.imgOpt[id]}}
