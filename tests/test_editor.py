@@ -579,3 +579,31 @@ def test_old_screen_keeps_being_sung_while_the_wipe_comes_down(editor, tmp_path)
     plain = _export(editor, tmp_path, o, "overlap-cut.json")
     a, b = screen_at(cdg, 9.5), screen_at(plain, 9.5)
     assert a.px == b.px                                   # the wipe ends on the same screen
+
+
+def _bg_picture():
+    import base64, zlib, struct
+    # A small two-tone checkerboard PNG, so screens are drawn over a picture (no clear between them).
+    w, h = 60, 40
+    rows = b"".join(b"\0" + b"".join((b"\x30\x80\x30" if (x // 10 + y // 10) % 2 else b"\x90\xb0\xd0") for x in range(w)) for y in range(h))
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+    return "data:image/png;base64," + base64.b64encode(png).decode()
+
+
+@pytest.mark.parametrize("trans", ["none", "down"])
+def test_last_word_keeps_filling_while_the_next_screen_draws_over_a_picture(editor, tmp_path, trans):
+    # The next screen is marked to show in the middle of the last word. Over a picture the screen
+    # isn't cleared, so the last word goes on filling in until its tiles are drawn over.
+    lines = ["First screen line one", "Bottom line ends right here", "Second screen top", "Second screen bottom"]
+    o = json.load(open(PROJECT))
+    o.update(lyrics="\n".join(lines), shows=[None, None, 7.6, None],
+             times=[[3, 3.3, 3.6, 3.9], [5, 5.6, 6.2, 6.8, 7.4], [10, 10.3, 10.6], [12, 12.3, 12.6]],
+             ends=[None, 8.4, None, None], img={"bg": _bg_picture(), "title": None, "end": None})
+    o["look"] = dict(o["look"], lines=2, trans=trans, transTime=1.5, card=False)
+    cdg = _export(editor, tmp_path, o, "late.json")
+    b0, b1 = screen_at(cdg, 7.55).bands([SUNG, TEXT])[-1]      # the bottom line
+    def sung(t):   # sung pixels in the last word ("here"), at the right end of the line
+        s = screen_at(cdg, t)
+        return sum(1 for y in range(b0, b1) for x in range(225, 294) if s.px[y * 300 + x] == SUNG)
+    assert sung(7.95) > sung(7.6) + 20     # "here" keeps filling in after the next screen starts
