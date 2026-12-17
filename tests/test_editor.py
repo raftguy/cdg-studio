@@ -707,3 +707,21 @@ def test_animated_gif_size_and_placement(editor, tmp_path):
     s = screen_at(cdg, 15)
     got = [1 if s.palette[s.px[(12 + y) * 300 + 6 + x]] == (15, 15, 15) else 0 for y in range(120) for x in range(288)]
     assert got in fr
+
+
+def test_animated_gif_keeps_playing_while_screens_draw(editor, tmp_path):
+    # A quarter of the slots are kept for the picture, so its frames keep switching on time even
+    # while a new lyrics screen is being drawn.
+    from cdg import PACKET, PER_SECOND
+    cdg = _export(editor, tmp_path, _anim_project(3, fps=4), "anim.json")
+    last, flips = None, []
+    for i in range(0, len(cdg), PACKET):
+        p = cdg[i:i + PACKET]
+        if p[0] & 63 == 9 and p[1] & 63 == 31:
+            v = bytes(b & 63 for b in p[4:20])
+            if v != last:
+                flips.append(i // PACKET / PER_SECOND)
+                last = v
+    play = [t for t in flips if 9 < t < 38]
+    gaps = [b - a for a, b in zip(play, play[1:])]
+    assert len(play) > 100 and max(gaps) < .3, max(gaps)
