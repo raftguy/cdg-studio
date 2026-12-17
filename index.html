@@ -662,13 +662,15 @@ textarea.bcpaste{min-height:64px}
           <label class="f">Up and down<select id="anim-y" class="sel"><option value="t">Top</option><option value="m">Middle</option><option value="b">Bottom</option></select></label>
         </div>
         <p class="help">The picture stays in the space above the lyrics area. A smaller picture has less to draw, so a long GIF's frames can come faster.</p>
-        <div class="cols list"><label class="sw"><input type="color" id="anim-ink"> Picture color</label></div>
+        <div class="cols list" id="anim-inkw"><label class="sw"><input type="color" id="anim-ink"> Picture color</label></div>
+        <label class="f" id="anim-rolew">Picture color<select id="anim-role" class="sel"><option value="text">Same as the lyrics</option><option value="sung">Same as sung words</option><option value="out">Same as the outline</option></select></label>
         <label class="f">Shading<select id="anim-shade" class="sel"><option value="dots">Dots, for shades of gray</option><option value="solid">Solid, two colors only</option></select></label>
         <label class="f">Use the picture color for<select id="anim-inv" class="sel"><option value="">The light parts of the GIF</option><option value="1">The dark parts of the GIF</option></select></label>
         <details class="more"><summary>More about animated pictures</summary>
           <p>The GIF plays in the space above the lyrics area, in the picture color on the background color. Each frame appears all at once: up to three frames are kept on screen, out of sight, and switching between them takes a single color change.</p>
           <p>A GIF with three frames or fewer plays at any speed. With more frames, each next frame is drawn out of sight while another one shows, in the time the lyrics leave free, so frames that change a lot can't come as fast. If a frame isn't ready in time, the one showing stays up a little longer. A quarter of the disc's data is kept for the picture while it plays, so it keeps going while a new screen draws (screens take a little longer to draw).</p>
-          <p>It needs Standard screens or Replace sung lines, a plain background behind the lyrics, and CD+G (not CD+EG). The title and end screens show as usual.</p>
+          <p>With Instant screens, each color number already holds two screens. The lyrics are then kept in both halves and the picture flips between them, so the picture uses one of the screen's 4 colors (Picture color picks which), two frames are kept on screen instead of three, and the picture holds still for a moment while each new screen draws.</p>
+          <p>It needs a plain background behind the lyrics and CD+G (not CD+EG), and doesn't work with Smooth scroll. The title and end screens show as usual.</p>
         </details>
       </div>
       <div id="lay-screens">
@@ -1665,7 +1667,7 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,animOn:false,animFps:4,animStep:1,animSize:100,animX:'c',animY:'m',animInk:'#ffffff',animShade:'dots',animInv:false,...PRESETS['High contrast']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',img:{bg:null,title:null,end:null,anim:null}};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,animOn:false,animFps:4,animRole:'text',animStep:1,animSize:100,animX:'c',animY:'m',animInk:'#ffffff',animShade:'dots',animInv:false,...PRESETS['High contrast']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',img:{bg:null,title:null,end:null,anim:null}};
 // The look every new song starts with. A song's saved look is laid over this, never over another song's.
 const LOOK0=(()=>{const j=JSON.stringify(S.look);return()=>JSON.parse(j)})();
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],slot:new Map(),shared:[],locked:new Set(),cover:new Map(),moved:new Map(),base:5,key:''};
@@ -2159,8 +2161,8 @@ function xorPk(tg,md,row,col){const m=new Map();
 // For instant screens: the 2-bit code (0-3) for each color a screen uses, or null if it needs more
 // than 4 colors (it then draws in the usual way). A picture counts toward the 4, so only a two-tone
 // picture with no outline fits. Code 0 is the color in the border, so the border shows it too.
-function flatMap(g,buf){if(!S.look.instant||g.kind==='title')return null;const pic=segBase(g);if(pic&&S.look.roll)return null;
-  const used=new Set(buf);
+function flatMap(g,buf,ink){if(!S.look.instant||g.kind==='title')return null;const pic=segBase(g);if(pic&&S.look.roll)return null;
+  const used=new Set(buf);if(ink)used.add(animRole());
   if(g.kind==='page')for(const i of g.p.lines)if(getTL().info[i]){used.add(sungIdx(S.lines[i]));used.add(pcOf(S.lines[i]))}
   if(g.kind==='inst'&&g.style==='bar')used.add(SUNG);
   if(g.kind==='page'&&g.p.dots)used.add(ipOn()?TXT:TTL);
@@ -2409,13 +2411,21 @@ const animRows=()=>S.look.boxOn&&S.look.box?Math.min(15,S.look.box.r0-2):0;
 // Why the picture can't play with the current settings, or '' if it can (null: turned off).
 function animWhy(){const k=S.look;if(!k.animOn)return null;
   if(!S.img.anim)return 'Choose a GIF to play.';
-  if(k.scroll)return "Smooth scroll doesn't leave room for it. Pick Standard screens or Replace sung lines.";
-  if(k.instant)return 'Instant screens already use every color number. Pick Standard screens or Replace sung lines.';
+  if(k.scroll)return "Smooth scroll doesn't leave room for it. Pick another lyrics style.";
+
   if(k.eg)return 'It works on CD+G discs only. Set the format to CD+G under Finish.';
   if(S.img.bg||S.lines.some(l=>l.img))return 'It needs a plain background behind the lyrics. Use a color instead of the background image, and take off screens\' own images.';
   if(animRows()<2)return 'Move the lyrics area down to leave room above it: the picture fills the space over the area.';
   if(!animFrames())return "Couldn't read that GIF.";
+  if(k.instant&&!animFlat())return 'With Instant screens, every screen needs to fit in 4 colors, the picture color included. Use the outline color for the picture, or turn off the outline or a second singer.';
   return ''}
+// With Instant screens the picture takes one of the screen's own colors (Picture color picks which).
+const animRole=()=>({sung:SUNG,out:OUT}[S.look.animRole]??TXT);
+// Instant screens: does every screen while the picture plays fit in 4 colors with the picture's?
+function animFlat(){const T=getTL(),sp=animSpan();if(!sp)return true;const key=S.look.animRole+'|'+(S.look.outline>0);
+  if(T._aflat?.key===key)return T._aflat.ok;const b=new Uint8Array(W*H);let ok=true;
+  for(let r=sp.w0;r<sp.w1&&ok;r++){const g=T.segs[r];drawSeg(g,g.s,b,false);ok=!!flatMap(g,b,true)}
+  T._aflat={key,ok};return ok}
 const animOn=()=>animWhy()===''?ANIM.v:null;
 // The GIF's frames, fitted inside the picture rows and made one bit a pixel (cached).
 function animFrames(){const u=S.img.anim,k=S.look,rows=animRows();if(!u||rows<2)return null;
@@ -2430,21 +2440,25 @@ function animFrames(){const u=S.img.anim,k=S.look,rows=animRows();if(!u||rows<2)
     const d=dx.getImageData(0,0,TW,PH).data,o=new Uint8Array(TW*PH);
     for(let y=0;y<PH;y++)for(let x=0;x<TW;x++){const v=d[(y*TW+x)*4],th=k.animShade==='solid'?128:(B4[(y&3)*4+(x&3)]+.5)*16;o[y*TW+x]=v>th?1:0}
     return o});
-  // How many packets each next frame takes to load (tiles that change in its bit), for the help text.
-  const cost=fr.map((a,i)=>{const b=fr[(i+3)%fr.length];let n=0;for(let r=0;r<rows;r++)for(let c=0;c<48;c++){let d=0;for(let y=0;y<12&&!d;y++)for(let x=0;x<6;x++)if(a[(r*12+y)*TW+c*6+x]!==b[(r*12+y)*TW+c*6+x]){d=1;break}n+=d}return n});
+  // How many packets each next frame takes to load (tiles that change in its bit): three frames
+  // on with Standard screens, the next frame with Instant screens (two at a time there).
+  const cost=fr.map((a,i)=>tilesDiff(a,fr[(i+3)%fr.length],rows)),cost1=fr.map((a,i)=>tilesDiff(a,fr[(i+1)%fr.length],rows));
   // A next frame loads at about 135 packets a second (the lyrics and the skip rewrites take the
   // rest), one packet a changed tile. Up to three frames need no loading, so any pace works.
-  const avg=cost.reduce((a,b)=>a+b,0)/fr.length,top=fr.length>3?135/Math.max(1,avg):Infinity;
-  return ANIM.v={fr,n:fr.length,rows,cost,top}}
+  const avg=cost.reduce((a,b)=>a+b,0)/fr.length,top=fr.length>3?135/Math.max(1,avg):Infinity,
+    avg1=cost1.reduce((a,b)=>a+b,0)/fr.length,top1=fr.length>2?120/Math.max(1,avg1):Infinity;
+  return ANIM.v={fr,n:fr.length,rows,cost,cost1,top,top1}}
+// The number of 6x12 tiles in which two frames (rows tile rows tall) differ.
+function tilesDiff(a,b,rows){let n=0;for(let r=0;r<rows;r++)for(let c=0;c<48;c++){let d=0;for(let y=0;y<12&&!d;y++)for(let x=0;x<6;x++)if(a[(r*12+y)*TW+c*6+x]!==b[(r*12+y)*TW+c*6+x]){d=1;break}n+=d}return n}
 // The pace frames actually switch at: the one set, or as fast as they can load if that's slower.
-const animRate=A=>Math.min(Math.max(.5,+S.look.animFps||4),A.top);
+const animTop=A=>S.look.instant?A.top1:A.top,animRate=A=>Math.min(Math.max(.5,+S.look.animFps||4),animTop(A));
 // The lyrics' part of the song: the picture plays from the first lyrics (or break) screen until the end screen.
 function animSpan(){const g=getTL().segs,a=g.findIndex(x=>x.kind==='page'||x.kind==='inst'),b=g.findIndex(x=>x.kind==='end');return a<0?null:{w0:a,w1:b<0?g.length:b}}
 // For the preview: draws the frame that shows at time t (as color 16) and gives its color, or null.
 function animPreview(t,buf){const A=animOn(),sp=A&&animSpan();if(!sp)return null;const g=getTL().segs;if(t<g[sp.w0].s||(sp.w1<g.length&&t>=g[sp.w1].s))return null;
   const f=A.fr[A.n>1?Math.floor((t-g[sp.w0].s)*animRate(A))%A.n:0];
   for(let y=0;y<A.rows*12;y++)for(let x=0;x<TW;x++)buf[(y+12)*W+6+x]=f[y*TW+x]?16:BG;
-  return q4(S.look.animInk||'#ffffff')}
+  return S.look.instant?palette(segPi(segAt(t)))[animRole()]:q4(S.look.animInk||'#ffffff')}
 // Adds the picture to a finished stream, in its free slots, so nothing the lyrics send moves.
 // From the first lyrics screen, every picture tile is brought to what it should hold (checked
 // against a decoder, so it's right whatever came before). A third of the slots are left in runs
@@ -2491,7 +2505,7 @@ function encode(){
     jobs.push({t:Math.max(0,t),kind,pkt,page,key,lt,seq:seq++})};
   const EG=!!S.look.eg,smodel=new Uint8Array(W*H);
   // Animated picture: in the lyrics' part of the song its rows are left alone (skipR rows from the top).
-  const AN=animOn(),ASP=AN&&animSpan();let skipR=0;
+  const AN=animOn(),ASP=AN&&animSpan(),AI=!!ASP&&!!S.look.instant;let skipR=0;
   if(EG)for(let k=0;k<4;k++)add(0,'set',egMem(),-1);
   let pal=palette(null);for(const p of startPk(pal))add(0,'set',p,-1);
   if(EG)for(const p of egPalPk(pal256(pal)))add(0,'set',p,-1);
@@ -2534,10 +2548,58 @@ function encode(){
     for(let row=r0;row<r1;row++)for(let c=1;c<49;c++){const ps=xorPk(target,model,row,c);if(!ps)continue;
       const key=rk?.[row]??('p'+page);for(const p of ps){add(t,'draw',p,page,key);cnt[key]=(cnt[key]||0)+1}}
     for(let y=r0*12;y<r1*12;y++)model.set(target.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
+  // Animated picture with Instant screens. The two halves of every color number hold the lyrics
+  // twice over, and the picture flips between them: each half holds a frame (in the picture color,
+  // one of the screen's 4), and one color-table load swaps halves, so a frame appears whole and the
+  // lyrics stay as they are. Highlighting goes into both halves. For a new screen, the frames stop
+  // a moment before it's due, it is drawn into the hidden half, the halves swap as usual, and the
+  // other half is brought up to it before the frames go on. XOR throughout, so packets can go out
+  // in any order and still end where the model says.
+  let AH=null,aiPrev=null;const NB=new Uint8Array(W*H);
+  const aiSeg=(g,r,fm,rk,dl)=>{const pi=segPi(g),ci=fm.get(animRole())??0,PR=AN.rows,fr=AN.fr,nF=AN.n,Y1=12+PR*12,rate=PPS*.4,lrate=PPS*.8,pS=1/Math.max(.5,+S.look.animFps||4);IP.add(r);
+    // The model with the given halves set to the lyrics (lyr) or to picture frames (pic: [half, frame]).
+    const aiBuf=(lyr,halves,pic)=>{const o=model.slice();
+      for(let y=12;y<204;y++)for(let x=6;x<294;x++){const i=y*W+x;let v=o[i];
+        if(y<Y1){for(const[h,k]of pic){const c=fr[k][(y-12)*TW+x-6]?ci:0;v=h?(v&12)|c:(c<<2)|(v&3)}}
+        else if(lyr){const c=fm.get(lyr[i])??0;for(const h of halves)v=h?(v&12)|c:(c<<2)|(v&3)}
+        o[i]=v}
+      return o};
+    const lyrT=(a,b)=>{let n=0;for(let row=PR+1;row<17;row++)for(let c=1;c<49;c++){let d=0;for(let y=row*12;y<row*12+12&&!d;y++)for(let x=c*6;x<c*6+6;x++)if(a[y*W+x]!==b[y*W+x]){d=1;break}n+=d}return n};
+    const picT=(a,b)=>a===b?0:tilesDiff(fr[a],fr[b],PR);
+    let mir;
+    if(!pm||!AH){add(g.s,'pre',pk(2,[0]),r);border=0;for(let k=0;k<16;k++)add(g.s,'pre',pk(1,[0,k]),r);model.fill(0);smodel.fill(0);
+      for(const p of planePal(fm,0,pi))add(g.s,'pre',p,r);vis=0;pm=true;AH=[0,nF>1?1:0];
+      NB.fill(BG);mir=lyrT(NB,tg);xdiff(g.s,aiBuf(tg,[0,1],[[0,AH[0]],[1,AH[1]]]),r,rk)}
+    else{const hp=1-vis;AH[hp]=(AH[vis]+1)%nF;xdiff(prevS,aiBuf(tg,[hp],[[hp,AH[hp]]]),Math.max(0,r-1),rk);
+      for(const p of planePal(fm,hp,pi))add(g.s,'pre',p,r);vis=hp;
+      const h2=1-vis;AH[h2]=(AH[vis]+1)%nF;mir=aiPrev?lyrT(aiPrev,tg):0;xdiff(g.s,aiBuf(tg,[h2],[[h2,AH[h2]]]),r,null)}
+    aiPrev=tg.slice();pal=null;
+    // When the next screen starts drawing into the hidden half: the frames stop just before.
+    const nx=T.segs[r+1];let tsN=g.e;if(nx){drawSeg(nx,nx.s,NB,false);tsN=Math.max(g.s,nx.s-(lyrT(tg,NB)*1.3+Math.max(...AN.cost1))/lrate-.25)}
+    let t=g.s+Math.max(pS,mir*1.3/lrate+picT(AH[1-vis],AH[vis])/rate);
+    // A frame is loaded right after each flip; the last flip's load is left to the next screen's
+    // drawing (which brings the hidden half's picture along), so it can't hold that up.
+    while(nF>1&&t+.05<tsN){const h=1-vis;for(const p of planePal(fm,h,pi))add(t,'pre',p,r);vis=h;
+      const h2=1-vis,nk=(AH[vis]+1)%nF,cost=picT(AH[h2],nk);
+      if(t+Math.max(pS,cost/rate)+.05>=tsN)break;
+      AH[h2]=nk;if(cost)xdiff(t,aiBuf(null,[],[[h2,nk]]),r,null,1,PR+1);
+      t+=Math.max(pS,cost/rate)}
+    prevS=tsN;
+    // Highlighting: into both halves until the next screen starts drawing, then the showing one.
+    const vE=vis,both=(c,st)=>st<tsN?(c<<2)|c:c<<(vE?0:2);
+    const setM=(q,c,st)=>{model[q]=st<tsN?(c<<2)|c:vE?(model[q]&12)|c:(c<<2)|(model[q]&3)};
+    if(g.kind==='page'){
+      g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0of(g),j,g.p.lines.length),rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0,pf=patOf(S.lines[i]),pc=fm.get(pcOf(S.lines[i]))??tx;
+        inf.strips.forEach((st,k)=>{if(st>=dl)return;const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
+          for(let y=0;y<LH;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx])setM((row*12+y)*W+6+xx,!pf||pf(xx,y)?sg:pc,st);
+          for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==tx&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,both(tx^sg,st),row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,both(tx^pc,st),row+tr,c+1,o),r,i)}})});
+      if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);xdiff(tt,aiBuf(tg,tt<tsN?[0,1]:[vE],[]),r,null,dotRow(g),dotRow(g)+1)}}
+    if(g.kind==='inst'&&g.style==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);xdiff(tt,aiBuf(tg,tt<tsN?[0,1]:[vE],[]),r,null,BARROW(),BARROW()+1)}};
+  const r0of=g=>g.kind==='page'?rowStart(g.p.lines.length):0;
   T.segs.forEach((g,r)=>{
-    const inA=!!ASP&&r>=ASP.w0&&r<ASP.w1;skipR=inA?AN.rows:0;
+    const inA=!!ASP&&r>=ASP.w0&&r<ASP.w1;skipR=inA&&!AI?AN.rows:0;
     // After the picture's part, its rows hold whatever it left: redraw them all.
-    if(ASP&&r===ASP.w1)for(let y=12;y<(AN.rows+1)*12;y++)model.fill(255,y*W+IX,y*W+W-IX);
+    if(ASP&&!AI&&r===ASP.w1)for(let y=12;y<(AN.rows+1)*12;y++)model.fill(255,y*W+IX,y*W+W-IX);
     const A=(g.kind==='title'||g.kind==='end')&&animPlan(g);
     // Highlighting that would start after the next screen appears is left out, and the model
     // only counts highlighting that is sent, so it always matches what the player has.
@@ -2545,7 +2607,8 @@ function encode(){
     drawSeg(g,g.s,tg,false);
     const rk={},r0=g.kind==='page'?rowStart(g.p.lines.length):0;
     if(g.kind==='page')g.p.lines.forEach((i,j)=>{const rw=lineRow(r0,j,g.p.lines.length);rk[rw]=rk[rw+1]=i});
-    const fm=!A&&flatMap(g,tg);
+    const fm=!A&&flatMap(g,tg,AI&&inA);
+    if(fm&&AI&&inA){aiSeg(g,r,fm,rk,dl);return}
     if(fm){const pi=segPi(g);IP.add(r);
       if(pm){const hp=1-vis;xdiff(prevS,planeBuf(tg,fm,hp),Math.max(0,r-1),rk);for(const p of planePal(fm,hp,pi))add(g.s,'pre',p,r);vis=hp}
       else{add(g.s,'pre',pk(2,[0]),r);border=0;for(let k=0;k<16;k++)add(g.s,'pre',pk(1,[0,k]),r);model.fill(0);smodel.fill(0);
@@ -2616,7 +2679,7 @@ function encode(){
   const keep0=ASP?Math.round(T.segs[ASP.w0].s*PPS):0,keep1=ASP?(ASP.w1<T.segs.length?Math.round(T.segs[ASP.w1].s*PPS):total):0;
   for(let s=0;s<total;s++){const now=s/PPS;
     while(ji<jobs.length&&jobs[ji].t<=now){const j=jobs[ji++];(j.kind==='wipe'?Wq:j.kind==='eg'?Eq:Oq).push(j)}
-    if(s%4===3&&s>=keep0&&s<keep1)continue;
+    if(!AI&&s%4===3&&s>=keep0&&s<keep1)continue;
     let pick=null;
     // Highlighting held up past the next screen is dropped, except between two instant screens:
     // there it lands in the screen that has just been hidden, and the model counted it.
@@ -2629,7 +2692,7 @@ function encode(){
       if(pick.pkt[0]===9&&pick.pkt[1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
       out.set(pick.pkt,s*24)}}
   const late=[];T.shown.forEach(p=>{let m=0;for(const i of p.lines){const inf=T.info[i],d=last[i]??-1;if(inf&&d>=0)m=Math.max(m,d-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
-  if(ASP)animPass(out,AN,ASP);
+  if(ASP&&!AI)animPass(out,AN,ASP);
   refreshColors(out);if(!EG)resync(out);
   return {bytes:out,late,dur,slow};
 }
@@ -2964,12 +3027,15 @@ const rateText=r=>String(r>=1?Math.floor(r*2)/2:Math.max(.1,Math.round(r*10)/10)
 function renderAnim(){const k=S.look,w=animWhy(),A=w===''?ANIM.v:null,fps=+(k.animFps||4);
   $('#anim-on').checked=!!k.animOn;$('#dep-anim').hidden=!k.animOn;$('#anim-why').hidden=!w;$('#anim-why').textContent=w||'';
   $('#lb-anim').textContent=S.img.anim?'Change GIF':'Choose a GIF';$('#x-anim').hidden=!S.img.anim;
-  $('#anim-fps').value=fps;$('#anim-fpsv').textContent=A&&A.top<fps?`${fps}, plays at about ${rateText(A.top)}`:String(fps);$('#anim-step').value=String(k.animStep||1);
+  $('#anim-fps').value=fps;$('#anim-fpsv').textContent=A&&animTop(A)<fps?`${fps}, plays at about ${rateText(animTop(A))}`:String(fps);
+  $('#anim-inkw').hidden=!!k.instant;$('#anim-rolew').hidden=!k.instant;$('#anim-role').value=k.animRole||'text';$('#anim-step').value=String(k.animStep||1);
   $('#anim-size').value=k.animSize||100;$('#anim-sizev').textContent=(k.animSize||100)+'%';$('#anim-x').value=k.animX||'c';$('#anim-y').value=k.animY||'m';$('#anim-ink').value=k.animInk||'#ffffff';
   $('#anim-shade').value=k.animShade||'dots';$('#anim-inv').value=k.animInv?'1':'';
   let info='';
   if(A){info=`${A.n} frame${A.n>1?'s':''}, in the ${TW} × ${A.rows*12} pixels above the lyrics.`;
-    if(A.n>3)info+=` Frames after the first three are drawn while the picture plays, so they can come about ${rateText(A.top)} a second at most.`
+    if(k.instant){if(A.n>2)info+=` With Instant screens two frames are kept on screen and each next one is drawn while the other shows, so they can come about ${rateText(A.top1)} a second at most.`;else if(A.n>1)info+=' Both are kept on screen, so they can play at any speed.';
+      info+=' The picture holds still for a moment while each new screen draws.'}
+    else if(A.n>3)info+=` Frames after the first three are drawn while the picture plays, so they can come about ${rateText(A.top)} a second at most.`
     else if(A.n>1)info+=' All of them are kept on screen, so they can play at any speed.'}
   $('#anim-info').textContent=info;$('#anim-info').hidden=!info}
 function lookChanged(){rcache.clear();syncLook();changed()}
@@ -4723,6 +4789,7 @@ $('#anim-step').addEventListener('change',e=>{S.look.animStep=+e.target.value;lo
 $('#anim-size').addEventListener('input',e=>{S.look.animSize=+e.target.value;lookChanged()});
 $('#anim-x').addEventListener('change',e=>{S.look.animX=e.target.value;lookChanged()});
 $('#anim-y').addEventListener('change',e=>{S.look.animY=e.target.value;lookChanged()});
+$('#anim-role').addEventListener('change',e=>{S.look.animRole=e.target.value;lookChanged()});
 $('#anim-ink').addEventListener('input',e=>{S.look.animInk=e.target.value;changed()});
 $('#anim-shade').addEventListener('change',e=>{S.look.animShade=e.target.value;lookChanged()});
 $('#anim-inv').addEventListener('change',e=>{S.look.animInv=e.target.value==='1';lookChanged()});
@@ -5593,7 +5660,7 @@ const APG=[['text','Text style (font, size, outline)',['font','size','bold','out
   ['title','Title screen',['card','titleText'],'title'],
   ['inst','Instrumental breaks',['instOn','instMin','instStyle','instText'],null],
   ['end','End screen',['endOn','endText'],'end'],
-  ['layout','Lyrics style and timing',['lead','boxOn','box','instant','instPic','scroll','roll','scrollSize','trans','transTime','animOn','animFps','animStep','animSize','animX','animY','animInk','animShade','animInv'],'anim']];
+  ['layout','Lyrics style and timing',['lead','boxOn','box','instant','instPic','scroll','roll','scrollSize','trans','transTime','animOn','animFps','animRole','animStep','animSize','animX','animY','animInk','animShade','animInv'],'anim']];
 $('#apwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-apg="${g[0]}" checked> ${g[1]}</label>`).join('');
 function applyParts(from,parts,look,img){for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}
   for(const[id]of parts)if(id==='title'||id==='end'){const o=from.look.imgOpt?.[id];look.imgOpt={...(look.imgOpt||{})};if(o)look.imgOpt[id]={...o};else delete look.imgOpt[id]}}

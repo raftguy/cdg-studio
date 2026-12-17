@@ -659,35 +659,45 @@ def _anim_project(n_frames, fps=3, nlines=12):
     return o
 
 
-@pytest.mark.parametrize("n_frames", [3, 6])
-def test_animated_gif_plays_whole_frames_above_the_lyrics(editor, tmp_path, n_frames):
+@pytest.mark.parametrize("n_frames,instant", [(3, False), (6, False), (2, True), (3, True)])
+def test_animated_gif_plays_whole_frames_above_the_lyrics(editor, tmp_path, n_frames, instant):
     # Up to three frames are kept on screen, one per bit of colors 8-15, and one color-table load
-    # switches between them; longer GIFs load each next frame into the hidden bit. Either way the
-    # picture area only ever shows a whole frame, and the lyrics under it carry on as usual.
+    # switches between them; longer GIFs load each next frame into the hidden bit. With Instant
+    # screens the picture flips between the two halves of each color number, the lyrics kept in
+    # both. Either way the picture area only ever shows a whole frame, and the lyrics under it
+    # carry on as usual.
     from cdg import PACKET, PER_SECOND
-    cdg = _export(editor, tmp_path, _anim_project(n_frames), "anim.json")
+    o = _anim_project(n_frames)
+    o["look"]["instant"] = instant
+    cdg = _export(editor, tmp_path, o, "anim.json")
     fr = editor.evaluate("animFrames().fr.map(f=>Array.from(f))")
     assert len(fr) == n_frames
-    ink, s, seen, lyr = (15, 15, 15), Screen(), set(), 0
+    ink, s, seen, lyr, lo = (15, 15, 15), Screen(), set(), 0, -9
     times = [8 + .37 * k for k in range(80)]
     for i in range(0, len(cdg), PACKET):
         if times and i // PACKET >= times[0] * PER_SECOND:
             times.pop(0)
             got = [1 if s.palette[s.px[(12 + y) * 300 + 6 + x]] == ink else 0 for y in range(120) for x in range(288)]
             match = [k for k, f in enumerate(fr) if f == got]
-            assert match, f"part of a frame showing at {i // PACKET / PER_SECOND:.2f} s"
-            seen.add(match[0])
+            # (Between the two packets of a color table, half the colors have changed.)
+            assert match or i // PACKET - lo < 4, f"part of a frame showing at {i // PACKET / PER_SECOND:.2f} s"
+            seen.update(match[:1])
             lyr = max(lyr, s.count([TEXT, SUNG], 144, 204))
             if not times:
                 break
+        if cdg[i] & 63 == 9 and cdg[i + 1] & 63 == 30:
+            lo = i // PACKET
         s.apply(cdg[i:i + PACKET])
     assert seen == set(range(n_frames))
     assert lyr > 0
 
 
-def test_animated_gif_heals_after_a_skip_and_leaves_the_end_screen_alone(editor, tmp_path):
+@pytest.mark.parametrize("instant", [False, True])
+def test_animated_gif_heals_after_a_skip_and_leaves_the_end_screen_alone(editor, tmp_path, instant):
     from cdg import PACKET, PER_SECOND
-    cdg = _export(editor, tmp_path, _anim_project(6, nlines=14), "anim.json")
+    o = _anim_project(6, nlines=14)
+    o["look"]["instant"] = instant
+    cdg = _export(editor, tmp_path, o, "anim.json")
     # Joining mid-song, with the last song's screen still showing: right within a refresh.
     want, s = screen_at(cdg, 40), Screen()
     s.px[:] = bytes(range(16)) * (300 * 216 // 16)
