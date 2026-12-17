@@ -722,7 +722,7 @@ textarea.bcpaste{min-height:64px}
         <p>Instant screens: each pixel holds two screens at once, so a screen can have 4 colors in all, counting the lyrics, sung and outline colors. Plain screens fit as they are; pictures need two colors, or can draw in or replace sung lines instead.</p>
         <p>Replace sung lines works with any colors and pictures, when the next screen has the same number of lines. Paired lines (like Japanese over romaji) are swapped together.</p>
         <p>Smooth scroll needs a plain background, so screen pictures, instrumental screens and the end screen are left out.</p>
-        <p>Wipes (Standard screens): a player has one set of colors for the whole screen, so a screen with its own colors appears as usual. A wipe takes at most half the time before the screen's first line, so it never makes lyrics late.</p></details>
+        <p>Wipes (Standard screens): a player has one set of colors for the whole screen, so a screen with its own colors appears as usual. A wipe takes at most half the time before the screen's first line, so it never makes lyrics late. If the next screen comes up while the last line is still being sung, that line keeps lighting up until the wipe reaches it, so a top-down wipe lets you sing the bottom line while the next screen arrives. The same goes without a wipe over a picture: the old words keep filling in until the new screen is drawn over them. (On a plain background without a wipe, the old screen is cleared when the next one starts.)</p></details>
     </div></details>
     <details class="grp" id="g-inst" name="lkgrp"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></span><h2 class="gt">Instrumental breaks</h2><span class="gs" id="gs-inst"></span></summary><div class="gb">
       <div id="inst-set">
@@ -2349,6 +2349,10 @@ function wipeTime(g,prev){const k=S.look.trans;if(!k||k==='none'||!prev||prev.ki
   if(palette(segPi(g)).join()!==palette(segPi(prev)).join())return null;
   const room=(g.kind==='page'?g.p.fs:g.e)-g.s,D=Math.min(+S.look.transTime||.8,room/2);
   return D>=.15?D:null}
+// When the next screen's wipe reaches tile (row, c) of screen g, or the next screen's start if
+// there is no wipe. Until then the old screen's highlighting goes on in that tile.
+function coverAt(g){const sg=getTL().segs,n=sg[sg.indexOf(g)+1];if(!n)return()=>Infinity;
+  const D=wipeTime(n,g),k=S.look.trans;return D?(row,c)=>n.s+wipeU(k,row,c)*D:()=>n.s}
 const WBUF=new Uint8Array(W*H);
 let scenePi=null;
 function scene(t,buf){
@@ -2357,7 +2361,7 @@ function scene(t,buf){
     drawScroll(t,buf);return 'Scrolling lyrics'}
   const g=segAt(t);scenePi=segPi(g);drawSeg(g,t,buf,true);
   const sg=getTL().segs,pv=sg[sg.indexOf(g)-1],D=pv&&t<g.s+2.1?wipeTime(g,pv):null;
-  if(D&&t<g.s+D){const u=(t-g.s)/D,k=S.look.trans;drawSeg(pv,g.s-1e-4,WBUF,true);
+  if(D&&t<g.s+D){const u=(t-g.s)/D,k=S.look.trans;drawSeg(pv,t,WBUF,true);
     for(let row=1;row<17;row++)for(let c=1;c<49;c++)if(wipeU(k,row,c)>u)for(let y=row*12;y<row*12+12;y++)buf.set(WBUF.subarray(y*W+c*6,y*W+c*6+6),y*W+c*6)}
   return segLabel(g)}
 // Smooth scroll: the timed lines sit on one long strip with a blank tile row between them, and
@@ -2487,8 +2491,11 @@ function resync(out,plan=[]){const n=out.length/24,d=new Dec(false),GAP=15*PPS,s
 function withColors(ps,pal){const o=[];ps.forEach((p,i)=>{if(i%120===0)o.push(palPk(30,pal,0),palPk(31,pal,8));o.push(p)});return o}
 function encode(){
   const T=getTL(),dur=Math.max(S.song?(au.duration||0):0,T.end+1),jobs=[],cnt={},revealKey={};let seq=0;
+  // WR[r]: the tiles screen r redraws in full. LOK: screens that don't clear the last one first.
   // A job is one packet, or a tile's packets (an array), which always go out back to back.
-  const add=(t,kind,pkt,page,key)=>jobs.push({t:Math.max(0,t),kind,pkt,page,key,seq:seq++}),
+  const WR={},LOK=new Set(),first=p=>Array.isArray(p)?p[0]:p,tileOf=p=>(first(p)[6]&31)*64+(first(p)[7]&63);let main=-1;
+  const add=(t,kind,pkt,page,key,lt)=>{const p0=first(pkt);if(page===main&&kind==='draw'&&p0[0]===9&&(p0[1]&63)===6)(WR[page]||=new Set()).add(tileOf(p0));
+    jobs.push({t:Math.max(0,t),kind,pkt,page,key,lt,seq:seq++})},
     addTile=(t,ps,page,key,row,col,bg)=>{add(t,'draw',ps,page,key);cnt[key]=(cnt[key]||0)+ps.length;if(bg)jobs[jobs.length-1].bg=true;
       const k=row*64+col;if(!dset.has(k)){dset.add(k);dlist.push(k)}};
   // The tiles drawn for each screen, in the order they were drawn: rewritten first once it is up.
@@ -2527,7 +2534,7 @@ function encode(){
   // 4-bit color numbers hold two screens at once (bits 2-3 and bits 0-1). The color table decides
   // which pair of bits shows. The next screen is drawn into the hidden pair with XOR (which leaves
   // the showing pair untouched), then one color-table load swaps them: the screen appears whole.
-  let pm=false,vis=0,prevS=0;const slow=[],IP=new Set();
+  let pm=false,vis=0,prevS=0;const slow=[],IP=new Set(),WP=new Set();
   const shift=()=>vis?0:2;
   const planeBuf=(buf,map,p)=>{const o=new Uint8Array(W*H);for(let i=0;i<o.length;i++){const c=map.get(buf[i])??0;o[i]=p?(model[i]&12)|c:(c<<2)|(model[i]&3)}return o};
   const planePal=(map,p,pi)=>{const pl=palette(pi),cs=[0,1,2,3].map(()=>pl[BG]);map.forEach((c,ix)=>cs[c]=pl[ix]);const q=[...Array(16)].map((_,i)=>cs[p?i&3:i>>2]);return [palPk(30,q,0),palPk(31,q,8),...(EG?egPalPk(q.map(c=>c.map(to6)).concat(Array(240).fill([0,0,0])),false):[])]};
@@ -2570,12 +2577,13 @@ function encode(){
       hp=hide?np.map((c,i)=>i<8&&i!==BG&&i!==TTL&&i<slots().base?np[BG]:c):np;
     // Clear first, then change colors (the order commercial discs use): a player that is busy for a
     // moment after a color change can't lose the clear that way.
+    if(segBase(g)&&!g._rolledIn||WD)LOK.add(r);
     if(!segBase(g)&&!A&&!g._rolledIn&&!WD){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG);smodel.fill(0)}
     if(!pal||hp.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,hp,0),r);add(g.s,'pre',palPk(31,hp,8),r);if(EG)for(const p of egPalPk(pal256(hp)))add(g.s,'pre',p,r);pal=hp}
     // After an instrumental break, its message goes first, so the new screen doesn't draw in around it.
     {const pv=T.segs[r-1];if(g.kind==='page'&&pv?.kind==='inst'&&!g._rolledIn&&!WD){const r0=rowStart(2),cl=new Uint8Array(W*H);setBase(cl,segBase(g));
       for(const[a,b]of[[r0,r0+2],...(g.style==='bar'?[[BARROW(),BARROW()+1]]:[])])diff(g.s,cl,r,null,a,b)}}
-    if(WD)wdiff(g.s,WD,tg,r,rk);else diff(g.s,tg,r,rk);sdiff(g.s,A?null:segS(g),r,rk);
+    main=r;if(WD){WP.add(r);wdiff(g.s,WD,tg,r,rk)}else diff(g.s,tg,r,rk);main=-1;sdiff(g.s,A?null:segS(g),r,rk);
     // Skipping to a track, a player starts reading it a moment late and can miss the title as it
     // is drawn, and the clear screen before it, so the last song's screen stays behind it. So once
     // it's up, the title is drawn once more, tile by tile from scratch (with its border), and then
@@ -2588,10 +2596,18 @@ function encode(){
       if(fit(ps.length))for(const p of withColors(ps,pal))add(t1,'set',p,r)}
     if(hide){const key='rv'+r,rv=[palPk(30,np,0),palPk(31,np,8),...(EG?egPalPk(pal256(np)):[])];revealKey[g.p.pi]=key;cnt[key]=rv.length;for(const p of rv)add(g.s,'draw',p,r,key);pal=np}
     if(g.kind==='page'){
+      // With a wipe to the next screen, a line goes on being sung in each tile until the wipe
+      // reaches that tile (the highlight is sent before the tile is replaced, so they never cross).
+      const cov=coverAt(g),cut=(rw,c)=>Math.max(dl,cov(rw,c+1)-1/PPS);
       g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=rows[j],rs=inf.rs,sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);
-        inf.strips.forEach((st,k)=>{if(st>=dl)return;const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
-          for(let y=0;y<LH;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx])model[(row*12+y)*W+6+xx]=!pf||pf(xx,y)?sg:pc;
-          for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==TXT&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,TXT^sg,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,TXT^pc,row+tr,c+1,o),r,i)}})});
+        inf.strips.forEach((st,k)=>{const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
+          for(let tr=0;tr<2;tr++){
+            // Past the next screen's start: sent only if that screen hasn't redrawn this tile yet
+            // (and redraws it in full later), so it never lands on the new screen. Not in the model.
+            if(st>=cut(row+tr,c)){if(st<inf.e+.5){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==TXT&&patBits(b0,pf,tr,c,true);
+              if(b)add(st,'wipe',tile(38,0,TXT^sg,row+tr,c+1,b),r,i,1);if(o)add(st,'wipe',tile(38,0,TXT^pc,row+tr,c+1,o),r,i,1)}continue}
+            for(let y=tr*12;y<tr*12+12;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx])model[(row*12+y)*W+6+xx]=!pf||pf(xx,y)?sg:pc;
+            const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==TXT&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,TXT^sg,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,TXT^pc,row+tr,c+1,o),r,i)}})});
       if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,dotRow(g),dotRow(g)+1)}
       // Replace sung lines: draw the next screen's lines into place as these ones finish.
       const nx=rollNext(g);if(nx){nx._rolledIn=true;g.p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null)return;const row=rows[k],j=nx.p.lines[k];
@@ -2600,20 +2616,21 @@ function encode(){
     if(g.kind==='inst'&&g.style==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,BARROW(),BARROW()+1)}
     if(A)for(const f of A.plan.slice(1))diff(f.t,A.bufs[f.i],r,null)});
   jobs.sort((a,b)=>a.t-b.t||a.seq-b.seq);
-  const total=Math.ceil(dur*PPS),out=new Uint8Array(total*24),Wq=new Heap(),Oq=new Heap(),Eq=new Heap(),last={};let ji=0,cur=-1;
+  const total=Math.ceil(dur*PPS),out=new Uint8Array(total*24),Wq=new Heap(),Oq=new Heap(),Eq=new Heap(),last={},REP={};let ji=0,cur=-1;
+  const lateOk=j=>{const n=j.page+1,tl=tileOf(j.pkt);return cur<=n&&LOK.has(n)&&WR[n]?.has(tl)&&!REP[n]?.has(tl)};
   for(let s=0;s<total;s++){const now=s/PPS;
     while(ji<jobs.length&&jobs[ji].t<=now){const j=jobs[ji++];(j.kind==='wipe'?Wq:j.kind==='eg'?Eq:Oq).push(j)}
     let pick=null;
     // Highlighting held up past the next screen is dropped, except between two instant screens:
     // there it lands in the screen that has just been hidden, and the model counted it.
-    for(;;){while(Wq.size&&Wq.top.page<cur&&!(Wq.top.page===cur-1&&IP.has(cur)&&IP.has(Wq.top.page)))Wq.pop();
+    for(;;){while(Wq.size&&(Wq.top.lt?!lateOk(Wq.top):Wq.top.page<cur&&!(Wq.top.page===cur-1&&IP.has(cur)&&IP.has(Wq.top.page))&&!(Wq.top.page===cur-1&&WP.has(cur))))Wq.pop();
       if(Wq.size&&!cnt[Wq.top.key]){pick=Wq.pop();break}
       // Drawing the hidden half of Instant screens leaves half the slots free (24 in every 48), so the
       // rewrites that mend a skip (see resync) can go out while it takes up the rest.
       if(Oq.size&&!(Oq.top.bg&&s%48<24))pick=Oq.pop();else if(!Oq.size&&Eq.size)pick=Eq.pop();
       break}
     if(pick){if(pick.page>cur)cur=pick.page;const ps=Array.isArray(pick.pkt)?pick.pkt:[pick.pkt],end=Math.min(total,s+ps.length);
-      if(pick.kind==='draw'){cnt[pick.key]-=ps.length;last[pick.key]=(end-1)/PPS}
+      if(pick.kind==='draw'){cnt[pick.key]-=ps.length;last[pick.key]=(end-1)/PPS;if(ps[0][0]===9&&(ps[0][1]&63)===6)(REP[pick.page]||=new Set()).add(tileOf(ps[0]))}
       if(ps[0][0]===9&&ps[0][1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
       for(let k=0;s+k<end;k++)out.set(ps[k],(s+k)*24);s=end-1}}
   const late=[];T.shown.forEach(p=>{let m=0;const rv=last[revealKey[p.pi]];for(const i of p.lines){const inf=T.info[i],d=Math.max(last[i]??-1,rv??-1);if(inf&&d>=0)m=Math.max(m,d-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
