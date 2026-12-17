@@ -300,12 +300,19 @@ def _frames(editor, path, both=False):
     _, data = download(editor, lambda: editor.click("#dlzip"))
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         cdg = z.read(z.namelist()[0])
-    s, out, text, every = Screen(), {}, {}, PER_SECOND // 10
+    s, out, text, every, due = Screen(), {}, {}, PER_SECOND // 10, None
     for i in range(0, len(cdg), PACKET):
         s.apply(cdg[i:i + PACKET])
         if (i // PACKET) % every == 0:
-            out[round(i // PACKET / PER_SECOND, 1)] = Screen.count(s, [SUNG], 48, 72)  # the first bottom line
-            text[round(i // PACKET / PER_SECOND, 1)] = Screen.count(s, [TEXT], 48, 72)
+            due = round(i // PACKET / PER_SECOND, 1)
+        # A tile with three colors takes two packets in a row (the second one XORs); look between
+        # tiles, not halfway through one.
+        nx = cdg[i + PACKET:i + 2 * PACKET]
+        if due is not None and not (len(nx) == PACKET and nx[0] & 63 == 9 and nx[1] & 63 == 38
+                                    and nx[6] & 31 == cdg[i + 6] & 31 and nx[7] & 63 == cdg[i + 7] & 63):
+            out[due] = Screen.count(s, [SUNG], 48, 72)  # the first bottom line
+            text[due] = Screen.count(s, [TEXT], 48, 72)
+            due = None
     return (out, text) if both else out
 
 
@@ -707,3 +714,28 @@ def test_animated_gif_size_and_placement(editor, tmp_path):
     s = screen_at(cdg, 15)
     got = [1 if s.palette[s.px[(12 + y) * 300 + 6 + x]] == (15, 15, 15) else 0 for y in range(120) for x in range(288)]
     assert got in fr
+
+
+def test_plain_background_screen_draws_in_from_the_top(editor, tmp_path):
+    # On a plain background a screen used to be drawn out of sight and shown all at once when
+    # done, so with screens close together the top line came up late. It now draws in where it
+    # can be seen, top line first, as it does over a picture.
+    from cdg import PACKET, PER_SECOND
+    lines = ["Top line of the screen here", "Second line goes under it", "Third line comes after that", "Bottom line ends the screen"]
+    o = json.load(open(PROJECT))
+    o.update(lyrics="\n".join(lines), shows=[None] * 4,
+             times=[[4 + 2 * i + .3 * k for k in range(len(l.split()))] for i, l in enumerate(lines)])
+    o["look"] = dict(o["look"], lines=4)
+    cdg = _export(editor, tmp_path, o, "plain.json")
+    bands = screen_at(cdg, 12).bands(LYRICS)
+    assert len(bands) == 4
+    s, seen = Screen(), {}
+    for n, p in enumerate(packets(cdg[:int(4 * PER_SECOND) * PACKET])):
+        s.apply(p)
+        bg = s.palette[BG]
+        for k, (y0, y1) in enumerate(bands):
+            if k not in seen and any(s.palette[s.px[y * 300 + x]] != bg for y in range(y0, y1) for x in range(6, 294, 3)):
+                seen[k] = n / PER_SECOND
+    assert sorted(seen) == [0, 1, 2, 3], seen
+    assert seen[0] < seen[1] < seen[2] < seen[3]         # top to bottom
+    assert seen[3] - seen[0] > .2                         # drawing in, not appearing at once
