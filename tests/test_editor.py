@@ -694,3 +694,16 @@ def test_animated_gif_heals_after_a_skip_and_leaves_the_end_screen_alone(editor,
     e = screen_at(cdg, end)
     bg = e.palette[e.px[0]]
     assert all(e.palette[e.px[(12 + y) * 300 + 6 + x]] == bg for y in range(120) for x in range(288))
+
+
+def test_animated_gif_size_and_placement(editor, tmp_path):
+    # Half size, top right: the picture keeps to that corner of the space above the lyrics.
+    o = _anim_project(3)
+    o["look"].update(animSize=50, animX="r", animY="t")
+    cdg = _export(editor, tmp_path, o, "anim.json")
+    fr = editor.evaluate("animFrames().fr.map(f=>Array.from(f))")
+    ink = [(i // 288, i % 288) for f in fr for i, v in enumerate(f) if v]
+    assert ink and min(x for _, x in ink) >= 144 and max(y for y, _ in ink) < 60
+    s = screen_at(cdg, 15)
+    got = [1 if s.palette[s.px[(12 + y) * 300 + 6 + x]] == (15, 15, 15) else 0 for y in range(120) for x in range(288)]
+    assert got in fr
