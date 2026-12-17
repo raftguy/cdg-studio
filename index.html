@@ -653,6 +653,8 @@ textarea.bcpaste{min-height:64px}
         <p class="help" id="anim-info"></p>
         <label class="f"><span class="rl"><span>Frames per second</span><span id="anim-fpsv"></span></span>
           <input class="r" type="range" id="anim-fps" min="0.5" max="12" step="0.5"></label>
+        <label class="f">Frames to use<select id="anim-step" class="sel"><option value="1">All of them</option><option value="2">Every other frame</option><option value="3">Every third frame</option><option value="4">Every fourth frame</option></select></label>
+        <p class="help">Fewer frames make a long GIF move faster, in bigger steps.</p>
         <div class="cols list"><label class="sw"><input type="color" id="anim-ink"> Picture color</label></div>
         <label class="f">Shading<select id="anim-shade" class="sel"><option value="dots">Dots, for shades of gray</option><option value="solid">Solid, two colors only</option></select></label>
         <label class="f">Use the picture color for<select id="anim-inv" class="sel"><option value="">The light parts of the GIF</option><option value="1">The dark parts of the GIF</option></select></label>
@@ -1656,7 +1658,7 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,animOn:false,animFps:4,animInk:'#ffffff',animShade:'dots',animInv:false,...PRESETS['High contrast']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',img:{bg:null,title:null,end:null,anim:null}};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,animOn:false,animFps:4,animStep:1,animInk:'#ffffff',animShade:'dots',animInv:false,...PRESETS['High contrast']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',img:{bg:null,title:null,end:null,anim:null}};
 // The look every new song starts with. A song's saved look is laid over this, never over another song's.
 const LOOK0=(()=>{const j=JSON.stringify(S.look);return()=>JSON.parse(j)})();
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],slot:new Map(),shared:[],locked:new Set(),cover:new Map(),moved:new Map(),base:5,key:''};
@@ -2410,11 +2412,11 @@ function animWhy(){const k=S.look;if(!k.animOn)return null;
 const animOn=()=>animWhy()===''?ANIM.v:null;
 // The GIF's frames, fitted inside the picture rows and made one bit a pixel (cached).
 function animFrames(){const u=S.img.anim,k=S.look,rows=animRows();if(!u||rows<2)return null;
-  const key=[u.length,u.slice(-48),rows,k.animShade,!!k.animInv].join('|');if(ANIM.key===key)return ANIM.v;
+  const step=Math.max(1,Math.min(4,+k.animStep||1)),key=[u.length,u.slice(-48),rows,k.animShade,!!k.animInv,step].join('|');if(ANIM.key===key)return ANIM.v;
   ANIM.key=key;ANIM.v=null;let G;try{G=decodeGIF(b64toU8(u),80)}catch(e){return null}if(!G.frames.length)return null;
   const PH=rows*12,src=document.createElement('canvas'),dst=document.createElement('canvas');src.width=G.w;src.height=G.h;dst.width=TW;dst.height=PH;
   const sx=src.getContext('2d'),dx=dst.getContext('2d',{willReadFrequently:true}),f=Math.min(TW/G.w,PH/G.h),w=G.w*f,h=G.h*f;dx.imageSmoothingQuality='high';
-  const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],fr=G.frames.map(px=>{const g=new Uint8ClampedArray(px.length);
+  const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],fr=G.frames.filter((_,i)=>i%step===0).map(px=>{const g=new Uint8ClampedArray(px.length);
     for(let i=0;i<px.length;i+=4){const l=.299*px[i]+.587*px[i+1]+.114*px[i+2],v=(k.animInv?255-l:l)*px[i+3]/255;g[i]=g[i+1]=g[i+2]=v;g[i+3]=255}
     sx.putImageData(new ImageData(g,G.w,G.h),0,0);dx.fillStyle='#000';dx.fillRect(0,0,TW,PH);dx.drawImage(src,(TW-w)/2,(PH-h)/2,w,h);
     const d=dx.getImageData(0,0,TW,PH).data,o=new Uint8Array(TW*PH);
@@ -2422,12 +2424,17 @@ function animFrames(){const u=S.img.anim,k=S.look,rows=animRows();if(!u||rows<2)
     return o});
   // How many packets each next frame takes to load (tiles that change in its bit), for the help text.
   const cost=fr.map((a,i)=>{const b=fr[(i+3)%fr.length];let n=0;for(let r=0;r<rows;r++)for(let c=0;c<48;c++){let d=0;for(let y=0;y<12&&!d;y++)for(let x=0;x<6;x++)if(a[(r*12+y)*TW+c*6+x]!==b[(r*12+y)*TW+c*6+x]){d=1;break}n+=d}return n});
-  return ANIM.v={fr,n:fr.length,rows,cost}}
+  // A next frame loads at about 135 packets a second (the lyrics and the skip rewrites take the
+  // rest), one packet a changed tile. Up to three frames need no loading, so any pace works.
+  const avg=cost.reduce((a,b)=>a+b,0)/fr.length,top=fr.length>3?135/Math.max(1,avg):Infinity;
+  return ANIM.v={fr,n:fr.length,rows,cost,top}}
+// The pace frames actually switch at: the one set, or as fast as they can load if that's slower.
+const animRate=A=>Math.min(Math.max(.5,+S.look.animFps||4),A.top);
 // The lyrics' part of the song: the picture plays from the first lyrics (or break) screen until the end screen.
 function animSpan(){const g=getTL().segs,a=g.findIndex(x=>x.kind==='page'||x.kind==='inst'),b=g.findIndex(x=>x.kind==='end');return a<0?null:{w0:a,w1:b<0?g.length:b}}
 // For the preview: draws the frame that shows at time t (as color 16) and gives its color, or null.
 function animPreview(t,buf){const A=animOn(),sp=A&&animSpan();if(!sp)return null;const g=getTL().segs;if(t<g[sp.w0].s||(sp.w1<g.length&&t>=g[sp.w1].s))return null;
-  const f=A.fr[A.n>1?Math.floor((t-g[sp.w0].s)*(+S.look.animFps||4))%A.n:0];
+  const f=A.fr[A.n>1?Math.floor((t-g[sp.w0].s)*animRate(A))%A.n:0];
   for(let y=0;y<A.rows*12;y++)for(let x=0;x<TW;x++)buf[(y+12)*W+6+x]=f[y*TW+x]?16:BG;
   return q4(S.look.animInk||'#ffffff')}
 // Adds the picture to a finished stream, in its free slots, so nothing the lyrics send moves.
@@ -2437,7 +2444,7 @@ function animPreview(t,buf){const A=animOn(),sp=A&&animSpan();if(!sp)return null
 // switch at the set pace, each once it's loaded. The lyrics' own loads of colors 8-15 are turned
 // into the picture's, and at the end screen the lyrics' colors come back.
 function animPass(out,A,sp){const T=getTL(),N=out.length/24,PR=A.rows,fr=A.fr,n=A.n,np=Math.min(3,n),ink=q4(S.look.animInk||'#ffffff');
-  const a0=Math.round(T.segs[sp.w0].s*PPS),a1=sp.w1<T.segs.length?Math.min(N,Math.round(T.segs[sp.w1].s*PPS)):N,per=PPS/Math.max(.5,+S.look.animFps||4),d=new Dec(false);
+  const a0=Math.round(T.segs[sp.w0].s*PPS),a1=sp.w1<T.segs.length?Math.min(N,Math.round(T.segs[sp.w1].s*PPS)):N,per=PPS/animRate(A),d=new Dec(false);
   const held=[-1,-1,-1],jobs=[],queue=i=>{held[i%np]=i%n;jobs.push({i,k:0})};
   let vis=null,cur=-1,loaded=-1,next=null,start=a0,orig=null;
   // Start once the first lyrics screen's clear has gone out, so it can't wipe what is drawn.
@@ -2942,16 +2949,15 @@ function syncLook(){const k=S.look;
   $('#insthelp').textContent={dots:'Shows the message, then three dots above the next lyrics that count down the last seconds.',bar:'Shows the message with a bar that fills up until the lyrics come back.',text:'Just the message, until the lyrics come back.'}[k.instStyle];
   renderImgUI();lookStatus();renderBW();renderAnim()}
 // Look > Animated picture: its settings, why it can't play (if so), and how fast its frames can come.
+const rateText=r=>String(r>=1?Math.floor(r*2)/2:Math.max(.1,Math.round(r*10)/10));
 function renderAnim(){const k=S.look,w=animWhy(),A=w===''?ANIM.v:null,fps=+(k.animFps||4);
   $('#anim-on').checked=!!k.animOn;$('#dep-anim').hidden=!k.animOn;$('#anim-why').hidden=!w;$('#anim-why').textContent=w||'';
   $('#lb-anim').textContent=S.img.anim?'Change GIF':'Choose a GIF';$('#x-anim').hidden=!S.img.anim;
-  $('#anim-fps').value=fps;$('#anim-fpsv').textContent=String(fps);$('#anim-ink').value=k.animInk||'#ffffff';
+  $('#anim-fps').value=fps;$('#anim-fpsv').textContent=A&&A.top<fps?`${fps}, plays at about ${rateText(A.top)}`:String(fps);$('#anim-step').value=String(k.animStep||1);$('#anim-ink').value=k.animInk||'#ffffff';
   $('#anim-shade').value=k.animShade||'dots';$('#anim-inv').value=k.animInv?'1':'';
   let info='';
   if(A){info=`${A.n} frame${A.n>1?'s':''}, fitted into ${TW} × ${A.rows*12} pixels above the lyrics.`;
-    // A next frame loads at about 160 packets a second (the lyrics and the skip rewrites take the rest), one packet a changed tile.
-    if(A.n>3){const avg=A.cost.reduce((a,b)=>a+b,0)/A.n,top=160/Math.max(1,avg),r=top>=1?Math.floor(top*2)/2:Math.round(top*10)/10;
-      info+=` Frames after the first three are drawn while the picture plays, so they can come about ${r} a second at most${fps>r?', a little slower than you set':''}.`}
+    if(A.n>3)info+=` Frames after the first three are drawn while the picture plays, so they can come about ${rateText(A.top)} a second at most.`
     else if(A.n>1)info+=' All of them are kept on screen, so they can play at any speed.'}
   $('#anim-info').textContent=info;$('#anim-info').hidden=!info}
 function lookChanged(){rcache.clear();syncLook();changed()}
@@ -4701,6 +4707,7 @@ $('#f-anim').addEventListener('change',e=>{const f=e.target.files[0];e.target.va
     S.img.anim='data:image/gif;base64,'+btoa(b);lookChanged()})});
 $('#x-anim').addEventListener('click',()=>{S.img.anim=null;lookChanged()});
 $('#anim-fps').addEventListener('input',e=>{S.look.animFps=+e.target.value;renderAnim();changed()});
+$('#anim-step').addEventListener('change',e=>{S.look.animStep=+e.target.value;lookChanged()});
 $('#anim-ink').addEventListener('input',e=>{S.look.animInk=e.target.value;changed()});
 $('#anim-shade').addEventListener('change',e=>{S.look.animShade=e.target.value;lookChanged()});
 $('#anim-inv').addEventListener('change',e=>{S.look.animInv=e.target.value==='1';lookChanged()});
@@ -5571,7 +5578,7 @@ const APG=[['text','Text style (font, size, outline)',['font','size','bold','out
   ['title','Title screen',['card','titleText'],'title'],
   ['inst','Instrumental breaks',['instOn','instMin','instStyle','instText'],null],
   ['end','End screen',['endOn','endText'],'end'],
-  ['layout','Lyrics style and timing',['lead','boxOn','box','instant','instPic','scroll','roll','scrollSize','trans','transTime','animOn','animFps','animInk','animShade','animInv'],'anim']];
+  ['layout','Lyrics style and timing',['lead','boxOn','box','instant','instPic','scroll','roll','scrollSize','trans','transTime','animOn','animFps','animStep','animInk','animShade','animInv'],'anim']];
 $('#apwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-apg="${g[0]}" checked> ${g[1]}</label>`).join('');
 function applyParts(from,parts,look,img){for(const[,,keys,im]of parts){for(const k of keys)if(k in from.look)look[k]=JSON.parse(JSON.stringify(from.look[k]));if(im)img[im]=from.img?.[im]||null}
   for(const[id]of parts)if(id==='title'||id==='end'){const o=from.look.imgOpt?.[id];look.imgOpt={...(look.imgOpt||{})};if(o)look.imgOpt[id]={...o};else delete look.imgOpt[id]}}
