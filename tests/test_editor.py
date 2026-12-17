@@ -739,3 +739,21 @@ def test_plain_background_screen_draws_in_from_the_top(editor, tmp_path):
     assert sorted(seen) == [0, 1, 2, 3], seen
     assert seen[0] < seen[1] < seen[2] < seen[3]         # top to bottom
     assert seen[3] - seen[0] > .2                         # drawing in, not appearing at once
+
+
+def test_animated_gif_keeps_playing_while_screens_draw(editor, tmp_path):
+    # A quarter of the slots are kept for the picture, so its frames keep switching on time even
+    # while a new lyrics screen is being drawn.
+    from cdg import PACKET, PER_SECOND
+    cdg = _export(editor, tmp_path, _anim_project(3, fps=4), "anim.json")
+    last, flips = None, []
+    for i in range(0, len(cdg), PACKET):
+        p = cdg[i:i + PACKET]
+        if p[0] & 63 == 9 and p[1] & 63 == 31:
+            v = bytes(b & 63 for b in p[4:20])
+            if v != last:
+                flips.append(i // PACKET / PER_SECOND)
+                last = v
+    play = [t for t in flips if 9 < t < 38]
+    gaps = [b - a for a, b in zip(play, play[1:])]
+    assert len(play) > 100 and max(gaps) < .3, max(gaps)
