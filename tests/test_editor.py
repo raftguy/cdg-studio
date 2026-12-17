@@ -562,3 +562,20 @@ def test_screens_step_gives_one_break_its_own_style(editor):
     else:
         editor.click("label:has(#brk-own)")
         assert editor.evaluate(styles) == before
+
+
+def test_old_screen_keeps_being_sung_while_the_wipe_comes_down(editor, tmp_path):
+    # The next screen shows (and its top-down wipe starts) while the bottom line of this one
+    # is still being sung: that line goes on lighting up until the wipe reaches it.
+    lines = ["First screen line one", "Bottom line sung slowly here", "Second screen, gypsy", "Second screen bottom"]
+    o = json.load(open(PROJECT))
+    o.update(lyrics="\n".join(lines), shows=[None, None, 6.0, None],
+             times=[[3, 3.3, 3.6, 3.9], [5, 5.6, 6.2, 6.8, 7.4], [10, 10.3, 10.6], [12, 12.3, 12.6]])
+    o["look"] = dict(o["look"], lines=2, trans="down", transTime=2.0)
+    cdg = _export(editor, tmp_path, o, "overlap.json")
+    sung = lambda t: screen_at(cdg, t).count([SUNG], 108, 204)   # the bottom line
+    assert sung(6.9) > sung(6.1) > 0
+    o["look"]["trans"] = "none"
+    plain = _export(editor, tmp_path, o, "overlap-cut.json")
+    a, b = screen_at(cdg, 9.5), screen_at(plain, 9.5)
+    assert a.px == b.px                                   # the wipe ends on the same screen
