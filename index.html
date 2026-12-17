@@ -667,7 +667,7 @@ textarea.bcpaste{min-height:64px}
         <label class="f">Use the picture color for<select id="anim-inv" class="sel"><option value="">The light parts of the GIF</option><option value="1">The dark parts of the GIF</option></select></label>
         <details class="more"><summary>More about animated pictures</summary>
           <p>The GIF plays in the space above the lyrics area, in the picture color on the background color. Each frame appears all at once: up to three frames are kept on screen, out of sight, and switching between them takes a single color change.</p>
-          <p>A GIF with three frames or fewer plays at any speed. With more frames, each next frame is drawn out of sight while another one shows, in the time the lyrics leave free, so frames that change a lot can't come as fast. If a frame isn't ready in time, the one showing stays up a little longer.</p>
+          <p>A GIF with three frames or fewer plays at any speed. With more frames, each next frame is drawn out of sight while another one shows, in the time the lyrics leave free, so frames that change a lot can't come as fast. If a frame isn't ready in time, the one showing stays up a little longer. A quarter of the disc's data is kept for the picture while it plays, so it keeps going while a new screen draws (screens take a little longer to draw).</p>
           <p>It needs Standard screens or Replace sung lines, a plain background behind the lyrics, and CD+G (not CD+EG). The title and end screens show as usual.</p>
         </details>
       </div>
@@ -2477,7 +2477,8 @@ function animPass(out,A,sp){const T=getTL(),N=out.length/24,PR=A.rows,fr=A.fr,n=
     d.run(out,s);
     if(next!=null&&s>=next&&loaded>cur&&(n>1||cur<0)){cur++;vis=cur%np;out.set(hiPk(),o);
       const lag=s-next;next=lag<=per/2?next+per:s+per;if(n>3&&cur>=1)queue(cur+2);continue}
-    if(s%24>=16||!jobs.length)continue;
+    // Loads leave runs of free slots for the skip rewrites, but always take the slots kept for the picture.
+    if((s%24>=16&&s%4!==3)||!jobs.length)continue;
     const J=jobs[0];
     while(J.k<PR*48){const ps=fix(1+Math.floor(J.k/48),1+J.k%48);if(!ps){J.k++;continue}
       if(free(s,ps.length)){ps.forEach((p,j)=>out.set(p,(s+j)*24));s+=ps.length-1;J.k++}break}
@@ -2612,8 +2613,12 @@ function encode(){
   jobs.sort((a,b)=>a.t-b.t||a.seq-b.seq);
   const total=Math.ceil(dur*PPS),out=new Uint8Array(total*24),Wq=new Heap(),Oq=new Heap(),Eq=new Heap(),last={},REP={};let ji=0,cur=-1;
   const lateOk=j=>{const n=j.page+1,tl=tileOf(j.pkt);return cur<=n&&LOK.has(n)&&WR[n]?.has(tl)&&!REP[n]?.has(tl)};
+  // Animated picture: one slot in four is kept free for it while it plays, so a screen that is
+  // being drawn can't hold up its frames (the screen takes a third longer to draw).
+  const keep0=ASP?Math.round(T.segs[ASP.w0].s*PPS):0,keep1=ASP?(ASP.w1<T.segs.length?Math.round(T.segs[ASP.w1].s*PPS):total):0;
   for(let s=0;s<total;s++){const now=s/PPS;
     while(ji<jobs.length&&jobs[ji].t<=now){const j=jobs[ji++];(j.kind==='wipe'?Wq:j.kind==='eg'?Eq:Oq).push(j)}
+    if(s%4===3&&s>=keep0&&s<keep1)continue;
     let pick=null;
     // Highlighting held up past the next screen is dropped, except between two instant screens:
     // there it lands in the screen that has just been hidden, and the model counted it.
