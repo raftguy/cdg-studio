@@ -594,8 +594,8 @@ def test_lyrics_style_menu_shows_only_that_styles_settings(editor, tmp_path):
 
 
 def test_instrumental_breaks_are_a_whole_song_section(editor):
-    # The break settings cover every break, so they sit in Whole song with the other sections;
-    # picking a break in the strip shows the same settings under This screen.
+    # The settings for every break sit in Look with the other whole-song sections; picking a
+    # break there only previews it.
     open_project(editor)
     tab(editor, "look")
     editor.click("#g-inst>summary")
@@ -604,12 +604,38 @@ def test_instrumental_breaks_are_a_whole_song_section(editor):
     n = editor.locator("#strip .st[data-key^='i']").count()
     assert n >= 1
     assert editor.locator("#ps-inst-n [data-brk]").count() == n
-    editor.locator("#ps-inst-n [data-brk]").first.click()  # jumps the preview, stays in Whole song
+    editor.locator("#ps-inst-n [data-brk]").first.click()  # jumps the preview, stays in Look
     assert editor.is_visible("#lk-song") and editor.is_visible("#inst-style")
     editor.locator("#strip .st[data-key^='i']").first.click()
-    assert editor.is_visible("#lk-scr") and editor.is_visible("#ps-inst #inst-style")
-    assert editor.inner_text("#ps-name").startswith("Instrumental break")
+    assert editor.is_visible("#t-look") and not editor.is_visible("#lk-scr")
     editor.select_option("#inst-style", "bar")
-    editor.click("[data-lk='song']")
-    assert editor.is_visible("#g-inst #inst-style") and editor.input_value("#inst-style") == "bar"
     assert editor.inner_text("#gs-inst") == "Progress bar"
+
+
+def test_screens_step_gives_one_break_its_own_style(editor):
+    # Screens lists every screen; a break picked there can have its own style, and
+    # "Use for all breaks" makes that style the song's.
+    open_project(editor)
+    tab(editor, "screens")
+    editor.wait_for_selector("#scrlist [data-key^='i']")
+    assert editor.locator("#scrlist [data-key]").count() == editor.locator("#strip .st").count()
+    editor.locator("#scrlist [data-key^='i']").first.click()
+    assert editor.inner_text("#ps-name").startswith("Instrumental break")
+    assert editor.is_visible("#brk-own") and not editor.is_visible("#brk-dep")
+    styles = "getTL().segs.filter(g => g.kind === 'inst').map(g => g.style)"
+    before = editor.evaluate(styles)
+    editor.click("label:has(#brk-own)")
+    assert editor.is_visible("#brk-dep")
+    other = "text" if before[0] != "text" else "bar"
+    editor.select_option("#brk-style", other)
+    editor.fill("#brk-text", "Solo!")
+    after = editor.evaluate(styles)
+    assert after[0] == other and after[1:] == before[1:]
+    assert editor.evaluate("getTL().segs.find(g => g.kind === 'inst').text") == "Solo!"
+    if len(before) > 1:
+        editor.click("#brk-all")
+        assert set(editor.evaluate(styles)) == {other}
+        assert editor.evaluate("S.look.instStyle") == other and editor.evaluate("S.look.brk") is None
+    else:
+        editor.click("label:has(#brk-own)")
+        assert editor.evaluate(styles) == before

@@ -319,7 +319,7 @@ body.tabpaused{overflow:hidden}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);overflow-x:auto;position:sticky;top:0;z-index:8;background:var(--pan);margin:0 -16px;padding:0 16px}
 @media(max-width:600px){.tabs{margin:0 -12px;padding:0 12px}}
 .tabs button{gap:6px}
-.tabs button{white-space:nowrap;flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 14px;color:var(--mut)}
+.tabs button{white-space:nowrap;flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 10px;color:var(--mut)}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .tabs .tick{display:none;width:18px;height:18px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 .tabs .done .tick{display:inline-block;animation:tickin .3s cubic-bezier(.2,.8,.3,1.4)}
@@ -339,12 +339,19 @@ body.tabpaused{overflow:hidden}
 .biu{display:inline-flex;margin-top:12px;border:1px solid var(--ln);border-radius:10px;overflow:hidden}.tgb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:500;background:var(--bg);color:var(--ink);border-left:1px solid var(--ln)}.tgb:first-child{border-left:0}
 .tgb input{position:absolute;opacity:0;width:1px;height:1px}.tgb>b,.tgb>i,.tgb>u{font-family:Georgia,serif;font-size:17px;width:14px;text-align:center}.tgb:has(input:checked){background:var(--ink);color:var(--bg)}.tgb:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:-3px}
 .gb h3{font-size:15px;margin:18px 0 8px;color:var(--ink)}.geth{font-size:15px;margin:22px 0 4px}
-.seg.lkseg{display:flex;margin:0 0 8px}.lkseg button{flex:1;justify-content:center}.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}.gi{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--pan);color:var(--mut);font-weight:800;font-size:14px;letter-spacing:-.02em}
+#scrlist{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:10px;overflow:auto;max-height:244px;background:var(--bg);margin:8px 0 4px}
+#scrlist button{display:flex;align-items:center;gap:10px;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;color:var(--ink);padding:6px 12px;min-height:40px;text-align:left;font-weight:400;justify-content:flex-start}
+#scrlist button:first-child{border-top:0}#scrlist button:hover{background:var(--pan)}
+#scrlist button[aria-selected=true]{background:var(--pan);box-shadow:inset 3px 0 0 var(--acc);font-weight:600}
+#scrlist .sl{flex:none;min-width:5.5em}#scrlist .sx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}#scrlist .sn{flex:none;color:var(--mut);font-size:13px}
+#scrlist .off .sl{color:var(--mut)}
+.scrhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.tab .scrhead h2{margin:0}.imgs.one{grid-template-columns:minmax(0,260px);margin-top:10px}.bgimg .row{margin:0;gap:8px}.bgimg.has{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}.bgimg.has .th{flex:0 0 168px;max-width:168px;margin:0;padding:0;border:0;border-radius:6px}.bgside{flex:1 1 220px;min-width:0}.bgimg #bghelp{margin:8px 0 0}.bgimg:not(.has){margin-top:8px}#g-img h3{margin-top:18px}#g-img #budget{margin-top:16px}.gi{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--pan);color:var(--mut);font-weight:800;font-size:14px;letter-spacing:-.02em}
 #lk-song .grp{border:0;margin-top:10px}#lk-song .grp>summary{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;min-height:56px;gap:12px}#lk-song .grp>summary:hover{border-color:var(--fld)}#lk-song .grp[open]>summary{border-color:var(--fld)}#lk-song .gb{padding:14px 2px 14px}
 #lk-song{container-type:inline-size}#lk-song .gt{flex:none}#lk-song .gs{text-wrap:balance}
 @container (max-width:520px){#lk-song .grp>summary{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-content:center;column-gap:12px;row-gap:2px;text-align:left}
   #lk-song .gi{grid-row:1/span 2}#lk-song .gt{grid-column:2}#lk-song .gs{grid-column:2;margin:0;max-width:none;text-align:left}#lk-song .gs:empty{display:none}
   #lk-song .grp>summary::after{grid-column:3;grid-row:1/span 2}}
+#right{container:rp/inline-size}@container rp (max-width:640px){.tabs .num{display:none}}.lnk.inl{min-height:0;padding:0;display:inline}
 #ipbox .row{margin-top:10px}#ipbox .note{margin-top:10px}#ip-warn .lnk{min-height:0;padding:0;display:inline}
 .fixb{min-height:0;padding:0;display:inline;font-size:inherit;text-decoration:underline}
 .help.note{color:var(--ink);background:color-mix(in srgb,var(--warn) 6%,var(--bg));border:1px solid color-mix(in srgb,var(--warn) 60%,var(--ln));border-radius:10px;padding:8px 12px 8px 38px;position:relative}.help.note::before{content:"!";position:absolute;left:10px;top:9px;width:18px;height:18px;border-radius:50%;background:var(--warn);color:var(--bg);font:700 12px/18px system-ui,sans-serif;text-align:center}
@@ -501,7 +508,8 @@ textarea.bcpaste{min-height:64px}
     <button role="tab" data-tab="lyrics" aria-selected="true" type="button"><span class="tl"><span class="num">1 · </span>Lyrics</span><span class="tick" aria-hidden="true"></span></button>
     <button role="tab" data-tab="timing" aria-selected="false" type="button"><span class="tl"><span class="num">2 · </span>Timing</span><span class="tick" aria-hidden="true"></span></button>
     <button role="tab" data-tab="look" aria-selected="false" type="button"><span class="tl"><span class="num">3 · </span>Look</span><span class="tick" aria-hidden="true"></span></button>
-    <button role="tab" data-tab="export" aria-selected="false" type="button"><span class="tl"><span class="num">4 · </span>Finish</span><span class="tick" aria-hidden="true"></span></button>
+    <button role="tab" data-tab="screens" aria-selected="false" type="button"><span class="tl"><span class="num">4 · </span>Screens</span><span class="tick" aria-hidden="true"></span></button>
+    <button role="tab" data-tab="export" aria-selected="false" type="button"><span class="tl"><span class="num">5 · </span>Finish</span><span class="tick" aria-hidden="true"></span></button>
   </div>
 
   <div class="tab on" id="t-lyrics">
@@ -568,7 +576,6 @@ textarea.bcpaste{min-height:64px}
   </div>
 
   <div class="tab" id="t-look">
-    <div class="seg lkseg" role="group" aria-label="What to change"><button type="button" data-lk="song" aria-pressed="true">Whole song</button><button type="button" data-lk="scr" aria-pressed="false">This screen</button></div>
     <div id="lk-song">
     <details class="grp" id="g-text" name="lkgrp" open><summary><span class="gi" aria-hidden="true">Aa</span><h2 class="gt">Font and size</h2><span class="gs" id="gs-text"></span></summary><div class="gb">
       <div class="grid2 two">
@@ -627,7 +634,7 @@ textarea.bcpaste{min-height:64px}
         <p>With a background image, the background color isn't used: the image covers the whole screen.</p>
         <p><b>Fill the screen</b> crops images that aren't 3:2 (the screen's shape). <b>Show the whole image</b> shrinks them to fit and fills the edges with the image's own edge color.</p>
         <p>Fewer colors and less detail make each screen change draw faster. Darkening keeps the lyrics readable.</p>
-        <p>To change colors for one screen, or give the title screen, the end screen or a lyrics screen its own image, pick it under the TV and choose <b>This screen</b>.</p>
+        <p>To change colors for one screen, or give the title screen, the end screen or a lyrics screen its own image, pick it in the <b>Screens</b> step.</p>
       </details>
     </div></details>
     <details class="grp" id="g-duet" name="lkgrp"><summary><span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17" cy="9" r="2.500"/><path d="M16 14.200c2.900.300 5 2.700 5 5.800"/></svg></span><h2 class="gt">Second singer</h2><span class="gs" id="gs-duet"></span></summary><div class="gb">
@@ -733,7 +740,7 @@ textarea.bcpaste{min-height:64px}
         </div>
       </div>
     </div></details>
-    <p class="help">To change the title screen, the end screen or one lyrics screen, pick it under the TV.</p>
+    <p class="help">These settings change every screen. To change one screen, such as the title, the end or one break, go to <button type="button" class="lnk inl" data-next="screens">Screens</button>.</p>
     <div id="cfwrap" hidden>
       <button type="button" id="cfbtn" aria-expanded="false" aria-controls="cfpanel">Copy this look to other songs</button>
       <div id="cfpanel" class="subp" hidden>
@@ -745,7 +752,12 @@ textarea.bcpaste{min-height:64px}
       </div>
     </div>
     </div>
-    <div id="lk-scr" hidden>
+    <div class="nextrow"><button type="button" data-next="screens">Next: Screens<svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  </div>
+  <div class="tab" id="t-screens">
+    <div id="lk-scr">
+      <p class="help" id="scrintro">Pick a screen to change just that one. Everything else follows the song's look.</p>
+      <div id="scrlist" role="listbox" aria-label="Screens in this song"></div>
       <div class="scrhead"><h2 id="ps-name"></h2><span class="mut" id="ps-sub"></span></div>
       <div id="ps-page"><p class="help note ov" id="ov-page" hidden></p><div id="scr-edit"></div>
         <div id="cswrap" hidden>
@@ -784,7 +796,21 @@ textarea.bcpaste{min-height:64px}
           </div>
         </div>
       </div>
-      <div id="ps-inst" hidden></div>
+      <div id="ps-inst" hidden>
+        <p class="help note" id="brk-off" hidden>Breaks are hidden for this song. <button type="button" class="lnk" data-goinst>Turn them on in Look</button></p>
+        <div id="brk-set">
+          <label class="chk"><input type="checkbox" class="tg" role="switch" id="brk-own"> Give this break its own style</label>
+          <p class="help" id="brk-help"></p>
+          <div id="brk-dep">
+            <div class="grid2">
+              <label class="f">Style<select id="brk-style"><option value="dots">Countdown dots</option><option value="bar">Progress bar</option><option value="text">Message only</option></select></label>
+              <label class="f">Message<input type="text" id="brk-text" autocomplete="off"></label>
+            </div>
+            <div class="row"><button type="button" id="brk-all">Use for all breaks</button></div>
+          </div>
+          <p class="help">Breaks are turned on, and the shortest break is set, in <button type="button" class="lnk inl" data-goinst>Look</button>.</p>
+        </div>
+      </div>
       <div id="ps-end" hidden>
         <label class="chk"><input type="checkbox" class="tg" role="switch" id="end-on"> Show the end screen</label>
         <p class="help note ov" id="ov-end" hidden></p>
@@ -1677,7 +1703,7 @@ const LOOK0=(()=>{const j=JSON.stringify(S.look);return()=>JSON.parse(j)})();
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],slot:new Map(),shared:[],locked:new Set(),cover:new Map(),moved:new Map(),base:5,key:''};
 let TL=null,ENC=null,DEC=null,undoStack=[],lastNudge=0,need=true,openCol=null;
 let openMenu=null;
-let SEL=null,PEEK=null,STRIP=[],lkMode='song',stripT=0,nowKey='',VIEW='edit',dragI=null;
+let SEL=null,PEEK=null,PICKED=false,STRIP=[],lkMode='song',stripT=0,nowKey='',VIEW='edit',dragI=null;
 const ICON={play:'<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L8.7 4.5a.8.8 0 0 0-1.2.7z"/></svg>',pause:'<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>'};
 
 /* ---------- lyrics ---------- */
@@ -1740,9 +1766,9 @@ const clk={
   get playing(){return this.has?!au.paused:vOn},
   get dur(){return this.has?(au.duration||0):Math.max(20,getTL().end+2)},
   get rate(){return this.has?au.playbackRate:vRate},
-  play(){PEEK=null;if(this.has)au.play().catch(()=>flash('Click Play to start the song.'));else{vt=this.t>=this.dur?0:this.t;v0=performance.now();vOn=true}need=true},
+  play(){PEEK=null;PICKED=false;if(this.has)au.play().catch(()=>flash('Click Play to start the song.'));else{vt=this.t>=this.dur?0:this.t;v0=performance.now();vOn=true}need=true},
   pause(){if(this.has)au.pause();else{vt=this.t;vOn=false}need=true},
-  seek(x){PEEK=null;x=Math.max(0,Math.min(this.dur||0,x));if(this.has)au.currentTime=x;else{vt=x;v0=performance.now()}need=true},
+  seek(x){PEEK=null;PICKED=false;x=Math.max(0,Math.min(this.dur||0,x));if(this.has)au.currentTime=x;else{vt=x;v0=performance.now()}need=true},
   setRate(r){au.playbackRate=r;vt=this.t;v0=performance.now();vRate=r}
 };
 
@@ -1793,6 +1819,9 @@ function interp(a,x){if(x<=a[0][0])return a[0][1];
 
 /* ---------- timeline: when each line wipes and each screen shows ---------- */
 function getTL(){return TL||(TL=computeTL())}
+// A break can have its own style and message; otherwise it uses the song's. Breaks are known by
+// the screen that comes after them, so changing the shortest break doesn't move the settings.
+function brkOf(pi){const lk=S.look,o=(lk.brk||{})[pi];return {style:o?.style||lk.instStyle,text:o&&'text' in o?o.text:lk.instText,own:!!o}}
 function computeTL(){
   const L=S.lines,st=L.map(l=>l.toks[0].t),info=L.map(()=>null);
   L.forEach((l,i)=>{const s=st[i];if(s==null)return;
@@ -1830,10 +1859,10 @@ function computeTL(){
   const title=!!(S.look.card&&first&&first.show>=2&&(S.img.title||((S.title||S.artist)&&S.look.titleText!==false))),lk=S.look,segs=[];
   // Long gaps get an instrumental screen; the screen after a gap can count down with dots.
   if(lk.instOn)shown.forEach((b,r)=>{const a=shown[r-1],from=a?a.le:0;if(b.fs-from<lk.instMin)return;
-    b.dots=lk.instStyle==='dots';
+    const bs=brkOf(b.pi);b.dots=bs.style==='dots';
     if(!a&&title)return;
     const s0=a?a.le+.5:.5;if(b.show-s0<2.5)return;
-    segs.push({kind:'inst',s:s0,e:b.show});if(a)a.hide=s0});
+    segs.push({kind:'inst',s:s0,e:b.show,bk:b.pi,style:bs.style,text:bs.text});if(a)a.hide=s0});
   if(title)segs.push({kind:'title',s:0,e:first.show});
   shown.forEach(p=>segs.push({kind:'page',p,s:p.show,e:p.hide}));
   const end=shown.length?shown[shown.length-1].hide:0;
@@ -2202,7 +2231,7 @@ function xorPk(tg,md,row,col){const m=new Map();
 function flatMap(g,buf){if(!S.look.instant||g.kind==='title')return null;const pic=segBase(g);if(pic&&S.look.roll)return null;
   const used=new Set(buf);
   if(g.kind==='page')for(const i of g.p.lines)if(getTL().info[i]){used.add(sungIdx(S.lines[i]));used.add(pcOf(S.lines[i]))}
-  if(g.kind==='inst'&&S.look.instStyle==='bar')used.add(SUNG);
+  if(g.kind==='inst'&&g.style==='bar')used.add(SUNG);
   if(g.kind==='page'&&g.p.dots)used.add(ipOn()?TXT:TTL);
   const z=pic?buf[0]:BG;used.delete(z);if(used.size>3)return null;
   const m=new Map([[z,0]]);[...used].sort((a,b)=>a-b).forEach((c,k)=>m.set(c,k+1));return m}
@@ -2244,7 +2273,7 @@ const BARROW=()=>Math.min(lbox().r1,rowStart(2)+4),BARN=36,barCols=()=>{const b=
 function overlay(g,buf){
   if(g.kind==='title'){const r0=rowStart(2);if(S.look.titleText===false)return;if(S.title)paint(buf,raster(S.title),r0,TTL,null,0);if(S.artist)paint(buf,raster(S.artist),r0+3,TXT,null,0)}
   else if(g.kind==='end'){if(S.look.endOn!==false&&S.look.endText)paint(buf,raster(S.look.endText),rowStart(1),TTL,null,0)}
-  else if(g.kind==='inst'){if(S.look.instText)paint(buf,raster(S.look.instText),rowStart(2),TTL,null,0)}}
+  else if(g.kind==='inst'){if(g.text)paint(buf,raster(g.text),rowStart(2),TTL,null,0)}}
 // Progress bar: one tile per step, so each step costs a single packet.
 function drawBar(buf,k){const row=BARROW(),{c0,n}=barCols(),fill=Math.round(k/BARN*n);
   for(let j=0;j<n;j++){const c=c0+j;for(let y=2;y<=9;y++)for(let x=0;x<6;x++){const i=(row*12+y)*W+c*6+x,edge=y===2||y===9||(j===0&&x===0)||(j===n-1&&x===5);
@@ -2292,7 +2321,7 @@ function drawSeg(g,t,buf,wipe){
   if(g.kind==='title'||g.kind==='end'){const A=animPlan(g);
     if(A){let i=0;for(const f of A.plan){if(f.t<=t)i=f.i;else break}buf.set(A.bufs[i]);return}}
   setBase(buf,segBase(g));
-  if(g.kind!=='page'){overlay(g,buf);if(g.kind==='inst'&&S.look.instStyle==='bar')drawBar(buf,barFill(g,t));return}
+  if(g.kind!=='page'){overlay(g,buf);if(g.kind==='inst'&&g.style==='bar')drawBar(buf,barFill(g,t));return}
   const T=getTL(),p=g.p,rows=rowsOf(p);
   p.lines.forEach((i,k)=>{const inf=T.info[i];paint(buf,inf?inf.rs:raster(S.lines[i].text),rows[k],TXT,wipe?inf:null,t,sungIdx(S.lines[i]),patOf(S.lines[i]),pcOf(S.lines[i]))});
   const nx=rollNext(g);
@@ -2526,7 +2555,7 @@ function encode(){
             for(let y=0;y<LH;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx]){const q=(row*12+y)*W+6+xx;model[q]=(model[q]&keep)|((!pf||pf(xx,y)?sg:pc)<<sh)}
             for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==tx&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,(tx^sg)<<sh,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,(tx^pc)<<sh,row+tr,c+1,o),r,i)}})});
         if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,dotRow(g),dotRow(g)+1)}}
-      if(g.kind==='inst'&&S.look.instStyle==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,BARROW(),BARROW()+1)}
+      if(g.kind==='inst'&&g.style==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);xdiff(tt,planeBuf(tg,fm,vis),r,null,BARROW(),BARROW()+1)}
       return}
     // Leaving instant screens: the color numbers on screen are real colors again once the
     // normal color table is back, so only the tiles that differ need drawing.
@@ -2545,7 +2574,7 @@ function encode(){
     if(!pal||hp.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,hp,0),r);add(g.s,'pre',palPk(31,hp,8),r);if(EG)for(const p of egPalPk(pal256(hp)))add(g.s,'pre',p,r);pal=hp}
     // After an instrumental break, its message goes first, so the new screen doesn't draw in around it.
     {const pv=T.segs[r-1];if(g.kind==='page'&&pv?.kind==='inst'&&!g._rolledIn&&!WD){const r0=rowStart(2),cl=new Uint8Array(W*H);setBase(cl,segBase(g));
-      for(const[a,b]of[[r0,r0+2],...(S.look.instStyle==='bar'?[[BARROW(),BARROW()+1]]:[])])diff(g.s,cl,r,null,a,b)}}
+      for(const[a,b]of[[r0,r0+2],...(g.style==='bar'?[[BARROW(),BARROW()+1]]:[])])diff(g.s,cl,r,null,a,b)}}
     if(WD)wdiff(g.s,WD,tg,r,rk);else diff(g.s,tg,r,rk);sdiff(g.s,A?null:segS(g),r,rk);
     // Skipping to a track, a player starts reading it a moment late and can miss the title as it
     // is drawn, and the clear screen before it, so the last song's screen stays behind it. So once
@@ -2568,7 +2597,7 @@ function encode(){
       const nx=rollNext(g);if(nx){nx._rolledIn=true;g.p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null)return;const row=rows[k],j=nx.p.lines[k];
         const out=rollOut(g,k),rr={[row]:j,[row+1]:j};
         if(at>out+.02){drawSeg(g,out+1e-4,tg,false);diff(out,tg,r,rr,row,row+2)}drawSeg(g,at+1e-4,tg,false);diff(at,tg,r,rr,row,row+2)})}}
-    if(g.kind==='inst'&&S.look.instStyle==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,BARROW(),BARROW()+1)}
+    if(g.kind==='inst'&&g.style==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,BARROW(),BARROW()+1)}
     if(A)for(const f of A.plan.slice(1))diff(f.t,A.bufs[f.i],r,null)});
   jobs.sort((a,b)=>a.t-b.t||a.seq-b.seq);
   const total=Math.ceil(dur*PPS),out=new Uint8Array(total*24),Wq=new Heap(),Oq=new Heap(),Eq=new Heap(),last={};let ji=0,cur=-1;
@@ -2599,8 +2628,8 @@ function encode(){
     else rw.push({at,tiles:drawnFor[r]},{at,tiles:null});
     // Not for Instant screens: their tiles hold two screens and take many packets each, and the
     // next screen is being drawn meanwhile, so they get the whole-screen rewrites only.
-    if(g.kind!=='page'||IP.has(r))return;const r0=rowStart(g.p.lines.length);
-    g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(inf&&inf.e<g.e-.3){const row=lineRow(r0,j,g.p.lines.length);rw.push({at:Math.round((inf.e+.15)*PPS),tiles:tiles([row,row+2])})}})});
+    if(g.kind!=='page'||IP.has(r))return;const rows=rowsOf(g.p);
+    g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(inf&&inf.e<g.e-.3){const row=rows[j];rw.push({at:Math.round((inf.e+.15)*PPS),tiles:tiles([row,row+2])})}})});
   refreshColors(out);if(!EG)resync(out,rw);
   return {bytes:out,late,dur,slow};
 }
@@ -2699,7 +2728,7 @@ function frame(){
   if(need||playing){need=false;
     let label;
     // The exact view shows the real disc while it plays or after a seek; a picked screen, or the very start, shows the plain preview.
-    if($('#exact').checked&&!(PEEK&&!playing)&&(playing||t>.5)){const E=getENC(),n=Math.floor(t*PPS)+1;if(!DEC||DEC.n>n||DEC.eg!==!!S.look.eg)DEC=new Dec(S.look.eg);DEC.run(E.bytes,n);const v=DEC.view();blit(v.buf,v.pal);label=S.look.eg?'Drawn like a real CD+EG disc':'Drawn like a real CD+G disc'}
+    if($('#exact').checked&&!((PEEK||PICKED)&&!playing)&&(playing||t>.5)){const E=getENC(),n=Math.floor(t*PPS)+1;if(!DEC||DEC.n>n||DEC.eg!==!!S.look.eg)DEC=new Dec(S.look.eg);DEC.run(E.bytes,n);const v=DEC.view();blit(v.buf,v.pal);label=S.look.eg?'Drawn like a real CD+EG disc':'Drawn like a real CD+G disc'}
     else if(PEEK&&!playing){blit(sbuf,drawItem(PEEK,sbuf));label=({title:'Title screen',inst:'Instrumental',end:'End screen'}[PEEK.kind]||PEEK.label)+(PEEK.note?' · '+PEEK.note.toLowerCase():'')}
     else{label=scene(t,sbuf);const eg=egScene(t);if(eg)blit(eg.buf,eg.pal);else blit(sbuf,palette(scenePi))}
     {const ck=curKey();if(ck!==nowKey){nowKey=ck;$$('#strip .st').forEach(b=>b.classList.toggle('now',b.dataset.key===ck))}}
@@ -3010,7 +3039,7 @@ function renderScrEdit(pi){const l=S.lines[S.pages[pi][0]],k=colorsFor(pi);
     <div class="row"><button type="button" data-pcreset="${pi}"${l.colors?'':' disabled'}>Match the song's colors</button></div>
     <div class="row">${l.img?`<img class="scrthumb" alt="" src="${thumbURL(l.img)}"><button type="button" data-addimg="${S.pages[pi][0]}">Change image</button><button type="button" data-rmimg="${S.pages[pi][0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" data-addimg="${S.pages[pi][0]}">Add an image for this screen</button>`}</div>
     <p class="help">${l.img?'':'With no image of its own, this screen uses the background. '}To time this screen or clear its timing, use the Timing step.</p>`}
-/* ---------- screens strip under the TV, and the This screen panel ---------- */
+/* ---------- screens strip under the TV, and the Screens step ---------- */
 const tb=new Uint8Array(W*H),tcv=document.createElement('canvas');tcv.width=W;tcv.height=H;const tcx=tcv.getContext('2d'),tim=tcx.createImageData(W,H);
 // Every screen in the song, in order. Hidden title, break and end screens stay listed so they can be turned back on.
 function stripItems(){const T=getTL(),lk=S.look,out=[];
@@ -3019,7 +3048,7 @@ function stripItems(){const T=getTL(),lk=S.look,out=[];
   out.push({key:'title',kind:'title',label:'Title',g:tseg||{kind:'title',s:0,e:1},live:!!tseg,off:!lk.card,note:!lk.card?'Hidden':tseg?'':'Not showing'});
   const before=new Map();
   G.segs.filter(g=>g.kind==='inst').forEach((g,n)=>{const p=G.shown.find(p=>p.show===g.e),k=p?p.pi:-1;if(!before.has(k))before.set(k,[]);
-    before.get(k).push({key:'i'+n,kind:'inst',n,label:'Break',g,live:!!lk.instOn,off:!lk.instOn,note:lk.instOn?'':'Hidden'})});
+    before.get(k).push({key:'i'+n,kind:'inst',n,label:'Break',g,live:!!lk.instOn,off:!lk.instOn,note:lk.instOn?(brkOf(g.bk).own?'Own style':''):'Hidden'})});
   S.pages.forEach((pg,pi)=>{for(const it of before.get(pi)||[])out.push(it);
     const g=T.segs.find(g=>g.kind==='page'&&g.p.pi===pi);
     out.push({key:'p'+pi,kind:'page',pi,label:'Screen '+(pi+1),g:g||{kind:'page',p:T.P[pi],s:0,e:1},live:!!g,off:false,note:g?'':'Not timed'})});
@@ -3029,7 +3058,7 @@ function stripItems(){const T=getTL(),lk=S.look,out=[];
   return out}
 function drawItem(it,buf){const g=it.g;try{if(it.kind==='page')drawSeg(g,g.s,buf,false);else{setBase(buf,segBase(g));overlay(g,buf)}}catch(e){buf.fill(BG)}return palette(it.kind==='page'?it.pi:null)}
 function curKey(){if(PEEK)return PEEK.key;const g=segAt(clk.t);return !g?'':g.kind==='page'?'p'+g.p.pi:g.kind==='inst'?'i'+getTL().segs.filter(x=>x.kind==='inst').indexOf(g):g.kind}
-function renderStrip(){const box=$('#strip');if(!box)return;const items=STRIP=stripItems(),lookOn=$('#t-look').classList.contains('on')&&lkMode==='scr';
+function renderStrip(){const box=$('#strip');if(!box)return;const items=STRIP=stripItems(),lookOn=$('#t-screens').classList.contains('on');
   if(SEL&&!items.some(i=>i.key===SEL))SEL=SEL[0]==='i'?(items.find(i=>i.kind==='inst')||{key:'inst'}).key:null;
   if(!SEL)SEL=(items.find(i=>i.key===curKey()&&i.kind!=='end')||items.find(i=>i.kind==='page')||items[0]).key;
   const sel=items.find(i=>i.key===SEL);
@@ -3050,7 +3079,7 @@ const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(renderStrip,160)};
 function renderScrPanel(){const it=STRIP.find(i=>i.key===SEL),kind=it?it.kind:SEL==='inst'?'inst':null,T=getTL();
   for(const k of ['page','title','inst','end'])$('#ps-'+k).hidden=k!==kind;
   const nb=STRIP.filter(i=>i.kind==='inst').length;
-  $('#ps-name').textContent=!kind?'Pick a screen under the TV':kind==='page'?it.label:kind==='inst'?(it&&nb>1?`Instrumental break ${it.n+1} of ${nb}`:'Instrumental break'):{title:'Title screen',end:'End screen'}[kind];
+  $('#ps-name').textContent=!kind?'Pick a screen':kind==='page'?it.label:kind==='inst'?(it&&nb>1?`Instrumental break ${it.n+1} of ${nb}`:'Instrumental break'):{title:'Title screen',end:'End screen'}[kind];
   let sub='';if(kind==='page'){const t=S.lines[S.pages[it.pi][0]].text;sub='“'+(t.length>32?t.slice(0,31)+'…':t)+'”'}
   else if(kind==='inst'&&it)sub=`${fmt(it.g.s)} to ${fmt(it.g.e)}`;
   $('#ps-sub').textContent=sub;
@@ -3060,30 +3089,40 @@ function renderScrPanel(){const it=STRIP.find(i=>i.key===SEL),kind=it?it.kind:SE
     const a=S.look.card?startAdvice():null;
     $('#ps-title-why').innerHTML=a&&a.pad?esc(a.shows?`It has ${a.first.toFixed(1)} s before the first lyrics, and ${a.pic?'its picture needs':'it needs'} about ${a.need} s.`:`No room for it yet: the first lyrics appear at ${fmt(a.first)}, and it needs about ${a.need} s before them.`)+(S.song?` <button type="button" class="lnk fixb" data-fix="pad:${a.pad}">Add ${a.pad} s of silence at the start</button>`:''):esc(why);
     $('#ps-title-why').hidden=!(why||(a&&a.pad))}
-  instCount();placeInst()}
-function setLk(m){lkMode=m;$$('[data-lk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lk===m));$('#lk-song').hidden=m!=='song';$('#lk-scr').hidden=m!=='scr';placeBox();placeInst()}
-// Instrumental break settings cover every break, so there is one set of them. It lives in Whole song
-// and moves into This screen while a break is picked there.
-function placeInst(){const it=STRIP.find(i=>i.key===SEL),on=lkMode==='scr'&&(it?it.kind==='inst':SEL==='inst'),box=on?$('#ps-inst'):$('#g-inst>.gb'),el=$('#inst-set');
-  if(el.parentNode!==box)box.append(el)}
+  if(kind==='inst')renderBrk(it);
+  renderScrList();instCount()}
+function setLk(m){lkMode=m;placeBox()}
+// The list of every screen in the Screens step, in play order.
+function renderScrList(){const box=$('#scrlist');if(!box)return;
+  box.innerHTML=STRIP.map(i=>{let x='';if(i.kind==='page'){const t=S.lines[S.pages[i.pi][0]]?.text||'';x=t}else if(i.kind==='inst'&&i.g)x=`${fmt(i.g.s)} to ${fmt(i.g.e)}`;else if(i.kind==='end')x=S.look.endText||'';else if(i.kind==='title')x=[S.title,S.artist].filter(Boolean).join(', ');
+    const name=i.kind==='page'?String(i.pi+1):i.kind==='inst'?'Break':i.label,l=i.kind==='page'?S.lines[S.pages[i.pi][0]]:null,
+      note=i.note||(l?(l.colors&&l.img?'Own colors and image':l.colors?'Own colors':l.img?'Own image':''):'');
+    return `<button type="button" role="option" class="${i.off?'off':''}" data-key="${i.key}" aria-selected="${i.key===SEL}"><span class="sl">${esc(name)}</span><span class="sx">${esc(x)}</span>${note?`<span class="sn">${esc(note)}</span>`:''}</button>`}).join('');
+  box.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'})}
+// One break's own style, or the song's.
+function renderBrk(it){const k=S.look,on=!!k.instOn;$('#brk-off').hidden=on;$('#brk-set').hidden=!on;if(!it||!it.g)return;
+  const b=brkOf(it.g.bk);$('#brk-own').checked=b.own;$('#brk-dep').hidden=!b.own;$('#brk-style').value=b.style;$('#brk-text').value=b.text;
+  const nb=STRIP.filter(i=>i.kind==='inst').length;
+  $('#brk-help').textContent=b.own?'This break has its own style. The other breaks keep theirs.':`Uses the song's break style: ${{dots:'countdown dots',bar:'a progress bar',text:'the message only'}[k.instStyle]}${k.instText?`, “${k.instText}”`:''}.`;
+  $('#brk-all').hidden=nb<2}
 // How many breaks the settings cover, each with its time to jump to.
 function instCount(){const br=STRIP.filter(i=>i.kind==='inst'),n=br.length,at=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},
     list=br.map(i=>`<button type="button" class="lnk fixb" data-brk="${i.key}" aria-label="Show the break at ${at(i.g.s)}">${at(i.g.s)}</button>`),
     and=list.length>1?list.slice(0,-1).join(', ')+' and '+list[n-1]:list[0];
-  $('#ps-inst-n').innerHTML=n?`This song has ${n===1?'one break':n+' breaks'} of ${S.look.instMin} s or longer, at ${and}. These settings cover ${n>1?'all of them':'it'}.`:`This song has no break of ${S.look.instMin} s or longer yet.`}
+  $('#ps-inst-n').innerHTML=n?`This song has ${n===1?'one break':n+' breaks'} of ${S.look.instMin} s or longer, at ${and}. These settings cover ${n>1?'all of them':'it'}${Object.keys(S.look.brk||{}).length?', except a break you gave its own style in Screens':''}.`:`This song has no break of ${S.look.instMin} s or longer yet.`}
 // Fix colors from a check: open Look on the colors, for the whole song or one screen.
 function goColors(){$('[data-tab=look]').click();setLk('song');if(PEEK){PEEK=null;need=true}const g=$('#g-img');g.open=true;g.scrollIntoView({block:'start',behavior:'smooth'});$('#c-sung').focus({preventScroll:true})}
-function goScreenColors(pi){$('[data-tab=look]').click();pickScr('p'+pi);$('#scr-edit')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function goScreenColors(pi){$('[data-tab=screens]').click();pickScr('p'+pi);$('#scr-edit')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
 // How far apart two colors are on a black-and-white screen, for the readout under the color swatches.
 function renderBW(){const el=$('#bwread');if(!el)return;const p=palette(),L=i=>luma(p[i]),
     row=(a,b,what)=>{const d=Math.abs(L(a)-L(b)),ok=d>=60;return `<li class="${ok?'ok':'bad'}">${what}: ${ok?(d>=110?'easy to tell apart':'different enough'):'too close'}</li>`};
   el.innerHTML=`<b>On a black-and-white screen</b><ul>${row(TXT,SUNG,'Lyrics and sung lyrics')}${row(TXT,BG,'Lyrics and background')}${row(SUNG,BG,'Sung lyrics and background')}</ul>`}
 function pickScr(key,stay){SEL=key;const it=STRIP.find(i=>i.key===key);PEEK=null;
   if(it){if(it.live&&!it.off)clk.seek(it.g.s+.05);else if(it.kind==='end')clk.seek(it.g.s+.05);else{clk.pause();PEEK=it}}
+  PICKED=true;
   need=true;$$('#strip .st').forEach(b=>{const on=b.dataset.key===key;b.classList.toggle('sel',on);b.setAttribute('aria-selected',on)});
-  if(!stay&&$('#t-look').classList.contains('on'))setLk('scr');
   renderScrPanel();$('#strip .sel')?.scrollIntoView({block:'nearest',inline:'nearest'})}
-function stepTicks(){const T=getTL(),n=S.lines.length,own=n>0&&S.lyrics!==SAMPLE,done={lyrics:own,timing:own&&T.info.every(Boolean),look:!!S.look.seen,export:exported};
+function stepTicks(){const T=getTL(),n=S.lines.length,own=n>0&&S.lyrics!==SAMPLE,done={lyrics:own,timing:own&&T.info.every(Boolean),look:!!S.look.seen,screens:!!S.look.seen,export:exported};
   $$('[data-tab]').forEach(b=>{const d=!!done[b.dataset.tab];b.classList.toggle('done',d);b.setAttribute('aria-label',b.querySelector('.tl').textContent+(d?', done':''))})}
 const presetName=()=>{const k=S.look;return Object.keys(PRESETS).find(n=>['bg','text','sung','out','title'].every(c=>PRESETS[n][c].toLowerCase()===String(k[c]).toLowerCase()))};
 function paintBorderUI(){const k=S.look,pick=k.borderMode==='pick';if(!$('#bmode'))return;
@@ -3610,8 +3649,9 @@ document.addEventListener('focusin',e=>{const i=e.target;if(i.matches?.('input[t
 document.addEventListener('focusout',e=>{const i=e.target;if(i.matches?.('input[type=file]'))$$(`label[for="${i.id}"]`).forEach(l=>l.classList.remove('kfocus'))});
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   $$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));
-  if(b.dataset.tab==='look'&&!S.look.seen){S.look.seen=true;saveSoon();stepTicks()}
-  placeBox();if(b.dataset.tab==='timing')stripFollow();if(b.dataset.tab==='look')stripSoon();else if(PEEK){PEEK=null;need=true}if(b.dataset.tab==='export'){renderChecks();if(DESK?.childProcess){BURN.checked=false;renderBurn()}}b.blur()}));
+  if((b.dataset.tab==='look'||b.dataset.tab==='screens')&&!S.look.seen){S.look.seen=true;saveSoon();stepTicks()}
+  lkMode=b.dataset.tab==='screens'?'scr':'song';
+  placeBox();if(b.dataset.tab==='timing')stripFollow();if(b.dataset.tab==='look'||b.dataset.tab==='screens')stripSoon();else if(PEEK){PEEK=null;need=true}if(b.dataset.tab==='export'){renderChecks();if(DESK?.childProcess){BURN.checked=false;renderBurn()}}b.blur()}));
 let audioFor=null;document.addEventListener('click',e=>{const l=e.target.closest('[data-sfor]');if(l)audioFor=l.dataset.sfor});
 $('#song').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;
   if(audioFor&&audioFor!==DISC.cur)await openSong(audioFor);audioFor=null;
@@ -3801,7 +3841,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-addimg]'),
 $('#c-sung2').addEventListener('input',e=>{S.look.sung2=e.target.value;changed()});
 $('#c-sungb').addEventListener('input',e=>{S.look.sungb=e.target.value;changed()});
 $('#p-sung2').addEventListener('change',e=>{S.look.pat2=e.target.value;changed()});$('#p-sungb').addEventListener('change',e=>{S.look.patb=e.target.value;changed()});
-// Whole song: one section open at a time, so there's never a long run of settings to scroll
+// Look: one section open at a time, so there's never a long run of settings to scroll
 // through. (The name attribute does this in current browsers; this covers older ones.) The
 // section that opens is brought into view, since closing the one above it moves it up.
 $$('#lk-song details.grp').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;
@@ -5503,9 +5543,19 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#songm
 $('#trysample').addEventListener('click',()=>goStep('lyrics'));
 $('#toburn').addEventListener('click',()=>{goStep('export');$('#burnh').scrollIntoView({block:'start'})});
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)pickScr(b.dataset.key)});
-$$('[data-lk]').forEach(b=>b.addEventListener('click',()=>{setLk(b.dataset.lk);if(b.dataset.lk==='song'&&PEEK){PEEK=null;need=true}else stripSoon()}));
-// A break's time in the settings shows that break: in the preview from Whole song, or picked in This screen.
-$('#inst-set').addEventListener('click',e=>{const b=e.target.closest('[data-brk]');if(b)pickScr(b.dataset.brk,lkMode!=='scr')});
+$('#scrlist').addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)pickScr(b.dataset.key)});
+$('#scrlist').addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown'].includes(e.key))return;const bs=[...$$('#scrlist [data-key]')],i=bs.indexOf(document.activeElement);if(i<0)return;
+  e.preventDefault();const n=bs[Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowDown'?1:-1)))];pickScr(n.dataset.key);$(`#scrlist [data-key="${n.dataset.key}"]`)?.focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-goinst]'))return;$('[data-tab=look]').click();const g=$('#g-inst');g.open=true;g.scrollIntoView({block:'start',behavior:'smooth'})});
+const selBrk=()=>{const it=STRIP.find(i=>i.key===SEL);return it&&it.kind==='inst'&&it.g?it.g.bk:null};
+function setBrk(f,light){const k=selBrk();if(k==null)return;const lk=S.look;lk.brk={...(lk.brk||{})};f(lk.brk,k);if(!Object.keys(lk.brk).length)delete lk.brk;light?changed():lookChanged();renderBrk(STRIP.find(i=>i.key===SEL))}
+$('#brk-own').addEventListener('change',e=>setBrk((o,k)=>{if(e.target.checked)o[k]={style:S.look.instStyle,text:S.look.instText};else delete o[k]}));
+$('#brk-style').addEventListener('change',e=>{e.target.blur();setBrk((o,k)=>o[k]={...o[k],style:e.target.value})});
+$('#brk-text').addEventListener('input',e=>setBrk((o,k)=>o[k]={...o[k],text:e.target.value},true));
+// Use this break's style for every break: it becomes the song's, and no break keeps its own.
+$('#brk-all').addEventListener('click',()=>{const k=selBrk();if(k==null)return;const b=brkOf(k);S.look.instStyle=b.style;S.look.instText=b.text;delete S.look.brk;lookChanged();flash('Every break now uses this style.')});
+// A break's time in Look's settings shows that break in the preview, without leaving Look.
+$('#inst-set').addEventListener('click',e=>{const b=e.target.closest('[data-brk]');if(b)pickScr(b.dataset.brk,true)});
 // Moving a track keeps the open song's place in it.
 function moveTrack(d,from,to){const cur=DISC.ctx===d.id?DISC.ctxPos:-1,[x]=d.tracks.splice(from,1);d.tracks.splice(to,0,x);
   if(cur>=0)DISC.ctxPos=cur===from?to:cur>from&&cur<=to?cur-1:cur<from&&cur>=to?cur+1:cur}
@@ -5636,7 +5686,7 @@ function lookSnap(){const id=DISC.cur,look=JSON.stringify(S.look),img={...S.img}
   lookBack=()=>{if(id!==DISC.cur||lines.length!==S.lines.length){flash("Can't undo: the song has changed since.");return}
     S.look=JSON.parse(look);S.img=img;S.lines.forEach((l,i)=>{l.colors=lines[i].colors;l.img=lines[i].img});lookRefresh();flash('Copy undone.')};undoShow(true)}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-lookundo]')||!lookBack)return;const f=lookBack;lookBack=null;undoShow(false);await f()});
-/* Look step, Whole song: push this song's look onto other songs on the disc. */
+/* Look step: push this song's look onto other songs on the disc. */
 $('#cfwhat').innerHTML=APG.map(g=>`<label class="chk"><input type="checkbox" data-cfg="${g[0]}" checked> ${g[1]}</label>`).join('');
 function cfSync(){const n=$$('#cflist input:checked').length;$('#cfgo').disabled=!n||!$$('#cfwhat input:checked').length;$('#cfgo').textContent=n?`Copy to ${n} song${n>1?'s':''}`:'Copy'}
 function cfOpen(on){$('#cfpanel').hidden=!on;$('#cfbtn').setAttribute('aria-expanded',on);if(!on)return;const keep=new Set($$('#cflist input:checked').map(i=>i.value));
@@ -5649,7 +5699,7 @@ $('#cfgo').addEventListener('click',async()=>{const ids=$$('#cflist input:checke
     const before=partSig(p);p.look=p.look||{};p.img=p.img||{};applyParts(from,parts,p.look,p.img);stampStored(p,before,s);await dbPut('proj',id,p)}saveDisc();
   lookBack=async()=>{for(const[id,p]of prev)await dbPut('proj',id,p);renderSongs();flash('Copy undone.')};undoShow(true);
   $$('#cflist input').forEach(i=>i.checked=false);cfSync();flash(`Copied this look to ${ids.length} song${ids.length>1?'s':''}.`)});
-/* Look step, This screen: give other lyrics screens this screen's colors and image. */
+/* Screens step: give other lyrics screens this screen's colors and image. */
 let csFor='';
 function csRender(force){const it=STRIP.find(i=>i.key===SEL),ok=!!it&&it.kind==='page'&&S.pages.length>1;$('#cswrap').hidden=!ok;if(!ok||$('#cspanel').hidden)return;
   const key=it.pi+'/'+S.pages.length;if(key===csFor&&!force)return;csFor=key;

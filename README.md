@@ -26,11 +26,11 @@ It was built and tested in Chrome, and should work in current versions of Safari
 
 ## How to use it
 
-The top bar has **Songs**, the song you're editing, and **Project** (save or open your work as a `.json` file). Below it, the preview on the left shows the karaoke screen as it will look on a TV, and each song is made in four steps on the right: **Lyrics**, **Timing**, **Look** and **Finish**. A step gets a pink tick when it is done, and **Next** at the bottom of a step goes to the following one.
+The top bar has **Songs**, the song you're editing, and **Project** (save or open your work as a `.json` file). Below it, the preview on the left shows the karaoke screen as it will look on a TV, and each song is made in five steps on the right: **Lyrics**, **Timing**, **Look**, **Screens** and **Finish**. A step gets a pink tick when it is done, and **Next** at the bottom of a step goes to the following one.
 
 ### Songs
 - A fresh page opens here. **Add songs** takes one song or several, **Add album folder** takes a whole album, or drop folders, files or a Bandcamp `.zip` on the page. Adding a single song takes you straight to its Lyrics step; **look around with the sample song** opens the editor without adding anything.
-- With one song you never need to come back: everything, including downloading and burning, is in the four steps.
+- With one song you never need to come back: everything, including downloading and burning, is in the five steps.
 - **All songs** is your library: every song you have set up, once. Each row says what the song still needs and which discs it is on; click it to open the song at that step. Search finds songs by title or artist.
 - A song's **⋯** menu adds it to a disc (or makes a new disc with it), changes its title, downloads just that song's files, or deletes it. Deleting always asks first, and says which discs and tracks the song is on.
 - **Discs** are named track lists, shown as tabs next to All songs. **New disc** starts one. On a disc, **Add from your songs** picks songs you have already set up and **Add new songs** adds files straight onto it. Drag a row to change the order (with a keyboard, focus its handle and press ↑ or ↓), and **Take off disc** removes a track without deleting the song.
@@ -94,9 +94,9 @@ Bandcamp has no sign-in for apps, so download the album (MP3 320 is best) and ad
 All of these except Esc and Cmd/Ctrl+Z can be changed under **Change keys** in the Timing step.
 
 ### 3. Look
-Under the preview is a strip with every screen in the song, in order: the title screen, each lyrics screen, instrumental breaks and the end screen. Click one to jump the preview to it. In the Timing step, the strip marks the screen you're working on in the list. At the top of the Look step, choose what to change:
+Under the preview is a strip with every screen in the song, in order: the title screen, each lyrics screen, instrumental breaks and the end screen. Click one to jump the preview to it. In the Timing step, the strip marks the screen you're working on in the list.
 
-**Whole song** (its sections open one at a time, so only one set of settings is showing; each closed section's header sums up its settings)
+Look's settings change every screen in the song. Its sections open one at a time, so only one set of settings is showing, and each closed section's header sums up its settings. To change one screen, go to the next step, **Screens**.
 
 - **Font and size:** font, outline, bold, italic, underline and the largest text size (long lines shrink to fit). In lines with Japanese, Chinese or Korean, English words are set in italics (a switch shows when the lyrics have such lines).
 - **Colors and background:** pick a **Color preset** to start from (the menu shows each preset's five colors as dots), then adjust any color. The **Background** is either a color or an image: **Use an image instead** puts a picture behind every screen that has none of its own, and **Use a color instead** goes back. While there's a background image, the background color isn't used, so it is hidden. **Black & white TV** reads well on black-and-white karaoke monitors. The text colors come first, then the background, then the image settings (shown once the song has an image; **More image settings** holds detail, shading and border), then the color budget. **Image fit** chooses between filling the screen (cropping the edges) and showing the whole image; a 3:2 image, such as 1200 × 800, fits exactly. Pictures are drawn with the closest color from the whole budget, text colors included: if your sung color is also in the picture, the picture uses it and no image color is spent on it (the budget marks such a color). The **color budget** shows how the 16 colors a CD+G screen can use are shared, and a bar under it shows how much of the image each color covers. Push **Image colors** past 11 (up to 16) and the image also shares the text colors, which shift slightly toward the image but stay readable. Click an image color in the budget to change, lock or remove it, or use **Pick from image**: it opens a large view of the image with a magnifier that follows the pointer, and each color you click is added and locked. The popup stays open so you can pick several, and shows the color budget as you go; click a locked color there to unlock it. **Border** fills the CD+G border (the strip around the picture area) to match the image's edges, so the picture seems to reach the edge of the TV; choose **Pick a color** to use your own color instead (the closest of the screen's colors).
@@ -108,26 +108,28 @@ Under the preview is a strip with every screen in the song, in order: the title 
   - **Smooth scroll:** the lyrics glide up one pixel at a time and each line reaches the middle of the screen as it starts. It needs a plain background, so screen pictures, instrumental screens and the end screen are left out. Where the lines stop is chosen so that, between glides, every line is either wholly on screen or wholly off it: no tails of g's, y's or commas are left at the top edge, and no half line at the bottom.
   - **Layout** (all styles but Smooth scroll, which has its own **Scroll text size**): **Lines per screen:** up to 5, 4, 3 or 2, or 6 as three close pairs. Even numbers keep paired lines (like Japanese over romaji) on the same screen; importing paired subtitles sets 4. **Keep the lyrics inside an area of the screen** puts them in a box you drag on the preview (for images with a blank area meant for text).
   - **Timing:** how early each screen appears before its first line (for screens you didn't mark with **B** while tapping). With Smooth scroll, it's when the title gives way to the lyrics.
-- **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message, and how long a gap must be to get a break screen (**Shortest break**). One set of settings covers every break in the song; the section says how many breaks there are, with the time of each to jump the preview there. Picking a break in the strip shows the same settings under This screen.
+- **Instrumental breaks:** during long breaks, show a message with **countdown dots** before singing resumes, a **progress bar**, or just the message, and how long a gap must be to get a break screen (**Shortest break**). One set of settings covers every break in the song; the section says how many breaks there are, with the time of each to jump the preview there. One break can have its own style and message in Screens.
 - **Copy this look to other songs** (at the bottom, shown when the disc has more than one song) copies the parts you tick from this song onto the songs you tick. **Undo copy** puts them back.
 
-**This screen** (the one picked in the strip)
+### 4. Screens
+A list of every screen in the song, in play order, with what each one shows. Pick one there or in the strip under the preview to change just that screen; everything else follows the song's look.
 
 - **A lyrics screen** can have its own colors and its own image. **Copy this style to other screens** gives its colors, its image or both to the screens you tick; **Every other screen** ticks alternate screens, for a two-color pattern. **Undo copy** puts things back.
 - **Title screen:** song title and artist, whether its words show (turn them off if your title image has its own), and its image, which can be an animated GIF. **Give this image its own settings** lets the title image (and likewise the end image) have its own darkening, detail and shading instead of the song's. Image colors and Image fit stay shared by the whole song.
+- **An instrumental break:** **Give this break its own style** sets its own style (countdown dots, progress bar or message only) and message; the other breaks keep the song's. **Use for all breaks** makes this break's style the song's and clears the other breaks' own styles. Turning breaks on and the shortest break stay in Look.
 - **End screen:** a message after the last line, and its image (also an animated GIF if you like).
 - The title screen, the breaks and the end screen each have a **Show** switch, on by default. A screen you switch off stays in the strip, dimmed and marked **Hidden**, so you can pick it and switch it back on.
 - A strip label also tells you when a lyrics screen is **Not timed** yet, or when the title screen is **Not showing** (it needs 2 seconds before the first lyrics).
 
 On/off settings are switches. Settings that depend on a switch, such as the instrumental-break style, only appear once it is on. When Smooth scroll or Instant screens overrides another setting, a note in that setting's own box says so.
 
-![The Look step: the strip of screens under the preview, and This screen showing one screen's own colors](docs/screenshots/look.png)
+![The Screens step: the strip of screens under the preview, and one screen with its own colors](docs/screenshots/look.png)
 
 Under the preview, **Black & white** shows the screen as a mono monitor would, and **Draw like a real CD+G disc** plays the real encoded track instead of the fast preview, so slow screen changes show exactly as they will on the machine.
 
 Each step keeps its help to a line or two. Click a **More about…** link under a setting for the details.
 
-### 4. Finish
+### 5. Finish
 Finish is three numbered parts, then an optional lyrics file and sharing on LRCLIB. When a download or burn finishes, the preview says **Ready to sing!** for a moment. With several songs, this step is for the song you're editing; the Songs page downloads a whole disc.
 
 The check also looks at the start of the song. If the title screen has no room before the first lyrics (it needs about 2 seconds, more with a picture), it offers **Add silence at the start**. If the song opens with a long silence, it offers to **Trim** it. Either one re-saves the audio as a 320 kbps MP3 and moves all your timing with it, and **Undo** puts the original back. The same offer appears on the Title screen in Look.
