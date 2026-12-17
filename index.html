@@ -725,7 +725,7 @@ textarea.bcpaste{min-height:64px}
         <label class="f">Use the picture color for<select id="anim-inv" class="sel"><option value="">The light parts of the GIF</option><option value="1">The dark parts of the GIF</option></select></label>
         <details class="more"><summary>More about animated pictures</summary>
           <p>The GIF plays in the space above the lyrics area, in the picture color on the background color. Each frame appears all at once: up to three frames are kept on screen, out of sight, and switching between them takes a single color change.</p>
-          <p>A GIF with three frames or fewer plays at any speed. With more frames, each next frame is drawn out of sight while another one shows, in the time the lyrics leave free, so frames that change a lot can't come as fast. If a frame isn't ready in time, the one showing stays up a little longer.</p>
+          <p>A GIF with three frames or fewer plays at any speed. With more frames, each next frame is drawn out of sight while another one shows, in the time the lyrics leave free, so frames that change a lot can't come as fast. If a frame isn't ready in time, the one showing stays up a little longer. A quarter of the disc's data is kept for the picture while it plays, so it keeps going while a new screen draws (screens take a little longer to draw).</p>
           <p>It needs Standard screens or Replace sung lines, a plain background behind the lyrics, and CD+G (not CD+EG). The title and end screens show as usual.</p>
         </details>
       </div>
@@ -744,7 +744,7 @@ textarea.bcpaste{min-height:64px}
         <input class="r" type="range" id="lead" min="1" max="6" step="0.5"></label>
       <p class="help" id="leadhelp"></p>
       <details class="more"><summary>More about lyrics styles</summary>
-        <p>Standard screens: on a plain background each screen is drawn out of sight and appears once it's ready, so you see the background for a moment, then the lyrics. A picture can't be hidden that way, so you watch it draw in.</p>
+        <p>Standard screens: each screen draws in from the top, a whole line at a time, so the first line is up as soon as it can be. For screens that appear whole, use Instant screens.</p>
         <p>Instant screens: each pixel holds two screens at once, so a screen can have 4 colors in all, counting the lyrics, sung and outline colors. Plain screens fit as they are; pictures need two colors, or can draw in or replace sung lines instead.</p>
         <p>Replace sung lines works with any colors and pictures, when the next screen has the same number of lines. Paired lines (like Japanese over romaji) are swapped together.</p>
         <p>Smooth scroll needs a plain background, so screen pictures, instrumental screens and the end screen are left out.</p>
@@ -2595,13 +2595,14 @@ function animPass(out,A,sp){const T=getTL(),N=out.length/24,PR=A.rows,fr=A.fr,n=
     d.run(out,s);
     if(next!=null&&s>=next&&loaded>cur&&(n>1||cur<0)){cur++;vis=cur%np;out.set(hiPk(),o);
       const lag=s-next;next=lag<=per/2?next+per:s+per;if(n>3&&cur>=1)queue(cur+2);continue}
-    if(s%24>=16||!jobs.length)continue;
+    // Loads leave runs of free slots for the skip rewrites, but always take the slots kept for the picture.
+    if((s%24>=16&&s%4!==3)||!jobs.length)continue;
     const J=jobs[0];
     while(J.k<PR*48){const ps=fix(1+Math.floor(J.k/48),1+J.k%48);if(!ps){J.k++;continue}
       if(free(s,ps.length)){ps.forEach((p,j)=>out.set(p,(s+j)*24));s+=ps.length-1;J.k++}break}
     if(J.k>=PR*48){jobs.shift();loaded=n>3?J.i:Infinity;if(next==null&&!jobs.length)next=s+1}}}
 function encode(){
-  const T=getTL(),dur=Math.max(S.song?(au.duration||0):0,T.end+1),jobs=[],cnt={},revealKey={};let seq=0;
+  const T=getTL(),dur=Math.max(S.song?(au.duration||0):0,T.end+1),jobs=[],cnt={};let seq=0;
   // WR[r]: the tiles screen r redraws in full. LOK: screens that don't clear the last one first.
   // A job is one packet, or a tile's packets (an array), which always go out back to back.
   const WR={},LOK=new Set(),first=p=>Array.isArray(p)?p[0]:p,tileOf=p=>(first(p)[6]&31)*64+(first(p)[7]&63);let main=-1;
@@ -2686,16 +2687,15 @@ function encode(){
     if(pm){pm=false;border=-1}
     prevS=g.s;const WD=!pm&&r>0&&!IP.has(r-1)?wipeTime(g,T.segs[r-1]):null;
     // Screen colors change instantly by reloading the color table (two packets).
-    // On a plain background a screen is drawn hidden: the text colors are set to the background
-    // color while the tiles go down, then one color-table packet shows the whole screen at once.
-    // (Not over a picture, where hidden text would cover it, and not while lyrics scroll.)
-    const np=palette(segPi(g)),hide=g.kind==='page'&&!segBase(g)&&!A&&!S.look.scroll&&!g._rolledIn&&!WD,
-      hp=hide?np.map((c,i)=>i<8&&i!==BG&&i!==TTL&&i<slots().base?np[BG]:c):np;
+    // The screen then draws in where it can be seen, top line first and each line at full height,
+    // on a plain background as over a picture, so the first line shows as soon as it's down.
+    // (Instant screens is the setting for screens that appear whole.)
+    const np=palette(segPi(g));
     // Clear first, then change colors (the order commercial discs use): a player that is busy for a
     // moment after a color change can't lose the clear that way.
     if(segBase(g)&&!g._rolledIn||WD)LOK.add(r);
     if(!segBase(g)&&!A&&!g._rolledIn&&!WD&&!(inA&&r>ASP.w0)){for(let k=0;k<8;k++)add(g.s,'pre',pk(1,[BG,k]),r);model.fill(BG);smodel.fill(0)}
-    if(!pal||hp.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,hp,0),r);add(g.s,'pre',palPk(31,hp,8),r);if(EG)for(const p of egPalPk(pal256(hp)))add(g.s,'pre',p,r);pal=hp}
+    if(!pal||np.some((c,i)=>c.join()!==pal[i].join())){add(g.s,'pre',palPk(30,np,0),r);add(g.s,'pre',palPk(31,np,8),r);if(EG)for(const p of egPalPk(pal256(np)))add(g.s,'pre',p,r);pal=np}
     // After an instrumental break, its message goes first, so the new screen doesn't draw in around it.
     {const pv=T.segs[r-1];if(g.kind==='page'&&pv?.kind==='inst'&&!g._rolledIn&&!WD){const r0=rowStart(2),cl=new Uint8Array(W*H);setBase(cl,segBase(g));
       for(const[a,b]of[[r0,r0+2],...(g.style==='bar'?[[BARROW(),BARROW()+1]]:[])])diff(g.s,cl,r,null,a,b)}}
@@ -2710,7 +2710,6 @@ function encode(){
       const t0=Math.max(t1,g.s+.3+(cnt['p'+r]||0)/PPS),fit=n=>t0+n/PPS<g.e-.5;
       if(fit(ps.length+bl.length))ps.push(...bl);
       if(fit(ps.length))for(const p of withColors(ps,pal))add(t1,'set',p,r)}
-    if(hide){const key='rv'+r,rv=[palPk(30,np,0),palPk(31,np,8),...(EG?egPalPk(pal256(np)):[])];revealKey[g.p.pi]=key;cnt[key]=rv.length;for(const p of rv)add(g.s,'draw',p,r,key);pal=np}
     if(g.kind==='page'){
       // With a wipe to the next screen, a line goes on being sung in each tile until the wipe
       // reaches that tile (the highlight is sent before the tile is replaced, so they never cross).
@@ -2734,8 +2733,12 @@ function encode(){
   jobs.sort((a,b)=>a.t-b.t||a.seq-b.seq);
   const total=Math.ceil(dur*PPS),out=new Uint8Array(total*24),Wq=new Heap(),Oq=new Heap(),Eq=new Heap(),last={},REP={};let ji=0,cur=-1;
   const lateOk=j=>{const n=j.page+1,tl=tileOf(j.pkt);return cur<=n&&LOK.has(n)&&WR[n]?.has(tl)&&!REP[n]?.has(tl)};
+  // Animated picture: one slot in four is kept free for it while it plays, so a screen that is
+  // being drawn can't hold up its frames (the screen takes a third longer to draw).
+  const keep0=ASP?Math.round(T.segs[ASP.w0].s*PPS):0,keep1=ASP?(ASP.w1<T.segs.length?Math.round(T.segs[ASP.w1].s*PPS):total):0;
   for(let s=0;s<total;s++){const now=s/PPS;
     while(ji<jobs.length&&jobs[ji].t<=now){const j=jobs[ji++];(j.kind==='wipe'?Wq:j.kind==='eg'?Eq:Oq).push(j)}
+    if(s%4===3&&s>=keep0&&s<keep1)continue;
     let pick=null;
     // Highlighting held up past the next screen is dropped, except between two instant screens:
     // there it lands in the screen that has just been hidden, and the model counted it.
@@ -2749,7 +2752,7 @@ function encode(){
       if(pick.kind==='draw'){cnt[pick.key]-=ps.length;last[pick.key]=(end-1)/PPS;if(ps[0][0]===9&&(ps[0][1]&63)===6)(REP[pick.page]||=new Set()).add(tileOf(ps[0]))}
       if(ps[0][0]===9&&ps[0][1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
       for(let k=0;s+k<end;k++)out.set(ps[k],(s+k)*24);s=end-1}}
-  const late=[];T.shown.forEach(p=>{let m=0;const rv=last[revealKey[p.pi]];for(const i of p.lines){const inf=T.info[i],d=Math.max(last[i]??-1,rv??-1);if(inf&&d>=0)m=Math.max(m,d-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
+  const late=[];T.shown.forEach(p=>{let m=0;for(const i of p.lines){const inf=T.info[i],d=last[i]??-1;if(inf&&d>=0)m=Math.max(m,d-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
   // Rewrites (see resync): once each screen is up, the tiles drawn for it and then the whole
   // screen; and each line's rows once it is sung.
   // A wipe is done at its wipe time; other screens are drawn by the time their first line starts.
