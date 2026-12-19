@@ -2232,7 +2232,7 @@ function tilePk(tg,md,row,col,pl,old){let same=!!md;const cnt=new Map();
   const cs=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
   const mk=c=>{const b=[];for(let y=0;y<12;y++){let v=0;const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++)v=(v<<1)|(tg[o+x]===c?1:0);b.push(v)}return b};
   if(cs.length<=2||!pl){const c0=cs[0],c1=cs.length>1?cs[1]:c0,out=[tile(6,c0,c1,row,col,cs.length>1?mk(c1):Array(12).fill(0))];
-    for(const c of cs.slice(2))out.push(tile(38,0,c0^c,row,col,mk(c)));return out}
+    for(const c of cs.slice(2))out.push(tile(38,0,c0^c,row,col,mk(c)));out.e=cs.length<=2?0:Infinity;return out}
   const D=(a,b)=>{const p=pl[a],q=pl[b];if(!p||!q)return a===b?0:99;return 3*Math.abs(p[0]-q[0])+6*Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2])},
     px=[];for(let y=0;y<12;y++){const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++){const i=o+x;px.push([tg[i],old?old[i]:tg[i]])}}
   const cost=(k,c,o)=>Math.min(D(k,c),D(k,o)),cand=cs.slice(0,6);let best=null;
@@ -2245,7 +2245,8 @@ function tilePk(tg,md,row,col,pl,old){let same=!!md;const cnt=new Map();
     if(k===b)tb[y]|=bit;
     if(k!==c){const d=k^c;let g=xs.get(d);if(!g)xs.set(d,g={bits:Array(12).fill(0),e:0});g.bits[y]|=bit;g.e+=cost(k,c,o)}});
   // The pixels that look most wrong in between are put right first.
-  return [tile(6,a,b,row,col,tb),...[...xs].sort((p,q)=>q[1].e-p[1].e).map(([d,g])=>tile(38,0,d,row,col,g.bits))]}
+  // E: how far the in-between picture is from right (0: it looks the same, so nothing shows).
+  const out=[tile(6,a,b,row,col,tb),...[...xs].sort((p,q)=>q[1].e-p[1].e).map(([d,g])=>tile(38,0,d,row,col,g.bits))];out.e=best.e;return out}
 // XOR-only update of one tile: one packet per distinct change, and bits that don't change are
 // never touched. Instant screens use it to draw into the hidden screen without disturbing the one showing.
 function xorPk(tg,md,row,col){const m=new Map();
@@ -2489,7 +2490,7 @@ function refreshColors(out){const n=out.length/24,at=[.5,1,1.5,2,3,4,5,7,10];for
 // looks right in between (see tilePk).
 // Tile rows R0 to R1 (not included), columns 1-48, as row*64+col.
 const tiles=([r0,r1])=>{const o=[];for(let r=Math.max(1,r0);r<Math.min(17,r1);r++)for(let c=1;c<49;c++)o.push(r*64+c);return o};
-function resync(out,plan=[]){const n=out.length/24,d=new Dec(false),GAP=15*PPS,s0=Math.round(.4*PPS);
+function resync(out,plan=[],open=0){const n=out.length/24,d=new Dec(false),GAP=15*PPS,s0=Math.round(.4*PPS);
   const run=a=>{let j=a;while(j<n&&j<a+64&&!out[j*24])j++;return j-a};
   const todo=plan.filter(p=>p.at>s0).sort((a,b)=>a.at-b.at);
   // Tiles still to write: SOON for a screen just up or a line just sung, ahead of ALL for the
@@ -2500,17 +2501,28 @@ function resync(out,plan=[]){const n=out.length/24,d=new Dec(false),GAP=15*PPS,s
   // A tile written for SOON needn't be written again by a whole-screen rewrite already under way.
   const put=(q,k,ps)=>{ps.forEach((p,j)=>out.set(p,(s+j)*24));const it=q.splice(k,1)[0];if(q===all)boot--;
     else if(boot<=0&&!all.includes('b')){const j=all.indexOf(it);if(j>=0)all.splice(j,1)}return ps.length};
-  const pks=it=>it==='b'?[pk(2,[d.border])]:it==='f'?[pk(24,[d.border,d.fx,d.fy])]:tilePk(d.scr,null,it>>6,it&63,d.pal,d.scr);
+  // Only a tile that can be written without showing anything in between is rewritten (null: not
+  // now). A tile with three or more colors on screen needs a tile packet and then XOR packets, and
+  // the player can show it after the first: it would flash as a box. Such a tile is tried again
+  // every half second for a while (a line that has been sung through often looks two-color then),
+  // and otherwise mended only when the song draws it anyway. Before slot OPEN (the first lyrics),
+  // every tile is sent: a player that skipped to this track has missed the start and shows another
+  // song's screen, which this has to replace whatever it costs.
+  const pks=it=>{if(it==='b')return [pk(2,[d.border])];if(it==='f')return [pk(24,[d.border,d.fx,d.fy])];
+    const ps=tilePk(d.scr,null,it>>6,it&63,d.pal,d.scr);return ps.e>0&&s>=open?null:ps};
+  const later=[],tries=new Map();
   for(;s<n;s++){
-    while(i<todo.length&&todo[i].at<=s){const j=todo[i++];if(j.tiles)soon=j.tiles.concat(soon);else if(!all.includes('b'))all=all.concat(full())}
-    if(!soon.length&&!all.length){if(s>=lastFull+GAP)all=full();
-      else{const nx=Math.min(i<todo.length?todo[i].at:n,lastFull+GAP);if(nx>s+1){s=nx-1;continue}}}
+    while(i<todo.length&&todo[i].at<=s){const j=todo[i++];if(j.tiles)soon=j.tiles.concat(soon);else if(!all.includes('b')){all=all.concat(full());tries.clear()}}
+    while(later.length&&later[0].at<=s){const{it}=later.shift();if(!soon.includes(it))soon.push(it)}
+    if(!soon.length&&!all.length){if(s>=lastFull+GAP){all=full();tries.clear()}
+      else{const nx=Math.min(i<todo.length?todo[i].at:n,lastFull+GAP,later.length?later[0].at:n);if(nx>s+1){s=nx-1;continue}}}
     if(out[s*24])continue;
     // The two whole-screen rewrites at the start (which mend a player that skipped to this track)
     // go first; after that the whole screen gets two turns in three, so it never falls far behind.
     const L=run(s),qs=boot>0||++turn%3?[all,soon]:[soon,all];d.run(out,s);let m=0;
-    for(const q of qs)if(!m&&q.length){const ps=pks(q[0]);if(ps.length<=L){if(q[0]==='b')lastFull=s;m=put(q,0,ps)}}
-    for(const q of qs)for(let k=1;!m&&k<q.length&&k<24;k++){if(typeof q[k]==='string')break;const ps=pks(q[k]);if(ps.length<=L)m=put(q,k,ps)}
+    const drop=(q,k)=>{const it=q.splice(k,1)[0];if(q===all)boot--;const t=(tries.get(it)||0)+1;if(t<30){tries.set(it,t);later.push({it,at:s+PPS/2})}};
+    for(const q of qs)while(!m&&q.length){const ps=pks(q[0]);if(!ps){drop(q,0);continue}if(ps.length<=L){if(q[0]==='b')lastFull=s;m=put(q,0,ps)}break}
+    for(const q of qs)for(let k=1;!m&&k<q.length&&k<24;k++){if(typeof q[k]==='string')break;const ps=pks(q[k]);if(!ps){drop(q,k--);continue}if(ps.length<=L)m=put(q,k,ps)}
     if(m)s+=m-1}}
 // A long redraw fills every slot, leaving none for the color repeats, so it carries its own:
 // the color table goes out before it and after every 120 of its packets.
@@ -2756,22 +2768,16 @@ function encode(){
       if(ps[0][0]===9&&ps[0][1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
       s=e-1}}
   const late=[];T.shown.forEach(p=>{let m=0;for(const i of p.lines){const inf=T.info[i],d=last[i]??-1;if(inf&&d>=0)m=Math.max(m,d-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
-  // Rewrites (see resync): once each screen is up, the tiles drawn for it and then the whole
-  // screen; and each line's rows once it is sung.
+  // Rewrites (see resync): once each screen is up, the tiles drawn for it and then the whole screen.
   // A wipe is done at its wipe time; other screens are drawn by the time their first line starts.
   const rw=[];T.segs.forEach((g,r)=>{const WD=r>0&&!IP.has(r)&&!IP.has(r-1)&&wipeTime(g,T.segs[r-1]);
     const at=Math.round((g.kind!=='page'?g.s+1:WD?Math.min(g.p.fs,g.s+WD+.3):Math.max(g.s,g.p.fs))*PPS);
     // Instant screens: the screen just hidden is where the next one is drawn, with XOR, so damage
     // there would carry over into it. Its tiles go first, from the moment it is hidden.
     if(IP.has(r)&&IP.has(r-1))rw.push({at:Math.round(g.s*PPS)+1,tiles:drawnFor[r-1]},{at:Math.round(g.s*PPS)+1,tiles:null});
-    else rw.push({at,tiles:drawnFor[r]},{at,tiles:null});
-    // Not for Instant screens: their tiles hold two screens and take many packets each, and the
-    // next screen is being drawn meanwhile, so they get the whole-screen rewrites only.
-    if(g.kind!=='page'||IP.has(r))return;const rows=rowsOf(g.p);
-    g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(inf&&inf.xs>=0&&inf.e<g.e-.3){const row=rows[j],c0=1+Math.floor(inf.xs/6),c1=2+Math.floor((inf.xs+inf.strips.length*STEP)/6);
-      rw.push({at:Math.round((inf.e+.15)*PPS),tiles:tiles([row,row+2]).filter(k=>(k&63)>=c0&&(k&63)<=c1)})}})});
+    else rw.push({at,tiles:drawnFor[r]},{at,tiles:null})});
   if(ASP)animPass(out,AN,ASP);
-  refreshColors(out);if(!EG)resync(out,rw);
+  refreshColors(out);if(!EG)resync(out,rw,Math.round((T.segs.find(g=>g.kind==='page')?.s??0)*PPS));
   return {bytes:out,late,dur,slow};
 }
 function getENC(){if(!ENC){ENC=scrollOn()?encodeScroll():encode();rwParity(ENC.bytes)}return ENC}
@@ -2815,7 +2821,7 @@ function encodeScroll(){
     if(j&&j.vr+SC_F-C<=17){qi++;const p=j.p.slice();p[6]=j.vr+SC_F-C;put(p);if(!--left[j.i])done[j.i]=t;continue}
     s++}
   const late=[];sc.ls.forEach((i,k)=>{if(done[i]!=null&&done[i]>sc.st[k]+.05)late.push({pi:S.lines[i].page,by:done[i]-sc.st[k]})});
-  refreshColors(out);if(!S.look.eg)resync(out);
+  refreshColors(out);if(!S.look.eg)resync(out,[],Math.round((sc.st[0]??0)*PPS));
   return {bytes:out,late,dur,slow:[]}}
 
 /* ---------- CD+G decoder (exact preview) ---------- */

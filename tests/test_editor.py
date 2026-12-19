@@ -476,7 +476,7 @@ def test_screen_wipe_replaces_the_screen_in_its_pattern(editor, tmp_path, kind):
     assert s.count([TEXT, SUNG, OUTLINE]) > 0
 
 
-@pytest.mark.parametrize("look", [{"instant": True}, {"trans": "right"}])
+@pytest.mark.parametrize("look", [{"instant": True, "outline": 0}, {"trans": "right"}])
 def test_a_skip_mid_song_heals_within_a_refresh(editor, tmp_path, look):
     # A bumped or scratched disc can make the player lose data mid-song. Instant screens and wipes
     # build on what is already showing, so the damage used to stay. The whole screen is written
@@ -525,48 +525,54 @@ def _song(look, n=16):
     return o
 
 
-def test_resending_a_tile_never_blinks_its_text_out(editor, tmp_path):
-    # Tiles with 3 or more colors take a tile packet and XOR packets in a row, and a player can show
-    # the tile in between. The rewrites that mend skips resend every tile now and then; drawn the
-    # old way, text briefly went hollow tile by tile, like a cursor running along the lines.
-    cdg = _export(editor, tmp_path, _song({}), "resend.json")
-    s, n, N, blinks, runs = Screen(), 0, len(cdg) // 24, 0, 0
+@pytest.mark.parametrize("look", [{}, {"trans": "right"}, {"instant": True}])
+def test_rewrites_never_show_on_screen(editor, tmp_path, look):
+    # Rewrites that mend skips resend tiles exactly as they are. A tile with 3 or more colors takes
+    # a tile packet and XOR packets in a row, and a player can show it in between: resent every
+    # 15 s and behind each sung line, those tiles flashed as a box running along the lines. Only
+    # tiles that can be written with nothing showing in between are resent now. (Not counted: the
+    # title screen, where everything is written again for a player that skipped to the track.)
+    cdg = _export(editor, tmp_path, _song(look), "resend.json")
+    s, n, N, shown, runs = Screen(), 0, len(cdg) // 24, [], 0
     while n < N:
         p = cdg[n * 24:(n + 1) * 24]
         m = n + 1
         while m < N and p[1] & 63 == 6 and cdg[m * 24 + 1] & 63 == 38 and cdg[m * 24 + 6] & 31 == p[6] & 31 and cdg[m * 24 + 7] & 63 == p[7] & 63:
             m += 1
-        if p[0] & 63 == 9 and p[1] & 63 == 6 and m > n + 1 and p[6] & 31 < 18 and p[7] & 63 < 50:
+        if p[0] & 63 == 9 and p[1] & 63 == 6 and p[6] & 31 < 18 and p[7] & 63 < 50 and n > 6 * 300:
             r, c = p[6] & 31, p[7] & 63
             idx = [(r * 12 + y) * 300 + c * 6 + x for y in range(12) for x in range(6)]
-            before = [s.px[i] for i in idx]
+            before = [s.palette[s.px[i]] for i in idx]
             mids = []
             for k in range(n, m):
                 s.apply(cdg[k * 24:(k + 1) * 24])
-                mids.append([s.px[i] for i in idx])
+                mids.append([s.palette[s.px[i]] for i in idx])
             if mids[-1] == before:
                 runs += 1
-                blinks += sum(1 for mid in mids[:-1] for a, b in zip(before, mid) if a in LYRICS and b not in LYRICS)
+                if any(mid != before for mid in mids):
+                    shown.append((n / 300, r, c))
             n = m
             continue
         s.apply(p)
         n += 1
     assert runs > 100
-    assert blinks == 0
+    assert not shown, shown[:10]
 
 
-def test_a_highlight_lost_in_a_skip_is_filled_in_once_the_line_is_sung(editor, tmp_path):
+def test_a_highlight_lost_in_a_skip_is_gone_on_the_next_screen(editor, tmp_path):
     cdg = _export(editor, tmp_path, _song({}), "lost.json")
     # Line 2 (tile rows 6-7) is sung from 10.5 s to about 11.6 s; a skip loses 0.3 s in the
-    # middle of it. Its rows are written again once it is sung.
+    # middle of it, leaving a gap. Mending it would flash its tiles, so it stays until the next
+    # screen (at 18 s) replaces it.
     def line2(s):
         return _shown(s)[(6 * 12 - 12) * 288:(8 * 12 - 12) * 288]
-    want = line2(_play(cdg, 13))
     assert line2(_play(cdg, 11.7, (10.9, 11.2))) != line2(_play(cdg, 11.7))     # the gap
-    assert line2(_play(cdg, 13, (10.9, 11.2))) == want
+    assert _shown(_play(cdg, 19, (10.9, 11.2))) == _shown(_play(cdg, 19))
 
 
-@pytest.mark.parametrize("look", [{"instant": True}, {"trans": "right"}])
+# Instant screens without an outline: with one, text tiles have three colors and can't be mended
+# without a flash, so a skip there can last until a screen that is drawn from scratch.
+@pytest.mark.parametrize("look", [{"instant": True, "outline": 0}, {"trans": "right"}])
 def test_a_skip_never_shows_up_on_a_later_screen(editor, tmp_path, look):
     # A highlight or a tile lost in a skip used to come back on later screens drawn over the same
     # spot: words that start out half sung and flip back as the highlight passes.
