@@ -89,12 +89,28 @@ class Screen:
         return out
 
 
+def _same_tile(p, q):
+    return p[6] & 31 == q[6] & 31 and p[7] & 63 == q[7] & 63
+
+
 def screen_at(data, seconds):
-    """The screen as a CD+G player shows it SECONDS into the track."""
+    """The screen as a CD+G player shows it SECONDS into the track.
+
+    A tile with more than two colors takes a tile packet and XOR packets in a row. If SECONDS falls
+    among them, the tile is finished first: the screen as it looks once that tile is drawn."""
     s = Screen()
     end = min(len(data), int(seconds * PER_SECOND) * PACKET)
     for i in range(0, end, PACKET):
         s.apply(data[i:i + PACKET])
+    # Back up to the tile packet that starts the run in progress, if any, and finish the run.
+    j = end - PACKET
+    while j >= 0 and is_graphics(data[j:j + PACKET]) and data[j + 1] & 63 == TILE_XOR and _same_tile(data[j:j + PACKET], data[end - PACKET:end]):
+        j -= PACKET
+    if j >= 0 and end > 0 and is_graphics(data[j:j + PACKET]) and data[j + 1] & 63 == TILE and _same_tile(data[j:j + PACKET], data[end - PACKET:end]):
+        last = data[end - PACKET:end]
+        while end + PACKET <= len(data) and is_graphics(data[end:end + PACKET]) and data[end + 1] & 63 == TILE_XOR and _same_tile(data[end:end + PACKET], last):
+            s.apply(data[end:end + PACKET])
+            end += PACKET
     return s
 
 

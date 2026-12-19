@@ -116,6 +116,44 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
   main{padding:12px 12px;gap:14px}.tv{border-radius:16px}
   #right .tabs{gap:0}#right .tabs button[role=tab]{padding:0 7px;font-size:14px;gap:4px}.tabs .num{display:none}.tabs .tick{width:16px;height:16px;background-size:12px}
   #right{padding:4px 12px 16px}}
+
+/* project color, merge screen, paused tab */
+body.hasproj header{box-shadow:inset 0 4px 0 var(--pc)}
+.pchip{display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:99px;border:2px solid var(--pc);font-weight:700}.pchip::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--pc)}
+.pcols{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px}.pcols legend{font-size:15px;font-weight:600;padding:0;margin-bottom:6px}
+.pcols label{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;cursor:pointer;position:relative}.pcols input{position:absolute;opacity:0}.pcols i{width:28px;height:28px;border-radius:50%}
+.pcols input:checked+i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}.pcols input:focus-visible+i{outline:2px solid var(--acc);outline-offset:4px}
+#sdlg.wide{width:min(980px,calc(100vw - 24px));padding:0}#sdlg.wide[open]{display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+.mghd{padding:20px 22px 6px;border-bottom:1px solid var(--ln)}.mghd h2{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.mgsumline{color:var(--mut)}.mgsumline b{color:var(--ink)}
+.mgbody{overflow:auto;padding:6px 22px 14px;flex:1}.mgfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 22px 16px;border-top:1px solid var(--ln)}.mgfoot .row{margin:0 0 0 auto!important}
+.mgbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;justify-content:space-between;margin-top:12px}.mgh{font-size:17px;margin:16px 0 6px}.mgbar .mgh{margin:0}
+.seg button{min-height:36px;padding:0 12px;font-size:14px}.seg button+button{border-left:1px solid var(--ln)}
+.mgsong{border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--bg)}
+.mghead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.mghead h3{margin:0;font-size:17px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.mgdates{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--mut);margin:6px 0 8px!important}
+.newer{display:inline-block;font-size:12px;font-weight:700;color:var(--ok);border:1px solid currentColor;border-radius:99px;padding:0 7px;margin-left:4px;line-height:18px}
+.mgparts{display:grid;gap:8px}.mgpart{display:grid;grid-template-columns:130px 1fr 1fr;gap:6px 10px;align-items:stretch;padding-top:8px;border-top:1px solid var(--ln)}
+.mgpart:has(.mgopt:nth-of-type(3)){grid-template-columns:130px 1fr 1fr 1fr}
+.mgpn{font-size:15px;padding-top:8px}.mgopt{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--ln);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:14px}
+.mgopt:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent)}.mgopt input{margin-top:3px;accent-color:var(--acc)}
+.mgopt>span{display:grid;gap:3px;min-width:0}.mgwho{font-weight:600}.mgwho small{font-weight:400;margin-left:6px;font-size:12px}.mgsum{overflow-wrap:anywhere}
+.mgsw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--fld);vertical-align:-2px;margin-right:3px}
+.mgthumbs{display:flex;gap:4px}.mgthumbs img{height:36px;border-radius:4px;border:1px solid var(--ln)}
+.mgdet{grid-column:2/-1}.mgdet summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:32px;display:flex;align-items:center}
+.mgdiff{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--ln);border-radius:8px;padding:6px 0;max-height:260px;overflow:auto}
+.dl{padding:0 10px;white-space:pre-wrap}.dl>span[aria-hidden]{display:inline-block;width:1.4em;color:var(--mut)}.dl.same{color:var(--mut)}.dl.gap{color:var(--mut);text-align:center}
+.dl.del{background:color-mix(in srgb,var(--bad) 13%,transparent)}.dl.add{background:color-mix(in srgb,var(--ok) 15%,transparent)}.mgkey{font-size:12px!important;margin-top:6px!important}.mgkey .dl{display:inline-block;border-radius:4px;padding:0 6px}
+.mgdl{margin:4px 0 6px!important;font-size:14px}.mgtab{border-collapse:collapse;font-size:13px;width:100%}.mgtab th,.mgtab td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--ln);vertical-align:top}.mgtab thead th{color:var(--mut);font-weight:600}
+.mgtab.pics img{max-height:72px;border-radius:4px;border:1px solid var(--ln)}
+.mgnote{font-size:14px;color:var(--warn);margin:8px 0 0!important}.mgsame{font-size:13px!important;margin:8px 0 0!important}
+.mgtracks{margin:0;padding-left:22px;font-size:13px}.mgtracks li.add{background:color-mix(in srgb,var(--warn) 15%,transparent);border-radius:4px}
+.mgwarn{border-left:4px solid var(--warn);padding:6px 10px;background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:0 8px 8px 0}
+@media(max-width:700px){.mgpart,.mgpart:has(.mgopt:nth-of-type(3)){grid-template-columns:1fr}.mgdet{grid-column:1}.mgpn{padding:0}}
+#tabcover{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(3px)}
+#tabcover[hidden]{display:none}
+#tabcover .tcard{max-width:520px;background:var(--bg);border:1px solid var(--ln);border-top:6px solid var(--warn);border-radius:16px;padding:22px 24px;box-shadow:0 30px 80px -20px #000a}
+#tabcover h2{margin:0 0 10px;font-size:21px;line-height:1.5}#tabcover p{margin:0 0 16px;color:var(--mut)}
+body.tabpaused{overflow:hidden}
 </style>
 <header>
   <h1><svg class="logo" viewBox="0 0 12 12" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--acc)" d="M4 0h4v1h-4zM2 1h8v1h-8zM1 2h2v1h-2zM5 2h6v1h-6zM1 3h1v1h-1zM3 3h8v1h-8zM0 4h2v1h-2zM3 4h9v1h-9zM0 5h5v1h-5zM7 5h5v1h-5zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h12v1h-12zM1 8h10v1h-10zM1 9h10v1h-10zM2 10h8v1h-8zM4 11h4v1h-4z"/><path fill="#ffd23f" d="M3 2h2v1h-2zM2 3h1v1h-1zM2 4h1v1h-1z"/><path fill="var(--bg)" d="M5 5h2v1h-2zM5 6h2v1h-2z"/></svg><span>CD<span class="plus">+</span>G Studio</span></h1>
@@ -128,6 +166,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
     <button id="saveall" type="button">Save everything…</button>
     <button id="saveproj" type="button">Save this song</button>
     <label class="btn" for="proj">Open project</label><input id="proj" type="file" accept=".zip,.json,application/zip,application/json">
+    <label class="btn" for="mergein">Merge another project…</label><input id="mergein" type="file" accept=".zip,application/zip">
     <button id="renproj" type="button">Rename project…</button>
     <a class="btn" id="helplink" href="https://github.com/raftguy/cdg-studio#readme" target="_blank" rel="noopener">Help and burning guide ↗</a></div></details>
 </header>
@@ -146,6 +185,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
   <div class="row"><button type="button" id="optno">Cancel</button><span id="optmore" hidden></span><button type="button" class="pri" id="optyes"></button></div>
 </dialog>
 <dialog id="sdlg" aria-labelledby="sdlgh"></dialog>
+<div id="tabcover" role="alertdialog" aria-modal="true" aria-labelledby="tabcoverh" aria-describedby="tabcoverp" hidden><div class="tcard"><h2 id="tabcoverh"></h2><p id="tabcoverp"></p><button type="button" class="pri" id="tabgo">Edit in this tab</button></div></div>
 <div id="smore" role="menu" hidden></div>
 <section id="songspage" hidden>
   <nav id="dnav" aria-label="Your songs and discs" hidden></nav>
@@ -326,6 +366,24 @@ textarea{width:100%;min-height:340px;border:1px solid var(--fld);border-radius:1
 #next b{background:var(--hi);color:var(--hit);padding:1px 6px;border-radius:4px}
 #list{max-height:min(62vh,640px);overflow:auto;border:1px solid var(--ln);border-radius:10px;background:var(--bg)}
 .pg{border-bottom:1px solid var(--ln);padding:6px 0}
+.pg.over{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 6%,transparent)}
+.bang{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bad);color:#fff;font-weight:800;font-size:13px}
+.ovr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 12px 10px;font-size:14px}.ovr p{margin:0;flex-basis:100%;color:var(--bad)}
+.ovr .x,.psl .x{min-height:32px;padding:0 10px;font-size:14px}
+.brk{position:relative;height:14px;margin:-7px 0;z-index:1;cursor:ns-resize;touch-action:none;outline:none}
+.brk::before{content:'';position:absolute;left:12px;right:12px;top:6px;border-top:2px dashed transparent}
+.brk span{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:11px;line-height:14px;padding:0 8px;border-radius:7px;background:var(--pan);color:var(--mut);opacity:0;pointer-events:none}
+.brk:hover::before,.brk:focus-visible::before,.brk.drag::before{border-top-color:var(--acc)}
+.brk:hover span,.brk:focus-visible span,.brk.drag span{opacity:1}
+.ln.brkat{box-shadow:inset 0 3px 0 var(--acc)}
+.psl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:2px 12px 10px}.pslh{flex-basis:100%;font-size:13px;color:var(--mut)}
+.pslb{display:flex;flex-direction:column;gap:3px;width:min(260px,100%)}.pslb.pairs .slot:nth-child(2n):not(:last-child){margin-bottom:6px}
+.slot{min-height:26px;padding:0 8px;border:1px dashed var(--fld);border-radius:6px;background:transparent;color:var(--mut);font-size:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.slot.on{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--ink)}
+.brkmenu{position:fixed;z-index:50;display:flex;flex-direction:column;min-width:200px;padding:4px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.brkmenu[hidden]{display:none}
+.brkmenu button{min-height:34px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
+.brkmenu button:hover,.brkmenu button:focus-visible{background:var(--pan)}
 .instr{display:flex;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--ln);font-size:13px;color:var(--mut);background:repeating-linear-gradient(45deg,transparent 0 6px,#8882 6px 12px)}.instr span:first-child{font-weight:600}
 .pgh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);padding:2px 12px}
 .pgh b{color:var(--ink)}
@@ -1665,7 +1723,7 @@ Then you show your lit/tle light,
 Twin/kle, twin/kle, all the night.`;
 
 const S={lines:[],pages:[],lyrics:'',title:'Twinkle Twinkle',artist:'Traditional',mode:'line',offset:0.08,
-  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,animOn:false,animFps:4,animStep:1,animSize:100,animX:'c',animY:'m',animInk:'#ffffff',animShade:'dots',animInv:false,...PRESETS['High contrast']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',img:{bg:null,title:null,end:null,anim:null}};
+  look:{font:'Arial Black',size:20,bold:false,outline:1,lead:3,card:true,imgColors:11,imgDetail:3,imgDark:30,imgDither:false,imgFit:'fill',borderMode:'image',borderColor:'#000000',boxOn:false,titleText:true,box:{c0:1,c1:48,r0:1,r1:16},sung2:'#33ccff',sungb:'#66ff66',instOn:true,instMin:10,instStyle:'dots',instText:'♪ Instrumental ♪',endText:'',instant:false,trans:'none',transTime:.8,scroll:false,eg:false,roll:false,scrollSize:28,animOn:false,animFps:4,animStep:1,animSize:100,animX:'c',animY:'m',animInk:'#ffffff',animShade:'dots',animInv:false,...PRESETS['High contrast']},cur:{l:0,k:0},sel:null,song:null,songName:'',songSrc:'',want:'',manual:false,over:[],autoLyr:null,img:{bg:null,title:null,end:null,anim:null}};
 // The look every new song starts with. A song's saved look is laid over this, never over another song's.
 const LOOK0=(()=>{const j=JSON.stringify(S.look);return()=>JSON.parse(j)})();
 const IMG={s:new Map(),fam:null,src:new Map(),raws:new Map(),qs:new Map(),thumbs:new Map(),anims:new Map(),aq:new Map(),q:{bg:null,title:null,end:null},pal:[],slot:new Map(),shared:[],locked:new Set(),cover:new Map(),moved:new Map(),base:5,key:''};
@@ -1682,27 +1740,34 @@ function mkLine(raw){
     sy.forEach(s=>{toks.push({s,off:text.length,t:null,sp:false});text+=s});
     toks[toks.length-1].sp=true});
   if(toks.length)toks[toks.length-1].sp=false;
-  return {raw,text,toks,show:null,img:null,singer:1,colors:null,end:null,page:0};
+  return {raw,text,toks,show:null,img:null,singer:1,colors:null,end:null,page:0,slots:null};
 }
 function build(text){
-  const blocks=[];let cur=[];
-  for(const r of text.replace(/\r/g,'').split('\n')){const s=r.trim();if(s)cur.push(s);else if(cur.length){blocks.push(cur);cur=[]}}
+  const blocks=[],lines=[];let cur=[];
+  for(const r of text.replace(/\r/g,'').split('\n')){const s=r.trim();
+    if(s){const ln=mkLine(s);if(ln.toks.length){cur.push(lines.length);lines.push(ln)}}else if(cur.length){blocks.push(cur);cur=[]}}
   if(cur.length)blocks.push(cur);
-  const lines=[],pages=[];
-  // With an even number per screen, long verses split into even screens, so paired lines stay together.
-  const MAXL=maxLines();for(const b of blocks){const n=Math.ceil(b.length/MAXL);let per=Math.ceil(b.length/n);if(MAXL%2===0&&per%2)per=Math.min(MAXL,per+1);
-    for(let i=0;i<b.length;i+=per){const pg=[];
-      for(const raw of b.slice(i,i+per)){const ln=mkLine(raw);if(!ln.toks.length)continue;ln.page=pages.length;pg.push(lines.length);lines.push(ln)}
-      if(pg.length)pages.push(pg)}}
-  return {lines,pages};
+  return {lines,blocks,...paginate(blocks,lines)};
+}
+// Blocks (runs of line numbers between blank lines) become screens. A block longer than a screen
+// is split evenly; with an even number per screen, so paired lines stay together. Once screens are
+// placed by hand (S.manual), every block is one screen, and a block that's too long is still split
+// so it can be drawn, but listed in over so the Timing list can flag it with a red !.
+function paginate(blocks,lines=S.lines){const pages=[],over=[],MAXL=maxLines();
+  for(const b of blocks){const n=Math.ceil(b.length/MAXL);let per=Math.ceil(b.length/n);if(MAXL%2===0&&per%2)per=Math.min(MAXL,per+1);
+    const from=pages.length;
+    for(let i=0;i<b.length;i+=per){const pg=b.slice(i,i+per);for(const x of pg)lines[x].page=pages.length;pages.push(pg)}
+    if(S.manual&&b.length>MAXL)over.push({from,to:pages.length-1,n:b.length})}
+  return {pages,over};
 }
 function setLyrics(text,keep){
-  const old=S.lines,{lines,pages}=build(text),used=new Set();let last=-1;
+  if(!keep){S.manual=false;S.autoLyr=null}
+  const old=S.lines,{lines,pages,over}=build(text),used=new Set();let last=-1;
   if(keep)for(const nl of lines){
     let j=-1;for(let a=last+1;a<old.length;a++)if(!used.has(a)&&old[a].raw===nl.raw){j=a;break}
     if(j<0)for(let a=0;a<old.length;a++)if(!used.has(a)&&old[a].raw===nl.raw){j=a;break}
-    if(j>=0){used.add(j);last=j;nl.toks.forEach((k,x)=>{k.t=old[j].toks[x].t;k.c=old[j].toks[x].c});nl.show=old[j].show;nl.img=old[j].img;nl.singer=old[j].singer;nl.colors=old[j].colors;nl.end=old[j].end}}
-  S.lyrics=text;S.lines=lines;S.pages=pages;
+    if(j>=0){used.add(j);last=j;nl.toks.forEach((k,x)=>{k.t=old[j].toks[x].t;k.c=old[j].toks[x].c});nl.show=old[j].show;nl.img=old[j].img;nl.singer=old[j].singer;nl.colors=old[j].colors;nl.end=old[j].end;nl.slots=old[j].slots}}
+  S.lyrics=text;S.lines=lines;S.pages=pages;S.over=over;
   if(!S.cur||S.cur.l>=lines.length)S.cur=lines.length?{l:0,k:0}:null;
   else if(S.cur.k>=lines[S.cur.l].toks.length)S.cur.k=0;
   S.sel=null;changed();
@@ -1833,6 +1898,17 @@ function computeTL(){
   return {info,P,shown,title,segs,end};
 }
 const rowStart=n=>{const b=lbox();if(fullBox())return 2+Math.floor((14-span(n))/2);return b.r0+Math.max(0,Math.floor((b.r1-b.r0+1-span(n))/2))};
+// Line positions (This screen's More menu in Timing): a screen with fewer lines than fit can put them in
+// chosen places of a full screen, say lines 2 and 4 of 6. Kept on the screen's first line as 0-based places,
+// top to bottom. They only count while they still fit (one place per line, all inside Lines per screen);
+// otherwise the screen is centered as usual. Empty places cost nothing: nothing is drawn there.
+function slotsOf(pi){const pg=S.pages[pi];if(!pg)return null;const s=S.lines[pg[0]]?.slots,N=maxLines();
+  if(!Array.isArray(s)||s.length!==pg.length||pg.length>=N)return null;
+  for(let k=0;k<s.length;k++)if(!Number.isInteger(s[k])||s[k]<0||s[k]>=N||(k&&s[k]<=s[k-1]))return null;return s}
+// The tile row of each line of a screen (p: a screen from the timeline, with pi and lines).
+function rowsOf(p){const n=p.lines.length,s=slotsOf(p.pi);
+  if(s){const N=maxLines(),r0=rowStart(N);return s.map(k=>lineRow(r0,k,N))}
+  const r0=rowStart(n);return p.lines.map((_,k)=>lineRow(r0,k,n))}
 
 /* ---------- palette ---------- */
 const q4=h=>[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)/17));
@@ -2143,14 +2219,34 @@ function refitImages(){for(const url of [...IMG.raws.keys()]){
     if(IMG.anims.has(url)){try{const A=gifToAnim(b64toU8(url));if(A){IMG.anims.set(url,A);IMG.raws.set(url,A.raws[0])}}catch(e){}continue}
     const o=IMG.src.get(url);if(o)IMG.raws.set(url,cover(o,o.width,o.height).data)}
   imagesChanged()}
-function tilePk(tg,md,row,col){let same=!!md;const cnt=new Map();
+// One tile as packets: a tile packet writes the whole tile in two colors, and each further color
+// is added with XOR packets after it. Between them the tile briefly shows only the first two
+// colors; a player can show that for a frame, and a run of tiles being drawn or resent then looks
+// like a cursor moving along. So with the color table PL, each pixel of a further color is first
+// drawn in whichever of the two colors looks closest to it, or to what it showed before (OLD),
+// and the two colors are picked to make that in-between picture as close as possible. Usually
+// only an outline shows the background color for a moment; text never blinks out.
+function tilePk(tg,md,row,col,pl,old){let same=!!md;const cnt=new Map();
   for(let y=0;y<12;y++){const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++){const v=tg[o+x];if(same&&v!==md[o+x])same=false;cnt.set(v,(cnt.get(v)||0)+1)}}
   if(same)return null;
-  const cs=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]),c0=cs[0],c1=cs.length>1?cs[1]:c0;
+  const cs=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
   const mk=c=>{const b=[];for(let y=0;y<12;y++){let v=0;const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++)v=(v<<1)|(tg[o+x]===c?1:0);b.push(v)}return b};
-  const out=[tile(6,c0,c1,row,col,cs.length>1?mk(c1):Array(12).fill(0))];
-  for(const c of cs.slice(2))out.push(tile(38,0,c0^c,row,col,mk(c)));
-  return out}
+  if(cs.length<=2||!pl){const c0=cs[0],c1=cs.length>1?cs[1]:c0,out=[tile(6,c0,c1,row,col,cs.length>1?mk(c1):Array(12).fill(0))];
+    for(const c of cs.slice(2))out.push(tile(38,0,c0^c,row,col,mk(c)));out.e=cs.length<=2?0:Infinity;return out}
+  const D=(a,b)=>{const p=pl[a],q=pl[b];if(!p||!q)return a===b?0:99;return 3*Math.abs(p[0]-q[0])+6*Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2])},
+    px=[];for(let y=0;y<12;y++){const o=(row*12+y)*W+col*6;for(let x=0;x<6;x++){const i=o+x;px.push([tg[i],old?old[i]:tg[i]])}}
+  const cost=(k,c,o)=>Math.min(D(k,c),D(k,o)),cand=cs.slice(0,6);let best=null;
+  for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++){const a=cand[i],b=cand[j];let e=0;
+    for(const[c,o]of px)if(c!==a&&c!==b)e+=Math.min(cost(a,c,o),cost(b,c,o));
+    if(!best||e<best.e)best={a,b,e}}
+  const{a,b}=best,tb=Array(12).fill(0),xs=new Map();
+  px.forEach(([c,o],n)=>{const y=(n/6)|0,bit=32>>(n%6);let k=c;
+    if(c!==a&&c!==b)k=cost(a,c,o)<=cost(b,c,o)?a:b;
+    if(k===b)tb[y]|=bit;
+    if(k!==c){const d=k^c;let g=xs.get(d);if(!g)xs.set(d,g={bits:Array(12).fill(0),e:0});g.bits[y]|=bit;g.e+=cost(k,c,o)}});
+  // The pixels that look most wrong in between are put right first.
+  // E: how far the in-between picture is from right (0: it looks the same, so nothing shows).
+  const out=[tile(6,a,b,row,col,tb),...[...xs].sort((p,q)=>q[1].e-p[1].e).map(([d,g])=>tile(38,0,d,row,col,g.bits))];out.e=best.e;return out}
 // XOR-only update of one tile: one packet per distinct change, and bits that don't change are
 // never touched. Instant screens use it to draw into the hidden screen without disturbing the one showing.
 function xorPk(tg,md,row,col){const m=new Map();
@@ -2212,7 +2308,7 @@ function drawBar(buf,k){const row=BARROW(),{c0,n}=barCols(),fill=Math.round(k/BA
 const barFill=(g,t)=>Math.max(0,Math.min(BARN,Math.floor((t-g.s)/Math.max(.01,g.e-g.s)*BARN)));
 // Countdown: three dots above the lyrics; one disappears each second until the first word.
 const dotsLeft=(g,t)=>Math.max(0,Math.min(3,Math.ceil(g.p.fs-t)));
-const dotRow=g=>Math.max(1,rowStart(g.p.lines.length)-1);
+const dotRow=g=>Math.max(1,rowsOf(g.p)[0]-1);
 function drawDots(buf,n,row){const b=lbox(),cc=Math.round((b.c0+b.c1)/2);for(let d=3-n;d<3;d++){const cx=(cc-2+2*d)*6+3,cy=row*12+6;
   for(let y=cy-3;y<cy+3;y++)for(let x=cx-3;x<cx+3;x++)if((x+.5-cx)**2+(y+.5-cy)**2<=7.3)buf[y*W+x]=ipOn()?TXT:TTL}}
 // Title and end screens may animate (GIF). Frames are paced so each finishes drawing before the next.
@@ -2232,7 +2328,7 @@ function animPlan(g){if(g._plan!==undefined)return g._plan;g._plan=null;
 function rollNext(g){if(g._roll!==undefined)return g._roll;g._roll=null;
   if(!S.look.roll||g.kind!=='page')return null;
   const sg=getTL().segs,n=sg[sg.indexOf(g)+1];
-  if(!n||n.kind!=='page'||n.s>g.e+.01||n.p.lines.length!==g.p.lines.length||segBase(n)!==segBase(g))return null;
+  if(!n||n.kind!=='page'||n.s>g.e+.01||rowsOf(n.p).join()!==rowsOf(g.p).join()||segBase(n)!==segBase(g))return null;
   if(palette(g.p.pi).join()!==palette(n.p.pi).join())return null;
   // Plain 4-color screens already appear whole when Instant screens is on.
   const cs=p=>new Set([...(S.look.outline>0?[outIdx()]:[]),TXT,...p.lines.flatMap(i=>[sungIdx(S.lines[i]),pcOf(S.lines[i])])]).size;
@@ -2253,10 +2349,10 @@ function drawSeg(g,t,buf,wipe){
     if(A){let i=0;for(const f of A.plan){if(f.t<=t)i=f.i;else break}buf.set(A.bufs[i]);return}}
   setBase(buf,segBase(g));
   if(g.kind!=='page'){overlay(g,buf);if(g.kind==='inst'&&g.style==='bar')drawBar(buf,barFill(g,t));return}
-  const T=getTL(),p=g.p,r0=rowStart(p.lines.length);
-  p.lines.forEach((i,k)=>{const inf=T.info[i];paint(buf,inf?inf.rs:raster(S.lines[i].text),lineRow(r0,k,p.lines.length),TXT,wipe?inf:null,t,sungIdx(S.lines[i]),patOf(S.lines[i]),pcOf(S.lines[i]))});
+  const T=getTL(),p=g.p,rows=rowsOf(p);
+  p.lines.forEach((i,k)=>{const inf=T.info[i];paint(buf,inf?inf.rs:raster(S.lines[i].text),rows[k],TXT,wipe?inf:null,t,sungIdx(S.lines[i]),patOf(S.lines[i]),pcOf(S.lines[i]))});
   const nx=rollNext(g);
-  if(nx){const base=segBase(g);p.lines.forEach((i,k)=>{const out=rollOut(g,k);if(out==null||t<out)return;const row=lineRow(r0,k,p.lines.length),a=row*12*W,b=(row+2)*12*W;
+  if(nx){const base=segBase(g);p.lines.forEach((i,k)=>{const out=rollOut(g,k);if(out==null||t<out)return;const row=rows[k],a=row*12*W,b=(row+2)*12*W;
     if(base)buf.set(base.subarray(a,b),a);else buf.fill(BG,a,b);const at=rollAt(g,k);if(at==null||t<at)return;
     const j=nx.p.lines[k],inf=T.info[j];paint(buf,inf?inf.rs:raster(S.lines[j].text),row,TXT,wipe?inf:null,t,sungIdx(S.lines[j]),patOf(S.lines[j]),pcOf(S.lines[j]))})}
   if(p.dots)drawDots(buf,dotsLeft(g,t),dotRow(g))}
@@ -2380,20 +2476,54 @@ function refreshColors(out){const n=out.length/24,at=[.5,1,1.5,2,3,4,5,7,10];for
     const due=(echo>=0&&s>=echo)||(k<at.length&&s/PPS>=at[k]);if(!due)continue;
     out.set(lo,o);out.set(hi,o+24);s++;echo=-1;while(k<at.length&&s/PPS>=at[k])k++}}
 // A player can lose or misread data: skipping to a track it starts reading a moment late (missing
-// the clear screen), and a scratched or bumped disc can skip mid-song. What it then shows stays
-// wrong until the song redraws that spot, and Instant screens, wipes and smooth scroll build on
-// what is already there. So the whole screen is written again into free slots, tile by tile,
-// exactly as it is at that moment (border and scroll offset first): twice from 0.4 s (the second
-// time for a player that joined during the first), then once every 15 s. A player that read
-// everything sees no change; for one that didn't, each tile is right from then on. A tile that
-// needs several packets gets them in a row, so nothing changes it halfway.
-function resync(out){const n=out.length/24,d=new Dec(false),N=770,GAP=15*PPS;let s=Math.round(.4*PPS),k=0,next=0;
-  const free=(a,m)=>{for(let j=a;j<a+m;j++)if(j>=n||out[j*24])return false;return true};
-  for(;s<n;s++){const m=k%N;if(m===0&&s<next){s=next-1;continue}
-    if(!free(s,1))continue;d.run(out,s);let ps;if(m===0&&k>=N)next=s+GAP;
-    if(m===0)ps=[pk(2,[d.border])];else if(m===1)ps=[pk(24,[d.border,d.fx,d.fy])];
-    else ps=tilePk(d.scr,null,1+Math.floor((m-2)/48),1+(m-2)%48);
-    if(!free(s,ps.length))continue;ps.forEach((p,j)=>out.set(p,(s+j)*24));s+=ps.length-1;k++}}
+// the clear screen), and a scratched or bumped disc can skip mid-song, losing packets or reading
+// some twice. What it then shows stays wrong until the song redraws that spot, and highlighting,
+// Instant screens and wipes build on what is already there, so a lost highlight can come back as
+// a word that starts out half sung on a later screen. So the screen is written again into free
+// slots, tile by tile, exactly as it is at that moment. A player that read everything sees no
+// change; for one that didn't, each tile is right from then on. The whole screen (border and
+// scroll offset first) goes twice from 0.4 s (the second time for a player that joined during the
+// first), again once each screen is up (the tiles drawn for it first), and at least every 15 s;
+// a line's own rows go again as soon as it has been sung, so a highlight lost in a skip is filled
+// in a moment later. PLAN lists these extra rewrites: {at: slot, tiles: [row*64+col, ...] or null
+// for the whole screen}. A tile that needs several packets gets them in a row, drawn so that it
+// looks right in between (see tilePk).
+// Tile rows R0 to R1 (not included), columns 1-48, as row*64+col.
+const tiles=([r0,r1])=>{const o=[];for(let r=Math.max(1,r0);r<Math.min(17,r1);r++)for(let c=1;c<49;c++)o.push(r*64+c);return o};
+function resync(out,plan=[],open=0){const n=out.length/24,d=new Dec(false),GAP=15*PPS,s0=Math.round(.4*PPS);
+  const run=a=>{let j=a;while(j<n&&j<a+64&&!out[j*24])j++;return j-a};
+  const todo=plan.filter(p=>p.at>s0).sort((a,b)=>a.at-b.at);
+  // Tiles still to write: SOON for a screen just up or a line just sung, ahead of ALL for the
+  // whole screen. A whole-screen rewrite due while another is waiting to start is the same one.
+  // A tile goes in free slots that hold all its packets in a row. While the first tile of a queue
+  // waits for enough free slots, a few free slots between busy ones take a later tile that fits.
+  const full=()=>['b','f',...tiles([1,17])];let s=s0,lastFull=s0,i=0,turn=0,soon=[],all=[...full(),...full()],boot=all.length;
+  // A tile written for SOON needn't be written again by a whole-screen rewrite already under way.
+  const put=(q,k,ps)=>{ps.forEach((p,j)=>out.set(p,(s+j)*24));const it=q.splice(k,1)[0];if(q===all)boot--;
+    else if(boot<=0&&!all.includes('b')){const j=all.indexOf(it);if(j>=0)all.splice(j,1)}return ps.length};
+  // Only a tile that can be written without showing anything in between is rewritten (null: not
+  // now). A tile with three or more colors on screen needs a tile packet and then XOR packets, and
+  // the player can show it after the first: it would flash as a box. Such a tile is tried again
+  // every half second for a while (a line that has been sung through often looks two-color then),
+  // and otherwise mended only when the song draws it anyway. Before slot OPEN (the first lyrics),
+  // every tile is sent: a player that skipped to this track has missed the start and shows another
+  // song's screen, which this has to replace whatever it costs.
+  const pks=it=>{if(it==='b')return [pk(2,[d.border])];if(it==='f')return [pk(24,[d.border,d.fx,d.fy])];
+    const ps=tilePk(d.scr,null,it>>6,it&63,d.pal,d.scr);return ps.e>0&&s>=open?null:ps};
+  const later=[],tries=new Map();
+  for(;s<n;s++){
+    while(i<todo.length&&todo[i].at<=s){const j=todo[i++];if(j.tiles)soon=j.tiles.concat(soon);else if(!all.includes('b')){all=all.concat(full());tries.clear()}}
+    while(later.length&&later[0].at<=s){const{it}=later.shift();if(!soon.includes(it))soon.push(it)}
+    if(!soon.length&&!all.length){if(s>=lastFull+GAP){all=full();tries.clear()}
+      else{const nx=Math.min(i<todo.length?todo[i].at:n,lastFull+GAP,later.length?later[0].at:n);if(nx>s+1){s=nx-1;continue}}}
+    if(out[s*24])continue;
+    // The two whole-screen rewrites at the start (which mend a player that skipped to this track)
+    // go first; after that the whole screen gets two turns in three, so it never falls far behind.
+    const L=run(s),qs=boot>0||++turn%3?[all,soon]:[soon,all];d.run(out,s);let m=0;
+    const drop=(q,k)=>{const it=q.splice(k,1)[0];if(q===all)boot--;const t=(tries.get(it)||0)+1;if(t<30){tries.set(it,t);later.push({it,at:s+PPS/2})}};
+    for(const q of qs)while(!m&&q.length){const ps=pks(q[0]);if(!ps){drop(q,0);continue}if(ps.length<=L){if(q[0]==='b')lastFull=s;m=put(q,0,ps)}break}
+    for(const q of qs)for(let k=1;!m&&k<q.length&&k<24;k++){if(typeof q[k]==='string')break;const ps=pks(q[k]);if(!ps){drop(q,k--);continue}if(ps.length<=L)m=put(q,k,ps)}
+    if(m)s+=m-1}}
 // A long redraw fills every slot, leaving none for the color repeats, so it carries its own:
 // the color table goes out before it and after every 120 of its packets.
 function withColors(ps,pal){const o=[];ps.forEach((p,i)=>{if(i%120===0)o.push(palPk(30,pal,0),palPk(31,pal,8));o.push(p)});return o}
@@ -2486,9 +2616,14 @@ function animPass(out,A,sp){const T=getTL(),N=out.length/24,PR=A.rows,fr=A.fr,n=
 function encode(){
   const T=getTL(),dur=Math.max(S.song?(au.duration||0):0,T.end+1),jobs=[],cnt={};let seq=0;
   // WR[r]: the tiles screen r redraws in full. LOK: screens that don't clear the last one first.
-  const WR={},LOK=new Set(),tileOf=p=>(p[6]&31)*64+(p[7]&63);let main=-1;
-  const add=(t,kind,pkt,page,key,lt)=>{if(page===main&&kind==='draw'&&pkt[0]===9&&(pkt[1]&63)===6)(WR[page]||=new Set()).add(tileOf(pkt));
-    jobs.push({t:Math.max(0,t),kind,pkt,page,key,lt,seq:seq++})};
+  // A job is one packet, or a tile's packets (an array), which always go out back to back.
+  const WR={},LOK=new Set(),first=p=>Array.isArray(p)?p[0]:p,tileOf=p=>(first(p)[6]&31)*64+(first(p)[7]&63);let main=-1;
+  const add=(t,kind,pkt,page,key,lt)=>{const p0=first(pkt);if(page===main&&kind==='draw'&&p0[0]===9&&(p0[1]&63)===6)(WR[page]||=new Set()).add(tileOf(p0));
+    jobs.push({t:Math.max(0,t),kind,pkt,page,key,lt,seq:seq++})},
+    addTile=(t,ps,page,key,row,col,bg)=>{add(t,'draw',ps,page,key);cnt[key]=(cnt[key]||0)+ps.length;if(bg)jobs[jobs.length-1].bg=true;
+      const k=row*64+col;if(!dset.has(k)){dset.add(k);dlist.push(k)}};
+  // The tiles drawn for each screen, in the order they were drawn: rewritten first once it is up.
+  const drawnFor=[];let dset=new Set(),dlist=[];
   const EG=!!S.look.eg,smodel=new Uint8Array(W*H);
   // Animated picture: in the lyrics' part of the song its rows are left alone (skipR rows from the top).
   const AN=animOn(),ASP=AN&&animSpan();let skipR=0;
@@ -2500,7 +2635,7 @@ function encode(){
   // screen (memory preset) wipes the extra bits too, so any still waiting are dropped then.
   const sdiff=(t,sp,page,rk)=>{if(!EG)return;const tgt=sp||new Uint8Array(W*H);
     for(let row=1;row<17;row++)for(let c=1;c<49;c++){const ps=tilePk(tgt,smodel,row,c);if(!ps)continue;
-      for(const p of ps){p[0]=10;if(p[1]===38)p[1]=14;add(t,'eg',p,page)}}
+      for(const p of ps){p[0]=10;if(p[1]===38)p[1]=14}add(t,'eg',ps,page)}
     smodel.set(tgt.subarray(0,W*H))};
   // Each segment is drawn by comparing it with what is already showing and repainting only
   // the 6x12 tiles that change, top to bottom. Plain backgrounds are cleared in one go first.
@@ -2509,8 +2644,7 @@ function encode(){
   const setBorder=(t,b,page)=>{if(b!==border){add(t,'draw',pk(2,[b]),page,'p'+page);cnt['p'+page]=(cnt['p'+page]||0)+1;border=b;for(let i=0;i<model.length;i++)if(inBorder(i))model[i]=b}};
   const diff=(t,buf,page,rk,r0=1,r1=17)=>{r0=Math.max(1+skipR,r0);r1=Math.min(17,r1);
     setBorder(t,buf[0],page);
-    const put=(row,c)=>{const ps=tilePk(buf,model,row,c);if(!ps)return;
-      const key=rk?.[row]??('p'+page);for(const p of ps){add(t,'draw',p,page,key);cnt[key]=(cnt[key]||0)+1}};
+    const put=(row,c)=>{const ps=tilePk(buf,model,row,c,pal,model);if(ps)addTile(t,ps,page,rk?.[row]??('p'+page),row,c)};
     // A lyric line is two tile rows tall. Draw it column by column, top and bottom together,
     // so it grows left to right at full height instead of showing its top half first.
     for(let row=r0;row<r1;row++){const k=rk?.[row];
@@ -2520,7 +2654,7 @@ function encode(){
   // A wipe: the tiles that change are queued in the wipe's order, each at its moment in it.
   const wdiff=(t,D,buf,page,rk)=>{setBorder(t,buf[0],page);const k=S.look.trans,ts=[];
     for(let row=1+skipR;row<17;row++)for(let c=1;c<49;c++)ts.push([wipeU(k,row,c),row,c]);ts.sort((a,b)=>a[0]-b[0]);
-    for(const[u,row,c]of ts){const ps=tilePk(buf,model,row,c);if(!ps)continue;const key=rk?.[row]??('p'+page);for(const p of ps){add(t+u*D,'draw',p,page,key);cnt[key]=(cnt[key]||0)+1}}
+    for(const[u,row,c]of ts){const ps=tilePk(buf,model,row,c,pal,model);if(ps)addTile(t+u*D,ps,page,rk?.[row]??('p'+page),row,c)}
     for(let y=12+skipR*12;y<204;y++)model.set(buf.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
   // Instant screens: a plain screen with up to 4 colors only needs 2 bits per pixel, so the
   // 4-bit color numbers hold two screens at once (bits 2-3 and bits 0-1). The color table decides
@@ -2530,11 +2664,11 @@ function encode(){
   const shift=()=>vis?0:2;
   const planeBuf=(buf,map,p)=>{const o=new Uint8Array(W*H);for(let i=0;i<o.length;i++){const c=map.get(buf[i])??0;o[i]=p?(model[i]&12)|c:(c<<2)|(model[i]&3)}return o};
   const planePal=(map,p,pi)=>{const pl=palette(pi),cs=[0,1,2,3].map(()=>pl[BG]);map.forEach((c,ix)=>cs[c]=pl[ix]);const q=[...Array(16)].map((_,i)=>cs[p?i&3:i>>2]);return [palPk(30,q,0),palPk(31,q,8),...(EG?egPalPk(q.map(c=>c.map(to6)).concat(Array(240).fill([0,0,0])),false):[])]};
-  const xdiff=(t,target,page,rk,r0=1,r1=17)=>{
-    for(let row=r0;row<r1;row++)for(let c=1;c<49;c++){const ps=xorPk(target,model,row,c);if(!ps)continue;
-      const key=rk?.[row]??('p'+page);for(const p of ps){add(t,'draw',p,page,key);cnt[key]=(cnt[key]||0)+1}}
+  // BG: drawn into the hidden half while another screen shows (see the slot loop below).
+  const xdiff=(t,target,page,rk,r0=1,r1=17,bg=false)=>{
+    for(let row=r0;row<r1;row++)for(let c=1;c<49;c++){const ps=xorPk(target,model,row,c);if(ps)addTile(t,ps,page,rk?.[row]??('p'+page),row,c,bg)}
     for(let y=r0*12;y<r1*12;y++)model.set(target.subarray(y*W+IX,y*W+W-IX),y*W+IX)};
-  T.segs.forEach((g,r)=>{
+  T.segs.forEach((g,r)=>{drawnFor[r]=dlist=[];dset=new Set();
     const inA=!!ASP&&r>=ASP.w0&&r<ASP.w1;skipR=inA?AN.rows:0;
     // After the picture's part, its rows hold whatever it left: redraw them all.
     if(ASP&&r===ASP.w1)for(let y=12;y<(AN.rows+1)*12;y++)model.fill(255,y*W+IX,y*W+W-IX);
@@ -2543,16 +2677,16 @@ function encode(){
     // only counts highlighting that is sent, so it always matches what the player has.
     const dl=r+1<T.segs.length?T.segs[r+1].s-1/PPS:Infinity;
     drawSeg(g,g.s,tg,false);
-    const rk={},r0=g.kind==='page'?rowStart(g.p.lines.length):0;
-    if(g.kind==='page')g.p.lines.forEach((i,j)=>{const rw=lineRow(r0,j,g.p.lines.length);rk[rw]=rk[rw+1]=i});
+    const rk={},rows=g.kind==='page'?rowsOf(g.p):null;
+    if(g.kind==='page')g.p.lines.forEach((i,j)=>{const rw=rows[j];rk[rw]=rk[rw+1]=i});
     const fm=!A&&flatMap(g,tg);
     if(fm){const pi=segPi(g);IP.add(r);
-      if(pm){const hp=1-vis;xdiff(prevS,planeBuf(tg,fm,hp),Math.max(0,r-1),rk);for(const p of planePal(fm,hp,pi))add(g.s,'pre',p,r);vis=hp}
+      if(pm){const hp=1-vis;xdiff(prevS,planeBuf(tg,fm,hp),Math.max(0,r-1),rk,1,17,true);for(const p of planePal(fm,hp,pi))add(g.s,'pre',p,r);vis=hp}
       else{add(g.s,'pre',pk(2,[0]),r);border=0;for(let k=0;k<16;k++)add(g.s,'pre',pk(1,[0,k]),r);model.fill(0);smodel.fill(0);
         for(const p of planePal(fm,0,pi))add(g.s,'pre',p,r);vis=0;pm=true;xdiff(g.s,planeBuf(tg,fm,0),r,rk)}
       pal=null;prevS=g.s;const sh=shift(),keep=sh?3:12;
       if(g.kind==='page'){
-        g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0,pf=patOf(S.lines[i]),pc=fm.get(pcOf(S.lines[i]))??tx;
+        g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=rows[j],rs=inf.rs,sg=fm.get(sungIdx(S.lines[i]))??0,tx=fm.get(TXT)??0,pf=patOf(S.lines[i]),pc=fm.get(pcOf(S.lines[i]))??tx;
           inf.strips.forEach((st,k)=>{if(st>=dl)return;const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
             for(let y=0;y<LH;y++)for(let xx=x;xx<x+STEP&&xx<TW;xx++)if(rs.fill[y*TW+xx]){const q=(row*12+y)*W+6+xx;model[q]=(model[q]&keep)|((!pf||pf(xx,y)?sg:pc)<<sh)}
             for(let tr=0;tr<2;tr++){const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==tx&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,(tx^sg)<<sh,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,(tx^pc)<<sh,row+tr,c+1,o),r,i)}})});
@@ -2584,7 +2718,7 @@ function encode(){
     // every empty tile is written too, which wipes anything left over. It looks the same; nothing
     // flickers. The empty tiles are left out if there isn't time for them before the next screen.
     if(g.kind==='title'&&!A&&!EG){const t1=g.s+1.2,ps=[pk(2,[tg[0]])],bl=[],bm=new Uint8Array(W*H).fill(BG);
-      for(let row=1;row<17;row++)for(let c=1;c<49;c++){const q=tilePk(tg,bm,row,c);if(q)ps.push(...q);else bl.push(...tilePk(tg,null,row,c))}
+      for(let row=1;row<17;row++)for(let c=1;c<49;c++){const q=tilePk(tg,bm,row,c,pal,tg);if(q)ps.push(...q);else bl.push(...tilePk(tg,null,row,c))}
       const t0=Math.max(t1,g.s+.3+(cnt['p'+r]||0)/PPS),fit=n=>t0+n/PPS<g.e-.5;
       if(fit(ps.length+bl.length))ps.push(...bl);
       if(fit(ps.length))for(const p of withColors(ps,pal))add(t1,'set',p,r)}
@@ -2592,7 +2726,7 @@ function encode(){
       // With a wipe to the next screen, a line goes on being sung in each tile until the wipe
       // reaches that tile (the highlight is sent before the tile is replaced, so they never cross).
       const cov=coverAt(g),cut=(rw,c)=>Math.max(dl,cov(rw,c+1)-1/PPS);
-      g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=lineRow(r0,j,g.p.lines.length),rs=inf.rs,sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);
+      g.p.lines.forEach((i,j)=>{const inf=T.info[i];if(!inf||inf.xs<0)return;const row=rows[j],rs=inf.rs,sg=sungIdx(S.lines[i]),pf=patOf(S.lines[i]),pc=pcOf(S.lines[i]);
         inf.strips.forEach((st,k)=>{const x=inf.xs+k*STEP,c=Math.floor(x/6),a=x%6;
           for(let tr=0;tr<2;tr++){
             // Past the next screen's start: sent only if that screen hasn't redrawn this tile yet
@@ -2603,7 +2737,7 @@ function encode(){
             const b0=bits(rs.fill,tr,c,a,STEP),b=patBits(b0,pf,tr,c),o=pc!==TXT&&patBits(b0,pf,tr,c,true);if(b)add(st,'wipe',tile(38,0,TXT^sg,row+tr,c+1,b),r,i);if(o)add(st,'wipe',tile(38,0,TXT^pc,row+tr,c+1,o),r,i)}})});
       if(g.p.dots)for(const tt of[g.p.fs-2,g.p.fs-1,g.p.fs])if(tt>g.s&&tt<g.e){drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,dotRow(g),dotRow(g)+1)}
       // Replace sung lines: draw the next screen's lines into place as these ones finish.
-      const nx=rollNext(g);if(nx){nx._rolledIn=true;g.p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null)return;const row=lineRow(r0,k,g.p.lines.length),j=nx.p.lines[k];
+      const nx=rollNext(g);if(nx){nx._rolledIn=true;g.p.lines.forEach((i,k)=>{const at=rollAt(g,k);if(at==null)return;const row=rows[k],j=nx.p.lines[k];
         const out=rollOut(g,k),rr={[row]:j,[row+1]:j};
         if(at>out+.02){drawSeg(g,out+1e-4,tg,false);diff(out,tg,r,rr,row,row+2)}drawSeg(g,at+1e-4,tg,false);diff(at,tg,r,rr,row,row+2)})}}
     if(g.kind==='inst'&&g.style==='bar')for(let k=1;k<BARN;k++){const tt=g.s+k*(g.e-g.s)/BARN;drawSeg(g,tt+1e-4,tg,false);diff(tt,tg,r,null,BARROW(),BARROW()+1)}
@@ -2614,23 +2748,36 @@ function encode(){
   // Animated picture: one slot in four is kept free for it while it plays, so a screen that is
   // being drawn can't hold up its frames (the screen takes a third longer to draw).
   const keep0=ASP?Math.round(T.segs[ASP.w0].s*PPS):0,keep1=ASP?(ASP.w1<T.segs.length?Math.round(T.segs[ASP.w1].s*PPS):total):0;
+  const kept=s=>s%4===3&&s>=keep0&&s<keep1;
   for(let s=0;s<total;s++){const now=s/PPS;
     while(ji<jobs.length&&jobs[ji].t<=now){const j=jobs[ji++];(j.kind==='wipe'?Wq:j.kind==='eg'?Eq:Oq).push(j)}
-    if(s%4===3&&s>=keep0&&s<keep1)continue;
+    if(kept(s))continue;
     let pick=null;
     // Highlighting held up past the next screen is dropped, except between two instant screens:
     // there it lands in the screen that has just been hidden, and the model counted it.
     for(;;){while(Wq.size&&(Wq.top.lt?!lateOk(Wq.top):Wq.top.page<cur&&!(Wq.top.page===cur-1&&IP.has(cur)&&IP.has(Wq.top.page))&&!(Wq.top.page===cur-1&&WP.has(cur))))Wq.pop();
       if(Wq.size&&!cnt[Wq.top.key]){pick=Wq.pop();break}
-      if(Oq.size)pick=Oq.pop();else if(Eq.size)pick=Eq.pop();
+      // Drawing the hidden half of Instant screens leaves half the slots free (24 in every 48), so the
+      // rewrites that mend a skip (see resync) can go out while it takes up the rest.
+      if(Oq.size&&!(Oq.top.bg&&s%48<24))pick=Oq.pop();else if(!Oq.size&&Eq.size)pick=Eq.pop();
       break}
-    if(pick){if(pick.page>cur)cur=pick.page;
-      if(pick.kind==='draw'){cnt[pick.key]--;last[pick.key]=now;if(pick.pkt[0]===9&&(pick.pkt[1]&63)===6)(REP[pick.page]||=new Set()).add(tileOf(pick.pkt))}
-      if(pick.pkt[0]===9&&pick.pkt[1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
-      out.set(pick.pkt,s*24)}}
+    if(pick){if(pick.page>cur)cur=pick.page;const ps=Array.isArray(pick.pkt)?pick.pkt:[pick.pkt];
+      // A tile's packets go out in a row, stepping over the slots kept for the animated picture.
+      let e=s;for(let k=0;k<ps.length&&e<total;e++){if(e>s&&kept(e))continue;out.set(ps[k++],e*24)}
+      if(pick.kind==='draw'){cnt[pick.key]-=ps.length;last[pick.key]=(e-1)/PPS;if(ps[0][0]===9&&(ps[0][1]&63)===6)(REP[pick.page]||=new Set()).add(tileOf(ps[0]))}
+      if(ps[0][0]===9&&ps[0][1]===1&&Eq.size){const keep=Eq.a.filter(j=>j.seq>pick.seq);Eq.a=[];keep.forEach(j=>Eq.push(j))}
+      s=e-1}}
   const late=[];T.shown.forEach(p=>{let m=0;for(const i of p.lines){const inf=T.info[i],d=last[i]??-1;if(inf&&d>=0)m=Math.max(m,d-inf.s)}if(m>.05)late.push({pi:p.pi,by:m})});
+  // Rewrites (see resync): once each screen is up, the tiles drawn for it and then the whole screen.
+  // A wipe is done at its wipe time; other screens are drawn by the time their first line starts.
+  const rw=[];T.segs.forEach((g,r)=>{const WD=r>0&&!IP.has(r)&&!IP.has(r-1)&&wipeTime(g,T.segs[r-1]);
+    const at=Math.round((g.kind!=='page'?g.s+1:WD?Math.min(g.p.fs,g.s+WD+.3):Math.max(g.s,g.p.fs))*PPS);
+    // Instant screens: the screen just hidden is where the next one is drawn, with XOR, so damage
+    // there would carry over into it. Its tiles go first, from the moment it is hidden.
+    if(IP.has(r)&&IP.has(r-1))rw.push({at:Math.round(g.s*PPS)+1,tiles:drawnFor[r-1]},{at:Math.round(g.s*PPS)+1,tiles:null});
+    else rw.push({at,tiles:drawnFor[r]},{at,tiles:null})});
   if(ASP)animPass(out,AN,ASP);
-  refreshColors(out);if(!EG)resync(out);
+  refreshColors(out);if(!EG)resync(out,rw,Math.round((T.segs.find(g=>g.kind==='page')?.s??0)*PPS));
   return {bytes:out,late,dur,slow};
 }
 function getENC(){if(!ENC){ENC=scrollOn()?encodeScroll():encode();rwParity(ENC.bytes)}return ENC}
@@ -2648,7 +2795,7 @@ function encodeScroll(){
     // behind the title. From 1.2 s the whole title screen is written again, every tile including
     // the empty ones, as far as it gets before the lyrics start. It looks the same; nothing flickers.
     const e=Math.round(sc.s0*PPS)-PPS/2,s1=Math.max(s,Math.round(1.2*PPS));
-    if(s1<e){const ps=[pk(2,[BG])];for(let r=1;r<17;r++)for(let c=1;c<49;c++)ps.push(...tilePk(tg,null,r,c));s=s1;for(const p of withColors(ps,pal)){if(s>=e)break;put(p)}}}}
+    if(s1<e){const ps=[pk(2,[BG])];for(let r=1;r<17;r++)for(let c=1;c<49;c++)ps.push(...tilePk(tg,null,r,c,pal,tg));s=s1;for(const p of withColors(ps,pal)){if(s>=e)break;put(p)}}}}
   s=Math.max(s,Math.round(sc.s0*PPS));
   if(sc.s0>0)for(let r=0;r<16;r++)put(pk(1,[BG,r]));
   put(pk(24,[BG,0,0]));
@@ -2674,7 +2821,7 @@ function encodeScroll(){
     if(j&&j.vr+SC_F-C<=17){qi++;const p=j.p.slice();p[6]=j.vr+SC_F-C;put(p);if(!--left[j.i])done[j.i]=t;continue}
     s++}
   const late=[];sc.ls.forEach((i,k)=>{if(done[i]!=null&&done[i]>sc.st[k]+.05)late.push({pi:S.lines[i].page,by:done[i]-sc.st[k]})});
-  refreshColors(out);if(!S.look.eg)resync(out);
+  refreshColors(out);if(!S.look.eg)resync(out,[],Math.round((sc.st[0]??0)*PPS));
   return {bytes:out,late,dur,slow:[]}}
 
 /* ---------- CD+G decoder (exact preview) ---------- */
@@ -2744,7 +2891,7 @@ function frame(){
     if(live!==lastLive){$$('.ln.live').forEach(e=>e.classList.remove('live','pulse'));if(live>=0){const el=$(`.ln[data-l="${live}"]`);if(el){el.classList.add('live','pulse');el.addEventListener('animationend',()=>el.classList.remove('pulse'),{once:true})}}lastLive=live;if(live>=0&&instOpen){instOpen=false;renderKeys()}if(live>=0&&playing&&$('#follow').checked)listTo(live)}
     if(!S.song&&vOn&&t>=clk.dur)clk.pause()}
   requestAnimationFrame(frame)}
-const fmt=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
+const fmt=t=>{t=Math.round(Math.max(0,t||0)*10)/10;const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- timing panel ---------- */
@@ -2761,10 +2908,16 @@ function renderTiming(){
   // Instrumental breaks: long gaps before a screen's first line (the same rule as instrumental screens).
   const brk=new Map(),sh=T.P.filter(p=>p.shown).sort((a,b)=>a.show-b.show||a.pi-b.pi),gap=S.look.instMin||8;
   sh.forEach((b,r)=>{const a=sh[r-1],from=a?a.le:0;if(b.fs-from>=gap)brk.set(b.pi,[from,b.fs])});
-  S.pages.forEach((pg,pi)=>{const P=T.P[pi];
+  const N=maxLines(),overAt=pi=>S.over.find(o=>pi>=o.from&&pi<=o.to);
+  S.pages.forEach((pg,pi)=>{const P=T.P[pi],ov=overAt(pi),inBlock=ov&&pi>ov.from;
+    // The break between two screens: drag it, or focus it and use the arrow keys, to move lines across.
+    if(pi>0&&!inBlock)h+=`<div class="brk" role="separator" tabindex="0" data-brk="${pg[0]}" aria-label="Break between screens ${pi} and ${pi+1}. Up and down arrows move lines across." title="Drag up or down to move lines between screens ${pi} and ${pi+1}"><span>Screen ${pi+1}</span></div>`;
     if(brk.has(pi)){const[a,b]=brk.get(pi);h+=`<div class="instr"><span>${pi===sh[0]?.pi?'Intro':'Instrumental'}</span><span>${fmt(a)} to ${fmt(b)} · ${Math.round(b-a)} s</span></div>`}
-    h+=`<div class="pg"><div class="pgh"><b>Screen ${pi+1}</b><span>${P.shown?'appears at '+fmt(P.show)+(P.marked?' (marked)':''):'not timed yet'}</span>${P.shown&&P.early>=0?`<span class="warn">timed before screen ${P.early+1}</span>`:''}${S.lines[pg[0]].colors?`<i class="pcs" title="This screen has its own colors" style="background:${esc(colorsFor(pi).bg)};box-shadow:inset -7px 0 0 ${esc(colorsFor(pi).sung)}"></i>`:''}<span class="sp"></span>${S.lines[pg[0]].img?`<img class="mini" alt="" src="${thumbURL(S.lines[pg[0]].img)}">`:''}<button type="button" class="x" data-pmenu="${pi}" aria-expanded="${openMenu===pi}" aria-label="More for screen ${pi+1}">More<svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
-    if(openMenu===pi)h+=`<div class="pma">${P.shown?`<button type="button" class="x" data-clrpg="${pi}">Clear timing</button>`:''}${P.marked?`<button type="button" class="x" data-unmark="${pg[0]}">Unmark screen</button>`:''}<button type="button" class="x" data-pcol="${pi}" aria-expanded="${openCol===pi}">Colors</button>${S.lines[pg[0]].img?`<button type="button" class="x" data-addimg="${pg[0]}">Change image</button><button type="button" class="x" data-rmimg="${pg[0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" class="x" data-addimg="${pg[0]}">Add image</button>`}</div>`;
+    h+=`<div class="pg${ov?' over':''}"><div class="pgh">${ov?`<span class="bang" title="Too many lines for one screen">!</span>`:''}<b>Screen ${pi+1}</b><span>${P.shown?'appears at '+fmt(P.show)+(P.marked?' (marked)':''):'not timed yet'}</span>${P.shown&&P.early>=0?`<span class="warn">timed before screen ${P.early+1}</span>`:''}${S.lines[pg[0]].colors?`<i class="pcs" title="This screen has its own colors" style="background:${esc(colorsFor(pi).bg)};box-shadow:inset -7px 0 0 ${esc(colorsFor(pi).sung)}"></i>`:''}<span class="sp"></span>${S.lines[pg[0]].img?`<img class="mini" alt="" src="${thumbURL(S.lines[pg[0]].img)}">`:''}<button type="button" class="x" data-pmenu="${pi}" aria-expanded="${openMenu===pi}" aria-label="More for screen ${pi+1}">More<svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+    if(openMenu===pi)h+=`<div class="pma">${P.shown?`<button type="button" class="x" data-clrpg="${pi}">Clear timing</button>`:''}${P.marked?`<button type="button" class="x" data-unmark="${pg[0]}">Unmark screen</button>`:''}<button type="button" class="x" data-pcol="${pi}" aria-expanded="${openCol===pi}">Colors</button>${S.lines[pg[0]].img?`<button type="button" class="x" data-addimg="${pg[0]}">Change image</button><button type="button" class="x" data-rmimg="${pg[0]}" aria-label="Remove image from screen ${pi+1}">Remove image</button>`:`<button type="button" class="x" data-addimg="${pg[0]}">Add image</button>`}${pi>0&&!inBlock?`<button type="button" class="x" data-join="${pg[0]}">Join with screen above</button>`:''}${pg.length<N&&!scrollOn()?`<button type="button" class="x" data-pslot="${pi}" aria-expanded="${openSlot===pi}">Line places</button>`:''}${S.manual&&S.autoLyr!=null?`<button type="button" class="x" data-autoscr="1">Automatic screens</button>`:''}</div>`;
+    if(ov&&pi===ov.from){const k=ov.to-ov.from+1;h+=`<div class="ovr" role="alert"><p><b>Too many lines:</b> ${ov.n} lines, and ${N} fit on a screen. For now it's shown as ${k} screens.</p><button type="button" class="x" data-ovkeep="${pi}">Keep as ${k} screens</button><button type="button" class="x" data-ovsend="${pi}">Move the last ${ov.n-N} to the next screen</button></div>`}
+    if(openSlot===pi&&pg.length<N){const sl=S.lines[pg[0]].slots||[],ok=!!slotsOf(pi);
+      h+=`<div class="psl"><span class="pslh">${ok?'Lines go in the places picked.':`Pick ${pg.length} of ${N} places, top to bottom${sl.length?` (${sl.length} picked)`:''}. Until then the lines are centered.`}</span><div class="pslb${N===6?' pairs':''}" role="group" aria-label="Line places on screen ${pi+1}">${[...Array(N)].map((_,k)=>{const at=sl.indexOf(k);return `<button type="button" class="slot${at>=0?' on':''}" data-slot="${k}" data-pi="${pi}" aria-pressed="${at>=0}" aria-label="Place ${k+1}">${at>=0&&ok?esc(S.lines[pg[at]].text):k+1}</button>`}).join('')}</div><button type="button" class="x" data-slotclr="${pi}"${sl.length?'':' disabled'}>Centered</button></div>`}
     if(openCol===pi){const k=colorsFor(pi);h+=`<div class="pce">${[['bg','Background'],['text','Lyrics'],['sung','Sung'],['out','Outline']].map(([c,n])=>`<label class="sw"><input type="color" data-pck="${c}" data-pi="${pi}" value="${esc(k[c])}"> ${n}</label>`).join('')}<button type="button" class="x" data-pcreset="${pi}"${S.lines[pg[0]].colors?'':' disabled'}>Use song colors</button></div>`}
     for(const i of pg){const l=S.lines[i],inf=T.info[i];
       h+=`<div class="ln${S.mode==='line'&&l.toks[0]?.t!=null?' lt':''}${c&&S.mode==='line'&&c.l===i?' curl':''}${i===lastLive?' live':''}${popTok&&popTok.l===i&&popTok.k<0?' pop':''}" data-l="${i}"><button type="button" class="sg s${l.singer||1}" data-sing="${i}" aria-label="Singer for this line: ${['','1','2','both'][l.singer||1]}">${['','1','2','1+2'][l.singer||1]}</button><span class="tm">${inf?fmt(inf.s):'–'}</span><span class="tx">`+
@@ -2782,7 +2935,7 @@ function renderTiming(){
   $('#tstat').textContent=`${timed} of ${S.lines.length} lines timed`;
   const K=id=>id==='tap'&&TOUCH.matches?'the Tap button':esc(keyName(KEYS[id][0]||'none'));
   $('#modehelp').innerHTML=S.mode==='line'
-    ?`<p>Play the song and press <b>${K('tap')}</b> as each line starts.</p><details class="more"><summary>More about tapping</summary><p>Press <b>${K('screen')}</b> at the moment the next screen should appear. It's optional; screens appear on their own otherwise.</p><p>For a closer color wipe, switch to <b>Tap words</b>, click a line's first word, and tap through it.</p></details>`
+    ?`<p>Play the song and press <b>${K('tap')}</b> as each line starts.</p><details class="more"><summary>More about tapping</summary><p>Press <b>${K('screen')}</b> at the moment the next screen should appear. It's optional; screens appear on their own otherwise.</p><p><b>Right-click</b> a line to start a new screen there, or drag the line between two screens to move lines across. Later screens keep their lines.</p><p>For a closer color wipe, switch to <b>Tap words</b>, click a line's first word, and tap through it.</p></details>`
     :`<p>Play the song and press <b>${K('tap')}</b> on each word or syllable.</p><details class="more"><summary>More about tapping words</summary><p>Tapping a line's first word also sets when the line starts.</p><p><b>${K('word')}</b> jumps to the next word; <b>${K('syl')}</b> stays in the same word.</p><p>Words you skip are spread evenly between the ones you tap.</p></details>`;
   $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));$('#t-timing').classList.toggle('wordmode',S.mode==='word');
 }
@@ -2790,6 +2943,7 @@ function renderChecks(){
   const T=getTL(),items=[];
   const un=S.lines.length-T.info.filter(Boolean).length;
   if(!S.song)items.push(['bad',"This song has no audio yet, so the .zip will only hold the .cdg.",'Add audio','audio']);
+  if(S.over.length){const o=S.over[0];items.push(['bad',`Screen ${o.from+1} has ${o.n} lines, more than fit on a screen, so it's shown as ${o.to-o.from+1} screens${S.over.length>1?` (and ${S.over.length-1} more like it)`:''}. Fix it with the red ! in the Timing tab.`])}
   if(un)items.push(['bad',`${un} line${un>1?'s are':' is'} not timed and won't appear.`]);
   {leadSilence();const a=startAdvice();
     if(a&&a.pad)items.push(['bad',a.shows?`The title screen has ${a.first.toFixed(1)} s before the first lyrics, and ${a.pic?'its picture needs':'it needs'} about ${a.need} s to draw and be read.`:`The title screen isn't showing: the first lyrics appear at ${fmt(a.first)}, and it needs about ${a.need} s before them.`,S.song?`Add ${a.pad} s of silence at the start`:'',`pad:${a.pad}`]);
@@ -2899,8 +3053,70 @@ $('#pkbud').addEventListener('click',e=>{const u=e.target.closest('[data-pkun]')
   // Keys typed in the popup must not reach the timing shortcuts behind it.
   for(const ev of ['keydown','keyup'])$('#pickdlg').addEventListener(ev,e=>e.stopPropagation())}
 function changed(){{const w=$('#slantw'),c=!CJK.test(S.lyrics||'');if(w.hidden!==c)w.hidden=c}TL=null;ENC=null;DEC=null;need=true;exported=false;lookStatus();stripSoon();paintSw();if(slots().base!==IMG.base||shareKey()!==IMG.key){processImages();renderImgUI()}else if(IMG.pal.length&&textKey()!==IMG.tkey)imgSoon();renderTiming();renderChecks();renderBudget();renderPC();renderTL();stepTicks();renderPub();saveSoon()}
-function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel}));if(undoStack.length>300)undoStack.shift()}
-function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
+// Undo also keeps the screens: where they break, and each screen's colors, image and line places.
+// Images are kept by number (IMGREF), so a snapshot doesn't copy them.
+const IMGREF=[],imgRef=v=>{if(v==null)return null;let i=IMGREF.indexOf(v);if(i<0)i=IMGREF.push(v)-1;return i};
+const scrState=()=>({rw:S.lines.map(l=>l.raw).join('\n'),lyr:S.lyrics,man:S.manual,al:S.autoLyr,pg:S.pages,ov:S.over,
+  pc:S.lines.map(l=>l.colors||null),pim:S.lines.map(l=>imgRef(l.img)),psl:S.lines.map(l=>l.slots||null)});
+function snap(){undoStack.push(JSON.stringify({t:times(),sh:shows(),en:ends(),sg:S.lines.map(l=>l.singer),cur:S.cur,sel:S.sel,scr:scrState()}));if(undoStack.length>300)undoStack.shift()}
+function undo(){const s=undoStack.pop();if(!s){flash('Nothing to undo.');return}if(instOpen){instOpen=false;renderKeys()}const o=JSON.parse(s);
+  // Screens come back only if the lines are the same and the screens were changed since; otherwise
+  // colors or images set after this step (which Undo doesn't track) would be lost.
+  const c=o.scr;if(c&&c.rw===S.lines.map(l=>l.raw).join('\n')&&(c.man!==S.manual||JSON.stringify(c.pg)!==JSON.stringify(S.pages)||JSON.stringify(c.psl)!==JSON.stringify(S.lines.map(l=>l.slots||null)))){
+    S.lyrics=c.lyr;S.manual=c.man;S.autoLyr=c.al;S.pages=c.pg;S.over=c.ov||[];S.pages.forEach((pg,pi)=>pg.forEach(i=>S.lines[i].page=pi));
+    S.lines.forEach((l,i)=>{l.colors=c.pc[i];l.img=c.pim[i]==null?null:IMGREF[c.pim[i]];l.slots=c.psl[i]});
+    $('#lyr').value=S.lyrics;openMenu=null;openCol=null;openSlot=null}
+  applyTimes(o.t,o.sh,o.en);if(o.sg)S.lines.forEach((l,i)=>l.singer=o.sg[i]||1);S.cur=o.cur;S.sel=o.sel;changed()}
+
+/* ---------- screen breaks placed by hand (Timing list) ---------- */
+// Lyrics play in order, so a screen is the lines between two breaks. These change only the breaks:
+// a split renumbers the screens after it and leaves them as they are; nothing is bumped along.
+// The first change writes every screen as its own block (blank lines in the Lyrics tab), so from then
+// on nothing is re-split automatically. A screen's colors, image and marked time stay with the screen.
+let openSlot=null;
+// Runs of lines between breaks. Before the first hand-placed break, every screen is its own block.
+function blocksNow(){const out=[];S.pages.forEach((pg,pi)=>{const g=S.manual&&S.over.find(o=>pi>o.from&&pi<=o.to);if(g)out[out.length-1].push(...pg);else out.push(pg.slice())});return out}
+const blockOf=(bl,i)=>bl.findIndex(b=>b.includes(i));
+const PPROPS=['show','colors','img','slots'];
+// Apply new blocks. moved: [[from line, to line]] whose screen settings move (a screen whose first line changed).
+function setBlocks(bl,moved=[],copy=[]){const pp=new Map();
+  for(const[a,b]of moved){const l=S.lines[a];pp.set(b,{show:l.show,colors:l.colors,img:l.img,slots:null})}
+  for(const[a,b]of copy){const l=S.lines[a];pp.set(b,{show:null,colors:l.colors,img:l.img,slots:null})}
+  if(!S.manual){S.autoLyr=S.lyrics;S.manual=true}
+  const r=paginate(bl);S.pages=r.pages;S.over=r.over;const firsts=new Set(S.pages.map(pg=>pg[0]));
+  S.lines.forEach((l,i)=>{if(pp.has(i))Object.assign(l,pp.get(i));else if(!firsts.has(i))for(const k of PPROPS)l[k]=null});
+  S.lyrics=bl.map(b=>b.map(i=>S.lines[i].raw).join('\n')).join('\n\n');$('#lyr').value=S.lyrics;
+  openMenu=null;openCol=null;openSlot=null;changed()}
+const scrOf=i=>S.lines[i].page+1;
+// A new screen starts at line i.
+function splitAt(i){const bl=blocksNow(),b=blockOf(bl,i),k=bl[b].indexOf(i);if(k<=0)return;
+  const pg=S.pages[S.lines[i].page];snap();const f=bl[b][0];S.lines[f].slots=null;
+  setBlocks([...bl.slice(0,b),bl[b].slice(0,k),bl[b].slice(k),...bl.slice(b+1)],[],pg[0]===i?[]:[[pg[0],i]]);
+  flash(`Screen ${scrOf(i)} now starts with this line. Later screens moved down one; Undo puts it back.`)}
+// Join the screen that starts at line i with the one above, if they fit on one screen.
+function joinAbove(i){const bl=blocksNow(),b=blockOf(bl,i);if(b<=0||bl[b][0]!==i)return;const n=bl[b-1].length+bl[b].length,N=maxLines();
+  if(n>N){flash(`Together they'd have ${n} lines, and only ${N} fit on a screen.`);return}
+  snap();S.lines[bl[b-1][0]].slots=null;setBlocks([...bl.slice(0,b-1),[...bl[b-1],...bl[b]],...bl.slice(b+1)]);
+  flash(`Joined into screen ${scrOf(i)}. Later screens moved up one; Undo splits it again.`)}
+// Move the break above the screen that starts at line i by d lines (negative: up, so lines move down a screen).
+// Refused, not bumped along, if the screen getting the lines would have too many.
+function moveBreak(i,d,quiet){const bl=blocksNow(),b=blockOf(bl,i);if(b<=0||bl[b][0]!==i||!d)return false;
+  const A=bl[b-1],B=bl[b],N=maxLines(),na=A.length+d,nb=B.length-d;
+  if(na<1||nb<1){if(!quiet)flash(d<0?'A screen needs at least one line. To join the two screens, use Join with screen above.':'A screen needs at least one line.');return false}
+  if((d>0&&na>N)||(d<0&&nb>N)){if(!quiet)flash(`Screen ${d>0?S.lines[A[0]].page+1:S.lines[i].page+1} is full: ${N} lines fit.`);return false}
+  const all=[...A,...B],nf=all[na];snap();S.lines[A[0]].slots=null;
+  setBlocks([...bl.slice(0,b-1),all.slice(0,na),all.slice(na),...bl.slice(b+1)],[[i,nf]]);return true}
+// Red !: a screen with more lines than fit (after Lines per screen went down, or lyrics were added).
+// Keep the split it's drawn with for now, or keep the first lines and send the rest to the next screen.
+function overKeep(o){snap();setBlocks(S.pages.map(pg=>pg.slice()))}
+function overSend(o){const bl=blocksNow(),b=blockOf(bl,S.pages[o.from][0]),N=maxLines(),A=bl[b],rest=A.slice(N);snap();
+  const nb=bl[b+1],out=[...bl.slice(0,b),A.slice(0,N)];
+  if(nb){out.push([...rest,...nb],...bl.slice(b+2));setBlocks(out,[[nb[0],rest[0]]])}else{out.push(rest);setBlocks(out,[],[[A[0],rest[0]]])}
+  const n=nb?rest.length+nb.length:rest.length;flash(n>N?`Moved. The next screen now has ${n} lines, so it's marked too.`:'Moved to the next screen; Undo puts them back.')}
+// Back to the screens worked out from the verses, if the lyrics haven't changed since.
+function autoScreens(){const a=S.autoLyr;if(a==null)return;
+  if(build(a).lines.map(l=>l.raw).join('\n')!==S.lines.map(l=>l.raw).join('\n')){flash("The lyrics changed since screens were placed by hand, so the automatic screens can't come back. Undo still works.");return}
+  snap();S.manual=false;S.autoLyr=null;$('#lyr').value=a;openMenu=null;openCol=null;openSlot=null;setLyrics(a,true);flash('Screens are automatic again. Undo brings back yours.')}
 const nextLine=i=>i+1<S.lines.length?{l:i+1,k:0}:null;
 const nextTok=c=>c.k+1<S.lines[c.l].toks.length?{l:c.l,k:c.k+1}:nextLine(c.l);
 let popTok=null;
@@ -3105,9 +3321,11 @@ function imagesChanged(){processImages();renderImgUI();renderAnim();changed()}
 
 /* ---------- saving ---------- */
 const KEY='cdg-studio-v1';let st=0;
-const proj=()=>({v:1,lyrics:S.lyrics,times:times(),shows:shows(),title:S.title,artist:S.artist,mode:S.mode,offset:S.offset,look:S.look,songName:S.songName||S.want,songSrc:S.songSrc||(S.song?'':S.want),img:S.img,pimgs:S.lines.map(l=>l.img||null),ends:ends(),singers:S.lines.map(l=>l.singer||1),pcolors:S.lines.map(l=>l.colors||null),marks:S.lines.map(l=>l.toks.map(k=>doubtful(k)?1:0))});
+// Tabs of this page share one save; see "one editing tab at a time". A paused tab saves nothing.
+const TABS={id:Math.random().toString(36).slice(2),paused:false,waiting:false,seen:new Set(),bc:null,done:null,why:''};
+const proj=()=>stampCur(projRaw()),projRaw=()=>({v:1,lyrics:S.lyrics,times:times(),shows:shows(),title:S.title,artist:S.artist,mode:S.mode,offset:S.offset,look:S.look,songName:S.songName||S.want,songSrc:S.songSrc||(S.song?'':S.want),img:S.img,pimgs:S.lines.map(l=>l.img||null),ends:ends(),singers:S.lines.map(l=>l.singer||1),pcolors:S.lines.map(l=>l.colors||null),manual:S.manual,autoLyr:S.manual?S.autoLyr:null,pslots:S.lines.map(l=>l.slots||null),marks:S.lines.map(l=>l.toks.map(k=>doubtful(k)?1:0))});
 let warnedSave=false;
-function saveSoon(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(proj()))}catch(e){if(!warnedSave&&!DISC.cur){warnedSave=true;flash('Too big to keep automatically. Use Save project to keep your work.')}}discSoon()},500)}
+function saveSoon(){clearTimeout(st);if(TABS.paused)return;st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(proj()))}catch(e){if(!warnedSave&&!DISC.cur){warnedSave=true;flash('Too big to keep automatically. Use Save project to keep your work.')}}discSoon()},500)}
 function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD+G Studio project');SEL=null;PEEK=null;lookBack=null;undoShow(false);csFor='';
   S.title=String(o.title??'');S.artist=String(o.artist??'');S.mode=o.mode==='word'?'word':'line';
   S.offset=Number.isFinite(+o.offset)?+o.offset:0.08;S.look={...LOOK0(),...(o.look||{})};
@@ -3116,16 +3334,20 @@ function loadProj(o){if(!o||typeof o.lyrics!=='string')throw new Error('Not a CD
   const okImg=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(u)?u:null;
   S.img={bg:okImg(o.img?.bg),title:okImg(o.img?.title),end:okImg(o.img?.end),anim:/^data:image\/gif;/.test(okImg(o.img?.anim)||'')?o.img.anim:null};
   S.lines=[];setLyrics(o.lyrics,false);applyTimes(o.times,o.shows,o.ends);
+  if(o.manual===true){S.manual=true;S.autoLyr=typeof o.autoLyr==='string'?o.autoLyr:null;Object.assign(S,paginate(build(S.lyrics).blocks))}
   if(Array.isArray(o.marks))S.lines.forEach((l,i)=>{const c=o.marks[i];if(Array.isArray(c)&&c.length===l.toks.length)l.toks.forEach((k,x)=>{if(c[x]===1&&k.t!=null)k.c={t:k.t}})});
   const okCol=c=>c&&typeof c==='object'?Object.fromEntries(Object.entries(c).filter(([k,v])=>['bg','text','sung','out'].includes(k)&&/^#[0-9a-f]{6}$/i.test(v))):null;
   S.lines.forEach((l,i)=>{l.singer=[1,2,3].includes(o.singers?.[i])?o.singers[i]:1;l.colors=okCol(o.pcolors?.[i])});
   if(Array.isArray(o.pimgs))S.lines.forEach((l,i)=>l.img=okImg(o.pimgs[i]));
+  if(Array.isArray(o.pslots))S.lines.forEach((l,i)=>{const v=o.pslots[i];l.slots=Array.isArray(v)&&v.length&&v.length<=6&&v.every(Number.isInteger)?v:null});
   for(const u of new Set([S.img.bg,S.img.title,S.img.end,...S.lines.map(l=>l.img)]))if(u)restoreImg(u,imagesChanged);
   processImages();$('#lyr').value=o.lyrics;$('#sampnote').hidden=true;
   undoStack=[];rcache.clear();syncLook();changed();
   // Projects keep the lyrics and look, not the audio: remember which file to pick again.
   const str=v=>typeof v==='string'?v.slice(0,300):'';S.songSrc=str(o.songSrc);S.want=S.song?'':str(o.songSrc||o.songName);
-  if(S.want)flash(`Opened without its audio. Click Add audio and pick "${S.want}".`)}
+  if(S.want)flash(`Opened without its audio. Click Add audio and pick "${S.want}".`);
+  // When each part last changed, as saved; the fingerprint is taken from what was just loaded, so opening a song stamps nothing.
+  S.upd=okUpd(o.upd);S.sig=partSig(projRaw())}
 const baseName=()=>((S.artist?S.artist+' - ':'')+(S.title||'Karaoke')).replace(/[\/\\:*?"<>|]+/g,'').trim()||'Karaoke';
 const standalone=()=>true;
 function browserSave(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));
@@ -3619,12 +3841,13 @@ async function openSongJSON(o){
 $('#saveproj').addEventListener('click',()=>saveFile(baseName()+' (CD+G project).json',JSON.stringify(proj(),null,1)));
 /* ---------- the whole project: every song, its audio, and the discs, in one named .zip ---------- */
 const PDEF='My CD+G songs',pName=()=>DISC.name||PDEF;
-function paintPName(){$('#pmname').hidden=!DISC.songs.length;$('#pmname').textContent='Project: '+pName()}
-function renameProj(){dlg(`<h2 id="sdlgh">Name this project</h2><label class="f">Project name<input type="text" id="pnin" value="${esc(pName())}" autocomplete="off"></label><p class="help">It names the file when you use Save everything.</p><div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Save</button></div>`,
-  (v,g)=>{const t=g.querySelector('#pnin').value.trim();if(v==='yes'&&t){DISC.name=t;saveDisc();paintPName()}},g=>{const i=g.querySelector('#pnin');i.select();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();g.querySelector('button.pri').click()}})})}
+function paintPName(){$('#pmname').hidden=!DISC.songs.length;$('#pmname').textContent='Project: '+pName();paintPColor()}
+function renameProj(){dlg(`<h2 id="sdlgh">Name this project</h2><label class="f">Project name<input type="text" id="pnin" value="${esc(pName())}" autocomplete="off"></label><p class="help">It names the file when you use Save everything.</p>${colorPicker(pColor())}<p class="help">The color runs across the top of the page and marks the project's name, so you can tell projects apart.</p><div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Save</button></div>`,
+  (v,g)=>{const t=g.querySelector('#pnin').value.trim(),c=g.querySelector('[name=pcol]:checked')?.value;if(v==='yes'&&t){DISC.name=t;if(c)DISC.color=c;saveDisc();paintPName()}},g=>{const i=g.querySelector('#pnin');i.select();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();g.querySelector('button.pri').click()}})})}
 $('#renproj').addEventListener('click',renameProj);
 async function saveAll(name){await stashCur();const files=[],songs=DISC.songs;
-  const meta={app:'CD+G Studio',kind:'library',v:1,name,songs:songs.map(s=>({...s})),discs:DISC.discs,view:DISC.view,cur:DISC.cur};
+  if(!DISC.pid){DISC.pid=newPid();saveDisc()}
+  const meta={app:'CD+G Studio',kind:'library',v:1,name,pid:DISC.pid,color:pColor(),created:DISC.created,saved:Date.now(),songs:songs.map(s=>({...s})),discs:DISC.discs,view:DISC.view,cur:DISC.cur};
   for(const[i,s]of songs.entries()){flash(`Packing ${i+1} of ${songs.length}: ${s.title||'Untitled'}…`);
     const p=s.id===DISC.cur?proj():((await dbGet('proj',s.id))||freshProj(s)),a=await dbGet('audio',s.id);
     files.push({name:s.id+'.json',data:new TextEncoder().encode(JSON.stringify(p))});if(a)files.push({name:s.id+'.mp3',data:new Uint8Array(await a.arrayBuffer())})}
@@ -3645,19 +3868,19 @@ async function openAll(f){let ents;try{ents=await unzip(f)}catch(e){flash('Could
   // A song download (or any .zip of songs) is added to your songs, with its timing if it has it.
   if(!pj){if(ents.some(e=>AUDIO_RE.test(e.name)))return addFiles([f]);flash("That .zip isn't a saved CD+G Studio project or a song download.");return}
   let meta;try{meta=JSON.parse(await (await pj.file('application/json')).text());if(meta.kind!=='library'||!Array.isArray(meta.songs))throw 0}catch(e){flash("That project file looks damaged.");return}
-  const n=meta.songs.length,dn=(meta.discs||[]).length,here=DISC.songs.length;
-  const go=async mode=>{const idm=new Map();if(mode==='replace'){for(const s of DISC.songs)await dbDel(s.id);DISC.songs=[];DISC.discs=[];DISC.cur=null;DISC.ctx=null;DISC.name=meta.name||PDEF}
+  const n=meta.songs.length,dn=(meta.discs||[]).length,here=DISC.songs.length,same=!!DISC.pid&&meta.pid===DISC.pid;
+  const go=async mode=>{const idm=new Map();if(mode==='replace'){for(const s of DISC.songs)await dbDel(s.id);DISC.songs=[];DISC.discs=[];DISC.cur=null;DISC.ctx=null;DISC.name=meta.name||PDEF;DISC.pid=typeof meta.pid==='string'?meta.pid:newPid();DISC.color=PCOLS.some(c=>c[0]===meta.color)?meta.color:undefined;DISC.created=meta.created;DSIG.clear()}
     for(const[i,s0]of meta.songs.entries()){if(!s0||typeof s0.id!=='string')continue;flash(`Opening ${i+1} of ${n}: ${s0.title||'Untitled'}…`);
       const id=mode==='replace'?s0.id:newId();idm.set(s0.id,id);let p=null;try{p=JSON.parse(await (await by.get(s0.id+'.json').file('application/json')).text())}catch(e){}
       const am=by.get(s0.id+'.mp3');if(am)await dbPut('audio',id,await am.file('audio/mpeg').then(x=>new File([x],(p&&p.songName)||((s0.title||'song')+'.mp3'),{type:'audio/mpeg'})));
       if(p)await dbPut('proj',id,p);DISC.songs.push({...s0,id,mp3:!!am})}
-    for(const d of meta.discs||[]){if(!d||!Array.isArray(d.tracks))continue;const nd={id:mode==='replace'&&typeof d.id==='string'?d.id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:mode==='replace'?String(d.name||'Disc'):discName(String(d.name||'Disc')),tracks:d.tracks.map(t=>idm.get(t)).filter(Boolean)};DISC.discs.push(nd)}
+    for(const d of meta.discs||[]){if(!d||!Array.isArray(d.tracks))continue;const nd={id:mode==='replace'&&typeof d.id==='string'?d.id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:mode==='replace'?String(d.name||'Disc'):discName(String(d.name||'Disc')),tracks:d.tracks.map(t=>idm.get(t)).filter(Boolean),...(Number.isFinite(d.upd)?{upd:d.upd}:{})};DISC.discs.push(nd)}
     DISC.view=mode==='replace'&&discOf(meta.view)?meta.view:'all';saveDisc();paintPName();
     const first=mode==='replace'?(idm.get(meta.cur)||DISC.songs[0]?.id):null;if(first){DISC.cur=null;await openSong(first)}
     showSongs(true);flash(mode==='replace'?`Opened ${pName()}: ${n} song${n===1?'':'s'}${dn?`, ${dn} disc${dn===1?'':'s'}`:''}.`:`Added ${n} song${n===1?'':'s'}${dn?` and ${dn} disc${dn===1?'':'s'}`:''} from ${meta.name||'that project'}.`)};
   if(!here){await go('replace');return}
-  dlg(`<h2 id="sdlgh">Open “${esc(meta.name||'project')}”?</h2><p>It has ${n} song${n===1?'':'s'}${dn?` and ${dn} disc${dn===1?'':'s'}`:''}. You have ${here} song${here===1?'':'s'} here now.</p><p><b>Replace</b> deletes the songs and discs here first; save them with Save everything if you want to keep them. <b>Add to mine</b> keeps them and adds these.</p>
-    <div class="row"><button type="button" value="no">Cancel</button><button type="button" value="add">Add to mine</button><button type="button" class="pri" value="replace">Replace</button></div>`,v=>{if(v==='add'||v==='replace')go(v)})}
+  dlg(`<h2 id="sdlgh">Open “${esc(meta.name||'project')}”?</h2><p>It has ${n} song${n===1?'':'s'}${dn?` and ${dn} disc${dn===1?'':'s'}`:''}. You have ${here} song${here===1?'':'s'} here now.</p>${same?`<p class="mgwarn">This is a saved copy of <b>this</b> project${meta.saved?`, saved ${when(meta.saved)}`:''}. To bring its changes in without losing the ones here, use <b>Merge</b>.</p>`:''}<p><b>Replace</b> deletes the songs and discs here first; save them with Save everything if you want to keep them. <b>Add to mine</b> keeps them and adds these as extra songs. <b>Merge</b> compares the songs in both and lets you pick which version, or which parts, to keep.</p>
+    <div class="row"><button type="button" value="no">Cancel</button><button type="button" value="add">Add to mine</button><button type="button" value="merge"${same?' class="pri"':''}>Merge…</button><button type="button"${same?'':' class="pri"'} value="replace">Replace</button></div>`,v=>{if(v==='add'||v==='replace')go(v);else if(v==='merge')mergeOpen(by,meta)})}
 let lt=0;$('#lyr').addEventListener('input',e=>{clearTimeout(lt);lt=setTimeout(()=>{$('#sampnote').hidden=true;setLyrics(e.target.value,true)},400)});
 $('#play').addEventListener('click',e=>{clk.playing?clk.pause():clk.play();e.currentTarget.blur()});
 $('#back').addEventListener('click',e=>{clk.seek(clk.t-5);e.currentTarget.blur()});
@@ -3697,6 +3920,44 @@ $('#list').addEventListener('click',e=>{const cp=e.target.closest('[data-clrpg]'
   S.sel={l,k};S.cur=S.mode==='line'?{l,k:0}:{l,k};
   if(!clk.playing){const ln=S.lines[l],tt=ln.toks[k].t??ln.toks[0].t;if(tt!=null)clk.seek(Math.max(0,tt-.5))}
   renderTiming()});
+// Screen breaks: join, line places, the red ! fixes, and back to automatic screens.
+$('#list').addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']'),d=x=>x.dataset;let b;
+  if((b=q('data-join')))joinAbove(+d(b).join);
+  else if((b=q('data-pslot'))){const pi=+d(b).pslot;openSlot=openSlot===pi?null:pi;renderTiming()}
+  else if((b=q('data-autoscr')))autoScreens();
+  else if((b=q('data-ovkeep'))){const o=S.over.find(o=>o.from===+d(b).ovkeep);if(o){overKeep(o);flash('Kept as separate screens.')}}
+  else if((b=q('data-ovsend'))){const o=S.over.find(o=>o.from===+d(b).ovsend);if(o)overSend(o)}
+  else if((b=q('data-slotclr'))){const l=S.lines[S.pages[+d(b).slotclr][0]];if(l.slots){snap();l.slots=null;changed()}}
+  else if((b=q('data-slot'))){const pi=+d(b).pi,k=+d(b).slot,pg=S.pages[pi],l=S.lines[pg[0]],sl=(Array.isArray(l.slots)?l.slots:[]).filter(x=>x<maxLines());
+    const at=sl.indexOf(k);if(at<0&&sl.length>=pg.length){flash(`This screen has ${pg.length} line${pg.length>1?'s':''}. Click a picked place to free it first.`);return}
+    snap();if(at>=0)sl.splice(at,1);else sl.push(k);sl.sort((a,b)=>a-b);l.slots=sl.length?sl:null;changed();
+    $(`#list [data-slot="${k}"][data-pi="${pi}"]`)?.focus({preventScroll:true})}});
+// Right-click a line: start a new screen there, or join its screen with the one above.
+{const m=document.createElement('div');m.id='brkmenu';m.className='brkmenu';m.setAttribute('role','menu');m.hidden=true;document.body.append(m);
+  const close=()=>{m.hidden=true};
+  $('#list').addEventListener('contextmenu',e=>{const ln=e.target.closest('.ln');if(!ln)return;const i=+ln.dataset.l,bl=blocksNow(),b=blockOf(bl,i),k=bl[b].indexOf(i);
+    const items=[];if(k>0)items.push(['split','New screen starts here']);if(k===0&&b>0)items.push(['join','Join with screen above']);
+    if(!items.length)return;e.preventDefault();
+    m.innerHTML=items.map(([a,t])=>`<button type="button" role="menuitem" data-bm="${a}" data-l="${i}">${t}</button>`).join('');m.hidden=false;
+    const w=m.offsetWidth,hh=m.offsetHeight;m.style.left=Math.min(e.clientX,innerWidth-w-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-hh-8)+'px';m.querySelector('button').focus()});
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)return;close();const i=+b.dataset.l;if(b.dataset.bm==='split')splitAt(i);else joinAbove(i)});
+  m.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+  document.addEventListener('pointerdown',e=>{if(!m.hidden&&!m.contains(e.target))close()},true);}
+// Drag a break between screens, or move it a line at a time with the arrow keys.
+{let D=null;const lnEl=i=>$(`#list .ln[data-l="${i}"]`),clr=()=>$$('#list .brkat').forEach(x=>x.classList.remove('brkat'));
+  $('#list').addEventListener('pointerdown',e=>{const el=e.target.closest('.brk');if(!el||e.button!==0)return;e.preventDefault();
+    const i=+el.dataset.brk,bl=blocksNow(),b=blockOf(bl,i);if(b<=0)return;
+    D={i,A:bl[b-1],B:bl[b],na:bl[b-1].length,want:bl[b-1].length,el};el.classList.add('drag');el.setPointerCapture(e.pointerId)});
+  $('#list').addEventListener('pointermove',e=>{if(!D)return;const all=[...D.A,...D.B],N=maxLines();let n=0;
+    for(const i of all){const r=lnEl(i)?.getBoundingClientRect();if(r&&r.top+r.height/2<e.clientY)n++}
+    n=Math.max(1,Math.min(all.length-1,n));D.want=n;n=Math.min(n,Math.max(N,D.A.length));n=Math.max(n,all.length-Math.max(N,D.B.length));D.na=n;
+    clr();if(n!==D.A.length)lnEl(all[n])?.classList.add('brkat')});
+  const up=e=>{if(!D)return;const d=D;D=null;clr();d.el.classList.remove('drag');
+    if(d.want!==d.na)flash(`That screen is full: ${maxLines()} lines fit.`);if(d.na!==d.A.length)moveBreak(d.i,d.na-d.A.length,true)};
+  $('#list').addEventListener('pointerup',up);$('#list').addEventListener('pointercancel',up);
+  $('#list').addEventListener('keydown',e=>{const el=e.target.closest('.brk');if(!el||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();
+    const i=+el.dataset.brk,bl=blocksNow(),b=blockOf(bl,i),up=e.key==='ArrowUp',nf=up?bl[b-1][bl[b-1].length-1]:bl[b][1];
+    if(moveBreak(i,up?-1:1))$(`#list .brk[data-brk="${nf}"]`)?.focus({preventScroll:true})})}
 // Per-screen colors: update live while dragging the picker, rebuild the list once it closes.
 $('#list').addEventListener('input',e=>{const k=e.target.dataset.pck;if(!k)return;const l=S.lines[S.pages[+e.target.dataset.pi][0]];
   l.colors={...(l.colors||{}),[k]:e.target.value};TL=null;ENC=null;DEC=null;need=true;renderBudget();saveSoon()});
@@ -5126,7 +5387,7 @@ async function dbPut(store,id,v){MEM[store].set(id,v);const d=await db();if(!d)r
 async function dbGet(store,id){if(MEM[store].has(id))return MEM[store].get(id);const d=await db();if(!d)return null;
   return new Promise(res=>{try{const r=d.transaction(store).objectStore(store).get(id);r.onsuccess=()=>res(r.result??null);r.onerror=()=>res(null)}catch(e){res(null)}})}
 async function dbDel(id){MEM.audio.delete(id);MEM.proj.delete(id);const d=await db();if(!d)return;try{const tx=d.transaction(['audio','proj'],'readwrite');tx.objectStore('audio').delete(id);tx.objectStore('proj').delete(id)}catch(e){}}
-function saveDisc(){try{localStorage.setItem(DKEY,JSON.stringify(DISC))}catch(e){}}
+function saveDisc(){if(TABS.paused)return;if(!DISC.pid){DISC.pid=newPid();DISC.created=Date.now()}stampDiscs();try{localStorage.setItem(DKEY,JSON.stringify(DISC))}catch(e){}paintPColor()}
 const newId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mmss=t=>{t=Math.round(Math.max(0,t||0));return Math.floor(t/60)+':'+p2(t%60)};
 const discOf=id=>DISC.discs.find(d=>d.id===id)||null;
@@ -5151,9 +5412,9 @@ function curSong(){return DISC.songs.find(s=>s.id===DISC.cur)||null}
 // Copy the editor's state into the current song's summary.
 function syncCur(){const s=curSong();if(!s)return;const T=getTL();
   s.title=S.title;s.artist=S.artist;s.lyr=!!S.lyrics.trim();s.lines=S.lines.length;s.timed=T.info.filter(Boolean).length;
-  s.mp3=!!S.song;if(S.song&&au.duration)s.dur=au.duration}
-let dsT=0;function discSoon(){if(!DISC.cur)return;clearTimeout(dsT);dsT=setTimeout(()=>{syncCur();dbPut('proj',DISC.cur,proj());saveDisc();renderSongs()},300)}
-async function stashCur(){if(!DISC.cur)return;clearTimeout(dsT);syncCur();await dbPut('proj',DISC.cur,proj());saveDisc()}
+  s.mp3=!!S.song;if(S.song&&au.duration)s.dur=au.duration;const u=newest(S.upd);if(u)s.upd=u}
+let dsT=0;function discSoon(){if(!DISC.cur||TABS.paused)return;clearTimeout(dsT);dsT=setTimeout(()=>{syncCur();dbPut('proj',DISC.cur,proj());saveDisc();renderSongs()},300)}
+async function stashCur(){if(!DISC.cur||TABS.paused)return;clearTimeout(dsT);syncCur();await dbPut('proj',DISC.cur,proj());saveDisc()}
 function setSong(f,src){clk.pause();if(S.song)URL.revokeObjectURL(au.src);S.song=f||null;S.songName=f?f.name:'';S.songSrc=f?src||f.name:'';if(f)S.want='';
   if(f){au.src=URL.createObjectURL(f);au.playbackRate=+$('#rate').value}else{au.removeAttribute('src');au.load()}
   $('#songname').textContent=f?f.name:'No song loaded';$('#addaudio').hidden=!!f;vOn=false;vt=0;if(TLs.open)loadWave();paintAuto()}
@@ -5164,7 +5425,7 @@ const audioDur=f=>new Promise(res=>{const a=new Audio(),u=URL.createObjectURL(f)
 // New songs take the current song's look; an album cover becomes their background and title
 // picture (where those are empty) and sets their colors.
 const freshProj=(o,art,cols)=>({v:1,lyrics:o.lyrics||'',title:o.title||'',artist:o.artist||'',mode:'line',offset:S.offset,
-  look:{...LOOK0(),...(cols||{})},img:{bg:art?.front||null,title:art?.front||null,end:art?.back||null},songName:o.file?.name||''});
+  look:{...LOOK0(),...(cols||{})},img:{bg:art?.front||null,title:art?.front||null,end:art?.back||null},songName:o.file?.name||'',upd:Object.fromEntries(PARTS.slice(0,5).map(([k])=>[k,Date.now()]))});
 // Make sure the song being edited is on the list (it isn't the first time an MP3 is loaded).
 async function ensureCur(){if(DISC.cur)return;const s={id:newId(),title:S.title,artist:S.artist,dur:0,trk:0,album:''};
   DISC.songs.push(s);DISC.cur=s.id;if(S.song){await dbPut('audio',s.id,S.song);s.dur=await audioDur(S.song)}await stashCur();renderSongs()}
@@ -5187,7 +5448,7 @@ async function unzip(file){const tail=Math.min(file.size,65557),tb=new Uint8Arra
     const meth=v.getUint16(p+10,true),csize=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
     const path=new TextDecoder().decode(cd.subarray(p+46,p+46+nl)),name=path.split('/').pop();p+=46+nl+xl+cl;
     if(!name||name.startsWith('.')||path.startsWith('__MACOSX'))continue;
-    out.push({name,async file(type){const lh=new DataView(await file.slice(lo,lo+30).arrayBuffer()),ds=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true),raw=file.slice(ds,ds+csize);
+    out.push({name,size:csize,async file(type){const lh=new DataView(await file.slice(lo,lo+30).arrayBuffer()),ds=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true),raw=file.slice(ds,ds+csize);
       if(meth===0)return new File([raw],name,{type});
       if(meth!==8)throw new Error(`${name} uses a kind of compression this browser can't open. Unzip it first`);
       if(typeof DecompressionStream!=='function')throw new Error('this browser can\'t unzip files. Unzip it first and add the MP3s');
@@ -5239,7 +5500,7 @@ async function applyBC(info){if(!DISC.songs.length){flash('Add the songs first, 
     if(s.id===DISC.cur){if(S.lyrics.trim()&&getTL().info.some(Boolean)){kept.push(s.title);continue}
       $('#lyr').value=ly;$('#sampnote').hidden=true;S.lines=[];setLyrics(ly,false);S.cur=S.lines.length?{l:0,k:0}:null}
     else{const p=(await dbGet('proj',s.id))||freshProj(s);if(p.lyrics.trim()&&hasTimes(p)){kept.push(s.title);continue}
-      Object.assign(p,{lyrics:ly,times:null,shows:null,ends:null,singers:null,pcolors:null,pimgs:null});await dbPut('proj',s.id,p);s.lyr=true;s.lines=ly.split('\n').filter(l=>l.trim()).length;s.timed=0}
+      Object.assign(p,{lyrics:ly,times:null,shows:null,ends:null,singers:null,pcolors:null,pimgs:null,manual:false,autoLyr:null,pslots:null});await dbPut('proj',s.id,p);s.lyr=true;s.lines=ly.split('\n').filter(l=>l.trim()).length;s.timed=0}
     got++}
   const miss=DISC.songs.filter(s=>!s.lyr&&!used.has(s.id)).map(s=>s.title||'Untitled');
   saveDisc();renderSongs();
@@ -5401,7 +5662,7 @@ function renderNav(){const nav=$('#dnav'),n=DISC.songs.length;nav.hidden=!(n>1||
 function renderSongs(){const box=$('#songs');if(!box)return;syncCur();paintPName();if(DISC.view!=='all'&&!discOf(DISC.view))DISC.view='all';
   const d=discOf(DISC.view),n=DISC.songs.length;renderNav();closeMore();
   $('#sph').textContent=d?d.name:n>1||DISC.discs.length?'All songs':n?'Your song':'Songs';$('#drename').hidden=!d;
-  $('#sphsub').textContent=d?`${d.tracks.length} track${d.tracks.length===1?'':'s'} · ${mmss(discSecs(d))} of about 79:30`:n>1?`${n} songs · set up once, used on any disc`:'';
+  $('#sphsub').textContent=d?`${d.tracks.length} track${d.tracks.length===1?'':'s'} · ${mmss(discSecs(d))} of about 79:30${d.upd?' · changed '+when(d.upd):''}`:n>1?`${n} songs · set up once, used on any disc`:'';
   $('#ssearchw').hidden=!!d||n<2;
   for(const[k,on]of[['discadd',!!d],['libadd',!d],['orderhelp',!!d&&d.tracks.length>1],['libhelp',!d&&(n>1||DISC.discs.length>0)],['finishdisc',!!d&&d.tracks.length>0],['thisdisc',!!d],['dlcard',!d&&n>0],['nodisc',!!d&&!d.tracks.length],['nosongs',!d&&!n],['samprow',!d&&!n],['emptytv',!d&&!n],['bcmore',n>0]])$('#'+k).hidden=!on;
   if(d){const t=discSecs(d),over=t>CDMAX,cnt=new Map();d.tracks.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1));
@@ -5421,7 +5682,7 @@ function renderSongs(){const box=$('#songs');if(!box)return;syncCur();paintPName
     const list=DISC.songs.filter(s=>!q||(s.title+' '+s.artist+' '+(s.album||'')).toLowerCase().includes(q));
     box.innerHTML=list.map(s=>{const id=s.id,cur=id===DISC.cur&&!DISC.ctx,on=onDiscs(id);
       return `<li class="${cur?'on':''}" data-open="${id}">${sel?`<input type="checkbox" class="sel" value="${id}" aria-label="Download ${esc(s.title||'this song')}"${sel.has(id)?' checked':''}>`:''}
-      <button type="button" class="sname" data-sopen="${id}" data-step="${stepOf(s)}"${cur?' aria-current="true"':''}><b>${esc(s.title||'Untitled')}</b><span class="mut">${esc([s.artist,s.album,s.mp3?mmss(s.dur):''].filter(Boolean).join(' · '))}</span></button>
+      <button type="button" class="sname" data-sopen="${id}" data-step="${stepOf(s)}"${cur?' aria-current="true"':''}><b>${esc(s.title||'Untitled')}</b><span class="mut">${esc([s.artist,s.album,s.mp3?mmss(s.dur):'',s.upd?'changed '+when(s.upd):''].filter(Boolean).join(' · '))}</span></button>
       ${DISC.discs.length?`<span class="chips">${on.length?discChips(on):'<span class="mut">Not on a disc</span>'}</span>`:''}
       <span class="pills">${s.mp3?'':`<label class="btn x" for="song" data-sfor="${id}">Add audio</label>`}${statPill(s)}</span>
       <button type="button" class="x" data-sopen="${id}" data-step="${stepOf(s)}">Open</button>
@@ -5498,7 +5759,7 @@ $('#ddel').addEventListener('click',()=>{const d=discOf(DISC.view);if(!d)return;
   dlg(`<h2 id="sdlgh">Delete the disc “${esc(d.name)}”?</h2><p>${d.tracks.length?`Its ${d.tracks.length} track${d.tracks.length===1?'':'s'} stay in All songs. Only the track list goes.`:'It has no tracks.'}</p><div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Delete disc</button></div>`,
     v=>{if(v!=='yes')return;DISC.discs=DISC.discs.filter(x=>x!==d);if(DISC.ctx===d.id)DISC.ctx=null;DISC.view='all';saveDisc();renderSongs();flash(`Deleted the disc ${d.name}.`)})});
 /* ---------- a small dialog for confirmations, renaming and picking songs ---------- */
-function dlg(html,onDone,init){const g=$('#sdlg');g.innerHTML=html;let val=null;
+function dlg(html,onDone,init){const g=$('#sdlg');g.className='';g.innerHTML=html;let val=null;
   g.onclick=e=>{const b=e.target.closest('button[value]');if(b){val=b.value;g.close()}};
   g.onclose=()=>{const v=val;val=null;onDone?.(v,g)};g.showModal();init?.(g);(g.querySelector('input,[autofocus]')||g.querySelector('button.pri'))?.focus()}
 for(const ev of['keydown','keyup'])$('#sdlg').addEventListener(ev,e=>{if(e.key!=='Escape')e.stopPropagation()});
@@ -5544,7 +5805,7 @@ $('#smore').addEventListener('click',async e=>{e.stopPropagation();const id=more
 function changeTitle(id){const s=songOf(id);if(!s)return;
   dlg(`<h2 id="sdlgh">Change title</h2><label class="f">Song title<input type="text" id="ntitle" value="${esc(s.title||'')}" autocomplete="off"></label><p class="help">The title shows on the title screen and names the song's files, on every disc it's on.</p><div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Save</button></div>`,
     async(v,g)=>{const t=g.querySelector('#ntitle').value.trim();if(v!=='yes'||t===s.title)return;
-      if(id===DISC.cur){S.title=t;$('#title').value=$('#ltitle').value=t;changed()}else{const p=(await dbGet('proj',id))||freshProj(s);p.title=t;await dbPut('proj',id,p)}
+      if(id===DISC.cur){S.title=t;$('#title').value=$('#ltitle').value=t;changed()}else{const p=(await dbGet('proj',id))||freshProj(s),before=partSig(p);p.title=t;stampStored(p,before,s);await dbPut('proj',id,p)}
       s.title=t;saveDisc();renderSongs()},g=>{const i=g.querySelector('#ntitle');i.select();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();g.querySelector('button.pri').click()}})})}
 // Deleting always asks, and says which discs (and tracks) the song comes off.
 function askDelete(id){const s=songOf(id);if(!s)return;const on=onDiscs(id);
@@ -5615,7 +5876,7 @@ $('#cfpanel').addEventListener('change',cfSync);
 $('#cfpanel').addEventListener('click',e=>{const b=e.target.closest('[data-cfpick]');if(!b)return;$$('#cflist input').forEach(i=>i.checked=b.dataset.cfpick==='all');cfSync()});
 $('#cfgo').addEventListener('click',async()=>{const ids=$$('#cflist input:checked').map(i=>i.value),parts=APG.filter(g=>$(`[data-cfg=${g[0]}]`).checked),from={look:S.look,img:S.img},prev=[];
   for(const id of ids){const s=DISC.songs.find(x=>x.id===id);if(!s)continue;const p=(await dbGet('proj',id))||freshProj(s);prev.push([id,JSON.parse(JSON.stringify(p))]);
-    p.look=p.look||{};p.img=p.img||{};applyParts(from,parts,p.look,p.img);await dbPut('proj',id,p)}
+    const before=partSig(p);p.look=p.look||{};p.img=p.img||{};applyParts(from,parts,p.look,p.img);stampStored(p,before,s);await dbPut('proj',id,p)}saveDisc();
   lookBack=async()=>{for(const[id,p]of prev)await dbPut('proj',id,p);renderSongs();flash('Copy undone.')};undoShow(true);
   $$('#cflist input').forEach(i=>i.checked=false);cfSync();flash(`Copied this look to ${ids.length} song${ids.length>1?'s':''}.`)});
 /* Screens step: give other lyrics screens this screen's colors and image. */
@@ -5648,8 +5909,265 @@ $('#apgo').addEventListener('click',async()=>{const src=$('#apsrc').value,ids=$$
   const put=(look,img)=>applyParts(from,parts,look,img);
   for(const id of ids){const s=DISC.songs.find(x=>x.id===id);if(!s)continue;
     if(id===DISC.cur){put(S.look,S.img);processImages();rcache.clear();syncLook();changed();continue}
-    const p=(await dbGet('proj',id))||freshProj(s);p.look=p.look||{};p.img=p.img||{};put(p.look,p.img);await dbPut('proj',id,p)}
+    const p=(await dbGet('proj',id))||freshProj(s),before=partSig(p);p.look={...(p.look||{})};p.img={...(p.img||{})};put(p.look,p.img);stampStored(p,before,s);await dbPut('proj',id,p)}
+  saveDisc();renderSongs();
   flash(`Copied to ${ids.length} song${ids.length>1?'s':''}.`);$$('#aplist input').forEach(i=>i.checked=false);renderApply()});
+
+/* ---------- when each part of a song last changed ---------- */
+// Every song keeps a fingerprint of each part (title and artist, lyrics, timing, look, pictures) and the time that
+// part last changed. proj() compares the fingerprints on each save, so any edit, however it's made, stamps its part.
+// The song's own "last changed" is the newest of its parts. Merging uses both to show what differs and which is newer.
+const PARTS=[['info','Title and artist'],['lyrics','Lyrics'],['timing','Lyric timing'],['look','Look'],['pictures','Pictures'],['audio','Audio']];
+const HC=new Map();
+function hstr(s){s=String(s);const big=s.length>2000;if(big&&HC.has(s))return HC.get(s);
+  let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+  const r=(h>>>0).toString(36)+'.'+s.length.toString(36);if(big){if(HC.size>80)HC.clear();HC.set(s,r)}return r}
+const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v??null);
+// A per-line list with every entry at its default says nothing, so it compares equal to no list at all.
+const nz=(a,def=null)=>{if(!Array.isArray(a))return[];const d=stable(def),m=a.map(v=>v??def);return m.every(v=>stable(v)===d)?[]:m};
+const imgH=u=>typeof u==='string'&&u.startsWith('data:image/')?hstr(u):null;
+function partData(p){p=p||{};const man=p.manual===true,T=Array.isArray(p.times)?p.times:[];
+  return{info:[String(p.title??''),String(p.artist??'')],
+    lyrics:[String(p.lyrics??'').replace(/\r/g,''),man,man&&typeof p.autoLyr==='string'?p.autoLyr:null,nz(p.singers,1)],
+    timing:[T.some(l=>Array.isArray(l)&&l.some(t=>t!=null))?T:[],nz(p.shows),nz(p.ends),p.mode==='word'?'word':'line',Number.isFinite(+p.offset)?+p.offset:0.08,nz(Array.isArray(p.marks)?p.marks.map(c=>Array.isArray(c)&&c.includes(1)?c:null):[])],
+    look:[{...LOOK0(),...(p.look||{})},nz(p.pcolors),nz(p.pslots)],
+    pictures:[imgH(p.img?.bg),imgH(p.img?.title),imgH(p.img?.end),nz(Array.isArray(p.pimgs)?p.pimgs.map(imgH):[])]}}
+function partSig(p){const d=partData(p),o={};for(const k in d)o[k]=hstr(stable(d[k]));return o}
+const okUpd=u=>u&&typeof u==='object'?Object.fromEntries(Object.entries(u).filter(([k,v])=>PARTS.some(p=>p[0]===k)&&Number.isFinite(v)&&v>0)):{};
+const newest=u=>Math.max(0,...Object.values(u||{}));
+// Stamp the open song (S) from a fresh proj(): parts whose fingerprint moved get the time now.
+function stampCur(p){const g=partSig(p),now=Date.now();S.upd=S.upd||{};if(S.sig)for(const k in g)if(g[k]!==S.sig[k])S.upd[k]=now;S.sig=g;p.upd={...S.upd};return p}
+// The same for a saved song changed without opening it (Copy to other songs, a merge): before is its old fingerprint.
+function stampStored(p,before,s){const g=partSig(p),now=Date.now();p.upd=okUpd(p.upd);for(const k in g)if(g[k]!==before[k])p.upd[k]=now;if(s){const u=newest(p.upd);if(u)s.upd=u}return p}
+// "Today 3:10 PM", "Yesterday 9:02 AM", "Dec 14, 3:10 PM", "Dec 14, 2025".
+function when(t){if(!t)return 'date not known';const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),dd=Math.round((day(n)-day(d))/864e5);
+  const hm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  if(dd===0)return 'today '+hm;if(dd===1)return 'yesterday '+hm;
+  return d.toLocaleDateString([],d.getFullYear()===n.getFullYear()?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'})+', '+hm}
+// Discs: stamped in saveDisc when their name or track list changes.
+const DSIG=new Map();
+function stampDiscs(){const now=Date.now();for(const d of DISC.discs){const g=d.name+'\n'+d.tracks.join(',');if(DSIG.has(d.id)?DSIG.get(d.id)!==g:!d.upd)d.upd=now;DSIG.set(d.id,g)}}
+
+/* ---------- project name and color ---------- */
+// A color for each project, shown as a stripe across the top and on the project's name, so two projects
+// (or a saved copy and the one you're working on) are easy to tell apart at a glance.
+const PCOLS=[['#c92a2a','Red'],['#1d6fd1','Blue'],['#22773a','Green'],['#c2410c','Orange'],['#7c3aed','Purple'],['#0f766e','Teal'],['#c0267a','Pink'],['#475569','Slate']];
+const pColor=(D=DISC)=>PCOLS.some(c=>c[0]===D.color)?D.color:PCOLS[parseInt(hstr(D.pid||D.name||'x').slice(0,4),36)%PCOLS.length][0];
+const pColorName=c=>(PCOLS.find(x=>x[0]===c)||PCOLS[0])[1];
+const newPid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function paintPColor(){const c=pColor(),on=DISC.songs.length>0;document.documentElement.style.setProperty('--pc',c);document.body.classList.toggle('hasproj',on);
+  document.title=on?pName()+' · CD+G Studio':'CD+G Studio'}
+const colorPicker=cur=>`<fieldset class="pcols"><legend>Project color</legend>${PCOLS.map(([c,n])=>`<label title="${n}"><input type="radio" name="pcol" value="${c}"${c===cur?' checked':''}><i style="background:${c}"></i><span class="vh">${n}</span></label>`).join('')}</fieldset>`;
+
+/* ---------- merging another saved project into this one ---------- */
+// Songs are matched by id (a project and its saved copies share ids), then by title and artist.
+// For each song that differs, every part can come from either side. Lyrics and timing can come from
+// different sides: the timing is carried over word by word onto the lyrics you keep.
+const lineText=txt=>String(txt||'').replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>mkLine(s)).filter(l=>l.toks.length).map(l=>l.text);
+const lineToks=txt=>String(txt||'').replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>mkLine(s).toks.map(k=>k.s)).filter(l=>l.length);
+const normW=w=>w.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+// Longest common subsequence of two lists, as matched index pairs.
+function lcs(a,b,eq=(x,y)=>x===y){const n=a.length,m=b.length;
+  if(n*m>9e6){const out=[];for(let i=0;i<Math.min(n,m);i++)if(eq(a[i],b[i]))out.push([i,i]);return out}
+  const W=m+1,t=new Uint16Array((n+1)*W);
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)t[i*W+j]=eq(a[i],b[j])?t[(i+1)*W+j+1]+1:Math.max(t[(i+1)*W+j],t[i*W+j+1]);
+  const out=[];let i=0,j=0;while(i<n&&j<m){if(eq(a[i],b[j])){out.push([i,j]);i++;j++}else if(t[(i+1)*W+j]>=t[i*W+j+1])i++;else j++}return out}
+// Map the words and lines of lyrics `from` onto lyrics `to`: tok[i][j] is [line,word] in `from` or null; line[i] is a line of `from` or -1.
+function alignLyr(from,to){const A=lineToks(from),B=lineToks(to),fa=[],fb=[];
+  A.forEach((l,i)=>l.forEach((w,j)=>fa.push([i,j,normW(w)])));B.forEach((l,i)=>l.forEach((w,j)=>fb.push([i,j,normW(w)])));
+  const tok=B.map(l=>l.map(()=>null));for(const[x,y]of lcs(fa,fb,(p,q)=>p[2]===q[2]&&p[2]!==''))tok[fb[y][0]][fb[y][1]]=[fa[x][0],fa[x][1]];
+  const used=new Set(),line=B.map((l,i)=>{const c=new Map();for(const s of tok[i])if(s)c.set(s[0],(c.get(s[0])||0)+1);
+    let best=-1,bn=0;for(const[k,v]of c)if(v>bn&&!used.has(k)){best=k;bn=v}if(best>=0&&bn*2>=Math.min(l.length,(A[best]||[]).length)){used.add(best);return best}return -1});
+  const lost=tok.reduce((a,l)=>a+l.filter(x=>!x).length,0);return{tok,line,A,B,lost}}
+// One song from parts of two saved versions. pk: part -> 'a' (this project) or 'b' (the other one).
+function combine(A,B,pk){const side=k=>pk[k]==='b'?B:A,I=side('info'),L=side('lyrics'),T=side('timing'),K=side('look'),P=side('pictures');
+  const o={...A,v:1,title:I.title??'',artist:I.artist??'',lyrics:L.lyrics??'',manual:L.manual===true,autoLyr:L.manual===true?L.autoLyr??null:null,singers:L.singers};
+  const n=lineToks(o.lyrics).length,al={},map=X=>X===L?null:(al[X===A?'a':'b']||(al[X===A?'a':'b']=alignLyr(X.lyrics,L.lyrics)));
+  const perLine=(X,key)=>{const v=Array.isArray(X[key])?X[key]:[],m=map(X);return m?m.line.map(s=>s>=0?v[s]??null:null):v.slice(0,n)};
+  {const m=map(T);o.times=m?m.tok.map(l=>l.map(s=>s?T.times?.[s[0]]?.[s[1]]??null:null)):T.times;
+    o.marks=m?m.tok.map(l=>l.map(s=>s?T.marks?.[s[0]]?.[s[1]]??0:0)):T.marks;o.shows=perLine(T,'shows');o.ends=perLine(T,'ends');o.mode=T.mode;o.offset=T.offset}
+  o.look=K.look;o.pcolors=perLine(K,'pcolors');o.pslots=perLine(K,'pslots');
+  o.img=P.img;o.pimgs=perLine(P,'pimgs');
+  if(pk.audio==='b'){o.songName=B.songName;o.songSrc=B.songSrc}
+  o.upd={};for(const[k]of PARTS){const u=(pk[k]==='b'?B:A).upd?.[k];if(u)o.upd[k]=u}
+  return o}
+// Short descriptions of one side of a part, for the merge screen.
+const MB=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const swatch=c=>`<i class="mgsw" style="background:${esc(c)}" title="${esc(c)}"></i>`;
+function partSum(k,p,au){const L=lineToks(p.lyrics),words=L.reduce((a,l)=>a+l.length,0);
+  switch(k){
+    case 'info':return `<b>${esc(p.title||'Untitled')}</b>${p.artist?' · '+esc(p.artist):''}`;
+    case 'lyrics':return `${L.length} line${L.length===1?'':'s'}, ${words} word${words===1?'':'s'}`;
+    case 'timing':{const t=(p.times||[]).reduce((a,l)=>a+(Array.isArray(l)?l.filter(x=>x!=null).length:0),0);return `${t} of ${words} words timed${p.mode==='word'?', word by word':''}`}
+    case 'look':{const k2={...LOOK0(),...(p.look||{})};return `${swatch(k2.bg)}${swatch(k2.text)}${swatch(k2.sung)} ${esc(STYLES[lstyleOf(k2)]?.name||'')}, ${esc(k2.font)}`}
+    case 'pictures':{const ims=[['Background',p.img?.bg],['Title',p.img?.title],['End',p.img?.end]].filter(x=>imgH(x[1])),sc=(p.pimgs||[]).filter(imgH).length;
+      return ims.length||sc?`<span class="mgthumbs">${ims.map(([n,u])=>`<img src="${u}" alt="${n} picture" title="${n} picture">`).join('')}</span>${sc?`<span>+ ${sc} screen picture${sc===1?'':'s'}</span>`:''}`:'No pictures'}
+    case 'audio':return au?`${esc(au.name||'audio')} (${MB(au.size)})`:'No audio'}}
+// What's different, in more detail.
+const LOOKN={font:'Font',size:'Text size',bold:'Bold',outline:'Outline',lead:'Lead time',card:'Title screen',bg:'Background color',text:'Lyrics color',sung:'Sung color',out:'Outline color',title:'Title color',sung2:'Singer 2 color',sungb:'Both singers color',instOn:'Instrumental breaks',instStyle:'Break style',instText:'Break message',instMin:'Shortest break',endText:'End screen text',endOn:'End screen',trans:'Wipe',transTime:'Wipe time',lines:'Lines per screen',boxOn:'Lyrics area',box:'Lyrics area',imgColors:'Picture colors',imgDetail:'Picture detail',imgDark:'Picture darkening',imgDither:'Picture dithering',imgFit:'Picture fit',borderMode:'Border',borderColor:'Border color',titleText:'Title text',scrollSize:'Scroll text size',instant:'Lyrics style',scroll:'Lyrics style',roll:'Lyrics style',eg:'Lyrics style'};
+const lv=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?swatch(v)+esc(v):typeof v==='boolean'?(v?'On':'Off'):v&&typeof v==='object'?esc(stable(v)):esc(String(v??'none'));
+function partDiff(k,A,B){
+  if(k==='lyrics'){const a=String(A.lyrics||'').replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean),b=String(B.lyrics||'').replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const m=lcs(a,b),rows=[];let i=0,j=0;for(const[x,y]of[...m,[a.length,b.length]]){while(i<x)rows.push(['del',a[i++]]);while(j<y)rows.push(['add',b[j++]]);if(i<a.length){rows.push(['same',a[i]]);i++;j++}}
+    const keep=rows.map((r,x)=>r[0]!=='same'||rows.slice(Math.max(0,x-1),x+2).some(q=>q[0]!=='same'));let out='',gap=false,shown=0;
+    rows.forEach((r,x)=>{if(!keep[x]){if(!gap)out+='<div class="dl gap">…</div>';gap=true;return}gap=false;if(shown++<80)out+=`<div class="dl ${r[0]}"><span aria-hidden="true">${r[0]==='del'?'−':r[0]==='add'?'+':' '}</span><span class="vh">${r[0]==='del'?'Only here: ':r[0]==='add'?'Only there: ':''}</span>${esc(r[1])}</div>`});
+    return `<div class="mgdiff" role="list" aria-label="Lyrics differences">${out}</div><p class="mut mgkey"><span class="dl del">− only in this project</span> <span class="dl add">+ only in the other project</span></p>`}
+  if(k==='timing'){const m=alignLyr(A.lyrics,B.lyrics),Bl=lineText(B.lyrics),out=[];let n=0,sum=0,big=0,onlyA=0,onlyB=0;const lines=[];
+    m.tok.forEach((l,i)=>l.forEach((s,j)=>{const tb=B.times?.[i]?.[j]??null,ta=s?A.times?.[s[0]]?.[s[1]]??null:null;
+      if(ta!=null&&tb!=null){const d=tb-ta;if(Math.abs(d)>0.02){n++;sum+=d;if(Math.abs(d)>Math.abs(big))big=d;if(!lines.includes(i))lines.push(i)}}else if(ta!=null)onlyA++;else if(tb!=null)onlyB++}));
+    if(n)out.push(`${n} word${n===1?'':'s'} timed differently, by ${Math.abs(sum/n).toFixed(2)} s on average (the most: ${Math.abs(big).toFixed(2)} s ${big>0?'later':'earlier'} in the other project).`);
+    if(onlyA)out.push(`${onlyA} word${onlyA===1?' is':'s are'} timed only in this project.`);if(onlyB)out.push(`${onlyB} word${onlyB===1?' is':'s are'} timed only in the other project.`);
+    const fa=Number.isFinite(+A.offset)?+A.offset:0.08,fb=Number.isFinite(+B.offset)?+B.offset:0.08;if(fa!==fb)out.push(`Timing offset: ${fa} s here, ${fb} s there.`);
+    if((A.mode==='word')!==(B.mode==='word'))out.push(`Tapping: ${A.mode==='word'?'word by word':'line by line'} here, ${B.mode==='word'?'word by word':'line by line'} there.`);
+    if(!out.length)out.push('Screens start or end at different times.');
+    return `<ul class="mgdl">${out.map(x=>`<li>${x}</li>`).join('')}</ul>${lines.length?`<p class="mut">Lines that differ: ${lines.slice(0,8).map(i=>`${i+1} “${esc(Bl[i].slice(0,40))}”`).join(', ')}${lines.length>8?` and ${lines.length-8} more`:''}.</p>`:''}`}
+  if(k==='look'){const a={...LOOK0(),...(A.look||{})},b={...LOOK0(),...(B.look||{})},seen=new Set(),rows=[];
+    for(const key of new Set([...Object.keys(a),...Object.keys(b)]))if(stable(a[key])!==stable(b[key])){const nm=LOOKN[key]||key;
+      if(nm==='Lyrics style'){if(seen.has(nm))continue;seen.add(nm);rows.push([nm,esc(STYLES[lstyleOf(a)]?.name||''),esc(STYLES[lstyleOf(b)]?.name||'')]);continue}
+      rows.push([nm,lv(a[key]),lv(b[key])])}
+    const pc=stable(nz(A.pcolors))!==stable(nz(B.pcolors)),ps=stable(nz(A.pslots))!==stable(nz(B.pslots));
+    if(pc)rows.push(['Screen colors',`${nz(A.pcolors).filter(Boolean).length} screens`,`${nz(B.pcolors).filter(Boolean).length} screens`]);
+    if(ps)rows.push(['Line places on screens','set by hand','set by hand']);
+    return `<table class="mgtab"><thead><tr><th scope="col">Setting</th><th scope="col">This project</th><th scope="col">Other project</th></tr></thead><tbody>${rows.slice(0,30).map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`}
+  if(k==='pictures'){const rows=[['Background',A.img?.bg,B.img?.bg],['Title screen',A.img?.title,B.img?.title],['End screen',A.img?.end,B.img?.end]].filter(r=>imgH(r[1])!==imgH(r[2]));
+    const sa=(A.pimgs||[]).filter(imgH).length,sb=(B.pimgs||[]).filter(imgH).length,sc=stable(nz((A.pimgs||[]).map(imgH)))!==stable(nz((B.pimgs||[]).map(imgH)));
+    const im=(u,n)=>imgH(u)?`<img src="${u}" alt="${n}">`:'<span class="mut">None</span>';
+    return `<table class="mgtab pics"><thead><tr><th scope="col">Picture</th><th scope="col">This project</th><th scope="col">Other project</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${r[0]}</th><td>${im(r[1],r[0]+', this project')}</td><td>${im(r[2],r[0]+', other project')}</td></tr>`).join('')}${sc?`<tr><th scope="row">Screen pictures</th><td>${sa}</td><td>${sb}</td></tr>`:''}</tbody></table>`}
+  return ''}
+
+async function mergeFile(f){let ents;try{ents=await unzip(f)}catch(e){flash('Could not open that file: '+e.message);return}
+  const by=new Map(ents.map(e=>[e.name,e])),pj=by.get('project.json');
+  if(!pj){flash("To merge, pick a project saved with Save everything (a .zip with project.json in it).");return}
+  let meta;try{meta=JSON.parse(await (await pj.file('application/json')).text());if(meta.kind!=='library'||!Array.isArray(meta.songs))throw 0}catch(e){flash("That project file looks damaged.");return}
+  await mergeOpen(by,meta)}
+async function mergeOpen(by,meta){await stashCur();
+  const theirs=[];for(const s0 of meta.songs){if(!s0||typeof s0.id!=='string')continue;let p=null;try{p=JSON.parse(await (await by.get(s0.id+'.json').file('application/json')).text())}catch(e){}
+    if(!p||typeof p.lyrics!=='string')p={...freshProj(s0),upd:{}};const am=by.get(s0.id+'.mp3');theirs.push({s:s0,p,am,au:am?{name:p.songName||((s0.title||'song')+'.mp3'),size:am.size||0}:null})}
+  const key=s=>(String(s.title||'').trim()+'\u0001'+String(s.artist||'').trim()).toLowerCase(),taken=new Set(),rows=[];
+  for(const t of theirs){let m=songOf(t.s.id);if(m&&taken.has(m.id))m=null;
+    if(!m)m=DISC.songs.find(x=>!taken.has(x.id)&&key(x)===key(t.s)&&key(x)!=='\u0001')||null;
+    if(!m){rows.push({kind:'new',t,add:true});continue}taken.add(m.id);
+    const p=(await dbGet('proj',m.id))||{...freshProj(m),upd:{}},f=await dbGet('audio',m.id),au=f?{name:f.name,size:f.size}:null;
+    const ga=partSig(p),gb=partSig(t.p),diff=PARTS.map(x=>x[0]).filter(k=>k==='audio'?(t.au?(!au||au.size!==t.au.size):false):ga[k]!==gb[k]);
+    rows.push({kind:diff.length?'diff':'same',m,p,au,t,diff,pk:{}})}
+  const onlyHere=DISC.songs.filter(s=>!taken.has(s.id)).length,diffs=rows.filter(r=>r.kind==='diff'),news=rows.filter(r=>r.kind==='new'),same=rows.filter(r=>r.kind==='same').length;
+  // Default picks: the newer side of each part where both sides know when it changed; otherwise the newer song; otherwise this project.
+  // Audio: the other side's only when this side has none.
+  const pickNewest=r=>{const ua=r.p.upd||{},ub=r.t.p.upd||{},sa=r.m.upd||newest(ua),sb=r.t.s.upd||newest(ub);
+    for(const k of r.diff)r.pk[k]=k==='audio'?(r.au?'a':'b'):ua[k]&&ub[k]?(ub[k]>ua[k]?'b':'a'):sb>sa?'b':'a'};
+  diffs.forEach(pickNewest);
+  // Discs: matched by id, then by name. Their tracks point at songs here (matched), new songs (if added), or nothing.
+  const theirDiscs=(meta.discs||[]).filter(d=>d&&Array.isArray(d.tracks)),dtaken=new Set(),drows=[];
+  for(const d of theirDiscs){let m=discOf(d.id);if(m&&dtaken.has(m.id))m=null;if(!m)m=DISC.discs.find(x=>!dtaken.has(x.id)&&x.name.trim().toLowerCase()===String(d.name||'').trim().toLowerCase())||null;
+    if(m)dtaken.add(m.id);drows.push({d,m,pick:m?'a':'add'})}
+  const songFor=new Map();for(const r of rows)if(r.kind!=='new')songFor.set(r.t.s.id,r.m.id);
+  const titleOf=id=>{const s=songOf(id);if(s)return s.title||'Untitled';const t=theirs.find(x=>x.s.id===id);return t?(t.s.title||'Untitled'):'?'};
+  const mapTracks=(d,newIds)=>d.tracks.map(t=>songFor.get(t)||newIds?.get(t)||(newIds?null:'new:'+t)).filter(Boolean);
+  for(const r of drows)if(r.m){const tb=mapTracks(r.d);r.same=r.m.name===String(r.d.name||'Disc')&&stable(r.m.tracks)===stable(tb);if(r.same)r.pick='a';else{const ua=r.m.upd||0,ub=r.d.upd||0;r.pick=ub>ua?'b':'a'}}
+  const ddiff=drows.filter(r=>r.m&&!r.same),dnew=drows.filter(r=>!r.m),dsame=drows.filter(r=>r.m&&r.same).length;
+  const otherName=meta.name||'the other project',oc=pColor(meta);
+  if(!diffs.length&&!news.length&&!ddiff.length&&!dnew.length){flash(`Nothing to merge: every song and disc in ${otherName} is already the same here.`);return}
+
+  const newer=(a,b)=>a&&b&&a!==b?(b>a?['','<span class="newer">newer</span>']:['<span class="newer">newer</span>','']):['',''];
+  const songCard=(r,i)=>{const sa=r.m.upd||newest(r.p.upd),sb=r.t.s.upd||newest(r.t.p.upd),[na,nb]=newer(sa,sb),same=PARTS.filter(([k])=>!r.diff.includes(k)).map(x=>x[1]);
+    return `<section class="mgsong" data-r="${i}"><div class="mghead"><h3>${esc(r.m.title||r.t.s.title||'Untitled')}<span class="mut">${esc(r.m.artist||r.t.s.artist||'')}</span></h3>
+      <div class="seg" role="group" aria-label="Use for every part of this song"><button type="button" data-all="a">All from this project</button><button type="button" data-all="b">All from the other</button><button type="button" data-all="n">Newest of each</button></div></div>
+      <p class="mgdates"><span>This project: ${sa?'changed '+when(sa):'no change date yet'} ${na}</span><span>Other project: ${sb?'changed '+when(sb):'no change date yet'} ${nb}</span></p>
+      <div class="mgparts">${r.diff.map(k=>{const nm=PARTS.find(x=>x[0]===k)[1],ua=r.p.upd?.[k],ub=r.t.p.upd?.[k],[pa,pb]=k==='audio'?['','']:newer(ua,ub),det=k==='info'||k==='audio'?'':partDiff(k,r.p,r.t.p);
+        return `<div class="mgpart" data-k="${k}"><b class="mgpn">${nm}</b>
+          <label class="mgopt"><input type="radio" name="r${i}-${k}" value="a"${r.pk[k]==='a'?' checked':''}><span><span class="mgwho">This project ${pa}${k!=='audio'&&ua?`<small>${when(ua)}</small>`:''}</span><span class="mgsum">${partSum(k,r.p,r.au)}</span></span></label>
+          <label class="mgopt"><input type="radio" name="r${i}-${k}" value="b"${r.pk[k]==='b'?' checked':''}><span><span class="mgwho">Other project ${pb}${k!=='audio'&&ub?`<small>${when(ub)}</small>`:''}</span><span class="mgsum">${partSum(k,r.t.p,r.t.au)}</span></span></label>
+          ${det?`<details class="mgdet"><summary>What's different</summary>${det}</details>`:''}</div>`}).join('')}</div>
+      <p class="mgnote" hidden></p>${same.length?`<p class="mut mgsame">Same in both: ${andList(same)}.</p>`:''}</section>`};
+  const discCard=(r,i)=>{const ta=r.m.tracks.map(titleOf),tb=mapTracks(r.d).map(x=>x.startsWith('new:')?titleOf(x.slice(4)):titleOf(x)),[na,nb]=newer(r.m.upd,r.d.upd);
+    const li=(a,b)=>a.map((t,x)=>`<li${b.includes(t)?'':' class="add"'}>${esc(t)}</li>`).join('');
+    return `<section class="mgsong" data-d="${i}"><div class="mghead"><h3>${esc(r.m.name)}${r.m.name!==r.d.name?`<span class="mut">called “${esc(r.d.name)}” there</span>`:''}</h3></div>
+      <div class="mgparts"><div class="mgpart"><b class="mgpn">Track list</b>
+        <label class="mgopt"><input type="radio" name="d${i}" value="a"${r.pick==='a'?' checked':''}><span><span class="mgwho">This project ${na}<small>${when(r.m.upd)}</small></span><ol class="mgtracks">${li(ta,tb)}</ol></span></label>
+        <label class="mgopt"><input type="radio" name="d${i}" value="b"${r.pick==='b'?' checked':''}><span><span class="mgwho">Other project ${nb}<small>${when(r.d.upd)}</small></span><ol class="mgtracks">${li(tb,ta)}</ol></span></label>
+        <label class="mgopt"><input type="radio" name="d${i}" value="both"><span><span class="mgwho">Keep both</span><span class="mgsum">The other one is added as a second disc.</span></span></label></div></div></section>`};
+  const head=`<h2 id="sdlgh">Merge <span class="pchip" style="--pc:${oc}">${esc(otherName)}</span> into <span class="pchip" style="--pc:${pColor()}">${esc(pName())}</span></h2>
+    <p class="mgsumline">${[diffs.length&&`<b>${diffs.length}</b> song${diffs.length===1?' differs':'s differ'}`,news.length&&`<b>${news.length}</b> new song${news.length===1?'':'s'}`,same&&`${same} the same in both`,onlyHere&&`${onlyHere} only here (kept as they are)`].filter(Boolean).join(' · ')}</p>`;
+  const body=`${diffs.length?`<div class="mgbar"><h3 class="mgh">Songs that differ</h3><div class="seg" role="group" aria-label="Use for every song"><button type="button" data-every="a">Keep all mine</button><button type="button" data-every="b">Take all theirs</button><button type="button" data-every="n">Newest of each part</button></div></div>
+      <p class="help">Pick a whole version, or pick each part from either side. The newer side is picked to start with.</p>${diffs.map(r=>songCard(r,rows.indexOf(r))).join('')}`:''}
+    ${news.length?`<h3 class="mgh">New songs</h3><div class="plist">${news.map(r=>`<label class="chk"><input type="checkbox" data-new="${rows.indexOf(r)}" checked> ${esc(r.t.s.title||'Untitled')}<span class="mut">${esc([r.t.s.artist,r.t.am?'':'no audio',r.t.s.upd?'changed '+when(r.t.s.upd):''].filter(Boolean).join(' · '))}</span></label>`).join('')}</div>`:''}
+    ${ddiff.length?`<h3 class="mgh">Discs that differ</h3>${ddiff.map(r=>discCard(r,drows.indexOf(r))).join('')}`:''}
+    ${dnew.length?`<h3 class="mgh">New discs</h3><div class="plist">${dnew.map(r=>`<label class="chk"><input type="checkbox" data-dnew="${drows.indexOf(r)}" checked> ${esc(r.d.name||'Disc')}<span class="mut">${r.d.tracks.length} track${r.d.tracks.length===1?'':'s'}</span></label>`).join('')}</div>`:''}
+    ${dsame?`<p class="mut">${dsame} disc${dsame===1?' is':'s are'} the same in both.</p>`:''}`;
+  dlg(`<div class="mghd">${head}</div><div class="mgbody">${body}</div>
+    <div class="mgfoot"><label class="chk"><input type="checkbox" id="mgbak" checked> Save a copy of this project first</label><div class="row"><button type="button" value="no">Cancel</button><button type="button" class="pri" value="yes">Merge</button></div></div>`,
+    async(v,g)=>{if(v!=='yes')return;
+      for(const r of diffs)for(const k of r.diff){const x=g.querySelector(`input[name="r${rows.indexOf(r)}-${k}"]:checked`);if(x)r.pk[k]=x.value}
+      for(const r of news)r.add=!!g.querySelector(`[data-new="${rows.indexOf(r)}"]`)?.checked;
+      for(const r of ddiff){const x=g.querySelector(`input[name="d${drows.indexOf(r)}"]:checked`);if(x)r.pick=x.value}
+      for(const r of dnew)r.pick=g.querySelector(`[data-dnew="${drows.indexOf(r)}"]`)?.checked?'add':'skip';
+      if(g.querySelector('#mgbak')?.checked){try{await saveAll(pName()+' (before merge)')}catch(e){flash('Could not save a copy first, so nothing was merged: '+e.message);return}}
+      await applyMerge(rows,drows,otherName)},
+    g=>{g.classList.add('wide');const cur=()=>{for(const r of diffs){const el=g.querySelector(`[data-r="${rows.indexOf(r)}"]`),pk={};
+        for(const k of r.diff)pk[k]=el.querySelector(`input[name="r${rows.indexOf(r)}-${k}"]:checked`)?.value||'a';
+        // Lyrics from one side and timing from the other: say how many words will need timing.
+        const n=el.querySelector('.mgnote');let msg='';
+        if((r.diff.includes('lyrics')||r.diff.includes('timing'))&&(pk.lyrics||'a')!==(pk.timing||'a')){const L=(pk.lyrics||'a')==='b'?r.t.p:r.p,T=(pk.timing||'a')==='b'?r.t.p:r.p,m=alignLyr(T.lyrics,L.lyrics);
+          msg=m.lost?`The timing will be moved onto the lyrics you picked, word by word. ${m.lost} word${m.lost===1?'':'s'} that the timing's version doesn't have will need timing.`:'The timing will be moved onto the lyrics you picked, word by word.'}
+        n.textContent=msg;n.hidden=!msg}};
+      const setAll=(r,how)=>{if(how==='n'){const keep=r.pk;r.pk={};pickNewest(r);const p=r.pk;r.pk=keep;how=p}
+        for(const k of r.diff){const v=typeof how==='string'?how:how[k],x=g.querySelector(`input[name="r${rows.indexOf(r)}-${k}"][value="${v}"]`);if(x)x.checked=true}};
+      g.addEventListener('click',e=>{const a=e.target.closest('[data-all]'),ev=e.target.closest('[data-every]');
+        if(a){setAll(rows[+a.closest('[data-r]').dataset.r],a.dataset.all);cur()}
+        if(ev){for(const r of diffs)setAll(r,ev.dataset.every);cur()}});
+      g.addEventListener('change',cur);cur()})}
+async function applyMerge(rows,drows,otherName){const cur=DISC.cur;await stashCur();let up=0,add=0,dn=0;const newIds=new Map();
+  for(const r of rows){
+    if(r.kind==='diff'){const before=partSig(r.p),o=combine(r.p,r.t.p,r.pk);
+      // The merged song keeps each part's own "last changed" time; its fingerprint starts fresh.
+      o.upd=o.upd||{};await dbPut('proj',r.m.id,o);
+      if(r.pk.audio==='b'&&r.t.am){const f=await r.t.am.file('audio/mpeg');await dbPut('audio',r.m.id,new File([f],r.t.au.name,{type:'audio/mpeg'}));r.m.mp3=true;r.m.dur=r.t.s.dur||await audioDur(f)}
+      r.m.title=o.title;r.m.artist=o.artist;r.m.lyr=!!String(o.lyrics).trim();r.m.lines=lineToks(o.lyrics).length;r.m.timed=(o.times||[]).filter(l=>Array.isArray(l)&&l.some(t=>t!=null)).length;
+      const u=newest(o.upd);if(u)r.m.upd=u;void before;up++}
+    else if(r.kind==='new'&&r.add){const id=newId();newIds.set(r.t.s.id,id);
+      if(r.t.am){const f=await r.t.am.file('audio/mpeg');await dbPut('audio',id,new File([f],r.t.au.name,{type:'audio/mpeg'}))}
+      await dbPut('proj',id,r.t.p);DISC.songs.push({...r.t.s,id,mp3:!!r.t.am});add++}}
+  const songFor=new Map();for(const r of rows)if(r.kind!=='new')songFor.set(r.t.s.id,r.m.id);
+  const tracks=d=>d.tracks.map(t=>songFor.get(t)||newIds.get(t)).filter(Boolean);
+  for(const r of drows){
+    if(r.m&&r.pick==='b'){r.m.tracks=tracks(r.d);r.m.name=String(r.d.name||r.m.name);dn++}
+    else if((!r.m&&r.pick==='add')||(r.m&&r.pick==='both')){DISC.discs.push({id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:discName(String(r.d.name||'Disc')+(r.m?` (from ${otherName})`:'')),tracks:tracks(r.d),upd:r.d.upd||Date.now()});dn++}}
+  saveDisc();
+  if(cur&&songOf(cur)){DISC.cur=null;await openSong(cur)}
+  renderSongs();paintPName();
+  flash(`Merged ${otherName}: ${[up&&`${up} song${up===1?'':'s'} updated`,add&&`${add} added`,dn&&`${dn} disc${dn===1?'':'s'} changed`].filter(Boolean).join(', ')||'nothing changed'}.`)}
+$('#mergein').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';$('#projmenu').open=false;if(!f)return;
+  if(!DISC.songs.length){flash('There are no songs here to merge into. Use Open project instead.');return}
+  await mergeFile(f)});
+
+/* ---------- one editing tab at a time ---------- */
+// Every tab of this page saves to the same place in the browser, so two open tabs save over each other,
+// and the older tab quietly puts back what you changed in the newer one. Tabs talk to each other
+// (BroadcastChannel, and localStorage events where that isn't available, as on pages opened from disk):
+// a tab that opens while another is editing starts paused, with a clear screen saying so. "Edit in this tab"
+// moves editing here: the other tab saves what it has and pauses, and this one reloads with everything.
+function tabPost(m){m={...m,from:TABS.id,n:Math.random().toString(36).slice(2)};try{TABS.bc?.postMessage(m)}catch(e){}try{localStorage.setItem('cdg-studio-tab',JSON.stringify(m))}catch(e){}}
+async function flushAll(){clearTimeout(st);try{localStorage.setItem(KEY,JSON.stringify(proj()))}catch(e){}await stashCur()}
+function tabGot(m){if(!m||typeof m!=='object'||m.from===TABS.id||TABS.seen.has(m.n))return;TABS.seen.add(m.n);if(TABS.seen.size>200)TABS.seen.clear();
+  if(m.t==='hi'&&!TABS.paused&&!TABS.waiting)tabPost({t:'here',to:m.from,name:pName(),color:pColor()});
+  else if(m.t==='here'&&m.to===TABS.id&&TABS.waiting){TABS.waiting=false;tabPause('open',m)}
+  else if(m.t==='claim'){if(TABS.paused){tabPause('moved');return}flushAll().then(()=>{tabPause('moved');tabPost({t:'released',to:m.from})})}
+  else if(m.t==='released'&&m.to===TABS.id)TABS.done?.();
+  else if(m.t==='bye'&&TABS.paused&&TABS.why!=='closed')tabPause('closed',m)}
+function tabPause(why,m){TABS.paused=true;TABS.why=why;clearTimeout(st);clearTimeout(dsT);try{clk.pause()}catch(e){}if($('#sdlg').open)$('#sdlg').close();
+  const nm=m?.name||pName(),c=m?.color||pColor(),ov=$('#tabcover');
+  ov.querySelector('h2').innerHTML=why==='closed'?'The other tab was closed':why==='moved'?`You're editing <span class="pchip" style="--pc:${c}">${esc(nm)}</span> in another tab now`:`<span class="pchip" style="--pc:${c}">${esc(nm)}</span> is already open in another tab`;
+  ov.querySelector('p').textContent=why==='closed'?'This tab is still paused. Edit in this tab to pick up where the other tab left off.':"This tab is paused so the two tabs don't save over each other. Go back to the other tab, or edit here instead and the other tab will pause.";
+  ov.hidden=false;document.body.classList.add('tabpaused');ov.querySelector('button').focus()}
+$('#tabgo').addEventListener('click',async()=>{const b=$('#tabgo');b.disabled=true;b.textContent='Moving here…';
+  await Promise.race([new Promise(r=>{TABS.done=r;tabPost({t:'claim',name:pName(),color:pColor()})}),new Promise(r=>setTimeout(r,1500))]);
+  try{sessionStorage.setItem('cdg-studio-claim','1')}catch(e){}location.reload()});
+try{TABS.bc=new BroadcastChannel('cdg-studio-tabs');TABS.bc.onmessage=e=>tabGot(e.data)}catch(e){}
+window.addEventListener('storage',e=>{if(e.key==='cdg-studio-tab'&&e.newValue)try{tabGot(JSON.parse(e.newValue))}catch(err){}});
+window.addEventListener('pagehide',()=>{if(!TABS.paused)tabPost({t:'bye'})});
+{let claim=false;try{claim=sessionStorage.getItem('cdg-studio-claim')==='1';sessionStorage.removeItem('cdg-studio-claim')}catch(e){}
+  if(claim)tabPost({t:'claim',name:pName(),color:pColor()});
+  else{TABS.waiting=true;tabPost({t:'hi'});setTimeout(()=>TABS.waiting=false,400)}}
 
 /* ---------- start ---------- */
 function seedSample(){let t=5.2;S.pages.forEach((pg,pi)=>{if(pi)t+=2.5;
@@ -5657,14 +6175,16 @@ function seedSample(){let t=5.2;S.pages.forEach((pg,pi)=>{if(pi)t+=2.5;
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(saved){try{loadProj(saved);$('#sampnote').hidden=saved.lyrics===SAMPLE?false:true}catch(e){saved=null}}
 if(!saved){setLyrics(SAMPLE,false);seedSample();$('#lyr').value=SAMPLE;S.cur={l:0,k:0};syncLook();changed()}renderBurn();
-try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&Array.isArray(d.songs)){DISC.songs=d.songs.filter(s=>s&&typeof s.id==='string');DISC.cur=DISC.songs.some(s=>s.id===d.cur)?d.cur:null;
+try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&Array.isArray(d.songs)){DISC.songs=d.songs.filter(s=>s&&typeof s.id==='string');
+  if(typeof d.name==='string'&&d.name.trim())DISC.name=d.name;if(typeof d.pid==='string')DISC.pid=d.pid;if(PCOLS.some(c=>c[0]===d.color))DISC.color=d.color;if(Number.isFinite(d.created))DISC.created=d.created;DISC.cur=DISC.songs.some(s=>s.id===d.cur)?d.cur:null;
   const ok=new Set(DISC.songs.map(s=>s.id));
-  if(Array.isArray(d.discs)){DISC.discs=d.discs.filter(x=>x&&typeof x.id==='string'&&Array.isArray(x.tracks)).map(x=>({id:x.id,name:String(x.name||'Disc'),tracks:x.tracks.filter(t=>ok.has(t))}));
+  if(Array.isArray(d.discs)){DISC.discs=d.discs.filter(x=>x&&typeof x.id==='string'&&Array.isArray(x.tracks)).map(x=>({id:x.id,name:String(x.name||'Disc'),tracks:x.tracks.filter(t=>ok.has(t)),...(Number.isFinite(x.upd)?{upd:x.upd}:{})}));
+    for(const x of DISC.discs)DSIG.set(x.id,x.name+'\n'+x.tracks.join(','));
     DISC.view=discOf(d.view)?d.view:'all';DISC.ctx=discOf(d.ctx)?d.ctx:null;DISC.ctxPos=Number.isInteger(d.ctxPos)?d.ctxPos:-1}
   // A song list from before discs: it becomes one disc, in the same order, as well as the library.
   else if(DISC.songs.length>1){const al=DISC.songs.find(s=>s.album)?.album;const x=newDisc(DISC.songs.map(s=>s.id),al||'My disc');DISC.view=x.id;DISC.ctx=DISC.cur?x.id:null;DISC.ctxPos=x.tracks.indexOf(DISC.cur);saveDisc()}}}catch(e){}
 
-renderSongs();if(DISC.cur)dbGet('audio',DISC.cur).then(f=>{if(f&&!S.song){setSong(f);flash('')}renderSongs()});lastML=maxLines();placeBox();paintAuto();
+paintPColor();renderSongs();if(DISC.cur)dbGet('audio',DISC.cur).then(f=>{if(f&&!S.song){setSong(f);flash('')}renderSongs()});lastML=maxLines();placeBox();paintAuto();
 renderStrip();showSongs(DISC.songs.length?!DISC.cur:(S.lyrics===SAMPLE&&!S.song));
 requestAnimationFrame(frame);
 }
